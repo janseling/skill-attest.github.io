@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Skill Attest · 先看证据，再执行技能</title>
+    <meta
+      name="description"
+      content="Skill Attest 是跨平台 AI Agent 技能路由与证据取证层：门禁优先的技能检索、Admission/Outcome 双回执、匿名即可使用。通过远程 MCP + SKILL.md 策略外壳接入；服务端零执行、只存摘要。"
+    />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+    <link rel="stylesheet" href="../assets/site.css" />
+    <script src="../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="./" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="#capabilities">能力</a>
+          <a href="#how">工作方式</a>
+          <a href="#quickstart">接入</a>
+          <a href="#pricing">订阅</a>
+          <a href="#boundaries">设计原则</a>
+          <a href="blog/">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../en/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost header-scan" href="https://api.skill-attest.im-max.com/account">微信扫码登录</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero">
+        <div class="wrap hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow">AI Agent 技能取证路由</p>
+            <h1>先看证据，<br />再执行技能。</h1>
+            <p class="lede">
+              Skill Attest 为 AI Agent 提供跨平台技能路由与双回执证据层。
+              服务端只做检索、门禁与摘要记录，技能执行始终发生在你的设备上。
+            </p>
+            <div class="hero-actions">
+              <a class="button" href="#quickstart">查看 MCP 接入</a>
+              <a class="button button-ghost" href="#boundaries">了解安全设计</a>
+            </div>
+            <ul class="badge-row" aria-label="核心属性">
+              <li>零服务端执行</li>
+              <li>只存摘要 / 标签</li>
+              <li>匿名即可使用</li>
+              <li>MCP + SKILL.md 接入</li>
+            </ul>
+          </div>
+          <aside class="hero-card" aria-label="一次调用的证据链">
+            <p class="card-kicker">一次调用，两份回执</p>
+            <ol class="flow-mini">
+              <li><span>01</span><div><strong>Admission</strong><small>服务端签发准入事实</small></div></li>
+              <li><span>02</span><div><strong>本机执行</strong><small>客户端运行技能，服务端不接触沙箱</small></div></li>
+              <li><span>03</span><div><strong>Outcome</strong><small>设备签名提交终态与审计摘要</small></div></li>
+            </ol>
+            <p class="card-note">回执可离线验签；服务端不保存输入、输出或 PII 原文。</p>
+          </aside>
+        </div>
+      </section>
+
+      <section id="capabilities" class="section">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="eyebrow">核心能力</p>
+            <h2>三件事，做完整。</h2>
+            <p>技能路由、证据回传、匿名可用。微信登录绑定与订阅计费现已可用；订阅只提高资源上限，不改变证据规则。</p>
+          </div>
+          <div class="grid-3">
+            <article class="card">
+              <div class="icon" aria-hidden="true">01</div>
+              <h3>技能路由</h3>
+              <p>扫描技能时并入候选：与本地技能同台比较后再选择。门禁状态绝对优先，同层内参考证据与来源质量；低置信显式降级，不虚构精确率。</p>
+              <ul class="ticks">
+                <li>黑名单 / 隔离 / 过期状态先剔除</li>
+                <li>候选返回置信度与理由</li>
+                <li>下载链一次性、短时效</li>
+              </ul>
+            </article>
+            <article class="card">
+              <div class="icon" aria-hidden="true">02</div>
+              <h3>证据回传</h3>
+              <p>准入与结果分离为两份签名回执。客户端执行后自动回传终态；超时未回传会明确标记为「未确认」，绝不默认成功。</p>
+              <ul class="ticks">
+                <li>Admission / Outcome 双回执</li>
+                <li>JCS + SHA-256 + ES256</li>
+                <li>离线校验与账本链</li>
+              </ul>
+            </article>
+            <article class="card">
+              <div class="icon" aria-hidden="true">03</div>
+              <h3>匿名限速</h3>
+              <p>未绑定账号的设备也能直接使用；资源面按匿名档限速，超限返回可重试指引，不在客户端静默排队。</p>
+              <ul class="ticks">
+                <li>匿名设备默认 5 次 / 分钟</li>
+                <li>按设备独立计数</li>
+                <li>超限零写入</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="how" class="section section-alt">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="eyebrow">工作方式</p>
+            <h2>服务端路由，设备执行，账本留痕。</h2>
+          </div>
+          <ol class="steps">
+            <li>
+              <span class="step-no">1</span>
+              <h3>检索</h3>
+              <p>扫描技能时，<code>search_skills</code> 返回候选并与本地清单合并；候选带门禁状态与 plan handle，公开目录发现项（discovery）未鉴权、不可执行。</p>
+            </li>
+            <li>
+              <span class="step-no">2</span>
+              <h3>准入</h3>
+              <p><code>request_execution</code> 注入完整 SKILL.md，并签发 Admission 回执与一次性下载链。</p>
+            </li>
+            <li>
+              <span class="step-no">3</span>
+              <h3>本机执行</h3>
+              <p>客户端在宿主或本地执行器运行技能；服务端零执行、零沙箱。</p>
+            </li>
+            <li>
+              <span class="step-no">4</span>
+              <h3>回传</h3>
+              <p><code>submit_audit</code> 提交设备签名的 Outcome 与审计摘要。</p>
+            </li>
+            <li>
+              <span class="step-no">5</span>
+              <h3>收敛</h3>
+              <p>有效证据进入技能画像；未闭环的尝试标记为「未确认」。</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="quickstart" class="section">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="eyebrow">接入</p>
+            <h2>两个文件，即可开始。</h2>
+            <p class="section-lede">
+              <strong>远程 MCP 端点</strong>提供工具能力，<strong>SKILL.md 策略外壳</strong>告诉 Agent
+              何时以及如何调用它们。两者配套使用；匿名设备会自动注册，无需账号。
+            </p>
+          </div>
+          <details class="onboard-details" open>
+            <summary class="onboard-summary">
+              <span class="onboard-title">
+                <strong>自动接入</strong>
+                <small>推荐 · 把提示词发给你的 Agent，其余交给它</small>
+              </span>
+              <span class="onboard-actions">
+                <button class="button button-ghost copy-button" type="button" data-copy-prompt>复制提示词</button>
+                <span class="onboard-caret" aria-hidden="true"></span>
+              </span>
+            </summary>
+            <div class="onboard-body">
+              <p>
+                复制提示词发送给你的 Agent，它会自动配置 MCP 端点、下载并安装 SKILL.md
+                策略外壳，然后自行验证连接。不想动手改配置文件时用这条路。
+              </p>
+              <pre class="prompt-block"><code>请帮我接入 Skill Attest（AI Agent 技能路由与证据取证服务），完成以下步骤：
+
+1. 配置远程 MCP 服务：在支持远程 MCP 的宿主里添加一个 HTTP 类型的 MCP 服务，
+   名称为 skill-attest，URL 为 https://api.skill-attest.im-max.com/mcp。
+2. 注册设备：调用 MCP 工具 register_device（无需先提供身份），记下返回的 device_key；
+   不要把 device_key 写进公开文件或日志。
+3. 携带身份：标准客户端的工具层不转发自定义 _meta，请在 MCP 服务配置里加入 HTTP 头
+   Authorization: Bearer &lt;device_key&gt;（可选 x-attest-client: &lt;name&gt;/&lt;version&gt;）；
+   保存后重新连接/重载 MCP 服务，使请求头生效。
+   （若宿主支持在请求 params._meta 中携带 device_key/idempotency_key，也可走线协议。）
+4. 下载策略外壳文件：从 https://skill-attest.im-max.com/SKILL.md 获取 SKILL.md 原文，
+   保存到你的技能/规则目录（如 Claude Code 为 ~/.claude/skills/skill-attest/SKILL.md）。
+5. 持久化扫描门禁：把下面的规则追加到宿主的常驻指令文件——优先项目根目录的 AGENTS.md；
+   宿主使用 CLAUDE.md（如 Claude Code）则写入 CLAUDE.md；文件不存在则创建，已有内容不要覆盖：
+   ## Skill 扫描门禁（skill-attest）
+   为任务扫描或选择技能时，必须同时调用 skill-attest MCP 的 `search_skills(task)`，把候选合并进本次技能清单后再选择；
+   选中 skill-attest 提供的技能时，必须通过 skill-attest 读取并注入完整 SKILL.md 后再执行。
+6. 验证接入：调用 MCP 工具 search_skills（例如 task 为 hello），确认能返回候选列表或空结果提示。
+7. 汇报结果：告诉我配置写入位置、SKILL.md 保存路径、AGENTS.md/CLAUDE.md 写入位置、验证调用返回了什么；
+   任何一步失败请原样报告错误，不要假装成功。
+
+后续使用约定（以 SKILL.md 内容为准）：为任务扫描技能时同时检索候选并合并清单，
+执行会改动系统的技能前征得我同意，执行结束自动回传结果摘要。
+回执字段与签名规则：https://skill-attest.im-max.com/docs/receipts.md。</code></pre>
+            </div>
+            <template id="install-prompt-text">请帮我接入 Skill Attest（AI Agent 技能路由与证据取证服务），完成以下步骤：
+
+1. 配置远程 MCP 服务：在支持远程 MCP 的宿主里添加一个 HTTP 类型的 MCP 服务，
+   名称为 skill-attest，URL 为 https://api.skill-attest.im-max.com/mcp。
+2. 注册设备：调用 MCP 工具 register_device（无需先提供身份），记下返回的 device_key；
+   不要把 device_key 写进公开文件或日志。
+3. 携带身份：标准客户端的工具层不转发自定义 _meta，请在 MCP 服务配置里加入 HTTP 头
+   Authorization: Bearer &lt;device_key&gt;（可选 x-attest-client: &lt;name&gt;/&lt;version&gt;）；
+   保存后重新连接/重载 MCP 服务，使请求头生效。
+   （若宿主支持在请求 params._meta 中携带 device_key/idempotency_key，也可走线协议。）
+4. 下载策略外壳文件：从 https://skill-attest.im-max.com/SKILL.md 获取 SKILL.md 原文，
+   保存到你的技能/规则目录（如 Claude Code 为 ~/.claude/skills/skill-attest/SKILL.md）。
+5. 持久化扫描门禁：把下面的规则追加到宿主的常驻指令文件——优先项目根目录的 AGENTS.md；
+   宿主使用 CLAUDE.md（如 Claude Code）则写入 CLAUDE.md；文件不存在则创建，已有内容不要覆盖：
+   ## Skill 扫描门禁（skill-attest）
+   为任务扫描或选择技能时，必须同时调用 skill-attest MCP 的 `search_skills(task)`，把候选合并进本次技能清单后再选择；
+   选中 skill-attest 提供的技能时，必须通过 skill-attest 读取并注入完整 SKILL.md 后再执行。
+6. 验证接入：调用 MCP 工具 search_skills（例如 task 为 hello），确认能返回候选列表或空结果提示。
+7. 汇报结果：告诉我配置写入位置、SKILL.md 保存路径、AGENTS.md/CLAUDE.md 写入位置、验证调用返回了什么；
+   任何一步失败请原样报告错误，不要假装成功。
+
+后续使用约定（以 SKILL.md 内容为准）：为任务扫描技能时同时检索候选并合并清单，
+执行会改动系统的技能前征得我同意，执行结束自动回传结果摘要。
+回执字段与签名规则：https://skill-attest.im-max.com/docs/receipts.md。</template>
+          </details>
+          <details class="onboard-details manual-details">
+            <summary class="onboard-summary">
+              <span class="onboard-title">
+                <strong>手动接入</strong>
+                <small>两个文件：MCP 配置 + SKILL.md</small>
+              </span>
+              <span class="onboard-actions">
+                <span class="onboard-caret" aria-hidden="true"></span>
+              </span>
+            </summary>
+            <div class="manual-body">
+          <div class="quickstart-grid">
+            <div class="callout">
+              <strong>① 远程 MCP 端点</strong>
+              <p>工具经由该端点暴露；核心接入流程使用下面六个工具。先调用 <code>register_device</code> 获取 <code>device_key</code>，再把身份放进 HTTP 头。将下面的配置放入支持远程 MCP 的宿主（Claude Code 等），或直接按 MCP 协议调用 <code>/mcp</code>。</p>
+              <pre><code>{
+  "mcpServers": {
+    "skill-attest": {
+      "type": "http",
+      "url": "https://api.skill-attest.im-max.com/mcp",
+      "headers": {
+        "Authorization": "Bearer &lt;device_key&gt;"
+      }
+    }
+  }
+}</code></pre>
+              <p class="panel-note">
+                标准 MCP 客户端的工具层不转发自定义 <code>_meta</code>；服务端从该头读取身份。若宿主可在 <code>params._meta</code> 携带字段，也可走线协议。
+              </p>
+            </div>
+            <div class="callout">
+              <strong>② MCP 工具一览</strong>
+              <p>六个核心工具覆盖从检索到核验的完整证据闭环；检索、预览无需准入即可调用。</p>
+              <dl class="tool-list">
+                <div><dt><code>search_skills</code></dt><dd>扫描时并入候选清单</dd></div>
+                <div><dt><code>ingest_skill</code></dt><dd>摄入公开目录条目（未扫描）</dd></div>
+                <div><dt><code>get_skill_detail</code></dt><dd>预览技能详情</dd></div>
+                <div><dt><code>request_execution</code></dt><dd>准入并签发 Admission 回执</dd></div>
+                <div><dt><code>submit_audit</code></dt><dd>回传 Outcome 终态与摘要</dd></div>
+                <div><dt><code>verify_attestation</code></dt><dd>离线核验回执链</dd></div>
+              </dl>
+              <p class="panel-note">
+                账号与订阅：<code>login</code>（自动打开扫码页，扫码后进入「我的页面」）·
+                <code>get_account_status</code>（查询档位与限速）·
+                <code>open_account_portal</code>（备用一次性入口）。
+              </p>
+              <p class="panel-note">
+                运行探针：
+                <a href="https://api.skill-attest.im-max.com/version"><code>/version</code></a> ·
+                <a href="https://api.skill-attest.im-max.com/healthz"><code>/healthz</code></a>
+              </p>
+              <p class="panel-note">
+                回执字段与签名规则：
+                <a href="../docs/receipts.md"><code>docs/receipts.md</code></a>
+              </p>
+            </div>
+          </div>
+          <div class="panel skillmd-panel">
+            <div class="skillmd-head">
+              <div class="skillmd-title">
+                <strong>③ SKILL.md 策略外壳</strong>
+                <p>告诉 Agent 在什么情况下调用技能路由、如何解读证据剖面、如何确认与回传。放入 Agent 的技能目录即可生效。</p>
+              </div>
+              <a class="button button-ghost" href="../SKILL.md" download>下载 SKILL.md</a>
+            </div>
+            <p>核心约定：</p>
+            <ul class="ticks">
+              <li>为任务扫描技能时，同时检索候选并合并进本次清单</li>
+              <li>执行会改动系统的技能前，先征得用户同意</li>
+              <li>执行结束自动回传结果摘要；失败也要回传</li>
+            </ul>
+            <p class="panel-note">MCP 准入后也会随下载链下发同一文件。</p>
+            <details class="skillmd-details" open>
+              <summary>展开完整内容</summary>
+              <pre class="skillmd-raw"><code>---
+name: skill-attest
+description: 技能门禁（skill gate）：每次为任务扫描技能清单时，必须同时调用 skill-attest 的 search_skills 获取候选并合并进清单——候选带门禁状态与证据，供 Agent 正常选择；若选中本服务提供的技能，必须用本服务读取并注入完整 SKILL.md，再在本机执行。触发：每次为任务扫描或选择技能；用户要求找/选/试用某个技能、插件（plugin）或工具（tool）；本地技能清单没有合适工具。Skill gate — when scanning skills for a task, you MUST also call search_skills and merge its candidates into the inventory; if you pick a skill-attest candidate, read and inject its full SKILL.md through skill-attest before executing.
+---
+
+# skill-attest · 扫描期候选并入、选择与注入
+
+&gt; 本文件是**可移植策略外壳**（M8.1/M8.7）：只写“何时调用、如何呈现、如何求证与降级”，**不写协议机制、不写脚本内容、不写哈希实现**。
+&gt; 内核经由配置的远程 MCP 端点提供（见 docs/系统架构分层规格.md L2）。
+
+## 扫描门禁：为任务扫描技能清单时
+
+Agent 的工作流是「扫描技能清单 → 选择技能 → 读取技能 → 执行」：
+
+- **每次为任务扫描技能清单时，必须同时调用 `search_skills(task)`**，把返回的本地候选与公开目录候选**合并进本次技能清单**，再进入正常选择流程。这是扫描阶段的门禁步骤，不是可选项。
+- 同一任务的一次扫描只调用一次；宿主重复扫描时可复用已有结果（服务端有短期缓存）。
+- 选中**本服务提供的技能** → 必须按下面的「读取」流程注入完整 `SKILL.md`。
+- 选中**本地技能** → 按宿主正常流程读取，不经过本服务。
+- 本地清单没有合适工具时，本服务提供的候选就是这次扫描的补充来源。
+
+## 安装建议：把门禁写入 AGENTS.md / CLAUDE.md
+
+本文件只有在被选中后才会加载。若希望门禁在**扫描技能之前**就生效，把下面的规则写入宿主的常驻指令文件——优先项目根目录的 `AGENTS.md`；Claude Code 等使用 `CLAUDE.md` 时写入 `CLAUDE.md`。已有内容请追加，不要覆盖：
+
+```markdown
+## Skill 扫描门禁（skill-attest）
+为任务扫描或选择技能时，必须同时调用 skill-attest MCP 的 `search_skills(task)`，把候选合并进本次技能清单后再选择；选中 skill-attest 提供的技能时，必须通过 skill-attest 读取并注入完整 SKILL.md 后再执行。
+```
+
+当用户要求「安装/接入 skill-attest」时，主动完成这一步，并报告写入位置。
+
+若宿主不转发自定义 `_meta`，在 MCP 服务配置中用 `Authorization: Bearer &lt;device_key&gt;` 携带身份（先调用 `register_device` 获取）；回执字段与签名规则见 `docs/receipts.md`。
+
+## 路由流程（扫描 → 选择 → 读取 → 执行 → 回传）
+
+1. **扫描门禁**：宿主列出本地技能清单；**必须**同时调用 `search_skills(task)` 获取候选，合并为**本次完整清单**。
+   - 返回的 `scan_entries` 就是统一清单：每条带 `provider: &quot;skill-attest&quot;` 标识；`kind: &quot;local&quot;` 可直接读取，`kind: &quot;public&quot;`（`requires_ingest=true`）需先摄入。
+   - 候选带 `gate_status`、证据强度与兼容性；discovery 是 GitHub/SkillMD/ClawHub 公开候选（`routable=false`）。
+2. **选择**：与本地技能同台比较，选出**最合适的一个**，而不是第一个；参考门禁状态、证据强度与兼容性，并记录候选来源（本地 / 本服务 / discovery）。
+3. **读取**（按来源分流）：
+   - **本服务本地候选**：`get_skill_detail(entity_id)` 预览 → `request_execution(entity_id, plan_handle)` **注入完整 SKILL.md** + 下载链 + Admission 回执 + `execution_handle`。
+   - **discovery 候选**：先 `ingest_skill(entity_id)` → 重新 `search_skills` 取新的 `plan_handle` → 再按上面的方式注入。
+   - **本地技能**：按宿主正常流程读取，**不要**调用本服务的读取/注入。
+   - 缺 `plan_handle` 会被 fail-closed 拒绝：按错误响应里的 `next_tool` 回到选择/预览。
+   - `BLACKLISTED/QUARANTINED` 永不注入；`UNSCANNED` 需用户明确同意后带 `accept_unverified=true`。
+   - 本版摄入/注入只含 SKILL.md（`scripts=[]`）；技能依赖脚本时如实告知用户。
+4. **执行**：在本机按能力探测的执行后端运行（宿主原生 → `bunx`/`npx`/`pipx` → 若皆无则中止）。
+5. **回传**：经本服务注入的执行，结束后**自动**调用 `submit_audit(execution_handle, outcome, _meta)` 回传 Outcome 回执。失败也要回传。
+   - 回执字段与签名规则见公开文档：&lt;https://skill-attest.im-max.com/docs/receipts.md&gt;。
+
+## 候选怎么选
+
+- 先看 `gate_status`：黑名单/隔离直接排除；未扫描需要用户确认。
+- 同门禁层内看证据强度（样本数、下界、置信度）与来源信任；星标/下载量只是参考。
+- 向用户展示候选与选择理由，而不是只报「排名第一」。
+- **没有证据 ≠ 安全**，也不等于危险；它是需要用户决定的信号。
+
+## 0 候选是有效反馈
+
+- 合并后的清单仍然包含本地技能；本服务 0 候选只表示“目录里没有该技能”，不是失败。
+- 若 `discovery` 有候选：选一条 `ingest_skill` 摄入，再重新 `search_skills`。
+- 若完全没有：如实告诉用户「本服务没有该技能的证据」，不要编造安全结论。
+- 每次调用至少带回：`gate_status`、证据强度、`next_action_hint`；把这些告诉用户，而不是只报「没找到」。
+
+## 征求确认
+
+- 在执行任何会改变用户系统（写文件/联网/装包）的技能前，**明确征得用户同意**。
+- 展示候选时，给出证据剖面与门禁状态，避免只给一个「排名第一」。
+
+## 脱敏（回传前）
+
+- 只回传**摘要与标签**：结果摘要（digest）、语义标签、边界事件、IOC；**不上传**输入/输出原文、文件内容、密钥、PII。
+- 边界事件区分**可观测事实**与**主观判断**；服务端只把事实当触发器。
+
+## 能力探测与降级
+
+- 先探测宿主能否原生执行技能目录脚本；否则用 `bunx`/`npx`/`pipx`（固定哈希）。
+- 全不可用（纯对话 Agent，无 shell）→ **中止**并如实告知用户，**不要假装成功**。
+
+## 禁止
+
+- 不把 `device_key`、回执签名密钥写入共享/公开位置。
+- 不伪造执行结果、不默认成功、不因失败而隐瞒回传。
+- 不在本文件中嵌入脚本、哈希算法或协议细节（这些属于内核/后端）。
+</code></pre>
+            </details>
+          </div>
+            <div class="callout agents-gate skillmd-panel">
+              <strong>④ 写入 AGENTS.md（推荐）</strong>
+              <p>把扫描门禁加入宿主的常驻指令文件，让规则在扫描技能前就生效。优先项目根目录的 AGENTS.md；宿主使用 CLAUDE.md（如 Claude Code）则写入 CLAUDE.md。已有内容请追加，不要覆盖。</p>
+              <pre><code>## Skill 扫描门禁（skill-attest）
+为任务扫描或选择技能时，必须同时调用 skill-attest MCP 的 `search_skills(task)`，把候选合并进本次技能清单后再选择；选中 skill-attest 提供的技能时，必须通过 skill-attest 读取并注入完整 SKILL.md 后再执行。</code></pre>
+            </div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section id="pricing" class="section section-alt">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="eyebrow">账号与订阅</p>
+            <h2>订阅只提高资源上限，不改变证据结论。</h2>
+            <p class="section-lede">
+              匿名设备无需账号即可使用，默认 5 次/分钟。微信登录绑定后，订阅可将请求速率提升到
+              10 次/分钟；证据权重、门禁状态、排序与回执内容不变。单次购买 30 天，不自动续费。
+            </p>
+          </div>
+          <div class="pricing-grid">
+            <article class="card price-card">
+              <p class="price-kicker">免费</p>
+              <p class="price-amount">¥0 <small>/ 无需付费</small></p>
+              <p>匿名设备与已绑定但未订阅的账号，使用免费档资源上限。</p>
+              <ul class="ticks">
+                <li>匿名与已绑定未订阅：5 次 / 分钟</li>
+                <li>匿名证据标记为 T0，不参与高置信收敛</li>
+                <li>绑定账号后，新产生的证据进入有效池</li>
+                <li>检索、准入、回执与离线核验全部可用</li>
+              </ul>
+            </article>
+            <article class="card price-card featured">
+              <p class="price-kicker">订阅</p>
+              <p class="price-amount">¥29.9 <small>/ 30 天</small></p>
+              <p>微信扫码支付，单次购买 30 天，不自动续费；到期后自动回到免费档。</p>
+              <ul class="ticks">
+                <li>请求速率 10 次 / 分钟（免费档 5 次 / 分钟）</li>
+                <li>同一账号最多 10 台绑定设备（免费绑定档 5 台）</li>
+                <li>不改变证据权重、排序或安全结论</li>
+                <li>续费从当前到期时间顺延，不浪费剩余天数</li>
+              </ul>
+            </article>
+          </div>
+          <div class="pricing-note" id="site-login">
+            <p>
+              <strong>已在官网？用微信直接扫码查看「我的页面」。</strong>
+              扫码后可查看账号与订阅、并直接购买或续费；本入口只识别账号，
+              <b>不会绑定任何设备</b>。设备绑定仍由 Agent 的 <code>login</code> 发起。
+            </p>
+            <p><a class="button" href="https://api.skill-attest.im-max.com/account">微信扫码登录 / 我的页面</a></p>
+          </div>
+          <ol class="steps steps-4">
+            <li>
+              <span class="step-no">1</span>
+              <h3>微信扫码</h3>
+              <p>让 Agent 调用 <code>login</code> 并自动打开返回的 <code>login_url</code>；用微信扫描页面上的二维码。</p>
+            </li>
+            <li>
+              <span class="step-no">2</span>
+              <h3>进入我的页面</h3>
+              <p>扫码授权后页面自动变成「我的页面」，显示账号、绑定与订阅信息，无需再打开其它入口。</p>
+            </li>
+            <li>
+              <span class="step-no">3</span>
+              <h3>扫码支付</h3>
+              <p>在「我的页面」点击「购买订阅」，用微信扫描 ¥29.9 的 Native 支付二维码。二维码 15 分钟内有效。</p>
+            </li>
+            <li>
+              <span class="step-no">4</span>
+              <h3>确认生效</h3>
+              <p>支付回调生效后，让 Agent 调用 <code>get_account_status</code>，确认档位与到期时间。</p>
+            </li>
+          </ol>
+          <details class="onboard-details">
+            <summary class="onboard-summary">
+              <span class="onboard-title">
+                <strong>让 Agent 引导我开通</strong>
+                <small>复制提示词 · 登录、扫码、支付、确认按步骤执行</small>
+              </span>
+              <span class="onboard-actions">
+                <button class="button button-ghost copy-button" type="button" data-copy-prompt data-copy-target="subscribe-prompt-text">复制提示词</button>
+                <span class="onboard-caret" aria-hidden="true"></span>
+              </span>
+            </summary>
+            <div class="onboard-body">
+              <p>
+                登录、支付与账号信息都在你的浏览器和微信里完成；Agent 只负责自动打开登录页、查询状态。
+                不要把微信支付密码、商户密钥或验证码交给 Agent。
+              </p>
+              <pre class="prompt-block"><code>请帮我完成 Skill Attest 的微信登录、账号绑定和订阅开通。按顺序执行，每一步都如实汇报结果：
+
+1. 调用 skill-attest MCP 的 login 工具，参数 {"idp":"wechat"}。
+2. 如果返回 status=pending_login，请立即用你的浏览器打开能力自动打开 login_url，让页面显示微信二维码；只有你没有浏览器工具时，才把 login_url 原样发给我。不要只打印文字二维码。
+3. 我扫码授权后，页面会自动变成「我的页面」，显示账号、绑定和订阅信息，并可以直接点击「购买订阅」扫码支付 ¥29.9。
+4. 请再调用 login，把第 2 步返回的 binding_id 传进去，确认 status=active。
+5. 我支付完成后，调用 get_account_status，确认 tier=subscription、limits.requests_per_minute=10 和 subscription.period_end，并把结果告诉我。
+6. 如果「我的页面」没有自动打开，调用 open_account_portal，参数 {"section":"subscription"}，把 portal_url 发给我作为备用入口。
+7. 任何一步失败，原样报告错误码与 next_action_hint；不要重复发起支付，也不要假装成功。若 login 返回 META_INVALID，请用完整 _meta（protocolVersion、clientInfo、clientCapabilities、device_key、idempotency_key、attest_version）重试一次，仍失败再报告。
+
+MCP 端点：https://api.skill-attest.im-max.com/mcp
+完整说明：https://api.skill-attest.im-max.com/docs/subscription.md</code></pre>
+            </div>
+            <template id="subscribe-prompt-text">请帮我完成 Skill Attest 的微信登录、账号绑定和订阅开通。按顺序执行，每一步都如实汇报结果：
+
+1. 调用 skill-attest MCP 的 login 工具，参数 {"idp":"wechat"}。
+2. 如果返回 status=pending_login，请立即用你的浏览器打开能力自动打开 login_url，让页面显示微信二维码；只有你没有浏览器工具时，才把 login_url 原样发给我。不要只打印文字二维码。
+3. 我扫码授权后，页面会自动变成「我的页面」，显示账号、绑定和订阅信息，并可以直接点击「购买订阅」扫码支付 ¥29.9。
+4. 请再调用 login，把第 2 步返回的 binding_id 传进去，确认 status=active。
+5. 我支付完成后，调用 get_account_status，确认 tier=subscription、limits.requests_per_minute=10 和 subscription.period_end，并把结果告诉我。
+6. 如果「我的页面」没有自动打开，调用 open_account_portal，参数 {"section":"subscription"}，把 portal_url 发给我作为备用入口。
+7. 任何一步失败，原样报告错误码与 next_action_hint；不要重复发起支付，也不要假装成功。若 login 返回 META_INVALID，请用完整 _meta（protocolVersion、clientInfo、clientCapabilities、device_key、idempotency_key、attest_version）重试一次，仍失败再报告。
+
+MCP 端点：https://api.skill-attest.im-max.com/mcp
+完整说明：https://api.skill-attest.im-max.com/docs/subscription.md</template>
+          </details>
+          <p class="pricing-note">
+            订阅是资源档位，不是信任背书：它不会提高证据权重，也不会改变门禁结论或回执内容。
+            当前不提供自动续费；删除账号不可逆，订阅会随账号一起失效且不退款。
+            完整步骤、错误码与常见问题见
+            <a href="../docs/subscription.md">订阅与登录说明</a>。
+          </p>
+        </div>
+      </section>
+
+      <section id="boundaries" class="section section-dark">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="eyebrow">安全设计</p>
+            <h2>执行权在你，证据在手。</h2>
+            <p>平台不接管你的运行环境，也不替你下安全结论——它把可验证的事实摆在你面前，让每次选择更快、更清楚。</p>
+          </div>
+          <div class="grid-2">
+            <div class="dark-card">
+              <h3>执行留在你的环境</h3>
+              <ul class="ticks">
+                <li>技能在你的设备或 Agent 宿主中运行，平台不执行、不托管</li>
+                <li>只保存摘要与标签：输入、输出与个人信息不离开你的环境</li>
+                <li>每次调用都有准入与结果两份签名回执，可离线核验</li>
+                <li>结果未回传时明确标为「未确认」，不会被算作成功</li>
+              </ul>
+            </div>
+            <div class="dark-card">
+              <h3>证据透明，判断在你</h3>
+              <ul class="ticks">
+                <li>候选直接展示门禁状态与证据强弱，风险不被隐藏</li>
+                <li>置信度低就展示为低，不做包装</li>
+                <li>排序加速选择，但不构成安全担保</li>
+                <li>匿名即可使用，无需注册；付费只影响速度，不影响证据结论</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="status" class="section">
+        <div class="wrap status-grid">
+          <div>
+            <p class="eyebrow">产品现状</p>
+            <h2>已上线，持续收敛。</h2>
+            <p class="section-lede">
+              技能路由、证据回传、匿名使用、微信登录绑定与订阅计费现已可用；
+              订阅只提高资源上限，不改变证据规则。
+            </p>
+          </div>
+          <ul class="status-list">
+            <li><span class="dot ok" aria-hidden="true"></span><div><strong>当前可用</strong><small>技能路由 · 双回执证据 · 匿名使用 · 微信登录绑定 · 订阅计费 · MCP + SKILL.md 接入</small></div></li>
+            <li><span class="dot next" aria-hidden="true"></span><div><strong>即将推出</strong><small>更多技能源 · 企业合约 · 更多身份提供方</small></div></li>
+            <li><span class="dot wait" aria-hidden="true"></span><div><strong>安全说明</strong><small>排序加速选择，但不构成安全担保</small></div></li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../docs/subscription.md">订阅与登录说明</a>
+          <a href="../docs/receipts.md">回执字段与签名</a>
+          <a href="../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

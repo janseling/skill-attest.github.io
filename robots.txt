@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /$
+Allow: /assets/
+Disallow: /mcp
+Disallow: /download/
+Disallow: /account
+Disallow: /oauth/

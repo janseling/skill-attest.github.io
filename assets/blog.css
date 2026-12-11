@@ -1,0 +1,223 @@
+/* M9.6：博客列表与文章排版。沿用 site.css 的变量与 header/footer。 */
+
+.blog-main {
+  padding: clamp(2.75rem, 6vw, 4.5rem) 0 clamp(3rem, 7vw, 5rem);
+}
+
+.blog-wrap {
+  width: min(820px, calc(100% - 2.5rem));
+}
+
+.blog-head {
+  margin-bottom: 2.2rem;
+}
+
+.blog-head h1 {
+  margin: 0.35rem 0 0.8rem;
+  font-size: clamp(2rem, 4vw, 2.9rem);
+  line-height: 1.22;
+  letter-spacing: -0.01em;
+}
+
+.blog-lede {
+  margin: 0;
+  max-width: 62ch;
+  color: var(--muted);
+  font-size: 1.03rem;
+}
+
+.post-list {
+  display: grid;
+  gap: 1rem;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+
+.post-card {
+  display: block;
+  padding: 1.4rem 1.5rem;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  background: var(--surface);
+  color: inherit;
+  text-decoration: none;
+  transition: transform 160ms ease, border-color 160ms ease, box-shadow 160ms ease;
+}
+
+.post-card:hover {
+  border-color: var(--brand);
+  color: inherit;
+  transform: translateY(-2px);
+  box-shadow: var(--shadow);
+}
+
+.post-card h2 {
+  margin: 0.55rem 0 0.4rem;
+  font-size: 1.32rem;
+  line-height: 1.35;
+}
+
+.post-card p {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.95rem;
+}
+
+.post-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.45rem 0.85rem;
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.8rem;
+}
+
+.tag {
+  display: inline-flex;
+  align-items: center;
+  padding: 0.12rem 0.55rem;
+  border-radius: 999px;
+  background: rgba(15, 118, 110, 0.08);
+  color: var(--brand-ink);
+  font-size: 0.74rem;
+  line-height: 1.5;
+}
+
+.post-article .post-head {
+  margin-bottom: 2rem;
+  padding-bottom: 1.4rem;
+  border-bottom: 1px solid var(--line);
+}
+
+.post-article h1 {
+  margin: 0.45rem 0 0.9rem;
+  font-size: clamp(1.9rem, 4vw, 2.65rem);
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
+
+.prose {
+  color: var(--ink-2);
+  font-size: 1.02rem;
+  line-height: 1.85;
+}
+
+.prose > :first-child {
+  margin-top: 0;
+}
+
+.prose h2 {
+  margin: 2.3rem 0 0.8rem;
+  color: var(--ink);
+  font-size: 1.42rem;
+  line-height: 1.35;
+}
+
+.prose h3 {
+  margin: 1.8rem 0 0.6rem;
+  color: var(--ink);
+  font-size: 1.14rem;
+}
+
+.prose p {
+  margin: 0.9rem 0;
+}
+
+.prose ul,
+.prose ol {
+  margin: 0.85rem 0;
+  padding-left: 1.35rem;
+}
+
+.prose li {
+  margin: 0.35rem 0;
+}
+
+.prose a {
+  color: var(--brand-ink);
+}
+
+.prose code {
+  padding: 0.1rem 0.36rem;
+  border-radius: 6px;
+  background: var(--surface-2);
+  font-size: 0.88em;
+}
+
+.prose pre {
+  margin: 1rem 0;
+  padding: 1rem 1.1rem;
+  border-radius: 12px;
+  background: #0b1220;
+  color: #e2e8f0;
+  overflow-x: auto;
+  line-height: 1.6;
+}
+
+.prose pre code {
+  padding: 0;
+  background: none;
+  color: inherit;
+  font-size: 0.86em;
+}
+
+.prose blockquote {
+  margin: 1.1rem 0;
+  padding: 0.7rem 1rem;
+  border-left: 3px solid var(--brand);
+  background: var(--surface-2);
+  color: var(--muted);
+}
+
+.prose blockquote p {
+  margin: 0;
+}
+
+.prose hr {
+  margin: 2rem 0;
+  border: 0;
+  border-top: 1px solid var(--line);
+}
+
+.back-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  margin-top: 2.4rem;
+  color: var(--brand);
+  font-size: 0.92rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.back-link:hover {
+  text-decoration: underline;
+}
+
+.empty-state {
+  padding: 2rem;
+  border: 1px dashed var(--line);
+  border-radius: 16px;
+  color: var(--muted);
+  text-align: center;
+}
+
+@media (max-width: 640px) {
+  .blog-wrap {
+    width: min(820px, calc(100% - 1.5rem));
+  }
+
+  .post-card {
+    padding: 1.15rem 1.2rem;
+  }
+
+  .post-article h1 {
+    font-size: 1.75rem;
+  }
+
+  .prose {
+    font-size: 0.99rem;
+  }
+}
