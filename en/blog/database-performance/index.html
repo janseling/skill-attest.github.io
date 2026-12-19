@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Why database performance optimization is not recommended for direct adoption yet: measure first, supply audit, and build criteria · Skill Attest Blog</title>
+    <meta name="description" content="The M9.8 supply audit (2026-12-11) found database performance optimization has about 3.64M heat but only 1 trusted candidate (dbatools 6★), failing D2/D3. This is a constraint/supply-audit page, not a tool recommendation: it explains why direct adoption is not advised, how to substitute with EXPLAIN/query plans/slow-query logs/index review, 5 comparison dimensions, 12 failure modes, and build/retest criteria." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/database-performance/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Why database performance optimization is not recommended for direct adoption yet: measure first, supply audit, and build criteria · Skill Attest Blog" />
+    <meta property="og:description" content="The M9.8 supply audit (2026-12-11) found database performance optimization has about 3.64M heat but only 1 trusted candidate (dbatools 6★), failing D2/D3. This is a constraint/supply-audit page, not a tool recommendation: it explains why direct adoption is not advised, how to substitute with EXPLAIN/query plans/slow-query logs/index review, 5 comparison dimensions, 12 failure modes, and build/retest criteria." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/database-performance/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/database-performance/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">database performance optimization</span><span class="tag">constraint solution</span><span class="tag">supply audit</span><span class="tag">MCP</span></p>
+    <h1>Why database performance optimization is not recommended for direct adoption yet: measure first, supply audit, and build criteria</h1>
+    <p class="blog-lede">The M9.8 supply audit (2026-12-11) found database performance optimization has about 3.64M heat but only 1 trusted candidate (dbatools 6★), failing D2/D3. This is a constraint/supply-audit page, not a tool recommendation: it explains why direct adoption is not advised, how to substitute with EXPLAIN/query plans/slow-query logs/index review, 5 comparison dimensions, 12 failure modes, and build/retest criteria.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>When users search &quot;database performance optimization skills / MCP&quot;, what they really want is four things:</p>
+<ol>
+<li><strong>Know the supply truth</strong>: whether usable skills actually exist for this scenario, instead of being misled by heat;</li>
+<li><strong>Measure first</strong>: performance optimization must start from a baseline, slow queries, and query plans, not from plugging in a tool;</li>
+<li><strong>An alternative route</strong>: when no qualified skill exists, <code>EXPLAIN</code>, slow-query logs, index review, and load testing can still work;</li>
+<li><strong>Build/retest criteria</strong>: know when it is worth writing your own or continuing to retest.</li>
+</ol>
+<blockquote><p>In one sentence: this page is not &quot;recommend a database performance MCP&quot;, but <strong>use a supply audit to explain why direct adoption is not advised now, and give a measure-first alternative route</strong>.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>What happens when missing</th></tr></thead><tbody>
+<tr><td>Performance baseline</td><td>Current latency, QPS, resource usage of key queries</td><td>Cannot tell whether it got slower</td></tr>
+<tr><td>Slow-query log</td><td>Threshold, sampling, retention</td><td>Cannot find bottleneck queries</td></tr>
+<tr><td>Query plans</td><td><code>EXPLAIN</code> / execution-plan access</td><td>Cannot locate scans and joins</td></tr>
+<tr><td>Index status</td><td>Existing, redundant, missing indexes</td><td>Optimization has no basis</td></tr>
+<tr><td>Data scale</td><td>Row counts, growth trend, hot tables</td><td>Conclusions cannot be extrapolated</td></tr>
+<tr><td>Load model</td><td>Read/write ratio, concurrency, peak</td><td>Load test unrealistic</td></tr>
+<tr><td>Change window</td><td>Ability to stop or change online</td><td>Change risk uncontrollable</td></tr>
+<tr><td>Rollback plan</td><td>Rollback for index/parameter changes</td><td>Changes irreversible</td></tr>
+</tbody></table></div>
+<h2>Why direct adoption is not recommended now</h2>
+<p>The M9.8 §10 (2026-12-11) supply audit concludes <strong>Tier C: insufficient supply</strong> for database performance optimization. The facts:</p>
+<ul>
+<li><strong>Heat about 3.64M</strong> (Bing Chinese result-count proxy, D1 passes);</li>
+<li><strong>Only 1 trusted candidate</strong>: <code>dbatools</code> (6★);</li>
+<li><strong>Supply tier C</strong>: both D2 (scenario page minimum ≥3 trusted skills) and D3 (≥2 core-fit) fail;</li>
+<li><strong>Review note</strong>: insufficient supply.</li>
+</ul>
+<p>This means two things. First, quantity is severely short: 1 candidate is far below the D2 threshold of 3, so it cannot form a combination with clear &quot;measure / diagnose / verify&quot; roles (D5). Second, quality is uncertain: D3 requires at least 2 core-fit skills and at least 1 with verifiable capability evidence, and neither <code>dbatools</code>&#39;s fit nor evidence was confirmed in this audit round; 6★ also indicates limited community validation.</p>
+<p>So this page <strong>does not provide a &quot;recommended combination&quot;</strong>; it provides constraints, alternative routes, and build criteria. All of the above is desktop research (<code>gh search repos</code> snapshot), labeled claimed, and <strong>not tested end-to-end locally or in a host</strong>.</p>
+<h2>Feasible alternative workflows</h2>
+<p>Without a qualified skill, database performance optimization should &quot;measure first&quot;, using general tools:</p>
+<ol>
+<li><strong>Establish a baseline</strong>: record key-query latency, QPS, CPU/IO, and cache hit rate as the comparison starting point;</li>
+<li><strong>Capture slow queries</strong>: enable the slow-query log, sort by duration and frequency, and lock onto the top N;</li>
+<li><strong>Read query plans</strong>: run <code>EXPLAIN</code> on the top N, checking full scans, wrong join order, and missing indexes;</li>
+<li><strong>Index review</strong>: add indexes by query pattern, remove redundant indexes, and assess write amplification;</li>
+<li><strong>Small-scope validation</strong>: validate changes on a shadow database or off-peak, comparing baseline and post-change metrics;</li>
+<li><strong>Keep evidence</strong>: baseline, slow queries, <code>EXPLAIN</code>, index changes, before/after metrics, and rollback plan.</li>
+</ol>
+<h2>5 comparison dimensions</h2>
+<h3>Measure first vs tune directly</h3>
+<div class="table-wrap"><table><thead><tr><th>Route</th><th>Basis</th><th>Risk</th><th>Judgment</th></tr></thead><tbody>
+<tr><td>Measure first</td><td>Baseline + slow queries + plans</td><td>Low</td><td>Default</td></tr>
+<tr><td>Tune directly</td><td>Experience/guess</td><td>High</td><td>Not advised</td></tr>
+</tbody></table></div>
+<p>Tuning without a baseline cannot tell whether it got better and may mask the real bottleneck. Measuring first is the prerequisite for performance optimization.</p>
+<h3>Query optimization vs index optimization vs parameter optimization</h3>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Means</th><th>Impact scope</th><th>Priority</th></tr></thead><tbody>
+<tr><td>Query optimization</td><td>Rewrite SQL, reduce scans</td><td>Single query</td><td>High</td></tr>
+<tr><td>Index optimization</td><td>Add/remove indexes</td><td>Read/write balance</td><td>High</td></tr>
+<tr><td>Parameter optimization</td><td>Cache, concurrency, connection pool</td><td>Global</td><td>Cautious</td></tr>
+</tbody></table></div>
+<p>Change queries and indexes first; parameter optimization affects the whole instance, carries higher risk, and should come last with small-step validation.</p>
+<h3>Desktop-research supply vs actual usability</h3>
+<div class="table-wrap"><table><thead><tr><th>Evidence layer</th><th>Meaning</th><th>Status on this page</th></tr></thead><tbody>
+<tr><td>Desktop research (claimed)</td><td>Repo exists, stars, description</td><td>Present (M9.8 snapshot)</td></tr>
+<tr><td>Documentation-level (L2)</td><td>README gives config/commands</td><td>Not re-checked</td></tr>
+<tr><td>Local testing (verified)</td><td>Ran on this machine</td><td>Not done</td></tr>
+</tbody></table></div>
+<p>One 6★ candidate only shows &quot;the repo exists&quot;, not &quot;it can diagnose your bottleneck&quot;. This page does not write claimed as verified.</p>
+<h3>Single-node optimization vs distributed/cloud databases</h3>
+<div class="table-wrap"><table><thead><tr><th>Scenario</th><th>Focus</th><th>Tool boundary</th></tr></thead><tbody>
+<tr><td>Single-node database</td><td>Indexes, queries, parameters</td><td>General tools suffice</td></tr>
+<tr><td>Distributed/cloud database</td><td>Sharding, replication, hot/cold split</td><td>Needs platform-specific capability</td></tr>
+</tbody></table></div>
+<p>A single candidate usually covers only a specific engine or a specific diagnostic surface; cross-engine and cloud-native scenarios need platform-specific tools and cannot be generalized (the exact coverage must be confirmed from the repo docs, not re-checked on this page).</p>
+<h3>Self-built lightweight skill vs database-native diagnostics</h3>
+<div class="table-wrap"><table><thead><tr><th>Route</th><th>Cost</th><th>Controllability</th><th>Fit</th></tr></thead><tbody>
+<tr><td>Self-built lightweight skill</td><td>Medium</td><td>High</td><td>Fixed process, needs automation</td></tr>
+<tr><td>Database-native diagnostics</td><td>Low</td><td>Medium</td><td>Already have slow-query/plan capability</td></tr>
+<tr><td>Manual DBA review</td><td>High</td><td>High</td><td>Critical systems</td></tr>
+</tbody></table></div>
+<h2>Failure modes and validation</h2>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Failure mode</th><th>Typical symptom</th><th>Root cause</th><th>Detection method</th><th>Mitigation / verification</th></tr></thead><tbody>
+<tr><td>Supply</td><td>Low-star repo abandoned</td><td>Cannot start</td><td>Insufficient maintenance</td><td>Check recent commits</td><td>Minimal validation first</td></tr>
+<tr><td>Supply</td><td>Engine mismatch</td><td>Tool supports only a specific engine</td><td>Ecosystem binding</td><td>Read README</td><td>Select by engine</td></tr>
+<tr><td>Measurement</td><td>No baseline</td><td>Cannot tell better/worse</td><td>Current metrics not recorded</td><td>Establish baseline</td><td>Measure before change</td></tr>
+<tr><td>Measurement</td><td>Slow-query log off</td><td>Cannot find bottleneck</td><td>Missing config</td><td>Check log config</td><td>Enable and sample</td></tr>
+<tr><td>Diagnosis</td><td>Looking at a single query</td><td>Ignores overall load</td><td>Local optimization</td><td>Check overall QPS/resources</td><td>Global view</td></tr>
+<tr><td>Diagnosis</td><td>Misreading execution plan</td><td>Wrong optimization direction</td><td>Plan misunderstanding</td><td>Compare with actual latency</td><td>Plan + measurement</td></tr>
+<tr><td>Index</td><td>Adding index causes write amplification</td><td>Writes slow down</td><td>Write cost not assessed</td><td>Compare write metrics</td><td>Balance read/write</td></tr>
+<tr><td>Index</td><td>Redundant indexes</td><td>High maintenance cost</td><td>Duplicate indexes</td><td>Review index list</td><td>Periodic cleanup</td></tr>
+<tr><td>Parameter</td><td>Blindly enlarging cache</td><td>Memory pressure/jitter</td><td>Capacity not assessed</td><td>Monitor memory</td><td>Small-step tuning</td></tr>
+<tr><td>Change</td><td>Adding index on large table locks</td><td>Online blocking</td><td>No online change</td><td>Assess lock and duration</td><td>Online/off-peak change</td></tr>
+<tr><td>Rollback</td><td>No rollback plan</td><td>Change irreversible</td><td>Only forward written</td><td>Check rollback</td><td>Paired changes</td></tr>
+<tr><td>Validation</td><td>Trusting &quot;it got faster&quot;</td><td>Metrics not quantified</td><td>No comparison</td><td>Before/after metric comparison</td><td>Quantified acceptance</td></tr>
+</tbody></table></div>
+<h2>Evidence checklist and boundaries</h2>
+<div class="table-wrap"><table><thead><tr><th>Item</th><th>Status</th><th>Note</th></tr></thead><tbody>
+<tr><td>Heat about 3.64M</td><td>claimed</td><td>M9.8 §10, Bing Chinese result-count proxy</td></tr>
+<tr><td>1 trusted candidate (dbatools 6★)</td><td>claimed</td><td>M9.8 §10</td></tr>
+<tr><td>Supply tier C</td><td>claimed</td><td>D2/D3 fail</td></tr>
+<tr><td>Local/host testing</td><td>Unverified</td><td>Not executed on this page</td></tr>
+<tr><td>Combination feasibility (D5)</td><td>Unverified</td><td>Insufficient supply, no combination formed</td></tr>
+</tbody></table></div>
+<p>Boundaries: this page is a constraint supply audit, not a tool review; it does not claim any repo is &quot;usable/production-ready&quot;; it does not invent versions, run results, or benchmarks.</p>
+<h2>When it is worth building/retesting</h2>
+<ul>
+<li><strong>High-frequency performance issues</strong>: slow-query alerts every week, so a self-built measure + diagnose pipeline amortizes cost;</li>
+<li><strong>Multi-engine environment</strong>: need to cover several databases at once, so self-building unifies collection and comparison;</li>
+<li><strong>Existing observability</strong>: slow queries, metrics, and tracing are complete, so self-building is just orchestration and rules;</li>
+<li><strong>Retest trigger</strong>: a new high-star, core-fit candidate appears and its README gives copyable config, then re-check against D2/D3;</li>
+<li><strong>Not worth retesting</strong>: repos that are only keyword edge cases, have no tool list, or show no maintenance.</li>
+</ul>
+<h2>Non-obvious trade-offs</h2>
+<h3>Measuring first matters more than tool selection</h3>
+<p>Performance optimization succeeds or fails on whether there is a baseline, slow queries, and query plans. Without measurement, even a great tool can only guess; with measurement, general tools can locate most bottlenecks.</p>
+<h3>One candidate is not &quot;a bit less&quot;, it is &quot;no combination&quot;</h3>
+<p>D5 requires 2–4 skills forming a clear division of labor. With only 1 candidate, even a two-stage &quot;measure + diagnose&quot; cannot be assembled, let alone combination feasibility.</p>
+<h3>More indexes is not better</h3>
+<p>Adding indexes speeds up reads but increases write amplification and maintenance cost. Optimization must balance read and write, not blindly add indexes.</p>
+<h3>Parameter optimization affects the whole instance and carries the highest risk</h3>
+<p>Cache, concurrency, and connection-pool parameters affect the entire instance, and a wrong setting causes jitter. Put them after queries and indexes, and validate in small steps.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Source URL</th><th>Fetched</th><th>License</th><th>Confidence</th></tr></thead><tbody>
+<tr><td>Heat about 3.64M</td><td>M9.8 §10</td><td>See M9.8 §10 row 34</td><td>2026-12-11</td><td>—</td><td>claimed</td></tr>
+<tr><td>1 trusted candidate (dbatools 6★)</td><td>M9.8 §10</td><td>See M9.8 §10 row 34</td><td>2026-12-11</td><td>Repo declaration</td><td>claimed</td></tr>
+<tr><td>Supply tier C</td><td>M9.8 §10</td><td>See M9.8 §10 row 34</td><td>2026-12-11</td><td>—</td><td>claimed</td></tr>
+<tr><td>Tier C not generated / needs review convention</td><td>M9.24 §5</td><td>See M9.24 §5</td><td>2026-12-16</td><td>—</td><td>claimed</td></tr>
+</tbody></table></div>
+<p>Confidence annotations: desktop-research items = claimed; local/host testing = unverified. This page contains no &quot;production-ready/verified&quot; phrasing.</p>
+<h2>Further reading</h2>
+<ul>
+<li><a href="../sql-analysis/">SQL query and data analysis: query + analysis + charts</a></li>
+<li><a href="../log-analysis/">Log analysis and troubleshooting: logs/metrics/tracing and real-backend gaps</a></li>
+<li><a href="../system-design/">System design: multi-component combination and boundaries</a></li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Scenario × Skill Stack Overview: Evidence Tiers and Selection Entry for 59 Scenarios · Skill Attest Blog</title>
+    <meta name="description" content="Puts all 59 qualified scenarios into one matrix: 21 verified scenario pages, 23 CP-A/B document-level pages, and 15 CP-C constraint pages. Gives selection rules by evidence tier, 10 high-confidence bundles, 10 bundles to verify first, 12 matrix-misuse failure modes, and evidence boundaries." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/matrix-scenario-skill-stacks/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Scenario × Skill Stack Overview: Evidence Tiers and Selection Entry for 59 Scenarios · Skill Attest Blog" />
+    <meta property="og:description" content="Puts all 59 qualified scenarios into one matrix: 21 verified scenario pages, 23 CP-A/B document-level pages, and 15 CP-C constraint pages. Gives selection rules by evidence tier, 10 high-confidence bundles, 10 bundles to verify first, 12 matrix-misuse failure modes, and evidence boundaries." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/matrix-scenario-skill-stacks/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/matrix-scenario-skill-stacks/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Content matrix</span><span class="tag">Scenario skill stack</span><span class="tag">Scenario overview</span><span class="tag">Evidence tier</span><span class="tag">MCP</span></p>
+    <h1>Scenario × Skill Stack Overview: Evidence Tiers and Selection Entry for 59 Scenarios</h1>
+    <p class="blog-lede">Puts all 59 qualified scenarios into one matrix: 21 verified scenario pages, 23 CP-A/B document-level pages, and 15 CP-C constraint pages. Gives selection rules by evidence tier, 10 high-confidence bundles, 10 bundles to verify first, 12 matrix-misuse failure modes, and evidence boundaries.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>This is the first content matrix and the overview entry for the 59 scenario skill-stack pages. It does not replace any single scenario page; it answers four questions:</p>
+<ol>
+<li><strong>Which scenarios exist</strong>: which blog post each of the 59 qualified scenarios maps to, and which domain it belongs to;</li>
+<li><strong>How far the evidence goes</strong>: which are verified (L3.5/L4, T), which are only document-level (CP-A/B, L2, H, untested), and which are constraint pages with insufficient supply (CP-C);</li>
+<li><strong>How to choose</strong>: selection rules by evidence tier, not by heat or star count;</li>
+<li><strong>Where it breaks</strong>: matrix misuse is more common than single-tool misuse, so failure modes and verification actions come first.</li>
+</ol>
+<blockquote><p>In one sentence: this matrix is a navigation and judgment layer. It tells you which page to read first, how far you can trust it, and which verification step is still missing. It does not run end-to-end tests for you.</p></blockquote>
+<h2>Dimensions and how to read them</h2>
+<p>Each row is a scenario. The columns are defined as follows:</p>
+<div class="table-wrap"><table><thead><tr><th>Column</th><th>Meaning</th><th>How to read it</th></tr></thead><tbody>
+<tr><td>#</td><td>Scenario number from M9.8 §10</td><td>One-to-one with the supply sampling table, for traceability</td></tr>
+<tr><td>Scenario</td><td>Chinese scenario name</td><td>The entry point for search intent</td></tr>
+<tr><td>Blog slug</td><td>The published page (relative link)</td><td>Click through for detailed evidence and steps</td></tr>
+<tr><td>Domain</td><td>Software engineering / testing / data / business / content / research / product / legal</td><td>Used for domain quotas and cross-comparison</td></tr>
+<tr><td>Supply tier or CP class</td><td>A/B (published) or CP-A / CP-B / CP-C</td><td>Supply strength and publication class</td></tr>
+<tr><td>Evidence basis</td><td>Verified / document-level / supply audit</td><td>Determines how far you can trust it</td></tr>
+<tr><td>Core anchor or note</td><td>Main skill anchor or the key judgment for the scenario</td><td>The first landing point for selection</td></tr>
+</tbody></table></div>
+<p>Evidence basis has three tiers; keep them distinct:</p>
+<ul>
+<li><strong>Verified (L3.5/L4 · T)</strong>: 21 scenarios (20 posts, with A12 Research Assistant and A13 Literature Review merged) published on 2026-12-15/16, with local or host-side test records and read-back evidence inside the pages.</li>
+<li><strong>Document-level (CP-A/B, L2 · H · untested)</strong>: 23 scenarios published under the coverage-publication exception. Evidence comes from public repo README/config snapshots, bundles are hypotheses (H), and they are <strong>not tested end-to-end locally or on a host</strong>.</li>
+<li><strong>Supply audit (CP-C, L2 · below threshold)</strong>: 15 scenarios fail D2/D3 supply. The pages are constraint guides that explicitly say &quot;not recommended for direct adoption&quot; and give alternative routes.</li>
+</ul>
+<p>Date basis: supply sampling is a 2026-12-11 snapshot, A/B evidence packs are 2026-12-12, and the audit and coverage publication are 2026-12-16. Any &quot;latest&quot; judgment should be anchored to these snapshots, not treated as live data.</p>
+<h2>The 59-scenario matrix overview</h2>
+<p>The table below covers all 59 scenarios. A12 Research Assistant and A13 Literature Review share <code>research-literature-review</code>; they are listed as two rows so each search intent can be found.</p>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Scenario</th><th>Blog slug</th><th>Domain</th><th>Supply tier or CP class</th><th>Evidence basis</th><th>Core anchor or note</th></tr></thead><tbody>
+<tr><td>1</td><td>System design</td><td><a href="../system-design/">system-design</a></td><td>Software engineering</td><td>B (published)</td><td>Verified L3.5 · T</td><td>UML sequence + AWS architecture validation/generation</td></tr>
+<tr><td>2</td><td>Procurement</td><td><a href="../procurement/">procurement</a></td><td>Business ops</td><td>CP-B</td><td>Document-level L2 · H · untested</td><td>ERPNext, SAP interfaces; weak procurement-specific flow</td></tr>
+<tr><td>3</td><td>UI design</td><td><a href="../ui-design/">ui-design</a></td><td>Product/design</td><td>CP-A</td><td>Document-level L2 · H · untested</td><td>Figma MCP; read/Token/controlled edits</td></tr>
+<tr><td>4</td><td>User research</td><td><a href="../user-research/">user-research</a></td><td>Product/design</td><td>CP-B</td><td>Document-level L2 · H · untested</td><td>survey-mcp; surveys only, interview gap</td></tr>
+<tr><td>5</td><td>Financial analysis</td><td><a href="../financial-analysis/">financial-analysis</a></td><td>Business/finance</td><td>CP-A</td><td>Document-level L2 · H · untested</td><td>data-mcp, yahoo-finance; data freshness unverified</td></tr>
+<tr><td>6</td><td>Inventory management</td><td><a href="../inventory-management/">inventory-management</a></td><td>Business/supply chain</td><td>CP-C</td><td>Supply audit L2 · below threshold</td><td>Only test-inventory; alternative flow and build conditions</td></tr>
+<tr><td>7</td><td>Invoice management</td><td><a href="../invoice-management/">invoice-management</a></td><td>Business/finance</td><td>B (published)</td><td>Verified L3.5 · T</td><td>JSON→single-page PDF→pypdf read-back</td></tr>
+<tr><td>8</td><td>Growth analytics</td><td><a href="../growth-analytics/">growth-analytics</a></td><td>Product/growth</td><td>CP-C</td><td>Supply audit L2 · below threshold</td><td>Only low-star posthog; metric definitions and tool boundaries</td></tr>
+<tr><td>9</td><td>Market research</td><td><a href="../market-research/">market-research</a></td><td>Product/growth</td><td>CP-B</td><td>Document-level L2 · H · untested</td><td>financekit, competlab; distinct from competitor research</td></tr>
+<tr><td>10</td><td>Data visualization</td><td><a href="../data-visualization/">data-visualization</a></td><td>Data</td><td>B (published)</td><td>Verified L3.5 · T</td><td>Chart.js/Vega; ECharts SVG read-back</td></tr>
+<tr><td>11</td><td>Data modeling</td><td><a href="../data-modeling/">data-modeling</a></td><td>Data</td><td>CP-A</td><td>Document-level L2 · H · untested</td><td>dbt-mcp; tests/docs/lineage vs graph modeling</td></tr>
+<tr><td>12</td><td>Customer service</td><td><a href="../customer-service/">customer-service</a></td><td>Business/support</td><td>CP-A</td><td>Document-level L2 · H · untested</td><td>Zendesk, Jitbit, Intercom; OAuth/sandbox</td></tr>
+<tr><td>13</td><td>PPT creation</td><td><a href="../ppt-creation/">ppt-creation</a></td><td>Content/office</td><td>A (published)</td><td>Verified L3.5 · T</td><td>python-pptx file-based read-back</td></tr>
+<tr><td>14</td><td>Customer success</td><td><a href="../customer-success/">customer-success</a></td><td>Business/support</td><td>CP-A</td><td>Document-level L2 · H · untested</td><td>Twenty CRM, SuiteCRM; field mapping</td></tr>
+<tr><td>15</td><td>Document generation</td><td><a href="../document-generation/">document-generation</a></td><td>Content/office</td><td>CP-C</td><td>Supply audit L2 · below threshold</td><td>Only docgen-mcp after review; template alternative</td></tr>
+<tr><td>16</td><td>After-sales support</td><td><a href="../after-sales-support/">after-sales-support</a></td><td>Business/support</td><td>CP-B</td><td>Document-level L2 · H · untested</td><td>SmartCustomerSupport, Invgate; returns/RMA</td></tr>
+<tr><td>17</td><td>Logistics optimization</td><td><a href="../logistics-optimization/">logistics-optimization</a></td><td>Business/supply chain</td><td>CP-B</td><td>Document-level L2 · H · untested</td><td>shippingrates; freight only, routing/warehouse gap</td></tr>
+<tr><td>18</td><td>Sales training</td><td><a href="../sales-training/">sales-training</a></td><td>Business ops</td><td>CP-C</td><td>Supply audit L2 · below threshold</td><td>Zero trusted candidates; human + content route</td></tr>
+<tr><td>19</td><td>Automated testing</td><td><a href="../automated-testing/">automated-testing</a></td><td>Testing</td><td>A (published)</td><td>Verified L4 · T</td><td>Playwright MCP; L3 tool schema</td></tr>
+<tr><td>20</td><td>Unit testing</td><td><a href="../unit-testing/">unit-testing</a></td><td>Testing</td><td>CP-B</td><td>Document-level L2 · H · untested</td><td>pytest MCP, court-jester; generate+run+coverage</td></tr>
+<tr><td>21</td><td>Cross-border e-commerce</td><td><a href="../cross-border-ecommerce/">cross-border-ecommerce</a></td><td>Business ops</td><td>CP-A</td><td>Document-level L2 · H · untested</td><td>Shopify; dev store, read/write boundary, fulfillment</td></tr>
+<tr><td>22</td><td>SQL query and data analysis</td><td><a href="../sql-analysis/">sql-analysis</a></td><td>Data</td><td>B (published)</td><td>Verified L3.5 · T</td><td>sqlite-mcp; SQLite→ECharts</td></tr>
+<tr><td>23</td><td>Supply chain management</td><td><a href="../supply-chain-management/">supply-chain-management</a></td><td>Business/supply chain</td><td>CP-C</td><td>Supply audit L2 · below threshold</td><td>Insufficient supply; split into procurement/logistics/inventory</td></tr>
+<tr><td>24</td><td>API testing</td><td><a href="../api-testing/">api-testing</a></td><td>Testing</td><td>A (published)</td><td>Verified L3.5 · T</td><td>Postman MCP; OpenAPI/Auth/Flow</td></tr>
+<tr><td>25</td><td>E-commerce operations</td><td><a href="../ecommerce-operations/">ecommerce-operations</a></td><td>Business ops</td><td>CP-A</td><td>Document-level L2 · H · untested</td><td>Shopify; metric definitions, offline CSV, multi-store</td></tr>
+<tr><td>26</td><td>Excel automation</td><td><a href="../excel-automation/">excel-automation</a></td><td>Content/office</td><td>A (published)</td><td>Verified L3.5 · T</td><td>excel-mcp; read/write+formulas+reports</td></tr>
+<tr><td>27</td><td>Research assistant</td><td><a href="../research-literature-review/">research-literature-review</a></td><td>Research</td><td>A (published, merged)</td><td>Verified L3.5 · T (arXiv-only)</td><td>arxiv, ZotPilot; search+PDF+notes</td></tr>
+<tr><td>28</td><td>Database design</td><td><a href="../database-design/">database-design</a></td><td>Data</td><td>CP-C</td><td>Supply audit L2 · below threshold</td><td>Only erdl; schema review route</td></tr>
+<tr><td>29</td><td>Code review</td><td><a href="../code-review/">code-review</a></td><td>Software engineering</td><td>CP-B</td><td>Document-level L2 · H · untested</td><td>code-review, go-ultimate; model Key gap</td></tr>
+<tr><td>30</td><td>Academic writing</td><td><a href="../academic-writing/">academic-writing</a></td><td>Research</td><td>B (published)</td><td>Verified L3.5 · T</td><td>arXiv extraction + Tectonic + pypdf read-back</td></tr>
+<tr><td>31</td><td>Literature review</td><td><a href="../research-literature-review/">research-literature-review</a></td><td>Research</td><td>A (published, merged)</td><td>Verified L3.5 · T (arXiv-only)</td><td>arxiv, literature-review; review workflow</td></tr>
+<tr><td>32</td><td>Meeting notes</td><td><a href="../meeting-notes/">meeting-notes</a></td><td>Content/office</td><td>CP-B</td><td>Document-level L2 · H · untested</td><td>parakeet, Luna; ASR dependency</td></tr>
+<tr><td>33</td><td>Code refactoring</td><td><a href="../code-refactoring/">code-refactoring</a></td><td>Software engineering</td><td>B (published)</td><td>Verified L3.5 · T</td><td>ast-grep + tests</td></tr>
+<tr><td>34</td><td>Database performance</td><td><a href="../database-performance/">database-performance</a></td><td>Data</td><td>CP-C</td><td>Supply audit L2 · below threshold</td><td>Only dbatools; measure first</td></tr>
+<tr><td>35</td><td>Official writing</td><td><a href="../official-writing/">official-writing</a></td><td>Content/office</td><td>CP-C</td><td>Supply audit L2 · below threshold</td><td>Misjudgment review; format/compliance boundary</td></tr>
+<tr><td>36</td><td>Code completion</td><td><a href="../code-completion/">code-completion</a></td><td>Software engineering</td><td>CP-C</td><td>Supply audit L2 · below threshold</td><td>Tabby is terminal control, not completion; IDE boundary</td></tr>
+<tr><td>37</td><td>Database migration</td><td><a href="../database-migration/">database-migration</a></td><td>Data</td><td>CP-C</td><td>Supply audit L2 · below threshold</td><td>Migration/rollback bundle missing</td></tr>
+<tr><td>38</td><td>Translation and localization</td><td><a href="../translation-localization/">translation-localization</a></td><td>Content/office</td><td>CP-B</td><td>Document-level L2 · H · untested</td><td>Lara, Folio; translation+terminology+file localization</td></tr>
+<tr><td>39</td><td>Architecture review</td><td><a href="../architecture-review/">architecture-review</a></td><td>Software engineering</td><td>CP-B</td><td>Document-level L2 · H · untested</td><td>AWS network architecture review; AWS-heavy</td></tr>
+<tr><td>40</td><td>Compliance and privacy audit</td><td><a href="../compliance-privacy-audit/">compliance-privacy-audit</a></td><td>Legal/compliance</td><td>B (published)</td><td>Verified L3.5 · T</td><td>Redaction+regulations+code scanning</td></tr>
+<tr><td>41</td><td>E2E testing</td><td><a href="../e2e-testing/">e2e-testing</a></td><td>Testing</td><td>A (published)</td><td>Verified L4 · T</td><td>Playwright; end-to-end focus</td></tr>
+<tr><td>42</td><td>Web scraping</td><td><a href="../web-scraping/">web-scraping</a></td><td>Data</td><td>B (published)</td><td>Verified L4 · T (extraction side)</td><td>svipall, agent-scraper; fetch+extract+store</td></tr>
+<tr><td>43</td><td>Vector database selection</td><td><a href="../vector-db-selection/">vector-db-selection</a></td><td>Data</td><td>B (published)</td><td>Verified L3.5 · T</td><td>Pinecone, Qdrant; local Qdrant evaluation</td></tr>
+<tr><td>44</td><td>Log analysis and troubleshooting</td><td><a href="../log-analysis/">log-analysis</a></td><td>Software engineering</td><td>CP-B</td><td>Document-level L2 · H · untested</td><td>observability-mcp; real backend gap</td></tr>
+<tr><td>45</td><td>Enterprise knowledge management</td><td><a href="../enterprise-knowledge-management/">enterprise-knowledge-management</a></td><td>Content/office</td><td>CP-B</td><td>Document-level L2 · H · untested</td><td>advanced-memory, know-ops; permissions/governance</td></tr>
+<tr><td>46</td><td>Knowledge base</td><td><a href="../knowledge-base/">knowledge-base</a></td><td>Content/office</td><td>B (published)</td><td>Verified L3.5 · T</td><td>knowledge-base, outline; local FAISS</td></tr>
+<tr><td>47</td><td>Browser automation</td><td><a href="../browser-automation/">browser-automation</a></td><td>Testing</td><td>A (published)</td><td>Verified L4 · T</td><td>openchrome, puppeteer; first Tier A candidate</td></tr>
+<tr><td>48</td><td>Paper search and review</td><td><a href="../paper-search-review/">paper-search-review</a></td><td>Research</td><td>CP-B</td><td>Document-level L2 · H · untested</td><td>arxiv; multi-source search and citation chains</td></tr>
+<tr><td>49</td><td>Spreadsheet reporting</td><td><a href="../spreadsheet-reporting/">spreadsheet-reporting</a></td><td>Content/office</td><td>CP-B</td><td>Document-level L2 · H · untested</td><td>spreadsheet-mcp; distinct from Excel automation</td></tr>
+<tr><td>50</td><td>Tax planning</td><td><a href="../tax-planning/">tax-planning</a></td><td>Business/finance</td><td>B (published)</td><td>Verified L3.5 · T</td><td>US individual tax deterministic engine + fail closed</td></tr>
+<tr><td>51</td><td>Cross-browser testing</td><td><a href="../cross-browser-testing/">cross-browser-testing</a></td><td>Testing</td><td>A (published)</td><td>Verified L4+L3.5 · T</td><td>Playwright multi-engine</td></tr>
+<tr><td>52</td><td>AI code generation</td><td><a href="../ai-code-generation/">ai-code-generation</a></td><td>Software engineering</td><td>CP-C</td><td>Supply audit L2 · below threshold</td><td>Misjudgment review; verify after generation</td></tr>
+<tr><td>53</td><td>Contract clause review</td><td><a href="../contract-review/">contract-review</a></td><td>Legal/compliance</td><td>CP-A</td><td>Document-level L2 · H · untested</td><td>legal-mcp; contract parsing, jurisdiction, human review</td></tr>
+<tr><td>54</td><td>UX optimization</td><td><a href="../ux-optimization/">ux-optimization</a></td><td>Product/design</td><td>CP-C</td><td>Supply audit L2 · below threshold</td><td>Only low-star accessibility; usability testing route</td></tr>
+<tr><td>55</td><td>Competitor research</td><td><a href="../competitor-research/">competitor-research</a></td><td>Product/growth</td><td>CP-C</td><td>Supply audit L2 · below threshold</td><td>Shares supply with market research; merge boundary</td></tr>
+<tr><td>56</td><td>Dependency upgrade and vulnerability fix</td><td><a href="../dependency-upgrade/">dependency-upgrade</a></td><td>Software engineering</td><td>CP-C</td><td>Supply audit L2 · below threshold</td><td>Renovate/Dependabot are not MCP; boundary</td></tr>
+<tr><td>57</td><td>Design-to-code</td><td><a href="../design-to-code/">design-to-code</a></td><td>Product/design</td><td>CP-A</td><td>Document-level L2 · H · untested</td><td>Figma; Token consistency, components, screenshot diff</td></tr>
+<tr><td>58</td><td>Prompt optimization</td><td><a href="../prompt-optimization/">prompt-optimization</a></td><td>Product/growth</td><td>A (published)</td><td>Verified L3.5 · T</td><td>Versioning + 20-case evaluation regression</td></tr>
+<tr><td>59</td><td>Ticket handling</td><td><a href="../ticket-handling/">ticket-handling</a></td><td>Business/support</td><td>CP-C</td><td>Supply audit L2 · below threshold</td><td>Distinct from customer service/after-sales</td></tr>
+</tbody></table></div>
+<h2>How to use this matrix for selection</h2>
+<p>The first rule of selection is <strong>check the evidence tier before the scenario match</strong>. Two pages both called &quot;customer service&quot; have very different trust levels depending on whether they are verified or document-level.</p>
+<h3>Rule one: verified Tier A candidates first</h3>
+<p>If the &quot;Evidence basis&quot; column says &quot;Verified L3.5/L4 · T&quot;, the page contains local or host-side tests and read-back evidence. These scenarios can go straight into a shortlist, but still need one re-check in your environment. Typical: browser automation, automated testing, E2E testing, cross-browser testing, Excel automation, data visualization, SQL query and data analysis, API testing, PPT creation, compliance and privacy audit, vector database selection, knowledge base, system design, invoice management, prompt optimization, academic writing, tax planning, code refactoring, web scraping, research assistant/literature review.</p>
+<h3>Rule two: CP-A/B are document-level candidates only</h3>
+<p>&quot;Document-level L2 · H · untested&quot; means capability comes from public README/config snapshots and the bundle is a hypothesis. These scenarios are candidates only; run a minimum verification (sandbox, read-only token, demo file) before adopting. Typical: UI design, financial analysis, data modeling, customer service, customer success, cross-border e-commerce, e-commerce operations, contract clause review, design-to-code (CP-A); procurement, user research, market research, after-sales support, logistics optimization, unit testing, code review, meeting notes, translation and localization, architecture review, log analysis, enterprise knowledge management, spreadsheet reporting, paper search and review (CP-B).</p>
+<h3>Rule three: CP-C starts with constraints and alternatives</h3>
+<p>&quot;Supply audit L2 · below threshold&quot; means D2/D3 supply is insufficient, and the page itself does not recommend direct adoption. Read the alternative flow and build conditions first, rather than hunting for &quot;the best tool&quot;. Typical: inventory management, growth analytics, document generation, sales training, supply chain management, database design, database performance, official writing, code completion, database migration, AI code generation, UX optimization, competitor research, dependency upgrade and vulnerability fix, ticket handling.</p>
+<h3>Rule four: split merged scenarios by search intent</h3>
+<p>A12 Research Assistant and A13 Literature Review share <code>research-literature-review</code>; after-sales support overlaps customer service, enterprise knowledge management overlaps knowledge base, paper search and review overlaps literature review, spreadsheet reporting overlaps Excel automation, and competitor research overlaps market research. Before selecting, confirm which intent you need (search/review/ticket/report), then open the matching page to avoid re-evaluating the same anchor.</p>
+<h2>10 high-confidence bundles</h2>
+<p>The bundles below come from verified pages with L3.5/L4 · T evidence. Re-check them in your environment, but the direction is backed by tests.</p>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Bundle</th><th>Evidence</th><th>Use case</th></tr></thead><tbody>
+<tr><td>1</td><td>Browser automation + automated testing + E2E testing</td><td>L4 · T (Playwright route)</td><td>Real-browser tasks and end-to-end regression</td></tr>
+<tr><td>2</td><td>Cross-browser testing</td><td>L4+L3.5 · T</td><td>Multi-engine consistency checks</td></tr>
+<tr><td>3</td><td>Excel automation + data visualization</td><td>L3.5 · T (ECharts SVG read-back)</td><td>Spreadsheet read/write to chart output</td></tr>
+<tr><td>4</td><td>SQL query and data analysis + data visualization</td><td>L3.5 · T (SQLite→ECharts)</td><td>Query-to-visualization loop</td></tr>
+<tr><td>5</td><td>Web scraping + browser automation</td><td>L4 · T (extraction side)</td><td>Fetch, extract, and structured storage</td></tr>
+<tr><td>6</td><td>API testing</td><td>L3.5 · T (OpenAPI/Auth/Flow)</td><td>Collections, environments, assertions</td></tr>
+<tr><td>7</td><td>PPT creation</td><td>L3.5 · T (python-pptx read-back)</td><td>Outline to slide export</td></tr>
+<tr><td>8</td><td>Compliance and privacy audit</td><td>L3.5 · T (redaction+regulations+code scanning)</td><td>Scan, report, and fix</td></tr>
+<tr><td>9</td><td>Vector database selection</td><td>L3.5 · T (local Qdrant evaluation)</td><td>Two-way comparison and local evaluation</td></tr>
+<tr><td>10</td><td>Knowledge base</td><td>L3.5 · T (local FAISS index)</td><td>Build, retrieve, and maintain</td></tr>
+</tbody></table></div>
+<h2>10 bundles to verify first</h2>
+<p>The bundles below come from CP-A/B document-level pages with L2 · H · untested evidence. Run a minimum verification before adopting.</p>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Bundle</th><th>Evidence</th><th>What to verify first</th></tr></thead><tbody>
+<tr><td>1</td><td>UI design + design-to-code</td><td>CP-A · L2</td><td>Figma read/write smoke test, Token consistency, screenshot diff</td></tr>
+<tr><td>2</td><td>Financial analysis</td><td>CP-A · L2</td><td>Cross-check 3 tickers, data source freshness</td></tr>
+<tr><td>3</td><td>Data modeling</td><td>CP-A · L2</td><td>dbt demo runs, tests and lineage</td></tr>
+<tr><td>4</td><td>Customer service + after-sales support</td><td>CP-A/B · L2</td><td>Zendesk sandbox, read-only token, draft replies</td></tr>
+<tr><td>5</td><td>Customer success</td><td>CP-A · L2</td><td>CRM sandbox, field mapping and health score</td></tr>
+<tr><td>6</td><td>Cross-border e-commerce + e-commerce operations</td><td>CP-A · L2</td><td>Shopify dev store, read/write boundary, metric definitions</td></tr>
+<tr><td>7</td><td>Contract clause review</td><td>CP-A · L2</td><td>Demo contract parsing, jurisdiction, human review</td></tr>
+<tr><td>8</td><td>Procurement</td><td>CP-B · L2</td><td>ERP interfaces, approval chain, supplier flow</td></tr>
+<tr><td>9</td><td>Code review</td><td>CP-B · L2</td><td>Model Key, repo-level context</td></tr>
+<tr><td>10</td><td>Meeting notes</td><td>CP-B · L2</td><td>ASR dependency, summary and speaker separation</td></tr>
+</tbody></table></div>
+<h2>Failure modes and verification</h2>
+<p>Matrix misuse is more common than single-tool misuse. The table lists 12 typical failure modes.</p>
+<div class="table-wrap"><table><thead><tr><th>Failure mode</th><th>Symptom</th><th>How to verify or mitigate</th></tr></thead><tbody>
+<tr><td>Treating CP document-level as verified</td><td>Shipping directly without sandbox or read-back</td><td>Check the &quot;Evidence basis&quot; column first; CP pages need minimum verification</td></tr>
+<tr><td>Using heat instead of supply</td><td>Picking a high-heat but weak-supply scenario</td><td>Compare the supply tier; procurement is #2 in heat but weak in supply</td></tr>
+<tr><td>Re-evaluating merged scenarios</td><td>Selecting the same anchor repeatedly</td><td>Split by search intent; confirm intent before opening a page</td></tr>
+<tr><td>Copying config across hosts</td><td>Works on host A, fails on host B</td><td>Re-check per host; distinguish claimed / verified</td></tr>
+<tr><td>Ignoring OAuth/sandbox prerequisites</td><td>401 or login redirect mid-run</td><td>Confirm read-only token and sandbox availability first</td></tr>
+<tr><td>Treating shared anchors as separate evidence</td><td>Playwright/Figma/Shopify/arxiv counted as multiple evidence points</td><td>One anchor counts once; split by scenario intent</td></tr>
+<tr><td>Forcing bundles from C-class scenarios</td><td>Low-star tools stitched into a &quot;solution&quot;</td><td>For CP-C, read the alternative flow and build conditions first</td></tr>
+<tr><td>Looking only at anchors, not role division</td><td>Duplicated functions stacked in a bundle</td><td>Define retrieval/execution/validation roles</td></tr>
+<tr><td>Ignoring data freshness</td><td>Stale financial/market data</td><td>Label snapshot dates and cross-check</td></tr>
+<tr><td>Treating L2 stars as a quality verdict</td><td>High stars equals recommended</td><td>Stars are a clue; capability evidence is required</td></tr>
+<tr><td>Ignoring permissions and data boundaries</td><td>Unauthorized read/write or leakage</td><td>Define permission boundaries and receipt summaries first</td></tr>
+<tr><td>Treating matrix ranking as product endorsement</td><td>Reading &quot;high confidence&quot; as &quot;officially recommended&quot;</td><td>The matrix is a judgment layer, not an endorsement</td></tr>
+</tbody></table></div>
+<h2>Evidence boundaries and when not to use</h2>
+<p>This matrix <strong>cannot prove</strong> the following:</p>
+<ul>
+<li>It cannot prove CP-A/B scenarios work on a real host; they are document-level candidates only.</li>
+<li>It cannot prove CP-C scenarios &quot;have no tools&quot;; it only says the current supply sampling is below the D2/D3 threshold.</li>
+<li>It cannot replace the steps, prerequisites, and failure modes of a single scenario page; the matrix only navigates.</li>
+<li>It cannot turn stars, heat, or &quot;high confidence&quot; into a quality verdict or product endorsement.</li>
+<li>It cannot guarantee the snapshot still holds; supply and versions change, so re-check by date.</li>
+</ul>
+<p>When not to use it: when you need end-to-end production verification, do not rely on the matrix alone; when sensitive data, compliance, or financial definitions are involved, read the data boundaries on the matching scenario page first; for CP-C scenarios with insufficient supply, do not force low-star tools just to &quot;complete all 59&quot;.</p>
+<h2>Non-obvious trade-offs</h2>
+<ol>
+<li><strong>Coverage publication is not verification</strong>: all 59 scenarios are published, but evidence has three tiers; reading &quot;published&quot; as &quot;verified&quot; is the most common misread.</li>
+<li><strong>Merged scenarios reduce duplication but sacrifice search intent</strong>: merging A12/A13 saves a highly repetitive post, at the cost of squeezing &quot;research assistant&quot; and &quot;literature review&quot; into one page.</li>
+<li><strong>Strong anchors are reused across scenarios but risk homogenization</strong>: Playwright, Figma, Shopify, and arxiv each support multiple scenarios; reuse lowers collection cost, but content must be differentiated or it becomes copy-paste.</li>
+<li><strong>High heat does not mean high priority</strong>: procurement ranks #2 in heat but can only be CP-B due to weak supply; automated testing ranks #19 in heat but is in the first Tier A batch.</li>
+<li><strong>C-class scenarios fit constraint content better than tool pages</strong>: for inventory, growth, and sales training, writing &quot;alternative routes and build conditions&quot; is more valuable than pushing tools.</li>
+<li><strong>Document-level pages navigate but cannot replace local verification</strong>: CP pages explain what to look at and what to verify; real usability still has to be run in your environment.</li>
+<li><strong>Bilingual consistency costs speed but buys coverage</strong>: zh/en equivalence needs extra editing effort, but it buys complete coverage of both language indexes.</li>
+</ol>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Source</th><th>Content</th><th>Snapshot/date</th><th>Confidence and basis</th></tr></thead><tbody>
+<tr><td>M9.8 §10</td><td>59-scenario supply sampling, A/B/C tiers</td><td>2026-12-11</td><td>Desktop research, claimed; not final D2 data</td></tr>
+<tr><td>M9.9</td><td>Evidence pack for 19 A-class scenarios</td><td>2026-12-12</td><td>Document-level + partial tests; labeled per scenario</td></tr>
+<tr><td>M9.10</td><td>Evidence pack for 25 B-class scenarios</td><td>2026-12-12</td><td>Document-level; D4–D6 pending</td></tr>
+<tr><td>M9.24</td><td>Scenario admission audit (21 published / 23 blocked / 15 C)</td><td>2026-12-16</td><td>Audit record; publication gate basis</td></tr>
+<tr><td>M9.35</td><td>Full scenario coverage and CP classes</td><td>2026-12-16</td><td>Coverage-publication exception; CP-A/B/C definitions</td></tr>
+<tr><td>Published scenario pages</td><td>Tests and read-back for 21 scenarios / 20 posts</td><td>2026-12-15/16</td><td>Verified L3.5/L4 · T</td></tr>
+</tbody></table></div>
+<blockquote><p>Basis note: M9.24 predates the 38 CP pages; per M9.35, all 59 scenarios are now published (21 verified + 23 CP-A/B + 15 CP-C). This page does not describe CP pages as verified.</p></blockquote>
+<h2>Further reading</h2>
+<ul>
+<li><a href="../matrix-host-scenario/">Host × scenario matrix</a>: compatibility differences across 8 host types.</li>
+<li><a href="../matrix-role-host/">Role × host matrix</a>: recommended bundles and permission conflicts for 7 roles.</li>
+<li><a href="../matrix-constraint-solution/">Constraint × solution matrix</a>: routes under local, read-only, no-Key, and low-budget constraints.</li>
+<li><a href="../matrix-skill-alternatives/">Skill alternatives and bundles matrix</a>: alternative routes and switching costs per scenario.</li>
+<li><a href="../matrix-failure-mode/">Failure mode × troubleshooting matrix</a>: symptom to verification and mitigation.</li>
+<li><a href="../matrix-data-boundary/">Data boundary × scenario matrix</a>: local/model/remote MCP/OAuth/sensitive data.</li>
+<li><a href="../matrix-evidence-level/">Evidence level × scenario matrix</a>: honest grading of L1–L4 and H-T-G.</li>
+<li><a href="../matrix-workflow-bundle/">Multi-skill workflow matrix</a>: 2–4 skill chains with breakpoints and degradation.</li>
+<li><a href="../matrix-industry-scenario/">Industry × scenario matrix</a>: industry priorities and compliance differences.</li>
+<li><a href="../browser-automation/">How to choose browser automation</a>: the tested route for the first Tier A candidate.</li>
+<li><a href="../automated-testing/">How to land automated testing</a>: end-to-end evidence for the Playwright route.</li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Role × Host Matrix: Recommended Bundles and Permission Boundaries for 7 Roles Across 7 Hosts · Skill Attest Blog</title>
+    <meta name="description" content="Puts 7 roles (software engineer, QA/testing, data analysis, product/design, business operations, finance/legal, research/content) and 7 hosts (Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Cline, generic MCP) into one matrix. Gives a recommended scenario and skill per cell, main risks, bundle judgments, permission/credential conflicts, 12 failure modes, and evidence boundaries; separates verified (L4) from document-level (L2/CP)." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/matrix-role-host/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Role × Host Matrix: Recommended Bundles and Permission Boundaries for 7 Roles Across 7 Hosts · Skill Attest Blog" />
+    <meta property="og:description" content="Puts 7 roles (software engineer, QA/testing, data analysis, product/design, business operations, finance/legal, research/content) and 7 hosts (Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Cline, generic MCP) into one matrix. Gives a recommended scenario and skill per cell, main risks, bundle judgments, permission/credential conflicts, 12 failure modes, and evidence boundaries; separates verified (L4) from document-level (L2/CP)." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/matrix-role-host/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/matrix-role-host/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Content matrix</span><span class="tag">Role × host</span><span class="tag">Permission boundary</span><span class="tag">Host compatibility</span><span class="tag">MCP</span></p>
+    <h1>Role × Host Matrix: Recommended Bundles and Permission Boundaries for 7 Roles Across 7 Hosts</h1>
+    <p class="blog-lede">Puts 7 roles (software engineer, QA/testing, data analysis, product/design, business operations, finance/legal, research/content) and 7 hosts (Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Cline, generic MCP) into one matrix. Gives a recommended scenario and skill per cell, main risks, bundle judgments, permission/credential conflicts, 12 failure modes, and evidence boundaries; separates verified (L4) from document-level (L2/CP).</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>The same skill can lead to a completely different conclusion when you change the role or the host. A software engineer wants reproducible local code changes; QA wants deterministic assertions in a real browser; finance/legal wants local deterministic computation plus human review. This matrix answers four questions:</p>
+<ol>
+<li><strong>Who is using it</strong>: which scenarios each of the 7 roles most often lands on, rather than &quot;all scenarios are recommended&quot;;</li>
+<li><strong>Where they use it</strong>: the 7 hosts differ in documented support and verified depth for the same scenario, so configs cannot be copied across;</li>
+<li><strong>How to configure it</strong>: each role × host cell gives one recommended scenario and skill anchor, with the main risk labeled;</li>
+<li><strong>Where it breaks</strong>: role permissions, shared credentials, write operations, and PII boundaries are the high-frequency misuse areas.</li>
+</ol>
+<blockquote><p>In one sentence: this matrix is a navigation and judgment layer for &quot;role → scenario → host&quot;. It tells you which page to read first, how far you can trust it, and where the permission boundary is. It does not run end-to-end tests for you.</p></blockquote>
+<h2>Dimensions and how to read them</h2>
+<p>Rows are roles, columns are hosts. Read both definitions first, or you will mistake &quot;the docs say so&quot; for &quot;it already works&quot;.</p>
+<h3>The 7 roles</h3>
+<div class="table-wrap"><table><thead><tr><th>Role</th><th>Typical tasks</th><th>Main landing points</th></tr></thead><tbody>
+<tr><td>Software engineer</td><td>Change code, review, APIs, architecture, logs</td><td>Code refactoring, system design, API testing, code review</td></tr>
+<tr><td>QA / testing</td><td>Regression, E2E, cross-browser, API assertions</td><td>Automated testing, E2E testing, cross-browser testing</td></tr>
+<tr><td>Data analysis</td><td>Query, aggregate, chart, model, retrieve</td><td>SQL analysis, data visualization, data modeling, vector DB</td></tr>
+<tr><td>Product / design</td><td>Design files, prototypes, research, prompts</td><td>UI design, design-to-code, user research, prompt optimization</td></tr>
+<tr><td>Business operations</td><td>Support, orders, procurement, logistics, e-commerce</td><td>Customer service, customer success, cross-border e-commerce, procurement</td></tr>
+<tr><td>Finance / legal</td><td>Tax, invoices, finance, contracts, compliance</td><td>Tax planning, invoice management, contract review, compliance audit</td></tr>
+<tr><td>Research / content</td><td>Retrieve, review, write, translate, minutes</td><td>Research assistant, academic writing, translation, meeting notes</td></tr>
+</tbody></table></div>
+<h3>The 7 hosts</h3>
+<div class="table-wrap"><table><thead><tr><th>Host</th><th>Form</th><th>How to read it</th></tr></thead><tbody>
+<tr><td>Claude Code</td><td>Terminal / CLI agent</td><td>The only host with L4 testing in this batch (Playwright route)</td></tr>
+<tr><td>Claude Desktop</td><td>Desktop app</td><td>Widest documented host coverage, mostly L2</td></tr>
+<tr><td>Cursor</td><td>IDE</td><td>Wide documented coverage, configured via <code>mcp.json</code></td></tr>
+<tr><td>VS Code</td><td>IDE</td><td>Documented host, one-click install for some scenarios</td></tr>
+<tr><td>Windsurf</td><td>IDE</td><td>Documented host, medium coverage</td></tr>
+<tr><td>Cline</td><td>IDE extension</td><td>Documented host, medium coverage</td></tr>
+<tr><td>Generic MCP</td><td>stdio / HTTP service</td><td>No host-specific config; connects via standard <code>mcpServers</code></td></tr>
+</tbody></table></div>
+<h3>Role ≠ permission boundary</h3>
+<p>This is the most important reading rule on this page: <strong>a role describes &quot;who is doing what task&quot;, not &quot;what data they may access&quot;</strong>. The same &quot;data analysis&quot; role might only be allowed a read-only replica, or might be temporarily authorized to write a test database; the same &quot;business operations&quot; role treats support tickets and order write-back as two different permissions. Roles decide recommended bundles; permissions must be set separately by least privilege, read-only first, and human approval for writes. Treating a role as a permission is the starting point of privilege escalation and data incidents.</p>
+<h3>Evidence basis</h3>
+<ul>
+<li><strong>Verified (L4)</strong>: only the Playwright route completed a real task in the Claude Code host (Chromium); Firefox/WebKit are L3.5.</li>
+<li><strong>Verified (L3.5)</strong>: real tool execution over local stdio, not wired into a host session, such as SQLite, Excel, arXiv, ast-grep, and the tax engine.</li>
+<li><strong>Document-level (L2 / CP)</strong>: capability comes from public README/config snapshots, bundles are hypotheses (H), and they are <strong>not tested end-to-end locally or on a host</strong>.</li>
+</ul>
+<p>Date basis: supply sampling is a 2026-12-11 snapshot, A/B evidence packs are 2026-12-12, and the audit and coverage publication are 2026-12-16. Any &quot;latest&quot; judgment should be anchored to these snapshots.</p>
+<h2>The role × host matrix</h2>
+<p>Each cell gives one recommended scenario and skill anchor (relative link) and labels the role&#39;s main risk. The &quot;L4 / L3.5 / CP&quot; in a cell is the evidence basis, not a quality ranking.</p>
+<div class="table-wrap"><table><thead><tr><th>Role</th><th>Claude Code</th><th>Claude Desktop</th><th>Cursor</th><th>VS Code</th><th>Windsurf</th><th>Cline</th><th>Generic MCP</th><th>Main risk</th></tr></thead><tbody>
+<tr><td>Software engineer</td><td><a href="../code-refactoring/">Code refactoring</a> · ast-grep (L3.5)</td><td><a href="../system-design/">System design</a> · UML/AWS (L3.5)</td><td><a href="../code-review/">Code review</a> · code-review (CP-B)</td><td><a href="../api-testing/">API testing</a> · cocax (L3.5)</td><td><a href="../architecture-review/">Architecture review</a> · AWS (CP-B)</td><td><a href="../dependency-upgrade/">Dependency upgrade</a> · Renovate (CP-C)</td><td><a href="../log-analysis/">Log analysis</a> · observability (CP-B)</td><td>Write permission, repo-level context, model Key</td></tr>
+<tr><td>QA / testing</td><td><a href="../automated-testing/">Automated testing</a> · Playwright (L4)</td><td><a href="../e2e-testing/">E2E testing</a> · Playwright (L4)</td><td><a href="../cross-browser-testing/">Cross-browser testing</a> · Playwright (L4+L3.5)</td><td><a href="../api-testing/">API testing</a> · cocax (L3.5)</td><td><a href="../unit-testing/">Unit testing</a> · ureport (CP-B)</td><td><a href="../browser-automation/">Browser automation</a> · Playwright (L4)</td><td><a href="../web-scraping/">Web scraping</a> · Playwright extraction (L4)</td><td>Login state/risk control, flaky, treating a session as CI</td></tr>
+<tr><td>Data analysis</td><td><a href="../sql-analysis/">SQL analysis</a> · mcp-sqlite (L3.5)</td><td><a href="../data-visualization/">Data visualization</a> · ECharts (L3.5)</td><td><a href="../data-modeling/">Data modeling</a> · dbt (CP-A)</td><td><a href="../vector-db-selection/">Vector DB selection</a> · Qdrant (L3.5)</td><td><a href="../knowledge-base/">Knowledge base</a> · FAISS (L3.5)</td><td><a href="../spreadsheet-reporting/">Spreadsheet reporting</a> · spreadsheet (CP-B)</td><td><a href="../excel-automation/">Excel automation</a> · excel-mcp (L3.5)</td><td>Read/write permission, PII, dialect and definitions</td></tr>
+<tr><td>Product / design</td><td><a href="../prompt-optimization/">Prompt optimization</a> · claude-prompts (L3.5)</td><td><a href="../ui-design/">UI design</a> · Figma (CP-A)</td><td><a href="../design-to-code/">Design-to-code</a> · Figma (CP-A)</td><td><a href="../user-research/">User research</a> · survey (CP-B)</td><td><a href="../market-research/">Market research</a> · competlab (CP-B)</td><td><a href="../competitor-research/">Competitor research</a> · financekit (CP-C)</td><td><a href="../ppt-creation/">PPT creation</a> · python-pptx (L3.5)</td><td>Figma write permission/mis-edit, token consistency</td></tr>
+<tr><td>Business operations</td><td><a href="../customer-service/">Customer service</a> · Zendesk (CP-A)</td><td><a href="../customer-success/">Customer success</a> · Twenty CRM (CP-A)</td><td><a href="../cross-border-ecommerce/">Cross-border e-commerce</a> · Shopify (CP-A)</td><td><a href="../ecommerce-operations/">E-commerce operations</a> · Shopify (CP-A)</td><td><a href="../after-sales-support/">After-sales support</a> · Jitbit (CP-B)</td><td><a href="../procurement/">Procurement</a> · ERPNext (CP-B)</td><td><a href="../logistics-optimization/">Logistics optimization</a> · shippingrates (CP-B)</td><td>OAuth/sandbox, order write-back, multi-store definitions</td></tr>
+<tr><td>Finance / legal</td><td><a href="../tax-planning/">Tax planning</a> · irs-taxpayer (L3.5)</td><td><a href="../financial-analysis/">Financial analysis</a> · yahoo-finance (CP-A)</td><td><a href="../invoice-management/">Invoice management</a> · invoice-mcp (L3.5)</td><td><a href="../compliance-privacy-audit/">Compliance audit</a> · PrivacyScrubber (L3.5)</td><td><a href="../contract-review/">Contract review</a> · legal-mcp (CP-A)</td><td><a href="../procurement/">Procurement</a> · ERPNext (CP-B)</td><td><a href="../invoice-management/">Invoice management</a> · invoice-mcp (L3.5)</td><td>PII/credentials, non-professional advice, jurisdiction/year</td></tr>
+<tr><td>Research / content</td><td><a href="../academic-writing/">Academic writing</a> · arxiv-latex (L3.5)</td><td><a href="../research-literature-review/">Research assistant/literature review</a> · arxiv (L3.5)</td><td><a href="../paper-search-review/">Paper search and review</a> · arxiv (CP-B)</td><td><a href="../translation-localization/">Translation and localization</a> · Lara (CP-B)</td><td><a href="../meeting-notes/">Meeting notes</a> · parakeet (CP-B)</td><td><a href="../official-writing/">Official writing</a> · word-mcp (CP-C)</td><td><a href="../document-generation/">Document generation</a> · docgen (CP-C)</td><td>Citation hallucination, copyright/PII, ASR dependency</td></tr>
+</tbody></table></div>
+<p>Reading notes:</p>
+<ul>
+<li><strong>The same role changes evidence tier across hosts</strong>. QA is L4 in Claude Code, but unit testing in Windsurf is only CP-B; do not move one cell&#39;s conclusion to another.</li>
+<li><strong>A CP-C cell is not a &quot;recommended tool&quot; but &quot;read the alternative route first&quot;</strong>. Dependency upgrade, competitor research, official writing, and document generation have insufficient supply today; the cell is an entry point, not an endorsement.</li>
+<li><strong>The generic MCP column is a fallback</strong>. When there is no host-specific config, standard <code>mcpServers</code> can connect, but you manage permissions, logs, and updates yourself.</li>
+</ul>
+<h2>Role-scenario bundle recommendations</h2>
+<p>The matrix gives single-cell entry points, but real work is usually a bundle. The judgments below are based on the evidence basis of published pages; still verify in your own environment before adopting.</p>
+<h3>Judgment 1: Software engineers should prefer &quot;local workflow + test runner&quot;</h3>
+<p>Code refactoring (ast-grep, L3.5) and automated testing (Playwright, L4) are the most stable engineer bundle: structured rewriting makes the change, the test runner provides deterministic verification. The point is not &quot;change fast&quot; but &quot;run tests after the change&quot;. Treating an MCP session as CI is the most common cost misjudgment.</p>
+<h3>Judgment 2: QA should trust only the &quot;browser L4 verified&quot; part</h3>
+<p>Automated testing, E2E testing, and browser automation reach L4 (Chromium) in Claude Code; cross-browser testing&#39;s Firefox/WebKit is only L3.5. QA should write &quot;Chromium verified&quot; and &quot;multi-engine not orchestrated&quot; separately into acceptance criteria, and not treat three-engine screenshots as a full regression.</p>
+<h3>Judgment 3: Data analysis should use the local &quot;SQLite → ECharts&quot; loop</h3>
+<p>SQL analysis (mcp-sqlite, L3.5) to data visualization (ECharts SVG, L3.5) is a verified local chain, and data does not leave the machine. But it only covers SQLite; enterprise data mostly lives in Postgres/MySQL/warehouses, where dialect, permissions, and locks are unverified. Ask &quot;where is the data&quot; before &quot;which MCP has the most stars&quot;.</p>
+<h3>Judgment 4: Product/design should handle the Figma bridge write-permission risk first</h3>
+<p>UI design and design-to-code are both CP-A document-level, and the Figma bridge can read and write design files. The risk is not &quot;can it connect&quot; but &quot;mis-editing the design file&quot; and &quot;unverified token consistency&quot;. Before adopting, do a read-only smoke test, back up files, and run a screenshot diff, then consider controlled writes.</p>
+<h3>Judgment 5: Finance/legal should insist on &quot;local deterministic + human review&quot;</h3>
+<p>Tax planning (irs-taxpayer, L3.5) has a local CLI, fail-closed behavior, and 0600 permissions, suitable for sensitive facts; contract review (CP-A) only identifies issues and cites sources, and a lawyer signs off. The shared bottom line for these roles: the tool produces numbers, the human makes the judgment, and estimates are not advice.</p>
+<h3>Judgment 6: Research/content should lock &quot;single source + cite back to source&quot;</h3>
+<p>Research assistant/literature review is an arXiv-only L3.5 chain, and academic writing is arXiv extraction plus local compilation. They speed up retrieval and typesetting, but citation formats, multi-source deduplication, and non-English literature are unverified; conclusions must be checked against the original, and preprints are not peer review.</p>
+<h2>Permissions, credentials, sharing, and conflicts</h2>
+<p>The most common failure in a role matrix is not picking the wrong tool but permissions and credentials. The rules below follow &quot;least privilege, read-only first, human approval for writes&quot;.</p>
+<h3>Define role permissions separately</h3>
+<ul>
+<li><strong>Read-only first</strong>: data analysis, research, and financial analysis default to read-only; when writes are needed, use a test database or a copy.</li>
+<li><strong>Tier write operations</strong>: code refactoring changes local files, business operations writes back orders, and legal edits contracts — three different risks that cannot share one &quot;writable&quot; switch.</li>
+<li><strong>Least privilege</strong>: the MCP connection account&#39;s permission is the AI&#39;s permission; do not connect MCP with an admin account.</li>
+<li><strong>Human approval</strong>: order write-back, contract redlines, tax filing, and production database writes must have a human confirmation step.</li>
+</ul>
+<h3>Credential sharing and conflicts</h3>
+<ul>
+<li><strong>Per-user OAuth vs shared token</strong>: among customer-service tools, some use per-user OAuth (such as Zendesk&#39;s per-user token route) and some use a shared API token; a shared token makes &quot;who did it&quot; untraceable.</li>
+<li><strong>Reusing credentials across roles</strong>: an engineer and an operator sharing the same Shopify/CRM token mixes two permission sets; split credentials by role.</li>
+<li><strong>Credentials never in chat/logs/repos</strong>: connection strings, storage state, cookies, and tokens are credentials; do not write them into pages, logs, or commits.</li>
+<li><strong>Host differences</strong>: the same credential is stored in different places in Claude Code and Cursor; re-confirm the scope when migrating, and do not copy config files directly.</li>
+</ul>
+<h3>PII and data boundaries</h3>
+<ul>
+<li><strong>Sensitive facts stay local</strong>: when tax, contracts, finance, or support tickets contain PII, prefer a local CLI or local model, and confirm whether the MCP client and model process the parameters.</li>
+<li><strong>Receipts store summaries only</strong>: audit and receipt records store paths, hashes, and status, not bodies or credentials.</li>
+<li><strong>Data flow of remote MCP</strong>: a remote HTTP MCP sends data to a third party; prefer local, and confirm data residency and compliance before going remote.</li>
+</ul>
+<h2>Failure modes and verification</h2>
+<p>Misusing a role × host matrix is more insidious than misusing a single tool. The table lists 12 typical failure modes.</p>
+<div class="table-wrap"><table><thead><tr><th>Failure mode</th><th>Symptom</th><th>How to verify or mitigate</th></tr></thead><tbody>
+<tr><td>Treating a role as a permission</td><td>Giving the &quot;data analysis&quot; role write access</td><td>Define role and permission separately; default read-only</td></tr>
+<tr><td>Copying config across hosts</td><td>Works in Cursor, fails in Claude Desktop</td><td>Re-check per host; distinguish claimed / verified</td></tr>
+<tr><td>Treating L2 docs as verified</td><td>Shipping directly without sandbox or read-back</td><td>Check the evidence basis column; CP pages need minimum verification</td></tr>
+<tr><td>Shared credentials with no traceability</td><td>Can&#39;t tell who did it after an incident</td><td>Split credentials by role; prefer per-user OAuth</td></tr>
+<tr><td>Write operations without human approval</td><td>Orders/contracts/production DB changed directly</td><td>Add a human confirmation step for writes</td></tr>
+<tr><td>Treating an MCP session as CI</td><td>Running a model session for every regression, slow and costly</td><td>Session for exploration, CI for deterministic tests</td></tr>
+<tr><td>Multi-engine screenshots as full regression</td><td>Assuming all pass because Chromium passed</td><td>Record engine and version; accept Firefox/WebKit separately</td></tr>
+<tr><td>Read-only replica as production</td><td>Query results differ from production</td><td>Label data snapshot time and source</td></tr>
+<tr><td>Treating CP-C as a recommended tool</td><td>Stitching low-star tools into a &quot;solution&quot;</td><td>For CP-C, read the alternative route and build conditions first</td></tr>
+<tr><td>Ignoring OAuth/sandbox prerequisites</td><td>401 or login redirect mid-run</td><td>Confirm read-only token and sandbox availability first</td></tr>
+<tr><td>Credentials in logs/chat</td><td>Tokens and connection strings appear in records</td><td>Use environment variables; receipts store summaries only</td></tr>
+<tr><td>Treating a matrix cell as product endorsement</td><td>Reading &quot;recommended&quot; as &quot;officially certified&quot;</td><td>The matrix is a judgment layer, not an endorsement</td></tr>
+</tbody></table></div>
+<h3>Minimum verification checklist</h3>
+<p>Before adopting any role × host combination, confirm at least:</p>
+<ol>
+<li>Whether the host is document-level (L2) or verified (L3.5/L4) for that scenario;</li>
+<li>The connection account&#39;s permission scope (read-only/writable) and credential ownership;</li>
+<li>A minimum real-task loop with read-back evidence;</li>
+<li>Whether writes have human approval and backup;</li>
+<li>Whether the data contains PII and needs a local route.</li>
+</ol>
+<p>Missing any one, &quot;this role can use it&quot; is only a document conclusion.</p>
+<h2>When not to use / switch routes</h2>
+<p>This matrix <strong>cannot prove</strong> the following:</p>
+<ul>
+<li>It cannot prove CP-A/B scenarios work on a real host; they are document-level candidates only.</li>
+<li>It cannot prove CP-C scenarios &quot;have no tools&quot;; it only says the current supply sampling is below the threshold.</li>
+<li>It cannot replace the prerequisites, steps, and failure modes of a single scenario page; the matrix only navigates.</li>
+<li>It cannot turn a &quot;recommended cell&quot; into a product endorsement or security certification.</li>
+<li>It cannot guarantee the snapshot still holds; host and skill versions change.</li>
+</ul>
+<p>When not to use it, and which route to switch to:</p>
+<div class="table-wrap"><table><thead><tr><th>Situation</th><th>Better route</th></tr></thead><tbody>
+<tr><td>Need end-to-end production verification</td><td>Read the matching scenario page and verify locally; don&#39;t rely on the matrix alone</td></tr>
+<tr><td>Sensitive PII / finance / legal</td><td>Read the data boundary first; local CLI + human review</td></tr>
+<tr><td>CP-C scenarios with insufficient supply</td><td>Read the alternative flow and build conditions; don&#39;t force low-star tools</td></tr>
+<tr><td>Need multi-engine/real-device compatibility</td><td>Cloud device farm, not a single-host screenshot</td></tr>
+<tr><td>Need to bypass risk control or login walls</td><td>Don&#39;t; this is a boundary, not a requirement</td></tr>
+<tr><td>Need deterministic regression</td><td>CI + test runner, not an MCP session</td></tr>
+</tbody></table></div>
+<h2>Non-obvious trade-offs</h2>
+<ol>
+<li><strong>Finer roles make the matrix more useful but costlier to maintain</strong>: 7 roles already cover most selection; splitting further thins the evidence per cell. Roles are a navigation dimension, not an org chart.</li>
+<li><strong>The same skill is reused across roles, but permissions must be split</strong>: Playwright, Figma, and Shopify each serve multiple roles; reuse lowers collection cost, but credentials and write permissions cannot be reused with them.</li>
+<li><strong>Wide host coverage does not mean every cell is verified</strong>: Claude Desktop has the widest documented coverage but is mostly L2; Claude Code has narrower coverage but is the only host with L4.</li>
+<li><strong>Read-only first sacrifices some automation</strong>: defaulting to read-only adds a human approval step for writes, in exchange for a lower chance of data incidents; for finance/legal/operations this trade is almost always worth it.</li>
+<li><strong>Writing &quot;entry point&quot; for CP-C cells is more honest than &quot;recommended&quot;</strong>: for scenarios with insufficient supply, giving an alternative route is more valuable and less misleading than forcing tools.</li>
+<li><strong>The generic MCP column is a fallback, not a first choice</strong>: standard <code>mcpServers</code> connects to any host, but you manage permissions, logs, and updates yourself; use it when there is no dedicated config.</li>
+<li><strong>Bilingual consistency costs speed but buys coverage</strong>: zh/en equivalence needs extra editing effort, but it buys complete coverage of both language indexes.</li>
+</ol>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Source</th><th>Content</th><th>Snapshot/date</th><th>Confidence and basis</th></tr></thead><tbody>
+<tr><td>M9.8 §3</td><td>Role × host page type and admission thresholds</td><td>2026-12-11</td><td>Admission model; D2 ≥6, D3 ≥3 core</td></tr>
+<tr><td>M9.9</td><td>D4 host compatibility for 19 A-class scenarios</td><td>2026-12-12</td><td>Document-level L2 + partial L3.5/L4; labeled per scenario</td></tr>
+<tr><td>M9.10</td><td>D4 host compatibility for 25 B-class scenarios</td><td>2026-12-12</td><td>Document-level; D4–D6 pending</td></tr>
+<tr><td>M9.24</td><td>Scenario admission audit (21 published / 23 blocked / 15 C)</td><td>2026-12-16</td><td>Audit record; publication gate basis</td></tr>
+<tr><td>M9.35</td><td>Full scenario coverage and CP classes</td><td>2026-12-16</td><td>Coverage-publication exception; CP-A/B/C definitions</td></tr>
+<tr><td>Published scenario pages</td><td>Tests and read-back for 21 scenarios / 20 posts</td><td>2026-12-15/16</td><td>Verified L3.5/L4 · T</td></tr>
+</tbody></table></div>
+<blockquote><p>Basis note: most &quot;host support&quot; on this page comes from README/config snapshots (claimed); only the Playwright route reaches L4 in Claude Code (verified). Do not describe a documented host as verified.</p></blockquote>
+<h2>Further reading</h2>
+<ul>
+<li><a href="../matrix-scenario-skill-stacks/">Scenario × skill stack overview</a>: evidence tiers and selection entry for 59 scenarios.</li>
+<li><a href="../matrix-host-scenario/">Host × scenario matrix</a>: compatibility differences across 8 host types.</li>
+<li><a href="../matrix-constraint-solution/">Constraint × solution matrix</a>: routes under local, read-only, no-Key, and low-budget constraints.</li>
+<li><a href="../matrix-skill-alternatives/">Skill alternatives and bundles matrix</a>: alternative routes and switching costs per scenario.</li>
+<li><a href="../matrix-failure-mode/">Failure mode × troubleshooting matrix</a>: symptom to verification and mitigation.</li>
+<li><a href="../matrix-data-boundary/">Data boundary × scenario matrix</a>: local/model/remote MCP/OAuth/sensitive data.</li>
+<li><a href="../matrix-evidence-level/">Evidence level × scenario matrix</a>: honest grading of L1–L4 and H-T-G.</li>
+<li><a href="../matrix-workflow-bundle/">Multi-skill workflow matrix</a>: 2–4 skill chains with breakpoints and degradation.</li>
+<li><a href="../matrix-industry-scenario/">Industry × scenario matrix</a>: industry priorities and compliance differences.</li>
+<li><a href="../api-testing/">How to land API testing</a>: local evidence for OpenAPI/auth/flow.</li>
+<li><a href="../browser-automation/">How to choose browser automation</a>: the tested route for the first Tier A candidate.</li>
+<li><a href="../tax-planning/">How to make tax planning deterministic and reviewable</a>: local engine and fail-closed boundaries.</li>
+<li><a href="../contract-review/">How to make contract review traceable</a>: clause extraction, legal sources, and human review.</li>
+<li><a href="../ppt-creation/">How to bundle PPT creation</a>: file-based creation and read-back.</li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

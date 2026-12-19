@@ -1,0 +1,255 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>合规与隐私审计怎么做得可追溯：本地脱敏、规则对照与代码扫描 · Skill Attest 博客</title>
+    <meta name="description" content="用本地 MCP 把“先脱敏、再对照规则、再代码扫描、最后留证”串成可复查链路。对比本地脱敏与云端 DLP、规则知识库与代码扫描、正则与 AST、可逆脱敏与就地红字，附 15 类失败模式与六项证据清单。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/compliance-privacy-audit/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="合规与隐私审计怎么做得可追溯：本地脱敏、规则对照与代码扫描 · Skill Attest 博客" />
+    <meta property="og:description" content="用本地 MCP 把“先脱敏、再对照规则、再代码扫描、最后留证”串成可复查链路。对比本地脱敏与云端 DLP、规则知识库与代码扫描、正则与 AST、可逆脱敏与就地红字，附 15 类失败模式与六项证据清单。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/compliance-privacy-audit/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/compliance-privacy-audit/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-15">2026-12-15</time><span class="tag">场景技能组合</span><span class="tag">合规审计</span><span class="tag">隐私保护</span><span class="tag">MCP</span></p>
+    <h1>合规与隐私审计怎么做得可追溯：本地脱敏、规则对照与代码扫描</h1>
+    <p class="blog-lede">用本地 MCP 把“先脱敏、再对照规则、再代码扫描、最后留证”串成可复查链路。对比本地脱敏与云端 DLP、规则知识库与代码扫描、正则与 AST、可逆脱敏与就地红字，附 15 类失败模式与六项证据清单。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>用户真正要的不是“跑一次合规扫描”，而是三件事：</p>
+<ol>
+<li><strong>敏感数据不外流</strong>：PII 与密钥在本地先脱敏，再给模型或日志；</li>
+<li><strong>风险可对照</strong>：每条发现能对应到法规条款或规则，而不是“AI 说有问题”；</li>
+<li><strong>审计可追溯</strong>：扫描范围、规则版本、发现、修复与回执都能复查。</li>
+</ol>
+<blockquote><p>一句话：合规与隐私审计的核心不是“报告写了多少条”，而是<strong>在本地约束下，把敏感数据识别、规则对照、修复与证据串成可审计的链路</strong>。</p></blockquote>
+<p>本页只讨论工具链与工程验证，不构成法律意见，也不替代正式合规审计或认证。</p>
+<h2>前置条件</h2>
+<div class="table-wrap"><table><thead><tr><th>前置</th><th>说明</th><th>缺失时的表现</th></tr></thead><tbody>
+<tr><td>代码/数据范围</td><td>目录、文件类型、排除项</td><td>漏扫或扫到无关文件</td></tr>
+<tr><td>脱敏策略</td><td>哪些字段/模式必须遮蔽、用哪个 profile</td><td>PII/密钥进入模型或日志</td></tr>
+<tr><td>适用法规与版本</td><td>辖区、条款集、规则版本</td><td>发现无法对应条款</td></tr>
+<tr><td>扫描器</td><td>正则 / AST / 目录审计</td><td>发现不一致或漏报</td></tr>
+<tr><td>输出与回执</td><td>报告格式、哈希、备份策略</td><td>只有终端输出，无法复查</td></tr>
+<tr><td>人工复核</td><td>法律/隐私负责人确认</td><td>把工具输出当法律结论</td></tr>
+</tbody></table></div>
+<h2>推荐流程（已实测本地 MCP 路线）</h2>
+<p>以下流程在 2026-12-15 实测通过：PrivacyScrubber MCP 本地脱敏/目录扫描/回执/就地红字 + GDPR Shift-Left MCP 法规检索/代码扫描/DPIA 触发评估。多辖区、正式认证、网络抓包验证未做。</p>
+<ol>
+<li><strong>先建合成样本</strong>：用假的邮箱、电话、示例密钥与带 PII 日志的代码做 fixture，不要拿真实客户数据试。</li>
+<li><strong>本地脱敏与恢复</strong>：<code>mask_text</code> 把 PII/密钥换成 <code>[EMAIL_1]</code> 等占位符；<code>restore_text</code> 只在本机恢复。</li>
+<li><strong>目录审计</strong>：<code>audit_directory_for_pii</code> 扫目录，记录每个文件的发现数与类型。</li>
+<li><strong>法规对照</strong>：用规则知识库检索条款，确认“发现对应哪条要求”。</li>
+<li><strong>代码扫描</strong>：同时跑正则扫描与 AST 分析，保留两者差异。</li>
+<li><strong>触发评估</strong>：DPIA 必要性、泄露响应准备度等只作为人工复核的触发器。</li>
+<li><strong>修复与留证</strong>：就地红字前先备份；修复后重跑 lint / 测试；保存回执、规则版本与扫描范围。</li>
+</ol>
+<p>实测记录：</p>
+<ul>
+<li><strong>PrivacyScrubber</strong> <code>@privacyscrubber/mcp-server</code> 2.5.8，<code>--toolset=full</code> 共 30 个工具，Free 层 <code>check_status</code> 显示 <code>Today: 0/100</code>。</li>
+<li><code>mask_text</code> 在合成文本中遮蔽 4 项：<code>1 EMAIL, 1 PHONE, 2 SECRET</code>，输出 <code>Contact [EMAIL_1] or [PHONE_1]; key [SECRET_1]; [SECRET_2]</code>。</li>
+<li><code>restore_text</code> 在本机恢复原文；回执标注 <code>ZTDS: CRITICAL (HIGH EXPOSURE)</code>。</li>
+<li><code>audit_directory_for_pii</code> 扫描含 <code>.env</code> 与两个 <code>.py</code> 的目录：<code>.env</code> 发现 <code>1 EMAIL, 1 SECRET</code>；<code>sample_app.py</code> 发现 <code>2 SECRET</code>；<code>sample_app_redact.py</code> 发现 <code>2 SECRET</code>；合计 6 项（1 EMAIL, 5 SECRET）。</li>
+<li><code>generate_compliance_report</code>（json）生成 PSR-2 回执：<code>entity_counts=EMAIL=1,PHONE=1,SECRET=2</code>、<code>receipt_sha256</code>、<code>risk_level=CRITICAL (HIGH EXPOSURE)</code>；回执自述 “The sanitization engine runs locally … is not measured by this receipt”。</li>
+<li><code>redact_file</code> 就地替换 2 个 SECRET 并生成 <code>.bak</code>；替换后 <code>sample_app.py</code> 的赋值语句只剩 <code>[SECRET_1]&quot;</code>，语法被破坏——修复后必须重跑 lint/test。</li>
+<li><strong>GDPR Shift-Left</strong> <code>gdpr-shift-left-mcp</code>：必须加 <code>--with &#39;mcp&lt;2&#39;</code> 才能启动（默认 uvx 拉到 mcp 2.x 时因 <code>FastMCP</code> 改名报错）；启动后 34 个工具。serverInfo 报 <code>1.30.0</code>，但安装包元数据为 <code>0.4.0</code>（版本号不一致）。</li>
+<li><code>search_gdpr</code> 搜 “breach notification” 返回 3 条条款（Art. 33/40/58）与 3 条 recital；<code>get_article 33</code> 返回 72 小时通知要求。</li>
+<li><code>analyze_application_code</code>（正则）在合成 Python 上发现 2 项：硬编码密钥（CRITICAL，Art. 32）与 PII 日志（HIGH，Art. 5(1)(f), Art. 32）。</li>
+<li><code>assess_dpia_need</code> 返回 <code>DPIA REQUIRED</code>（2/9 项 EDPB 标准命中）；工具同时声明不构成法律意见。</li>
+<li><code>analyze_breach_readiness</code> 返回准备度 <code>0%</code>（0/5 能力）；<code>analyze_code_ast</code> 返回 4 项（2 MEDIUM 参数 PII、2 HIGH PII 日志），<strong>没有</strong>报出硬编码密钥——正则与 AST 的发现集合不一致。</li>
+<li>局限：只验证本地 stdio 与合成样本；多辖区、正式审计/认证、数据主体请求流程、网络抓包验证未做。</li>
+</ul>
+<h2>5 个对比维度</h2>
+<h3>本地脱敏 vs 云端 DLP</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>本地 MCP 脱敏</th><th>云端 DLP</th></tr></thead><tbody>
+<tr><td>数据位置</td><td>本机内存/文件</td><td>第三方服务</td></tr>
+<tr><td>部署</td><td>本地进程，无网络即可运行</td><td>需要账号与网络</td></tr>
+<tr><td>规则更新</td><td>随工具版本更新</td><td>厂商持续更新</td></tr>
+<tr><td>审计证据</td><td>本地回执/哈希</td><td>厂商控制台</td></tr>
+<tr><td>适合</td><td>开发期、敏感代码、离线环境</td><td>组织级统一策略、跨 SaaS</td></tr>
+</tbody></table></div>
+<p>本地脱敏适合“先把数据在设备上挡住”；组织级策略与跨系统覆盖仍需要云端 DLP 或企业治理。选型先问“数据能不能出设备”。</p>
+<h3>规则知识库 vs 代码扫描</h3>
+<p>规则知识库回答“条款怎么说”；代码扫描回答“这段代码有没有风险模式”。前者不能替代后者，后者也不能替代法律判断。实测中 <code>search_gdpr</code> / <code>get_article</code> 给条款文本，<code>analyze_application_code</code> 才给出代码发现；两者要串起来，才算“发现 + 依据”。</p>
+<h3>正则 vs AST</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>正则扫描</th><th>AST 分析</th></tr></thead><tbody>
+<tr><td>速度</td><td>快</td><td>需解析</td></tr>
+<tr><td>上下文</td><td>看文本模式</td><td>看函数/变量/调用</td></tr>
+<tr><td>实测发现</td><td>硬编码密钥 + PII 日志</td><td>参数 PII + PII 日志（未报硬编码密钥）</td></tr>
+<tr><td>适合</td><td>快速初筛、跨语言</td><td>结构化判断、减少误报</td></tr>
+</tbody></table></div>
+<p>实测两者发现集合不同，不能只信一个。两者都跑，差异项人工复核。</p>
+<h3>可逆脱敏 vs 就地红字</h3>
+<p>可逆脱敏（<code>mask_text</code> / <code>restore_text</code>）保留任务可完成性，但占位符映射只在进程内存，会话结束或重置后不能恢复；就地红字（<code>redact_file</code>）直接改文件并留 <code>.bak</code>，适合清理，但会破坏代码语法与格式。先决定“任务还要不要用原值”，再选路线。</p>
+<h3>触发评估 vs 正式审计</h3>
+<p>DPIA 必要性、泄露准备度这类工具输出是<strong>触发器</strong>，不是结论。实测 <code>assess_dpia_need</code> 给出 <code>DPIA REQUIRED</code>，但它只基于文本关键词与 9 项标准计数；正式 DPIA 仍需数据保护负责人、业务与法务共同完成。</p>
+<h2>失败模式与验证方法</h2>
+<p>合规与隐私审计失败按六层拆：<strong>环境、范围、脱敏、规则、修复、证据</strong>。标 <code>[实测]</code> 的来自 2026-12-15 的本地验证，其余为通用工程经验，需在目标环境复验。</p>
+<div class="table-wrap"><table><thead><tr><th>层次</th><th>失败模式</th><th>典型现象</th><th>根因</th><th>检测方法</th><th>缓解 / 验证</th></tr></thead><tbody>
+<tr><td>环境</td><td>Node 版本过低</td><td>启动失败</td><td>工具要求 Node 20+</td><td>看版本</td><td>升级 Node <code>[实测]</code></td></tr>
+<tr><td>环境</td><td>MCP SDK 不兼容</td><td><code>ModuleNotFoundError: FastMCP</code></td><td>工具未适配 mcp 2.x</td><td>看启动错误</td><td>钉 <code>mcp&lt;2</code> <code>[实测]</code></td></tr>
+<tr><td>环境</td><td>版本号不一致</td><td>serverInfo 与包版本不同</td><td>发布元数据未同步</td><td>对比两者</td><td>记录两者；复核来源 <code>[实测]</code></td></tr>
+<tr><td>范围</td><td>排除项不清</td><td>扫到 node_modules/大文件</td><td>未设扩展名/忽略项</td><td>看扫描摘要</td><td>限定 extensions / ignore <code>[实测]</code></td></tr>
+<tr><td>范围</td><td>相对路径歧义</td><td>扫描目录不符</td><td>工具 cwd 不同</td><td>看报告路径</td><td>用绝对路径</td></tr>
+<tr><td>脱敏</td><td>真值进日志</td><td>明文 PII 落盘</td><td>未在入口脱敏</td><td>搜索日志/文件</td><td>入口 mask；日志脱敏 <code>[实测]</code></td></tr>
+<tr><td>脱敏</td><td>敏感模式漏检</td><td>邮箱/密钥未被替换</td><td>规则不覆盖该格式</td><td>用已知样本测试</td><td>补规则；人工复核</td></tr>
+<tr><td>脱敏</td><td>免费层限额</td><td>达到 100/100 被拒</td><td>免费层每日上限</td><td>看 check_status</td><td>分批；或本地其他工具 <code>[实测]</code></td></tr>
+<tr><td>脱敏</td><td>输入超长</td><td>超过 15,000 字符</td><td>Free 层限制</td><td>看错误</td><td>分段处理</td></tr>
+<tr><td>规则</td><td>法规范围误判</td><td>非 EU 场景也照搬</td><td>只有 GDPR 知识库</td><td>看适用辖区</td><td>限定辖区；法务确认</td></tr>
+<tr><td>规则</td><td>把工具输出当法律意见</td><td>无人工复核</td><td>误信自动化结论</td><td>检查流程</td><td>固定人工门禁 <code>[实测]</code></td></tr>
+<tr><td>修复</td><td>就地红字破坏语法</td><td>代码无法解析</td><td>替换后留下残片</td><td><code>node --check</code>/lint/测试</td><td>先备份；修复后重跑 <code>[实测]</code></td></tr>
+<tr><td>修复</td><td>备份文件再入库</td><td><code>.bak</code> 含真实密钥</td><td>忘记清理/ignore</td><td>搜 <code>.bak</code></td><td>清理并加入 .gitignore</td></tr>
+<tr><td>证据</td><td>回执被当“已测量”</td><td>“0 bytes egress” 被引用为证明</td><td>回执自述未测量</td><td>读 scope 字段</td><td>需抓包/隔离验证 <code>[实测]</code></td></tr>
+<tr><td>证据</td><td>扫描器结论互相矛盾</td><td>正则报密钥、AST 不报</td><td>检测方法不同</td><td>对比两份报告</td><td>差异项人工复核 <code>[实测]</code></td></tr>
+</tbody></table></div>
+<h3>最小证据清单</h3>
+<p>每次隐私/合规审计必须六项齐备：</p>
+<ol>
+<li>工具与版本（serverInfo 与包版本都记录）；</li>
+<li>扫描范围（目录/文件类型/排除项）与时间；</li>
+<li>脱敏 profile、规则版本与脱敏摘要（发现类型与计数）；</li>
+<li>每条发现对应的条款/规则；</li>
+<li>修复动作与备份路径，修复后的 lint/测试结果；</li>
+<li>回执/哈希与人工复核结论。</li>
+</ol>
+<p>缺任意一项，“扫完了”就只是本地输出，不是可审计记录。</p>
+<h2>适用边界与“不建议”</h2>
+<h3>技术边界</h3>
+<ul>
+<li><strong>辖区</strong>：GDPR Shift-Left 只覆盖 EU GDPR 知识库与代码模式；其他辖区需要对应法规工具或人工。</li>
+<li><strong>AST 覆盖</strong>：实测 AST 支持 Python/JavaScript/TypeScript 等，但不同检测器结论不一致；不能作为唯一来源。</li>
+<li><strong>正则误报/漏报</strong>：硬编码密钥、PII 日志靠模式识别，业务语义需人工判断。</li>
+<li><strong>就地红字</strong>：会改文件、可能破坏语法；必须备份并重跑测试。</li>
+<li><strong>免费层限额</strong>：PrivacyScrubber Free 层 100 次/天、15,000 字符/次（行业 profile 5,000 字符）；大批量需分批或付费/替代工具。</li>
+<li><strong>网络隔离声明</strong>：回执中的 <code>0 bytes egress</code> 是架构声明，回执自述未测量；需要抓包或断网复验。</li>
+</ul>
+<h3>合规与安全边界</h3>
+<ul>
+<li><strong>不构成法律意见</strong>：工具输出与检索条款只作信息参考，正式合规决策需法务/DPO。</li>
+<li><strong>不替代认证</strong>：不代表 GDPR/ISO/SOC 2 合规或通过审计。</li>
+<li><strong>真实数据</strong>：先用合成样本；真实 PII 只在必要环境处理，日志与回执不留原始值。</li>
+<li><strong>令牌/密钥</strong>：license key 与 API key 用本地文件/环境变量，不进仓库、不进 prompt、不写回执。</li>
+<li><strong>数据主体请求</strong>：DSR 流程、保留期与删除验证未在本页实测，需单独验证。</li>
+</ul>
+<h3>验证边界</h3>
+<div class="table-wrap"><table><thead><tr><th>验证层</th><th>方法</th><th>适用</th></tr></thead><tbody>
+<tr><td>脱敏</td><td>已知样本脱敏/恢复对照</td><td>每次接入</td></tr>
+<tr><td>目录扫描</td><td>每个文件发现数与类型</td><td>每次扫描</td></tr>
+<tr><td>规则对照</td><td>条款/规则与发现一一对应</td><td>每条发现</td></tr>
+<tr><td>代码扫描</td><td>正则 + AST 双跑对比</td><td>代码变更</td></tr>
+<tr><td>修复</td><td>备份 + lint/test</td><td>就地红字后</td></tr>
+<tr><td>回执</td><td>哈希/范围/人工复核</td><td>审计留档</td></tr>
+</tbody></table></div>
+<p>不要只用“扫描器报了几条”作为成功标准。</p>
+<h3>运行边界</h3>
+<ul>
+<li><strong>先合成后真实</strong>：先用假 PII 与示例密钥跑通。</li>
+<li><strong>先脱敏后外发</strong>：任何文本进模型/日志前先 mask。</li>
+<li><strong>扫描目录用绝对路径</strong>，并限定扩展名与排除项。</li>
+<li><strong>修复前备份</strong>：就地红字生成 <code>.bak</code>，随后清理。</li>
+<li><strong>人工门禁</strong>：DPIA/泄露评估的自动化结论必须人工复核。</li>
+</ul>
+<h3>何时换路线</h3>
+<div class="table-wrap"><table><thead><tr><th>场景</th><th>更合适的路线</th></tr></thead><tbody>
+<tr><td>组织级 DLP / 跨 SaaS</td><td>企业 DLP / CASB</td></tr>
+<tr><td>多辖区合规</td><td>对应辖区法规库 + 法务</td></tr>
+<tr><td>真实代码库深度审计</td><td>SAST + 人工渗透测试</td></tr>
+<tr><td>数据主体请求流程</td><td>专门 DSR/隐私平台</td></tr>
+<tr><td>仅需快速清理输出</td><td>本地脱敏工具 + 人工抽检</td></tr>
+</tbody></table></div>
+<h2>7 条非显而易见的取舍</h2>
+<h3>脱敏回执不是“已测量”的证明</h3>
+<p>PrivacyScrubber 回执写 <code>0 bytes egress</code>，但同一份回执的 scope 明确说“本地处理是架构属性，未被本回执测量”。要把“没出网”当证据，需要抓包、断网或沙箱网络隔离复验。</p>
+<h3>就地红字会把代码改坏</h3>
+<p>实测 <code>redact_file</code> 把密钥替换为 <code>[SECRET_1]</code> 后，赋值语句留下不匹配的引号，Python 语法被破坏。就地红字之后必须重跑 lint/测试，不能只确认“替换了 2 个 token”。</p>
+<h3>正则与 AST 的发现集合不同</h3>
+<p>同一样本上，正则扫描报硬编码密钥 + PII 日志；AST 报参数 PII + PII 日志，却没报硬编码密钥。两个结果不是“谁错了”，而是检测方法不同；差异项必须人工复核。</p>
+<h3>版本号不一致会让审计不可复现</h3>
+<p>GDPR Shift-Left 的 serverInfo 报 <code>1.30.0</code>，安装包元数据却是 <code>0.4.0</code>。只记录一个版本号，别人无法确定你跑的是哪份规则。审计证据里应同时记录包版本、serverInfo、仓库提交。</p>
+<h3>依赖不钉版本会让工具直接启动不了</h3>
+<p>默认 <code>uvx gdpr-shift-left-mcp</code> 拉到 mcp 2.x 后报 <code>FastMCP</code> 不存在；必须钉 <code>mcp&lt;2</code>。合规工具的可复现性从依赖锁定开始，而不是从报告开始。</p>
+<h3>免费层限额是审计设计的一部分</h3>
+<p>Free 层 100 次/天、单次字符上限会直接影响扫描策略；大批量扫描需要分批、排除或换工具。把限额写进流程，别等跑到一半被拒。</p>
+<h3>“DPIA REQUIRED”是触发器，不是结论</h3>
+<p>实测 <code>assess_dpia_need</code> 命中 2/9 项标准即给出 <code>DPIA REQUIRED</code>，但这只是关键词规则计数。它可以提醒你启动评估，不能替代 DPO 与法务的正式判断。</p>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>来源</th><th>来源 URL</th><th>抓取时间</th><th>许可证</th><th>置信度</th></tr></thead><tbody>
+<tr><td><code>@privacyscrubber/mcp-server</code> 2.5.8 / 30 工具</td><td>Skill Attest 本地实测</td><td>https://www.npmjs.com/package/@privacyscrubber/mcp-server</td><td>2026-12-15</td><td>Other（仓库声明，需核对 LICENSE）</td><td>verified（行为）/ claimed（许可证）</td></tr>
+<tr><td>脱敏 4 项、目录 6 项、回执/红字</td><td>本地实测</td><td>https://github.com/moxno/privacyscrubber-mcp</td><td>2026-12-15</td><td>Other（仓库声明）</td><td>verified（行为）</td></tr>
+<tr><td><code>gdpr-shift-left-mcp</code> 34 工具 / serverInfo 1.30.0</td><td>本地实测</td><td>https://pypi.org/project/gdpr-shift-left-mcp/</td><td>2026-12-15</td><td>MIT（仓库声明）</td><td>verified（行为）/ claimed（许可证）</td></tr>
+<tr><td>包元数据 0.4.0 与 mcp&lt;2 依赖</td><td>本地实测</td><td>https://github.com/KevinRabun/GDPRShiftLeftMCP</td><td>2026-12-15</td><td>MIT（仓库声明）</td><td>verified</td></tr>
+<tr><td>Art. 33 / DPIA / 泄露准备度输出</td><td>本地实测</td><td>—</td><td>2026-12-15</td><td>自有 fixture</td><td>verified（工具行为）</td></tr>
+<tr><td>GDPR 条款文本</td><td>工具内置知识库</td><td>https://eur-lex.europa.eu/eli/reg/2016/679/oj</td><td>2026-12-15</td><td>法规文本</td><td>claimed（需法务复核）</td></tr>
+</tbody></table></div>
+<p>置信度标注：实测项 = verified；README/文档项 = claimed。本页不含“合规通过/认证/法律意见”类表述；多辖区、正式审计、数据主体请求、网络抓包验证明确标注为未验证。</p>
+<h2>证据覆盖范围</h2>
+<ul>
+<li><strong>已完成</strong>：PrivacyScrubber 本地脱敏合成文本 4 项（email/phone/2 secret）并在本机恢复；目录审计 6 项；生成 JSON 回执；就地红字 2 个 secret 并生成 <code>.bak</code>。</li>
+<li><strong>已完成</strong>：GDPR Shift-Left 启动（需钉 <code>mcp&lt;2</code>），34 工具；法规检索与 Art. 33 读取；正则扫描 2 项；DPIA 触发评估；泄露准备度 0%；AST 4 项且未报硬编码密钥。</li>
+<li><strong>已完成</strong>：复现依赖不兼容、版本号不一致、就地红字破坏语法、正则与 AST 结论差异。</li>
+<li><strong>未验证</strong>：多辖区法规、正式 DPIA/审计/认证、DSR 流程、抓包/断网验证“0 bytes egress”、真实客户数据、大规模代码库性能。这些需要在你的环境复验，本页不把它们写成已完成。</li>
+</ul>
+<blockquote><p>本页是场景技能组合文章，不构成法律意见或合规认证。若你在自己的项目复验，请保留工具版本（含 serverInfo 与包版本）、扫描范围、规则版本、每条发现对应条款、修复后测试结果与回执哈希。</p></blockquote>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

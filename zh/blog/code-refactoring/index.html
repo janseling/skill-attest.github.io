@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>代码重构怎么做得可验证：结构搜索、重写与测试 · Skill Attest 博客</title>
+    <meta name="description" content="用 ast-grep 做结构化搜索与重写，而不是正则硬替换。对比语法匹配与语义重命名、预览与应用、单文件与跨文件、重写与测试、AST 与正则，附 15 类失败模式与六项证据清单。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/code-refactoring/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="代码重构怎么做得可验证：结构搜索、重写与测试 · Skill Attest 博客" />
+    <meta property="og:description" content="用 ast-grep 做结构化搜索与重写，而不是正则硬替换。对比语法匹配与语义重命名、预览与应用、单文件与跨文件、重写与测试、AST 与正则，附 15 类失败模式与六项证据清单。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/code-refactoring/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/code-refactoring/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-14">2026-12-14</time><span class="tag">场景技能组合</span><span class="tag">代码重构</span><span class="tag">ast-grep</span><span class="tag">代码质量</span></p>
+    <h1>代码重构怎么做得可验证：结构搜索、重写与测试</h1>
+    <p class="blog-lede">用 ast-grep 做结构化搜索与重写，而不是正则硬替换。对比语法匹配与语义重命名、预览与应用、单文件与跨文件、重写与测试、AST 与正则，附 15 类失败模式与六项证据清单。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>用户真正要的不是“批量替换字符串”，而是三件事：</p>
+<ol>
+<li><strong>改得对</strong>：只改目标语法结构，不误伤注释、字符串和同名变量；</li>
+<li><strong>改得全</strong>：该改的调用、导入、类型都跟上；</li>
+<li><strong>改得可验证</strong>：重写后有语法检查、测试或类型检查兜底。</li>
+</ol>
+<blockquote><p>一句话：代码重构的核心不是“替换成功”，而是<strong>在语法与语义约束下，把一次改动变成可验证的变更</strong>。</p></blockquote>
+<h2>前置条件</h2>
+<div class="table-wrap"><table><thead><tr><th>前置</th><th>说明</th><th>缺失时的表现</th></tr></thead><tbody>
+<tr><td>目标模式</td><td>要改的语法结构（调用、声明、导入等）</td><td>匹配过宽或 0 命中</td></tr>
+<tr><td>语言与解析器</td><td>JavaScript / TypeScript / Go / Python 等</td><td>解析失败或模式不匹配</td></tr>
+<tr><td>工作区根</td><td><code>workspaceRoot</code> 与相对路径</td><td>工具拒绝绝对路径</td></tr>
+<tr><td>影响范围</td><td>单文件 / 目录 / 全仓库</td><td>漏改或误改</td></tr>
+<tr><td>符号关系</td><td>导入、定义、类型、动态引用</td><td>重写后运行时报错</td></tr>
+<tr><td>验证手段</td><td>语法检查、单测、类型检查、构建</td><td>不知道是否改坏</td></tr>
+<tr><td>回滚</td><td>分支 / 备份 / diff</td><td>无法恢复</td></tr>
+</tbody></table></div>
+<h2>推荐流程（已实测 ast-grep 路线）</h2>
+<p>以下流程在 2026-12-14 实测通过：ast-grep MCP 搜索 → 重写预览 → 应用 → 补 import → Node 行为测试。</p>
+<ol>
+<li><strong>先搜不改</strong>：用目标 pattern 搜索，确认命中数量与位置符合预期。</li>
+<li><strong>看预览</strong>：<code>rewrite</code> + <code>apply=false</code>，检查每个 <code>replacement</code>。</li>
+<li><strong>小范围应用</strong>：先单文件 / 单目录，<code>apply=true</code>。</li>
+<li><strong>补语义缺口</strong>：导入、定义、类型、调用方；结构重写不会自动补这些。</li>
+<li><strong>跑验证</strong>：<code>node --check</code> / 单测 / 类型检查 / 构建。</li>
+<li><strong>看 diff</strong>：确认只改了目标结构，没有格式漂移或误伤。</li>
+<li><strong>留证</strong>：记录 pattern、rewrite、文件范围、命中数、验证命令与结果。</li>
+</ol>
+<p>实测记录：</p>
+<ul>
+<li><code>ast-grep-mcp</code>（<code>npx -y ast-grep-mcp</code>）4 个工具；内置 <code>ast-grep 0.43.0</code>。</li>
+<li>测试文件有两个双参数 <code>console.log</code> 调用。</li>
+<li><code>console.log($A)</code> 搜索失败（exit 1、stderr 空）；直接 CLI 验证：单变量 <code>$A</code> 只匹配单参数调用，双参数需 <code>$$$ARGS</code>。</li>
+<li>改用 <code>console.log($$$ARGS)</code> → <code>logger.info($$$ARGS)</code>：预览返回 2 个匹配与 replacement；<code>apply=true</code> 后 2 处实际替换；再搜 <code>logger.info($$$ARGS)</code> 命中 2 处。</li>
+<li>重写后 <code>logger</code> 未定义；补 <code>import { logger } from &quot;./logger.mjs&quot;</code> 后，Node 行为测试返回 <code>150</code>，输出 <code>[logger] summarizing 3</code> / <code>[logger] total 150</code>。</li>
+<li><code>node --check</code> 通过；文件中 <code>console.log</code> 计数为 0。</li>
+<li>局限：跨文件符号重命名、类型检查、大型仓库、动态引用未验证。</li>
+</ul>
+<h2>5 个对比维度</h2>
+<h3>语法匹配 vs 语义重命名</h3>
+<p>ast-grep 按 AST 结构匹配，能区分代码与注释/字符串；但它不是语言服务器，不知道“这个符号在别处被引用”。语法重写适合局部、结构明确的替换；语义重命名需要 LSP/IDE 或类型检查兜底。</p>
+<h3>预览 vs 直接应用</h3>
+<p><code>apply=false</code> 的预览是廉价保险：能看到每个 replacement、命中位置与数量。直接 <code>apply=true</code> 适合模式已验证、范围很小的场景；不确定时永远先预览。</p>
+<h3>单文件 vs 跨文件 / 全仓库</h3>
+<p>单文件容易核对；跨文件会暴露导入、导出、类型、测试与动态引用。复杂度顺序：</p>
+<ol>
+<li>单文件、单一模式；</li>
+<li>单目录、同构文件；</li>
+<li>跨目录、导入关系；</li>
+<li>全仓库、公共 API / 类型变更。</li>
+</ol>
+<p>不要假设“单文件能改”就能安全改全仓库。</p>
+<h3>结构重写 vs 测试验证</h3>
+<p>结构重写只保证“语法形状对了”；运行是否正确要靠测试。重写后至少：</p>
+<ul>
+<li>语法检查（<code>node --check</code> / <code>tsc --noEmit</code>）；</li>
+<li>相关单测；</li>
+<li>构建 / 类型检查；</li>
+<li>人工看 diff。</li>
+</ul>
+<h3>AST vs 正则</h3>
+<p>正则快，但会被注释、字符串、同名变量、换行和嵌套骗过。AST 慢一点，但匹配的是语法结构。涉及代码改写时，优先 AST；正则只适合纯文本、非代码或已确认无歧义的场景。</p>
+<h2>失败模式与验证方法</h2>
+<p>代码重构失败按六层拆：<strong>模式、范围、语义、验证、工具、编排</strong>。标 <code>[实测]</code> 的来自 2026-12-14 的本地验证，其余为重构工程通用经验，需在目标仓库复验。</p>
+<div class="table-wrap"><table><thead><tr><th>层次</th><th>失败模式</th><th>典型现象</th><th>根因</th><th>检测方法</th><th>缓解 / 验证</th></tr></thead><tbody>
+<tr><td>模式</td><td>元变量范围不对</td><td>0 命中</td><td><code>$A</code> 只匹配单节点</td><td>先用 CLI/调试模式看 AST</td><td>多参数用 <code>$$$</code> <code>[实测]</code></td></tr>
+<tr><td>模式</td><td>模式过宽</td><td>误伤同名调用</td><td>只匹配函数名，未限定对象/上下文</td><td>预览命中数</td><td>加 selector / 上下文 <code>[实测]</code></td></tr>
+<tr><td>模式</td><td>语言选错</td><td>解析失败 / 0 命中</td><td><code>lang</code> 与文件类型不符</td><td>看工具错误</td><td>指定正确语言</td></tr>
+<tr><td>范围</td><td>绝对路径被拒</td><td>工具报错</td><td><code>workspaceRoot</code> 约束</td><td>看错误信息</td><td>用相对路径 <code>[实测]</code></td></tr>
+<tr><td>范围</td><td>漏改目录</td><td>部分文件未变</td><td>paths / globs 不全</td><td>重写后再搜旧模式</td><td>全仓库搜索；列出范围</td></tr>
+<tr><td>范围</td><td>误改测试/fixture</td><td>测试数据被改</td><td>范围包含非生产文件</td><td>diff 检查</td><td>排除目录；分开应用</td></tr>
+<tr><td>语义</td><td>缺 import/定义</td><td>运行时 ReferenceError</td><td>结构重写不补符号</td><td>跑测试 / 类型检查</td><td>手动补 import <code>[实测]</code></td></tr>
+<tr><td>语义</td><td>跨文件引用未改</td><td>旧调用仍存在</td><td>只改单文件</td><td>再搜旧模式</td><td>全仓库搜索；LSP 重命名</td></tr>
+<tr><td>语义</td><td>动态引用未识别</td><td>字符串/反射调用漏改</td><td>AST 看不到运行时字符串</td><td>搜索字符串</td><td>人工排查；保留兼容层</td></tr>
+<tr><td>语义</td><td>类型不匹配</td><td>类型检查失败</td><td>新函数签名不同</td><td><code>tsc --noEmit</code></td><td>更新类型/调用方</td></tr>
+<tr><td>验证</td><td>只看 grep 计数</td><td>改完但跑不起来</td><td>没跑测试</td><td>单测/构建</td><td>语法+单测+构建 <code>[实测]</code></td></tr>
+<tr><td>验证</td><td>测试覆盖不足</td><td>回归未发现</td><td>没测到改动路径</td><td>覆盖率 / 手测</td><td>补测试；小步提交</td></tr>
+<tr><td>工具</td><td>exit 1 无 stderr</td><td>误判工具故障</td><td>0 命中时 CLI 退出码 1</td><td>看命中数</td><td>先用宽模式验证 <code>[实测]</code></td></tr>
+<tr><td>工具</td><td>格式化漂移</td><td>diff 巨大</td><td>重写改变空白/引号</td><td>看 diff</td><td>只改目标节点；格式化分离</td></tr>
+<tr><td>编排</td><td>一次性大改</td><td>无法定位回归</td><td>改动混在一起</td><td>看提交粒度</td><td>小步提交；每步验证</td></tr>
+</tbody></table></div>
+<h3>最小证据清单</h3>
+<p>每次结构重写必须六选六：</p>
+<ol>
+<li>pattern 与 rewrite；</li>
+<li>语言、<code>workspaceRoot</code>、paths / globs；</li>
+<li>预览命中数与位置；</li>
+<li>实际应用的文件与替换数；</li>
+<li>验证命令与结果（语法 / 单测 / 类型 / 构建）；</li>
+<li>diff 摘要与回滚点。</li>
+</ol>
+<p>缺任意一项，“替换成功”就只是工具返回，不是可合并的变更。</p>
+<h2>适用边界与“不建议”</h2>
+<h3>技术边界</h3>
+<ul>
+<li><strong>跨文件语义重命名</strong>：用 LSP / IDE / 类型检查，不要只靠 AST 模式。</li>
+<li><strong>动态引用</strong>：字符串、反射、配置里的函数名，AST 看不到；需要额外搜索。</li>
+<li><strong>公共 API 变更</strong>：涉及类型、导出、版本兼容，需人工设计与迁移。</li>
+<li><strong>大型仓库</strong>：先限定目录，分批应用；全仓库一次改难定位回归。</li>
+<li><strong>格式敏感代码</strong>：重写可能改变空白/引号；格式化与结构改动分开提交。</li>
+<li><strong>生成代码 / vendor</strong>：通常不应改；排除目录。</li>
+</ul>
+<h3>合规与安全边界</h3>
+<ul>
+<li><strong>不自动合并</strong>：重写后必须人工看 diff 与测试结果。</li>
+<li><strong>不绕过审查</strong>：重构不是“跳过 review”的理由；公共 API 变更尤其需要。</li>
+<li><strong>凭证 / 密钥</strong>：搜索模式不要匹配或输出密钥；日志脱敏。</li>
+<li><strong>许可证</strong>：跨仓库复制代码需核对许可证。</li>
+</ul>
+<h3>验证边界</h3>
+<div class="table-wrap"><table><thead><tr><th>验证层</th><th>方法</th><th>适用</th></tr></thead><tbody>
+<tr><td>语法</td><td><code>node --check</code> / parser</td><td>每次重写</td></tr>
+<tr><td>类型</td><td><code>tsc --noEmit</code> / mypy</td><td>TypeScript / Python</td></tr>
+<tr><td>行为</td><td>相关单测</td><td>有测试覆盖</td></tr>
+<tr><td>构建</td><td>项目 build</td><td>交付前</td></tr>
+<tr><td>范围</td><td>再搜旧模式</td><td>每次重写</td></tr>
+</tbody></table></div>
+<p>不要只用“grep 计数为 0”作为成功标准。</p>
+<h3>运行边界</h3>
+<ul>
+<li><strong>先预览后应用</strong>：默认 <code>apply=false</code>。</li>
+<li><strong>小步提交</strong>：一次一个模式 / 一个目录。</li>
+<li><strong>保留回滚点</strong>：分支或备份。</li>
+<li><strong>记录版本</strong>：ast-grep 与语言解析器版本影响匹配。</li>
+<li><strong>排除生成物</strong>：<code>node_modules</code>、<code>dist</code>、vendor。</li>
+</ul>
+<h3>何时换路线</h3>
+<div class="table-wrap"><table><thead><tr><th>场景</th><th>更合适的路线</th></tr></thead><tbody>
+<tr><td>符号重命名</td><td>LSP / IDE rename</td></tr>
+<tr><td>类型迁移</td><td>编译器 + 类型检查</td></tr>
+<tr><td>大规模框架升级</td><td>codemod / 官方迁移工具</td></tr>
+<tr><td>纯文本替换</td><td>正则 / sed（确认无歧义）</td></tr>
+<tr><td>公共 API 变更</td><td>人工设计 + 分阶段迁移</td></tr>
+</tbody></table></div>
+<h2>7 条非显而易见的取舍</h2>
+<h3><code>$A</code> 不是“任意参数”</h3>
+<p>ast-grep 的单变量 <code>$A</code> 匹配单个 AST 节点；双参数调用需要 <code>$$$ARGS</code>。用错时是 0 命中、exit 1、stderr 为空，看起来像工具坏了，实际是模式不匹配。先看 AST 调试输出，再改模式。</p>
+<h3>结构重写不会补 import</h3>
+<p>ast-grep 只改匹配到的语法节点，不会自动更新导入、类型或调用方。重写后必须补语义缺口并跑测试；否则“替换成功”会变成运行时 <code>ReferenceError</code>。</p>
+<h3>预览比回滚便宜</h3>
+<p><code>apply=false</code> 能看到每个 replacement 与命中位置，成本几乎为零；直接应用后再回滚，成本高得多。不确定时永远先预览。</p>
+<h3>AST 不是语义索引</h3>
+<p>AST 知道语法结构，不知道符号在别处怎么被引用。跨文件重命名、公共 API 变更、动态调用，都需要 LSP、类型检查或人工排查。</p>
+<h3>正则会被注释和字符串骗</h3>
+<p>正则替换代码时，注释、字符串、同名变量、换行都可能误伤。AST 匹配的是语法结构，天然避开这些；涉及代码改写时优先 AST。</p>
+<h3>测试覆盖不足时，重构风险被低估</h3>
+<p>结构重写通过语法检查，只证明“能解析”；行为是否正确要靠测试。没有测试的路径，重构等于盲改。先补测试，或把改动限制在可人工核对的范围。</p>
+<h3>“替换完成”与“可合并”差两级</h3>
+<p>替换完成只证明工具跑完；可合并还需要预览、范围核对、语义补齐、测试/类型检查、diff 审查与回滚点。用户选型时应看验证链，不是看一次批量替换演示。</p>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>来源</th><th>来源 URL</th><th>抓取时间</th><th>许可证</th><th>置信度</th></tr></thead><tbody>
+<tr><td>ast-grep MCP 4 工具 / 0.43.0</td><td>Skill Attest 本地实测</td><td>https://www.npmjs.com/package/ast-grep-mcp</td><td>2026-12-14</td><td>MIT（包声明）</td><td>verified（行为）/ claimed（许可证）</td></tr>
+<tr><td><code>$A</code> vs <code>$$$ARGS</code> 匹配差异</td><td>本地实测 + ast-grep CLI</td><td>https://ast-grep.github.io/</td><td>2026-12-14</td><td>MIT（文档）</td><td>verified（行为）</td></tr>
+<tr><td>2 处重写 + Node 测试 150</td><td>本地实测</td><td>—</td><td>2026-12-14</td><td>自有记录</td><td>verified</td></tr>
+<tr><td><code>workspaceRoot</code> 相对路径约束</td><td>本地实测（M9.11 §5.8）</td><td>—</td><td>2026-12-13</td><td>自有记录</td><td>verified</td></tr>
+<tr><td>AST vs 正则差异</td><td>ast-grep 文档</td><td>https://ast-grep.github.io/guide/</td><td>2026-12-14</td><td>MIT（文档）</td><td>claimed</td></tr>
+</tbody></table></div>
+<p>置信度标注：实测项 = verified；文档项 = claimed。本页不含“已验证生产可用”类表述；跨文件符号、类型检查、大型仓库、动态引用明确标注为未验证。</p>
+<h2>证据覆盖范围</h2>
+<ul>
+<li><strong>已完成</strong>：ast-grep MCP 搜索/预览/应用 2 处 <code>console.log</code> → <code>logger.info</code>；再搜新模式命中 2 处。</li>
+<li><strong>已完成</strong>：重写后补 import，Node 行为测试返回 150；<code>node --check</code> 通过。</li>
+<li><strong>已完成</strong>：复现 <code>$A</code> 对双参数调用 0 命中、exit 1、stderr 为空。</li>
+<li><strong>未验证</strong>：跨文件符号重命名、TypeScript 类型检查、大型仓库、动态引用、公共 API 迁移、codemod 与格式化协同。这些需要在你的仓库复验，本页不把它们写成已完成。</li>
+</ul>
+<blockquote><p>本页是场景技能组合文章，不构成“生产可用”承诺。若你在自己的项目复验，请保留 pattern/rewrite、范围、预览命中数、应用文件、验证命令与 diff 摘要。</p></blockquote>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

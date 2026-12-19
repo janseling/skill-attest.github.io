@@ -1,0 +1,261 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How to Make API Testing Safe with OpenAPI, Auth, and Read-After-Write · Skill Attest Blog</title>
+    <meta name="description" content="Let AI run API smoke, contract, and regression tests locally. Compares OpenAPI vs Postman Collection, local vs remote MCP, read-only vs write operations, single requests vs request flows, assertions vs response diffs, with 15 failure modes and a six-item evidence checklist." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/api-testing/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="How to Make API Testing Safe with OpenAPI, Auth, and Read-After-Write · Skill Attest Blog" />
+    <meta property="og:description" content="Let AI run API smoke, contract, and regression tests locally. Compares OpenAPI vs Postman Collection, local vs remote MCP, read-only vs write operations, single requests vs request flows, assertions vs response diffs, with 15 failure modes and a six-item evidence checklist." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/api-testing/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/api-testing/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-15">2026-12-15</time><span class="tag">Scenario skill stack</span><span class="tag">API testing</span><span class="tag">OpenAPI</span><span class="tag">MCP</span></p>
+    <h1>How to Make API Testing Safe with OpenAPI, Auth, and Read-After-Write</h1>
+    <p class="blog-lede">Let AI run API smoke, contract, and regression tests locally. Compares OpenAPI vs Postman Collection, local vs remote MCP, read-only vs write operations, single requests vs request flows, assertions vs response diffs, with 15 failure modes and a six-item evidence checklist.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>What users actually want is not &quot;have the AI send a request&quot; but three things:</p>
+<ol>
+<li><strong>Test safety</strong>: don&#39;t run write operations in production, don&#39;t put real tokens into prompts / logs;</li>
+<li><strong>Verifiable assertions</strong>: both success and failure paths have explicit expectations, not just checking for 200;</li>
+<li><strong>Reproducible flow</strong>: environment, auth, test data, and request order can all be re-run.</li>
+</ol>
+<blockquote><p>In one sentence: the core of API testing is not &quot;the request went through&quot; but <strong>turning a single call into a repeatable verification under an isolated environment and explicit assertions</strong>.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>Symptom when missing</th></tr></thead><tbody>
+<tr><td>OpenAPI / Collection</td><td>Endpoints, parameters, request bodies, response schema</td><td>Guessing paths and fields</td></tr>
+<tr><td>Test environment</td><td>Local fixture / staging, never production</td><td>Write operations pollute real data</td></tr>
+<tr><td>Auth</td><td>Token source, scope, expiry policy</td><td>401 / 403 / excessive permissions</td></tr>
+<tr><td>Test data</td><td>Fixed IDs, rollback-able write data</td><td>Assertions drift with data</td></tr>
+<tr><td>Read/write separation</td><td>Read-only smoke and write operations use different credentials / environments</td><td>Accidental deletion / modification</td></tr>
+<tr><td>Reporting</td><td>Request ID, status, duration, assertion results</td><td>You only see &quot;it finished&quot;</td></tr>
+</tbody></table></div>
+<h2>Recommended flow (local OpenAPI route, tested)</h2>
+<p>The following flow passed testing on 2026-12-15: <code>@cocaxcode/api-testing-mcp</code> 0.14.3 import OpenAPI → activate environment → assert → collection → bulk_test → flow_run. The official Postman MCP and remote OAuth are unverified.</p>
+<ol>
+<li><strong>Import the spec</strong>: run <code>api_import</code> first, then use <code>api_endpoints</code> to confirm endpoints and parameters.</li>
+<li><strong>Create and activate the environment</strong>: after <code>env_create</code> you must <code>env_switch</code>; if you only create without activating, relative URLs report <code>Invalid URL</code>.</li>
+<li><strong>Run read-only first</strong>: health / list / detail, asserting status, key fields, and content-type.</li>
+<li><strong>Test failure paths</strong>: no token → 401, wrong parameters → 4xx; don&#39;t only test success.</li>
+<li><strong>Then run write operations</strong>: only on a local fixture or staging; read back after writing to confirm status and amount.</li>
+<li><strong>Save and batch</strong>: <code>collection_save</code> + <code>bulk_test</code>, organize smoke sets by tag.</li>
+<li><strong>Keep evidence</strong>: record environment, spec version, request ID, assertion results, and read-after-write results.</li>
+</ol>
+<p>Test records:</p>
+<ul>
+<li><code>@cocaxcode/api-testing-mcp</code> 0.14.3, 42 tools.</li>
+<li>Local fixture with 5 endpoints: <code>/health</code>, <code>/items</code>, <code>/items/{id}</code>, <code>POST /orders</code>, <code>/orders/{id}</code>, plus <code>/secure</code> for testing Bearer.</li>
+<li><code>api_import</code> recognized 5 endpoints; <code>assert GET /health</code> passed 3/3; <code>GET /items/1</code> passed 3/3.</li>
+<li>No token <code>GET /secure</code> → 401 (1/1); Bearer <code>test-token</code> → 200, role=tester (2/2).</li>
+<li><code>collection_save get-item-1</code> + <code>bulk_test</code> tag smoke → 1/1.</li>
+<li><code>flow_run</code> 4/4: list extracts <code>ITEM_ID=1</code> → detail extracts <code>ITEM_NAME=alpha</code> → POST creates order <code>ORDER_ID=ord_1</code> → GET reads back 200.</li>
+<li>Limitations: only the cocax local route was verified; the official Postman MCP, remote OAuth, production isolation, and CI integration are unverified.</li>
+</ul>
+<h2>5 comparison dimensions</h2>
+<h3>OpenAPI vs Postman Collection</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>OpenAPI</th><th>Postman Collection</th></tr></thead><tbody>
+<tr><td>Source</td><td>Generated from code/spec</td><td>Manual or exported</td></tr>
+<tr><td>Contract</td><td>Explicit schema</td><td>Mostly request examples</td></tr>
+<tr><td>Versioning</td><td>Follows the code</td><td>Prone to drift</td></tr>
+<tr><td>Best for</td><td>Contract testing, generating cases</td><td>Quick smoke, team sharing</td></tr>
+</tbody></table></div>
+<p>OpenAPI suits &quot;contract-as-truth&quot; testing; Collection suits &quot;real-request-as-truth&quot; reproduction. Both need version management.</p>
+<h3>Local MCP vs remote MCP</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Local MCP (cocax, etc.)</th><th>Remote MCP (official Postman, etc.)</th></tr></thead><tbody>
+<tr><td>Data location</td><td>Local machine</td><td>Third party</td></tr>
+<tr><td>Auth</td><td>Local environment variables</td><td>OAuth / API Key</td></tr>
+<tr><td>Team sharing</td><td>Requires export</td><td>Shared by nature</td></tr>
+<tr><td>Compliance</td><td>You control it</td><td>Must confirm data residency</td></tr>
+<tr><td>Best for</td><td>Sensitive APIs, local fixtures</td><td>Team collections, cross-device</td></tr>
+</tbody></table></div>
+<p>When internal APIs or customer data are involved, default to local; use remote services only for shareable public/test APIs, and disclose the data flow.</p>
+<h3>Read-only vs write operations</h3>
+<p>Read-only smoke is the default safety line. Write operations must:</p>
+<ul>
+<li>Be on a local fixture or staging;</li>
+<li>Use dedicated test accounts and test data;</li>
+<li>Read back and verify after writing;</li>
+<li>Be rollback-able / cleanable.</li>
+</ul>
+<p>&quot;Can send a POST&quot; does not mean &quot;should send a POST in production&quot;.</p>
+<h3>Single request vs request flow</h3>
+<p>A single request verifies an endpoint; a request flow verifies cross-step relationships like &quot;list → detail → create → read back&quot;. Order of complexity:</p>
+<ol>
+<li>Single request, fixed ID;</li>
+<li>Multiple requests, variable extraction;</li>
+<li>Read-after-write, state transitions;</li>
+<li>Multiple environments, multiple roles, concurrency.</li>
+</ol>
+<p>Don&#39;t assume &quot;single request passes&quot; means the business flow will run.</p>
+<h3>Assertions vs response diff</h3>
+<p>Assertions suit explicit contracts (status, fields, types); response diff suits regression (differences between two responses). Assertions are &quot;must be satisfied&quot;; diff is &quot;what changed&quot;; the two cannot replace each other.</p>
+<h2>Failure modes and verification methods</h2>
+<p>API testing failures break down into six layers: <strong>environment, auth, contract, data, flow, orchestration</strong>. Items marked <code>[tested]</code> come from local verification on 2026-12-15; the rest are general API testing engineering experience and must be re-verified against the target service.</p>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Failure mode</th><th>Typical symptom</th><th>Root cause</th><th>Detection method</th><th>Mitigation / verification</th></tr></thead><tbody>
+<tr><td>Environment</td><td>Environment not activated</td><td><code>Invalid URL</code></td><td>Only <code>env_create</code>, no <code>env_switch</code></td><td>Check <code>env_list</code> active</td><td>Activate before sending requests <code>[tested]</code></td></tr>
+<tr><td>Environment</td><td>Points to production</td><td>Real data modified</td><td>BASE_URL misconfigured</td><td>Print environment variables</td><td>Test environment allowlist; read-only credentials</td></tr>
+<tr><td>Auth</td><td>Missing token</td><td>401</td><td>Header not sent / variable empty</td><td>Check response status</td><td>Negative-case assertion for 401 <code>[tested]</code></td></tr>
+<tr><td>Auth</td><td>Token expired</td><td>401 / 403</td><td>Short validity period</td><td>Record time</td><td>Refresh mechanism; test account</td></tr>
+<tr><td>Auth</td><td>Excessive permissions</td><td>Can delete what shouldn&#39;t be deleted</td><td>Used an admin token</td><td>Review scope</td><td>Least privilege; read/write separation</td></tr>
+<tr><td>Contract</td><td>Wrong path guessed</td><td>404</td><td>Didn&#39;t read the OpenAPI</td><td><code>api_endpoints</code></td><td>Import the spec first <code>[tested]</code></td></tr>
+<tr><td>Contract</td><td>Field name drift</td><td>Assertion fails</td><td>Schema changed</td><td>Compare spec / response</td><td>Contract testing; versioning</td></tr>
+<tr><td>Contract</td><td>content-type mismatch</td><td>Parsing fails</td><td>Returns text/html</td><td>Assert header</td><td>Check response headers <code>[tested]</code></td></tr>
+<tr><td>Data</td><td>Fixed ID doesn&#39;t exist</td><td>404</td><td>Test data was cleaned up</td><td>Query the list first</td><td>Create your own data; cleanup hooks</td></tr>
+<tr><td>Data</td><td>Write operation residue</td><td>Duplicate orders / dirty data</td><td>No cleanup</td><td>Check test data</td><td>Dedicated account; rollback</td></tr>
+<tr><td>Flow</td><td>Wrong variable extraction path</td><td>Empty values in later requests</td><td>Path isn&#39;t standard JSONPath</td><td>Check flow step output</td><td>Use the <code>body.items.0.id</code> shorthand <code>[tested]</code></td></tr>
+<tr><td>Flow</td><td>Wrong step order</td><td>401 / 404</td><td>Read before create</td><td>Check flow logs</td><td>Explicit dependencies; stop_on_error</td></tr>
+<tr><td>Flow</td><td>No read-back after write</td><td>Don&#39;t know if it succeeded</td><td>Only checked 201</td><td>GET once more</td><td>Read-after-write <code>[tested]</code></td></tr>
+<tr><td>Orchestration</td><td>No report</td><td>Can&#39;t review</td><td>Only looked at the terminal</td><td>Save results</td><td>Request ID + assertion results <code>[tested]</code></td></tr>
+<tr><td>Orchestration</td><td>Secrets in logs</td><td>Token leaked</td><td>Printed headers/variables</td><td>Search logs</td><td>Redaction; environment variables <code>[tested]</code></td></tr>
+</tbody></table></div>
+<h3>Minimum evidence checklist</h3>
+<p>Every API test must satisfy all six:</p>
+<ol>
+<li>spec / collection source and version;</li>
+<li>Environment (BASE_URL) and activation status;</li>
+<li>Auth method and scope (do not record the token in plaintext);</li>
+<li>Request method, path, parameters, and assertions;</li>
+<li>Status / duration / request ID for each request;</li>
+<li>Environment isolation for write operations and read-after-write results.</li>
+</ol>
+<p>If any item is missing, &quot;the request went through&quot; is just local output, not a reviewable test.</p>
+<h2>Applicability boundaries and &quot;not recommended&quot;</h2>
+<h3>Technical boundaries</h3>
+<ul>
+<li><strong>OpenAPI coverage</strong>: endpoints without a spec can only rely on Collection / manual work; contract testing prefers the spec.</li>
+<li><strong>Dynamic auth</strong>: OAuth refresh, signing, and mTLS need extra flows; simple Bearer is not enough.</li>
+<li><strong>File upload / streaming</strong>: MCP&#39;s JSON request model may not suit large files / streams.</li>
+<li><strong>Load testing</strong>: <code>load_test</code> suits small-scale smoke, not professional load testing.</li>
+<li><strong>CI</strong>: local MCP results need to be exported / converted into CI-readable reports; unverified.</li>
+<li><strong>Multiple environments</strong>: environment switching and variable scope are error-prone; verify on a small scale first.</li>
+</ul>
+<h3>Security and compliance boundaries</h3>
+<ul>
+<li><strong>Production write operations</strong>: prohibited by default; when truly needed, use a dedicated test account + rollback-able data.</li>
+<li><strong>Real tokens</strong>: don&#39;t put them in prompts, don&#39;t commit them to the repo, don&#39;t print them; use environment variables.</li>
+<li><strong>PII / customer data</strong>: use only synthetic or redacted test data.</li>
+<li><strong>Remote MCP</strong>: confirm data residency and terms; internal APIs default to local.</li>
+<li><strong>Audit</strong>: retain request ID, environment, and assertion results; do not retain sensitive response bodies.</li>
+</ul>
+<h3>Verification boundaries</h3>
+<div class="table-wrap"><table><thead><tr><th>Verification layer</th><th>Method</th><th>Applies to</th></tr></thead><tbody>
+<tr><td>Connectivity</td><td>health / status</td><td>Every environment switch</td></tr>
+<tr><td>Contract</td><td>status + fields + types</td><td>Every endpoint</td></tr>
+<tr><td>Auth</td><td>No token / with token</td><td>Protected endpoints</td></tr>
+<tr><td>Flow</td><td>Variable extraction + read-after-write</td><td>Business flows</td></tr>
+<tr><td>Regression</td><td>Response diff</td><td>Version changes</td></tr>
+</tbody></table></div>
+<p>Don&#39;t use &quot;200 OK&quot; alone as the success criterion.</p>
+<h3>Operational boundaries</h3>
+<ul>
+<li><strong>Read-only before write</strong>: default to read-only smoke.</li>
+<li><strong>Negative cases before positive</strong>: 401 / 4xx are also part of the contract.</li>
+<li><strong>Environment allowlist</strong>: BASE_URL must match the test environment.</li>
+<li><strong>Cleanup</strong>: clean up test data after write operations.</li>
+<li><strong>Reporting</strong>: save request IDs and assertion results.</li>
+</ul>
+<h3>When to switch routes</h3>
+<div class="table-wrap"><table><thead><tr><th>Scenario</th><th>More suitable route</th></tr></thead><tbody>
+<tr><td>Team-shared collection</td><td>Official Postman / remote MCP</td></tr>
+<tr><td>Contract testing</td><td>OpenAPI + generated cases</td></tr>
+<tr><td>Complex auth</td><td>Dedicated test framework / SDK</td></tr>
+<tr><td>Load testing</td><td>k6 / JMeter</td></tr>
+<tr><td>CI regression</td><td>Newman / Playwright API / custom scripts</td></tr>
+</tbody></table></div>
+<h2>7 non-obvious trade-offs</h2>
+<h3>Creating an environment is not activating it</h3>
+<p><code>env_create</code> only saves variables; without <code>env_switch</code>, relative URLs fail to resolve and report <code>Invalid URL</code>. This is the most common &quot;the tool looks broken&quot; trap in local MCP.</p>
+<h3>401 is also part of the contract</h3>
+<p>Testing only the success path misses auth regressions. No token → 401, wrong token → 401/403, correct token → 200: all three should go into the smoke set.</p>
+<h3>Read-after-write is more convincing than 201</h3>
+<p>A POST returning 201 only proves &quot;the service accepted the request&quot;; a second GET is needed to confirm the resource is actually readable and the amount/status is correct. Read-after-write is the smallest closed loop in API testing.</p>
+<h3>Collection management is not test execution</h3>
+<p>Postman is strong at collection management and sharing; complex assertions, request flows, and read-after-write need an execution layer. When choosing, look at &quot;management&quot; and &quot;execution&quot; separately.</p>
+<h3>Variable extraction paths are not standard JSONPath</h3>
+<p>cocax&#39;s <code>flow_run</code> uses shorthands like <code>body.items.0.id</code>; a wrong path doesn&#39;t raise a syntax error but extracts an empty value, and only later requests fail. Check each step&#39;s extraction result first.</p>
+<h3>Remote MCP sends API data out</h3>
+<p>The remote Postman MCP is convenient for team sharing, but requests/responses pass through a third party. Internal APIs and customer data default to local; use remote only for shareable test APIs.</p>
+<h3>&quot;Request passes&quot; and &quot;test is trustworthy&quot; are two levels apart</h3>
+<p>A passing request only proves this call succeeded; a trustworthy test also needs environment isolation, auth negative cases, contract assertions, read-after-write, cleanup, and reporting. When choosing, users should look at the evidence chain, not a single 200.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Source URL</th><th>Retrieval time</th><th>License</th><th>Confidence</th></tr></thead><tbody>
+<tr><td><code>@cocaxcode/api-testing-mcp</code> 0.14.3 / 42 tools</td><td>Skill Attest local test</td><td>https://www.npmjs.com/package/@cocaxcode/api-testing-mcp</td><td>2026-12-15</td><td>MIT (package declaration)</td><td>verified (behavior) / claimed (license)</td></tr>
+<tr><td>OpenAPI 5-endpoint import</td><td>Local test</td><td>—</td><td>2026-12-15</td><td>Own fixture</td><td>verified</td></tr>
+<tr><td>Assertions 3/3, 401→200, bulk 1/1, flow 4/4</td><td>Local test</td><td>—</td><td>2026-12-15</td><td>Own fixture</td><td>verified</td></tr>
+<tr><td>Official Postman MCP remote OAuth</td><td>Postman docs</td><td>https://github.com/postmanlabs/postman-mcp-server</td><td>2026-12-15</td><td>Apache-2.0 (repo declaration)</td><td>claimed</td></tr>
+<tr><td>OpenAPI 3.0 spec</td><td>OpenAPI Initiative</td><td>https://spec.openapis.org/oas/v3.0.3</td><td>2026-12-15</td><td>Apache-2.0</td><td>claimed</td></tr>
+</tbody></table></div>
+<p>Confidence labels: tested items = verified; documentation items = claimed. This page contains no &quot;verified production-ready&quot; claims; the official Postman, remote OAuth, production isolation, CI, complex auth, and load testing are explicitly marked as unverified.</p>
+<h2>Evidence coverage</h2>
+<ul>
+<li><strong>Done</strong>: <code>@cocaxcode/api-testing-mcp</code> imported a 5-endpoint OpenAPI, and relative URLs worked after environment activation.</li>
+<li><strong>Done</strong>: health / item assertions 3/3; no token 401; Bearer 200; collection + bulk_test 1/1; flow_run 4/4 (list→detail→create order→read back).</li>
+<li><strong>Done</strong>: reproduced the &quot;create environment without activating → Invalid URL&quot; failure mode.</li>
+<li><strong>Unverified</strong>: official Postman MCP, remote OAuth, production environment isolation, CI reports, OAuth refresh/signing/mTLS, large files/streaming, professional load testing. These need re-verification in your environment; this page does not present them as done.</li>
+</ul>
+<blockquote><p>This page is a scenario skill stack article and does not constitute a &quot;production-ready&quot; promise. If you re-verify it in your own project, keep the spec version, environment, auth scope, request ID, assertion results, read-after-write results, and test data cleanup records.</p></blockquote>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How to make system design reviewable: UML sequence diagrams, AWS architecture diagrams, and validation first · Skill Attest Blog</title>
+    <meta name="description" content="Use two local MCPs to turn requirements into checkable sequence diagrams and AWS architecture diagrams: UML SVG/PNG generation, architecture model validation (dangling endpoints, orphan nodes, auto-repair), self-contained interactive HTML, relative output-path traps, remote PlantUML data-egress risk, plus 15 failure modes and a six-item evidence checklist." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/system-design/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="How to make system design reviewable: UML sequence diagrams, AWS architecture diagrams, and validation first · Skill Attest Blog" />
+    <meta property="og:description" content="Use two local MCPs to turn requirements into checkable sequence diagrams and AWS architecture diagrams: UML SVG/PNG generation, architecture model validation (dangling endpoints, orphan nodes, auto-repair), self-contained interactive HTML, relative output-path traps, remote PlantUML data-egress risk, plus 15 failure modes and a six-item evidence checklist." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/system-design/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/system-design/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">system design</span><span class="tag">architecture diagram</span><span class="tag">UML</span><span class="tag">MCP</span></p>
+    <h1>How to make system design reviewable: UML sequence diagrams, AWS architecture diagrams, and validation first</h1>
+    <p class="blog-lede">Use two local MCPs to turn requirements into checkable sequence diagrams and AWS architecture diagrams: UML SVG/PNG generation, architecture model validation (dangling endpoints, orphan nodes, auto-repair), self-contained interactive HTML, relative output-path traps, remote PlantUML data-egress risk, plus 15 failure modes and a six-item evidence checklist.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>What users really want is not &quot;a pretty architecture diagram&quot; but three things:</p>
+<ol>
+<li><strong>A checkable model</strong>: services, connections, participants, and messages can be machine-checked, and dangling references and orphan nodes can be found;</li>
+<li><strong>Readable artifacts</strong>: exported SVG/PNG/HTML actually contains the expected nodes and edges, not an empty diagram or placeholders;</li>
+<li><strong>A reviewable design</strong>: the team can discuss boundaries, data flows, and failure paths instead of just nodding at colors and icons.</li>
+</ol>
+<blockquote><p>In one sentence: the core of system design is not &quot;generating a diagram&quot;, but <strong>turning vague requirements into inspectable, discussable, evidence-backed models and multiple views</strong>.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>What happens when missing</th></tr></thead><tbody>
+<tr><td>Requirements and boundaries</td><td>Business problem to solve, system boundary, external dependencies</td><td>Diagram grows unbounded, responsibilities unclear</td></tr>
+<tr><td>Actors and flows</td><td>Sequence-diagram actors, participants, message order</td><td>Only component boxes, no interaction semantics</td></tr>
+<tr><td>Stack constraints</td><td>Cloud vendor, compute/storage/queue choices</td><td>Diagram disagrees with actual deployment</td></tr>
+<tr><td>Diagram type selection</td><td>UML sequence / C4 / ADR / cloud architecture diagram</td><td>Abstract levels get mixed</td></tr>
+<tr><td>Output directory</td><td>Absolute path, writable permission</td><td>File lands in the tool&#39;s cwd or fails</td></tr>
+<tr><td>Validation means</td><td>Model validation report + file read-back</td><td>You only know &quot;a file was generated&quot;</td></tr>
+<tr><td>Data boundary</td><td>Whether design content may be sent to a remote rendering API</td><td>Sensitive architecture leaks</td></tr>
+</tbody></table></div>
+<h2>Recommended flow (tested two-tool route)</h2>
+<p>The following flow passed local testing on 2026-12-16: <code>draw-uml-mcp</code> 0.2.0 generates UML sequence diagrams as SVG/PNG; <code>aws-samples/sample-architecture-diagram-mcp-server</code> 2.5.0 validates an AWS architecture model and generates self-contained interactive HTML. Both were invoked over local stdio, <strong>not verified end-to-end inside a full IDE/host</strong>; UML rendering depends on the remote PlantUML API, and the AWS architecture tool only covers AWS diagram elements.</p>
+<ol>
+<li><strong>Write down boundaries and problems first</strong>: split requirements into actors, system boundary, critical paths, failure paths, and open questions.</li>
+<li><strong>Choose views</strong>: interaction order uses a UML sequence diagram; deployment and component relationships use a cloud architecture diagram; decisions and trade-offs use an ADR text.</li>
+<li><strong>Model before drawing</strong>: for sequence diagrams write <code>@startuml ... @enduml</code> first; for AWS architecture write structured services/connections lists first.</li>
+<li><strong>Validate the model first</strong>: call the architecture validator, check <code>ok</code>, finding counts, dangling endpoints, and orphan nodes; read the auto-repair receipt when present.</li>
+<li><strong>Then generate artifacts</strong>: export UML sequence diagrams as SVG/PNG; export the architecture diagram as interactive HTML plus JSON/spec sidecars; record absolute paths, file sizes, and structural counts.</li>
+<li><strong>Cross-check</strong>: compare participants/messages in the sequence diagram against services/connections in the architecture diagram item by item; when they disagree, fix the model instead of hand-editing the artifact.</li>
+<li><strong>Keep evidence and review</strong>: save the validation report, generated files, issue list, and manual review conclusion. A diagram is only expression; it does not replace review.</li>
+</ol>
+<p>Tested records:</p>
+<ul>
+<li><strong>UML sequence diagram</strong>: <code>draw-uml-mcp</code> 0.2.0 (<code>npx -y draw-uml-mcp</code>, 5 tools: <code>preview</code>, <code>generate</code>, <code>export</code>, <code>list_templates</code>, <code>get_template</code>; serverInfo version reports 0.1.0, differing from the package version). A synthetic checkout flow with 6 participants/roles (Customer, CloudFront, API Gateway, Order Lambda, DynamoDB, SQS Notify Queue) and 8 messages produced SVG 12,530 bytes and PNG 15,507 bytes via <code>generate</code>; SVG read-back contains every expected participant label (Customer/CloudFront/API Gateway/Order Lambda/DynamoDB/SQS Notify Queue) and message label (GET /checkout (HTTPS 443), POST /orders, invoke, PutItem, ack, SendMessage, 201 Created, confirmation).</li>
+<li><strong>Invalid UML input</strong>: sending <code>not plantuml {{{</code> returned <code>isError: true</code> and <code>❌ Generation failed: PlantUML code must contain @startuml and @enduml markers</code>, with no output file; stderr included a <code>plantuml-engine.js</code> stack trace. Missing <code>@startuml/@enduml</code> is caught by local validation first; syntax correctness still depends on the remote rendering service.</li>
+<li><strong>AWS architecture validation</strong>: <code>sample-architecture-diagram-mcp-server</code> 2.5.0, 57 tools, started locally via <code>node mcp-server.js</code>. The synthetic checkout architecture had 5 services (Amazon CloudFront, API Gateway, AWS Lambda, Amazon DynamoDB, Amazon SQS) and 4 connections (HTTPS 443, POST /orders, PutItem, SendMessage); <code>validate_diagram</code> returned <code>ok: true</code>, <code>0 finding(s): 0 error, 0 warning, 0 info</code> (about 2 ms).</li>
+<li><strong>Broken AWS architecture model</strong>: after pointing a connection at a nonexistent <code>missing</code> node, <code>validate_diagram</code> returned 6 findings: 1 <code>ERROR DANGLING_ENDPOINT</code> (connection &quot;bad&quot; has a missing target) and 5 <code>WARNING ORPHAN_NODE</code> (all 5 original services became isolated once the bad connection was dropped), plus 1 auto-repair receipt (remove the dangling connection). &quot;Auto-repair&quot; changes the model, so the repaired result must be read back.</li>
+<li><strong>AWS architecture HTML</strong>: <code>generate_html_diagram</code> produced <code>checkout-architecture.html</code> at 2,519,830 bytes, plus <code>.json</code> 1,620 bytes and <code>.spec.json</code> 1,760 bytes sidecars; HTML contains 4 <code>&lt;script&gt;</code> tags, 0 external <code>src</code>, and 25 URLs that are all XML namespaces, with no remote resource references found; the spec records 5 services and 4 connections. Startup and generation warned that AWS Architecture Icons are not installed on this machine, so nodes render as category-colored initials.</li>
+<li><strong>AWS relative path</strong>: passing relative <code>outputPath: relative/out.html</code> did not error; the tool wrote to <code>.tmp-b1/aws-diagram/relative/out.html</code> relative to the server process cwd (plus <code>.json</code>/<code>.spec.json</code>). Always pass an absolute path and verify the actual location after the call.</li>
+<li><strong>Limitations</strong>: only a synthetic checkout fixture was tested; HTML was not opened for visual browser acceptance; non-AWS elements, real cloud resources, IAM/network policies, cost, and capacity were not verified; multi-view synchronized updates were not verified.</li>
+</ul>
+<h2>5 comparison dimensions</h2>
+<h3>UML sequence diagrams vs C4 vs ADR</h3>
+<p>Sequence diagrams express &quot;who calls whom in what order&quot;, exposing sync/async behavior, failure returns, and message ordering; C4 expresses context, containers, and components in layers; ADR records decision rationale and trade-offs. The tested UML route produced SVG/PNG and read back participant and message labels; C4/ADR tooling was not tested. First ask whether the review needs interaction order, system boundaries, or the &quot;why this choice&quot; record.</p>
+<h3>Model-first vs diagram-first</h3>
+<p>Writing a structured model (participants/messages, services/connections) before drawing lets the validator find dangling endpoints, orphan nodes, and duplicate connections; drawing first or hand-editing SVG/HTML can look good while the model stays uncheckable. The broken-model test triggered <code>DANGLING_ENDPOINT</code> and <code>ORPHAN_NODE</code>, which is exactly the value of model-first.</p>
+<h3>Remote rendering API vs local rendering</h3>
+<p><code>draw-uml-mcp</code>&#39;s PlantUML rendering depends on a remote API: even after installation it needs network access, and design content is sent to an external service; the AWS architecture tool generates HTML locally. Internal architecture, unreleased product designs, or customer data should not be handed to a remote renderer by default; confirm the data flow first and switch to local PlantUML/Graphviz or hand-written Mermaid when needed.</p>
+<h3>Single view vs multi-view cross-check</h3>
+<p>A single diagram can look complete while services in the sequence diagram never appear in the architecture diagram, or queues in the architecture diagram have no sequence path. The tested flow used two views—UML sequence + AWS architecture—and required item-by-item checks of participants/services and messages/connections; the cost is maintaining two inputs, so cross-checking must be part of the review checklist.</p>
+<h3>Generation capability vs validation capability</h3>
+<p>Generators are plentiful; validators are scarce. The AWS architecture tool provides both <code>validate_diagram</code> and auto-repair receipts, clearly reporting 0 findings or 1 error + 5 warnings; the UML route only validates start/end markers, with syntax errors reported by the remote service. Put &quot;can validation report be read back, and does repair leave a receipt?&quot; ahead of &quot;does the diagram look pretty?&quot;.</p>
+<h2>Failure modes and validation methods</h2>
+<p>System-design failures split into six layers: <strong>environment, network, input, model, output, review</strong>. Items marked <code>[tested]</code> come from the 2026-12-16 local verification; the rest are general architecture-engineering experience and need revalidation in the target environment.</p>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Failure mode</th><th>Typical symptom</th><th>Root cause</th><th>Detection method</th><th>Mitigation / verification</th></tr></thead><tbody>
+<tr><td>Environment</td><td>Package version differs from serverInfo</td><td>Recorded versions disagree</td><td>Internal version not synced</td><td>Record both package and serverInfo versions</td><td>Use package version + repo commit <code>[tested]</code></td></tr>
+<tr><td>Environment</td><td>AWS icon assets missing</td><td>Nodes are colored initials</td><td>Icon package not installed</td><td>Check generation warning</td><td>Call <code>setup_icons</code> or accept color initials <code>[tested]</code></td></tr>
+<tr><td>Environment</td><td>Dependency install/network restricted</td><td>Startup fails, npx times out</td><td>No network or unreachable registry</td><td>Check startup logs</td><td>Install locally and pin version</td></tr>
+<tr><td>Network</td><td>Remote PlantUML API unreachable</td><td>Generation times out/errors</td><td>Rendering depends on external service</td><td>Retest offline</td><td>Switch to local renderer or pre-export</td></tr>
+<tr><td>Network</td><td>Design content sent to remote API</td><td>Sensitive architecture egress</td><td>Tool defaults to remote rendering</td><td>Audit call chain and network</td><td>Disable remote tool for sensitive designs <code>[tested]</code></td></tr>
+<tr><td>Input</td><td>Missing <code>@startuml/@enduml</code></td><td>Local validation errors immediately</td><td>Incomplete UML markers</td><td>Read tool error text</td><td>Validate markers locally first <code>[tested]</code></td></tr>
+<tr><td>Input</td><td>Relative output path</td><td>File written to unexpected directory</td><td>Resolved relative to server cwd</td><td>Check actual path after call</td><td>Always absolute path and read back <code>[tested]</code></td></tr>
+<tr><td>Input</td><td>Connection points at nonexistent node</td><td>Validation error/connection removed</td><td>Service id typo or missing definition</td><td><code>validate_diagram</code></td><td>Fix model and rerun validation <code>[tested]</code></td></tr>
+<tr><td>Model</td><td>Auto-repair silently changes model</td><td>Connection disappears</td><td>Validator removes dangling connection</td><td>Read repair receipt and <code>repaired</code></td><td>Do not treat auto-repair as no change <code>[tested]</code></td></tr>
+<tr><td>Model</td><td>Orphan nodes</td><td>Service in no connection</td><td>Missing data flow or dependency</td><td><code>ORPHAN_NODE</code> warning</td><td>Add connection or document why isolated <code>[tested]</code></td></tr>
+<tr><td>Model</td><td>Mixed abstraction levels</td><td>Sequence and components in one diagram</td><td>Unclear UML/C4/cloud boundaries</td><td>Review question list</td><td>Split by view <code>[tested]</code></td></tr>
+<tr><td>Output</td><td>Self-contained HTML is large</td><td>HTML ~2.5 MB</td><td>Embedded scripts and render data</td><td>Check size and external refs</td><td>Evaluate transfer/repo size <code>[tested]</code></td></tr>
+<tr><td>Output</td><td>Diagram differs from model</td><td>Hand-edited diagram, model unchanged</td><td>No cross-check</td><td>Compare labels/connections</td><td>Regenerate from model; do not hand-edit output</td></tr>
+<tr><td>Output</td><td>Generate without read-back</td><td>Empty diagram/missing nodes unnoticed</td><td>Artifact content never checked</td><td>Read SVG/HTML/spec</td><td>At least check key labels and counts <code>[tested]</code></td></tr>
+<tr><td>Review</td><td>Pretty diagram, unquestioned design</td><td>Review only confirms &quot;looks right&quot;</td><td>No failure paths or trade-off record</td><td>Review questions/ADR</td><td>Record assumptions, trade-offs, open questions</td></tr>
+<tr><td>Review</td><td>Non-AWS components omitted</td><td>Diagram misses external systems</td><td>Icon library only covers AWS</td><td>Compare against real system inventory</td><td>Add external-system annotations or change tool</td></tr>
+</tbody></table></div>
+<h3>Minimal evidence checklist</h3>
+<p>Every system-design diagram must have all six items present:</p>
+<ol>
+<li>Tool and version (package version, serverInfo, run mode, whether a remote API is involved);</li>
+<li>Input model (participants/messages or services/connections, and absolute output path);</li>
+<li>Model validation report (ok/finding counts/error codes/auto-repair receipts);</li>
+<li>Generated files and read-back results (path, size, key labels and connections in SVG/HTML);</li>
+<li>Multi-view cross-check result (sequence participants vs architecture services, messages vs connections);</li>
+<li>Data-boundary and review record (whether remote rendering is allowed, open questions, manual conclusion).</li>
+</ol>
+<p>If any item is missing, &quot;the diagram was generated&quot; is just a file existing, not a reviewable system design.</p>
+<h2>Applicable boundaries and &quot;not recommended&quot;</h2>
+<h3>Technical boundaries</h3>
+<ul>
+<li><strong>AWS architecture scope</strong>: <code>sample-architecture-diagram-mcp-server</code> targets AWS elements; non-AWS components, on-premise data centers, and hybrid cloud were not verified, and unrecognized services may render only as placeholders/text.</li>
+<li><strong>UML rendering dependency</strong>: <code>draw-uml-mcp</code> depends on the remote PlantUML API; offline, intranet, and sensitive-architecture environments must confirm network and data flow first.</li>
+<li><strong>Validation depth</strong>: the validator checks model referential integrity (dangling endpoints, orphan nodes, etc.), not business correctness, capacity, security policy, cost, or code consistency.</li>
+<li><strong>Artifact forms</strong>: tested outputs are SVG/PNG and self-contained HTML/sidecars; sync with code repos, multi-view version diffing, and collaborative editing were not verified.</li>
+<li><strong>Scale and concurrency</strong>: only 5 services/4 connections and a 6-participant/8-message sequence were tested; large systems, concurrent editing, and live updates were not verified.</li>
+<li><strong>Host integration</strong>: local stdio only; full IDE/host end-to-end (L4) was not verified.</li>
+</ul>
+<h3>Compliance and security boundaries</h3>
+<ul>
+<li><strong>Data egress</strong>: before using a remote renderer, confirm whether the diagram contains customer names, internal hostnames, unreleased services, or security topology; use a local renderer for sensitive designs.</li>
+<li><strong>Credentials and real resources</strong>: tested tools require no AWS credentials and only generate design artifacts; never put real credentials in diagrams or models.</li>
+<li><strong>PII/confidential data</strong>: synthetic fixtures are fine for public demos; redact real architecture diagrams before committing them to a repo.</li>
+<li><strong>HTML artifacts</strong>: self-contained HTML includes embedded scripts; still open only trusted tool versions with normal browser permissions, and never treat untrusted HTML as a system file to execute.</li>
+</ul>
+<h3>Verification boundaries</h3>
+<div class="table-wrap"><table><thead><tr><th>Verification layer</th><th>Method</th><th>Applies to</th></tr></thead><tbody>
+<tr><td>Input</td><td>Check participants/services/connections completeness</td><td>Every model</td></tr>
+<tr><td>Validation</td><td><code>validate_diagram</code> report and repair receipts</td><td>Every model change</td></tr>
+<tr><td>Artifact</td><td>File name, size, key labels, external references</td><td>Every generation</td></tr>
+<tr><td>Cross-check</td><td>Compare sequence and architecture diagrams item by item</td><td>Before review</td></tr>
+<tr><td>Security</td><td>Whether data is sent to a remote API</td><td>Every sensitive architecture</td></tr>
+<tr><td>Review</td><td>Question list, assumptions, open items</td><td>Review meeting</td></tr>
+</tbody></table></div>
+<p>Do not use &quot;the diagram opens&quot; as the success criterion.</p>
+<h3>Operating boundaries</h3>
+<ul>
+<li><strong>Set boundaries and views before modeling</strong>; do not use one diagram to answer every question.</li>
+<li><strong>Validate before generating</strong>; do not hand-patch a bad model through the diagram.</li>
+<li><strong>Use absolute output paths</strong> and verify the real location after the call.</li>
+<li><strong>Install icon assets before delivery</strong>; otherwise nodes are colored initials.</li>
+<li><strong>Disable remote rendering for sensitive designs</strong>; classify data before any remote call.</li>
+<li><strong>Diagrams are expression; review records are the decision basis</strong>.</li>
+</ul>
+<h3>When to switch routes</h3>
+<div class="table-wrap"><table><thead><tr><th>Situation</th><th>More suitable route</th></tr></thead><tbody>
+<tr><td>Offline/intranet UML rendering</td><td>Local PlantUML/Graphviz or Mermaid CLI</td></tr>
+<tr><td>Non-AWS or hybrid cloud architecture</td><td>General drawing tool/custom stencils/text DSL</td></tr>
+<tr><td>C4 layered model needed</td><td>C4 modeling tool or plain-text C4 DSL</td></tr>
+<tr><td>Decision rationale needed</td><td>ADR/design doc + a few key diagrams</td></tr>
+<tr><td>Diagram must stay in sync with code</td><td>Generate from IaC/service catalog or add consistency checks</td></tr>
+<tr><td>Team real-time collaboration</td><td>Online whiteboard/drawing platform, not a local MCP</td></tr>
+</tbody></table></div>
+<h2>7 non-obvious trade-offs</h2>
+<h3>A pretty diagram does not mean the design is right</h3>
+<p>The tool can generate a complete, labeled, interactive HTML, and its validator reports findings for broken models. But the validator only checks referential integrity; it does not prove boundaries are reasonable, capacity is sufficient, or security is adequate. Review must ask about failure paths and assumptions, not just look at the diagram.</p>
+<h3>The validator&#39;s &quot;auto-repair&quot; changes the model</h3>
+<p>Dangling connections are automatically removed so validation can continue; as a result all 5 originally connected services became <code>ORPHAN_NODE</code>. Without reading the <code>repaired</code> receipt, you might think only an error was reported, while the model was already changed. After repair, re-inspect connections and orphan nodes.</p>
+<h3>Remote rendering means design content leaves the machine</h3>
+<p><code>draw-uml-mcp</code> is convenient, but PlantUML rendering depends on a remote API; installing the package locally does not mean offline. For internal architecture, customer topology, or unreleased services, confirm where the request goes first, or switch to local rendering or an abstract diagram with sensitive details removed.</p>
+<h3>Missing AWS icons do not break structural validation</h3>
+<p>Without the icon package, nodes render as category-colored initials while model validation and HTML generation still succeed. Install <code>setup_icons</code> before a demo, but do not mistake &quot;icons missing&quot; for &quot;model broken&quot;; accept asset installation and model validation separately.</p>
+<h3>A relative path does not error, it just writes elsewhere</h3>
+<p><code>relative/out.html</code> did not error; the file was written relative to the server process cwd. If an automation script uses a relative path, the artifact may not be where expected and read-back will fail. Absolute paths plus checking sidecars and file size after the call are a cheaper safeguard.</p>
+<h3>Self-contained HTML is both a feature and a size cost</h3>
+<p>A 2.5 MB single-file HTML is easy to distribute and needs no external resources, but is poor for code review, version diffing, and email attachments. Deliver the HTML as the demo artifact and <code>.spec.json</code> as the diffable model evidence; ship both.</p>
+<h3>Multi-view needs explicit cross-checking</h3>
+<p>A UML sequence diagram and an AWS architecture diagram drawn separately can easily disagree—a queue present in one and missing in the other, or a service with no call path. This test cross-checked labels and connections manually; until automatic sync exists, make cross-checking item 0 of the review checklist.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Source URL</th><th>Fetched</th><th>License</th><th>Confidence</th></tr></thead><tbody>
+<tr><td><code>draw-uml-mcp</code> 0.2.0 / 5 tools / SVG/PNG output</td><td>Skill Attest local testing</td><td>https://www.npmjs.com/package/draw-uml-mcp</td><td>2026-12-16</td><td>Per npm package declaration</td><td>verified (behavior) / claimed (license)</td></tr>
+<tr><td>UML invalid-input validation error</td><td>Local testing</td><td>https://www.npmjs.com/package/draw-uml-mcp</td><td>2026-12-16</td><td>—</td><td>verified</td></tr>
+<tr><td><code>sample-architecture-diagram-mcp-server</code> 2.5.0 / 57 tools</td><td>Local testing</td><td>https://github.com/aws-samples/sample-architecture-diagram-mcp-server</td><td>2026-12-16</td><td>MIT-0 (per repo)</td><td>verified (behavior) / claimed (license)</td></tr>
+<tr><td>5 services/4 connections validation and broken-model findings</td><td>Local testing</td><td>Same as above</td><td>2026-12-16</td><td>Synthetic data</td><td>verified</td></tr>
+<tr><td>Self-contained HTML 2,519,830 bytes / sidecars</td><td>Local testing</td><td>Same as above</td><td>2026-12-16</td><td>Synthetic data</td><td>verified</td></tr>
+<tr><td>Remote PlantUML API dependency</td><td>Tool behavior and source/docs</td><td>Same as above</td><td>2026-12-16</td><td>Per package declaration</td><td>verified (behavior) / claimed (docs)</td></tr>
+<tr><td>Core skill desktop research (uml-mcp, fast-asdlc, system-designer-mcp)</td><td>M9.10 desktop research</td><td>See M9.10 §2 B1</td><td>2026-12-12</td><td>Per repo declarations</td><td>claimed</td></tr>
+</tbody></table></div>
+<p>Confidence annotations: tested items = verified; README/doc items = claimed. This page contains no &quot;production-ready/enterprise-grade&quot; phrasing; non-AWS elements, real cloud resources, offline rendering, multi-view sync, and IDE host end-to-end are explicitly marked as unverified.</p>
+<h2>Evidence coverage</h2>
+<ul>
+<li><strong>Completed</strong>: started two MCPs over local stdio; generated a UML sequence diagram as SVG/PNG and read back participant and message labels; invalid UML input returned <code>isError: true</code> and wrote no file.</li>
+<li><strong>Completed</strong>: validated a 5-service/4-connection AWS architecture with 0 findings; a broken connection triggered 1 error + 5 warnings + 1 auto-repair receipt; generated a 2,519,830-byte self-contained HTML with sidecars; verified relative paths write relative to server cwd; confirmed the degraded rendering warning when AWS icons are missing.</li>
+<li><strong>Completed</strong>: cross-checked participants/services and messages/connections between the sequence diagram and the architecture diagram, confirming the synthetic checkout flow matches.</li>
+<li><strong>Unverified</strong>: non-AWS and hybrid-cloud elements, real cloud resources/policies/cost, offline local PlantUML rendering, multi-view automatic sync, browser visual acceptance and interaction, large systems, IDE host-level end-to-end (L4). These need revalidation in your environment; this page does not write them as done.</li>
+</ul>
+<blockquote><p>This page is a scenario-skill-stack article and does not constitute an &quot;enterprise architecture platform&quot; commitment. If you revalidate in your own project, keep the tool versions, model inputs, validation reports and repair receipts, absolute artifact paths and read-back results, plus confirmation of whether data enters a remote rendering service.</p></blockquote>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

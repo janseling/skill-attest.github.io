@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>依赖升级与漏洞修复为什么没有可推荐的技能组合：机器人不是 MCP、供给审计与替代流程 · Skill Attest 博客</title>
+    <meta name="description" content="基于 M9.8 §10（2026-12-11）供给审计，依赖升级与漏洞修复只有 2 个可信候选（renovate 14★、dependabot 2★），且它们本质是依赖更新机器人而非 MCP 技能，供给不足。本页不推荐直接采用，而是区分机器人与 MCP、给出配置/CI 检查替代流程、验收检查与自建条件。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/dependency-upgrade/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="依赖升级与漏洞修复为什么没有可推荐的技能组合：机器人不是 MCP、供给审计与替代流程 · Skill Attest 博客" />
+    <meta property="og:description" content="基于 M9.8 §10（2026-12-11）供给审计，依赖升级与漏洞修复只有 2 个可信候选（renovate 14★、dependabot 2★），且它们本质是依赖更新机器人而非 MCP 技能，供给不足。本页不推荐直接采用，而是区分机器人与 MCP、给出配置/CI 检查替代流程、验收检查与自建条件。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/dependency-upgrade/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/dependency-upgrade/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">场景技能组合</span><span class="tag">依赖升级</span><span class="tag">约束型方案</span><span class="tag">供应链安全</span><span class="tag">MCP</span></p>
+    <h1>依赖升级与漏洞修复为什么没有可推荐的技能组合：机器人不是 MCP、供给审计与替代流程</h1>
+    <p class="blog-lede">基于 M9.8 §10（2026-12-11）供给审计，依赖升级与漏洞修复只有 2 个可信候选（renovate 14★、dependabot 2★），且它们本质是依赖更新机器人而非 MCP 技能，供给不足。本页不推荐直接采用，而是区分机器人与 MCP、给出配置/CI 检查替代流程、验收检查与自建条件。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>“依赖升级与漏洞修复”是研发团队的高频需求，但“有没有现成 MCP 技能能装”是另一个问题。这条页面回答四件事：</p>
+<ol>
+<li><strong>需求与供给是否匹配</strong>：用户想自动升级依赖、修复已知漏洞、控制升级风险，但当前可信候选只有 2 个，且都不是 MCP 技能；</li>
+<li><strong>为什么不能直接推荐</strong>：M9.8 §10 供给审计（2026-12-11）判定该场景为 C 类，D2/D3 不通过，本页是约束/供给审计页，不是工具指南；</li>
+<li><strong>机器人和 MCP 的区别</strong>：Renovate、Dependabot 是依赖更新机器人（bot），通过 PR/配置工作，不是可被宿主调用的 MCP 工具；把两者混为一谈会误导选型；</li>
+<li><strong>没有 MCP 时怎么做</strong>：给出机器人配置 + CI 检查 + 人工复核的替代流程，以及验收检查与自建条件。</li>
+</ol>
+<blockquote><p>一句话：依赖升级当前的问题不是“缺一个 MCP”，而是<strong>可信 MCP 供给不足，现有候选是机器人而非技能</strong>；诚实的路线是用机器人 + CI 门禁 + 人工复核，而不是把 bot 包装成 MCP 推荐。</p></blockquote>
+<h2>前置条件</h2>
+<div class="table-wrap"><table><thead><tr><th>前置</th><th>说明</th><th>缺失时的表现</th></tr></thead><tbody>
+<tr><td>依赖清单</td><td>锁文件、清单文件、SBOM</td><td>不知道升级什么、漏掉传递依赖</td></tr>
+<tr><td>漏洞来源</td><td>漏洞库/公告源与订阅方式</td><td>无法判断哪些升级是安全修复</td></tr>
+<tr><td>升级策略</td><td>补丁/次版本/主版本的处理规则</td><td>主版本升级直接炸构建</td></tr>
+<tr><td>CI 门禁</td><td>构建、测试、静态检查、许可证检查</td><td>升级后问题流入主干</td></tr>
+<tr><td>回滚方案</td><td>版本回退与发布回滚路径</td><td>升级失败无法快速恢复</td></tr>
+<tr><td>评审流程</td><td>谁批准、何时合并</td><td>机器人 PR 堆积或误合并</td></tr>
+<tr><td>权限边界</td><td>机器人凭据的仓库/分支权限</td><td>权限过大或无法开 PR</td></tr>
+<tr><td>记录与审计</td><td>升级记录、漏洞关闭证据</td><td>无法证明漏洞已修复</td></tr>
+</tbody></table></div>
+<h2>为什么当前不建议直接采用（供给审计事实）</h2>
+<p>M9.8 §10 在 2026-12-11 对 59 个场景做了供给抽样，方法是 <code>gh search repos</code> 多查询检索，过滤条件为许可证已知、最近 12 个月更新、未归档、至少 2 星、描述或名称命中场景关键词，再人工复核“核心适配”。依赖升级与漏洞修复的结果是：</p>
+<ul>
+<li><strong>热度</strong>：113 万（D1 需求侧通过）；</li>
+<li><strong>可信候选</strong>：2 个，示例为 <code>renovate</code>（14★）与 <code>dependabot</code>（2★）；</li>
+<li><strong>供给层</strong>：C，复核说明为“供给不足”；</li>
+<li><strong>门槛对照</strong>：场景页要求 D2 ≥3 个可信技能、D3 ≥2 个核心适配且 ≥1 个可核验能力证据。2 个候选既不够数量，且它们本质是依赖更新机器人，不是暴露 MCP Tools/CLI 接口的技能。</li>
+</ul>
+<p>M9.24 §5 确认 C 类 15 个场景 D1/D2/D3/D7 失败，不生成页面；如需复核，应按替换建议重新取数。因此本页<strong>不声称任何本地或宿主端到端验证</strong>，也不把 <code>renovate</code>/<code>dependabot</code> 写成“推荐 MCP”。它们是桌面研究里出现的候选名，星级来自审计快照，属于 claimed，未在本机运行。</p>
+<h2>可行的替代流程</h2>
+<p>在没有可信 MCP 技能的情况下，用“机器人 + CI 门禁 + 人工复核”把依赖升级变成可控流程：</p>
+<ol>
+<li><strong>盘点依赖与漏洞</strong>：生成锁文件/SBOM，订阅漏洞公告源，明确哪些依赖需要升级、哪些是安全修复。</li>
+<li><strong>配置依赖更新机器人</strong>：用 Renovate 或 Dependabot 的配置（分组、调度、自动合并规则、忽略规则）生成升级 PR；机器人负责“发现与开 PR”，不负责“判断能否合并”。</li>
+<li><strong>设置 CI 门禁</strong>：构建、单元/集成测试、静态检查、许可证与漏洞扫描必须在 PR 上通过；门禁失败即阻断合并。</li>
+<li><strong>分级升级策略</strong>：补丁版本可自动合并（门禁通过后），次版本需评审，主版本必须人工评估破坏性变更与迁移步骤。</li>
+<li><strong>人工复核关键升级</strong>：安全修复、主版本、涉及核心依赖的升级由负责人复核变更日志与测试覆盖。</li>
+<li><strong>灰度、回滚与留证</strong>：先在非生产环境验证，保留版本回退与发布回滚路径；记录每次升级的版本、原因、测试结果与漏洞关闭证据，形成可审计链路。</li>
+<li><strong>定期复盘</strong>：统计升级积压、失败率与平均修复时间，调整策略。</li>
+</ol>
+<h2>5 个对比维度</h2>
+<h3>依赖更新机器人 vs MCP 技能</h3>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th>Renovate / Dependabot（机器人）</th><th>MCP 技能</th></tr></thead><tbody>
+<tr><td>工作方式</td><td>读配置、开 PR、按规则更新</td><td>被宿主调用，暴露 Tools/CLI</td></tr>
+<tr><td>交互入口</td><td>Git 平台 PR/配置</td><td>宿主对话/工具调用</td></tr>
+<tr><td>判断能力</td><td>规则驱动，不做语义判断</td><td>可组合推理与校验</td></tr>
+<tr><td>本场景定位</td><td>发现与开 PR</td><td>审计未找到核心 MCP</td></tr>
+<tr><td>审计结论</td><td>候选，但非 MCP</td><td>供给不足</td></tr>
+</tbody></table></div>
+<p>判断：把机器人当 MCP 推荐是类别错误；机器人解决“发现与开 PR”，不解决“升级是否安全”的判断，后者仍需 CI 与人工。</p>
+<h3>自动合并 vs 人工复核</h3>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th>自动合并</th><th>人工复核</th></tr></thead><tbody>
+<tr><td>速度</td><td>快</td><td>慢</td></tr>
+<tr><td>风险</td><td>门禁不足时引入回归</td><td>可控</td></tr>
+<tr><td>适用</td><td>补丁版本、门禁完备</td><td>主版本、核心依赖、安全修复</td></tr>
+<tr><td>失败代价</td><td>可能流入主干</td><td>积压与延迟</td></tr>
+</tbody></table></div>
+<p>判断：自动合并只在门禁完备时用于低风险升级；主版本与核心依赖必须人工复核，不能为了速度牺牲正确性。</p>
+<h3>补丁/次版本 vs 主版本</h3>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th>补丁/次版本</th><th>主版本</th></tr></thead><tbody>
+<tr><td>破坏性变更</td><td>通常无</td><td>可能有</td></tr>
+<tr><td>自动化程度</td><td>可较高</td><td>低</td></tr>
+<tr><td>迁移成本</td><td>低</td><td>高，需读变更日志</td></tr>
+<tr><td>建议</td><td>门禁通过后自动合并</td><td>人工评估 + 灰度</td></tr>
+</tbody></table></div>
+<p>判断：分级处理是核心；把所有升级一视同仁，要么拖慢安全修复，要么让主版本炸构建。</p>
+<h3>漏洞驱动 vs 版本驱动</h3>
+<p>漏洞驱动由已知漏洞公告触发、优先级高、范围限于受影响依赖，风险是修复不及时；版本驱动由“有新版本”触发、按需推进、覆盖全部依赖，风险是升级噪声。判断：安全修复应优先且可追踪；版本驱动升级按节奏推进，避免被大量非安全 PR 淹没。</p>
+<h3>单仓库 vs 多仓库/单体</h3>
+<p>单仓库配置复杂度低、升级易统一、门禁一套、失败影响局部；多仓库/单体需要统一策略、易漂移、每仓库一套门禁、失败面广。判断：多仓库需要统一配置模板与集中看板，否则升级策略漂移、漏洞修复不一致。</p>
+<h2>失败模式与验证</h2>
+<div class="table-wrap"><table><thead><tr><th>失败模式</th><th>表现</th><th>根因</th><th>检测方法</th><th>缓解 / 验证</th></tr></thead><tbody>
+<tr><td>主版本直接合并</td><td>构建/运行崩溃</td><td>未评估破坏性变更</td><td>看 CI 与变更日志</td><td>主版本人工评估 + 灰度</td></tr>
+<tr><td>门禁缺失</td><td>回归流入主干</td><td>无测试/静态检查</td><td>检查 PR 门禁</td><td>补齐构建/测试/扫描</td></tr>
+<tr><td>机器人 PR 堆积</td><td>大量未处理 PR</td><td>无评审流程</td><td>统计积压</td><td>设负责人与合并节奏</td></tr>
+<tr><td>权限过大</td><td>机器人可改保护分支</td><td>凭据权限过宽</td><td>审计凭据范围</td><td>最小权限、保护分支</td></tr>
+<tr><td>漏洞未真正关闭</td><td>升级了但漏洞仍在</td><td>传递依赖未处理</td><td>重新扫描</td><td>升级后复扫并留证</td></tr>
+<tr><td>忽略规则过宽</td><td>关键升级被跳过</td><td>忽略规则太激进</td><td>审查忽略配置</td><td>定期复核忽略项</td></tr>
+<tr><td>锁文件漂移</td><td>本地与 CI 不一致</td><td>锁文件未提交/不同步</td><td>对比锁文件</td><td>提交锁文件并校验</td></tr>
+<tr><td>自动合并误判</td><td>低风险假设错误</td><td>门禁覆盖不足</td><td>回看失败案例</td><td>收紧自动合并范围</td></tr>
+<tr><td>无回滚路径</td><td>升级失败难恢复</td><td>未准备回退</td><td>演练回滚</td><td>保留版本回退与发布回滚</td></tr>
+<tr><td>许可证冲突</td><td>引入不兼容许可证</td><td>未做许可证检查</td><td>许可证扫描</td><td>门禁加许可证检查</td></tr>
+<tr><td>把 bot 当 MCP</td><td>选型错位</td><td>混淆类别</td><td>对照本页口径</td><td>明确 bot 与 MCP 边界</td></tr>
+</tbody></table></div>
+<h2>证据清单与边界</h2>
+<div class="table-wrap"><table><thead><tr><th>证据项</th><th>状态</th><th>说明</th></tr></thead><tbody>
+<tr><td>热度 113 万</td><td>claimed</td><td>M9.8 §10 快照，Bing 结果数代理</td></tr>
+<tr><td>可信候选 2 个</td><td>claimed</td><td>桌面研究计数，非穷尽 Smithery/Glama/npm</td></tr>
+<tr><td>renovate 14★、dependabot 2★</td><td>claimed</td><td>审计快照星级，未在本机运行</td></tr>
+<tr><td>供给层 C、供给不足</td><td>claimed</td><td>M9.8 §10 分层，D2/D3 不通过</td></tr>
+<tr><td>候选为机器人而非 MCP</td><td>claimed</td><td>基于仓库性质判断，未做接口验证</td></tr>
+<tr><td>本地/宿主端到端验证</td><td>未验证</td><td>本页不做任何工具实测</td></tr>
+<tr><td>机器人配置效果</td><td>未验证</td><td>无本机配置与运行记录</td></tr>
+</tbody></table></div>
+<p>边界：本页是约束/供给审计页，不是“依赖升级工具推荐”。它不能证明任何机器人配置适合你的仓库，也不能替代你自己的 CI 门禁与复核。</p>
+<h2>什么条件下值得自建/补测</h2>
+<p>满足以下任一条件，才值得投入补测或自建：</p>
+<ol>
+<li><strong>出现真正的 MCP 供给</strong>：有 ≥3 个可信候选，其中 ≥2 个核心适配、≥1 个有可核验能力证据（Tool Schema、文档示例、演示或测试），且确实暴露 MCP/CLI 接口；</li>
+<li><strong>需要语义判断</strong>：升级决策需要读变更日志、评估破坏性变更、生成迁移步骤，超出规则型机器人的能力；</li>
+<li><strong>多仓库治理</strong>：需要跨仓库统一策略、集中看板与审计，人工与单仓库配置成本过高；</li>
+<li><strong>合规可验证</strong>：能定义“升级安全”的验收标准（门禁通过、漏洞复扫关闭、回滚演练）；</li>
+<li><strong>差异化明确</strong>：与通用 CI/依赖管理文档的边界清楚，不产生同质内容。</li>
+</ol>
+<p>补测顺序建议：先补 D2/D3（找齐真正的 MCP 候选与核心证据），再补 D4/D5（宿主兼容与组合），最后才写 D6 成稿；没有证据就不生成推荐页。</p>
+<h2>非显而易见的取舍</h2>
+<h3>机器人不是 MCP，类别混淆会误导选型</h3>
+<p>Renovate、Dependabot 通过配置和 PR 工作，不是被宿主调用的 MCP 工具。把它们写成“MCP 推荐”会让读者以为可以在对话里直接调用升级能力；实际上它们解决的是“发现与开 PR”，判断与合并仍需 CI 和人工。</p>
+<h3>自动合并的收益与风险不对称</h3>
+<p>自动合并省下的是评审时间，代价是门禁不足时把回归放进主干。补丁版本在门禁完备时可自动合并，但主版本与核心依赖的自动合并风险远大于收益。</p>
+<h3>漏洞驱动比版本驱动更该优先</h3>
+<p>版本驱动升级容易被“有新版本就升”的噪声淹没；漏洞驱动聚焦已知风险，优先级清晰、可追踪。两者应分开管理，而不是混在一个 PR 流里。</p>
+<h3>没有 MCP 时，CI 门禁才是真正的“技能”</h3>
+<p>很多人把“装了机器人”当成“解决了依赖升级”。真正决定升级是否安全的是 CI 门禁与复核流程；机器人只是触发器，门禁才是质量保证。</p>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>来源</th><th>快照时间</th><th>置信度</th></tr></thead><tbody>
+<tr><td>热度 113 万</td><td>M9.8 §10 第 56 行</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>可信候选 2、renovate 14★、dependabot 2★</td><td>M9.8 §10 第 56 行</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>供给层 C、供给不足</td><td>M9.8 §10 第 56 行</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>C 类不生成页面、需重新取数</td><td>M9.24 §5</td><td>2026-12-16</td><td>claimed</td></tr>
+</tbody></table></div>
+<p>置信度标注：本页所有工具与计数均为桌面研究 claimed，未做本地或宿主验证；不虚构版本、运行结果或基准。</p>
+<h2>延伸阅读</h2>
+<ul>
+<li><a href="../matrix-constraint-solution/">约束 × 方案矩阵：供给不足时怎么选路线</a></li>
+<li><a href="../code-review/">代码审查：模型 Key 与仓库级上下文缺口</a></li>
+<li><a href="../unit-testing/">单元测试：生成 + 执行 + 覆盖率验证</a></li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>浏览器自动化怎么选：Playwright MCP 与真实浏览器路线 · Skill Attest 博客</title>
+    <meta name="description" content="用 Playwright MCP 在真实浏览器里完成任务并留下可核查证据。对比内置浏览器与真实 Chrome、快照与坐标、截图与结构化抽取、MCP 与 CI、多引擎成本，附 14 类失败模式与最小证据清单。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/browser-automation/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="浏览器自动化怎么选：Playwright MCP 与真实浏览器路线 · Skill Attest 博客" />
+    <meta property="og:description" content="用 Playwright MCP 在真实浏览器里完成任务并留下可核查证据。对比内置浏览器与真实 Chrome、快照与坐标、截图与结构化抽取、MCP 与 CI、多引擎成本，附 14 类失败模式与最小证据清单。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/browser-automation/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/browser-automation/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-13">2026-12-13</time><span class="tag">场景技能组合</span><span class="tag">浏览器自动化</span><span class="tag">Playwright MCP</span></p>
+    <h1>浏览器自动化怎么选：Playwright MCP 与真实浏览器路线</h1>
+    <p class="blog-lede">用 Playwright MCP 在真实浏览器里完成任务并留下可核查证据。对比内置浏览器与真实 Chrome、快照与坐标、截图与结构化抽取、MCP 与 CI、多引擎成本，附 14 类失败模式与最小证据清单。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>用户真正买的不是“一个 MCP”，而是三件事：</p>
+<ol>
+<li><strong>任务能完成</strong>：页面打得开、操作得动、结果拿得到；</li>
+<li><strong>证据能留下</strong>：截图、快照或断言结果可回查，而不是模型口头宣称“完成了”；</li>
+<li><strong>失败能定位</strong>：翻车时知道是选择器、登录态、风控还是宿主编排的问题。</li>
+</ol>
+<blockquote><p>一句话：MCP 负责探索与生成，测试运行器负责确定性执行，证据层负责留痕。三者不要混。</p></blockquote>
+<h2>前置条件</h2>
+<div class="table-wrap"><table><thead><tr><th>前置</th><th>说明</th><th>缺失时的表现</th></tr></thead><tbody>
+<tr><td>宿主已接入 MCP</td><td><code>claude mcp add playwright npx @playwright/mcp@latest</code> 或 VS Code 一键安装</td><td>工具列表为空</td></tr>
+<tr><td>浏览器二进制</td><td>Playwright 需对应版本浏览器；宿主自带 Chrome 也可顶替</td><td>启动报 executable not found</td></tr>
+<tr><td>目标站点访问权</td><td>公开页面直接访问；登录站点需人工先登录或提供 storage state</td><td>操作中途 401 / 跳登录页</td></tr>
+<tr><td>明确的断言目标</td><td>“检查 X 出现在点击后”而不是“帮我看看”</td><td>会话结束无法判定成败</td></tr>
+</tbody></table></div>
+<h2>推荐流程（已实测）</h2>
+<p>以下流程在 2026-12-13 于 Claude Code 宿主实测通过。本地 fixture 覆盖导航、快照、点击、断言；真实站点用 arXiv 摘要页验证结构化抽取。</p>
+<ol>
+<li><strong>导航</strong>：让 MCP 打开目标 URL（本地或远程）。</li>
+<li><strong>快照</strong>：先取可访问性快照，而不是截图。快照带元素 ref，后续点击/填表都靠 ref 定位，比坐标稳。</li>
+<li><strong>交互</strong>：用 ref 点击目标元素。真实抽取场景改用 <code>evaluate</code> 按选择器读字段。</li>
+<li><strong>断言/留证</strong>：读回关键值或抽取字段，保存为结构化输出。</li>
+<li><strong>失败即停</strong>：任何一步返回错误就停下报告，不要让模型“再试一次别的选择器”无限循环。</li>
+</ol>
+<p>实测结果：fixture 点击后 <code>#result</code> 返回 <code>check passed</code>；arXiv 页面抽出 12 位作者与完整摘要，与页面一致。</p>
+<h2>5 个对比维度</h2>
+<h3>真实 Chrome vs MCP 内置浏览器</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Playwright MCP（内置）</th><th>openchrome 类（控真实 Chrome）</th></tr></thead><tbody>
+<tr><td>上手成本</td><td>低，装 MCP 即用</td><td>中，需 <code>setup</code> 命令接管已有 profile</td></tr>
+<tr><td>登录态</td><td>需 storage state 或人工登录</td><td>复用用户真实登录态</td></tr>
+<tr><td>风控暴露</td><td>新 profile，易被风控盯上</td><td>真实指纹，但违反 ToS 风险更高</td></tr>
+<tr><td>适用</td><td>公开页、测试环境</td><td>自己账号的日常任务</td></tr>
+</tbody></table></div>
+<p>不建议用控真实 Chrome 的路线去操作不属于自己的站点或绕风控。这是 ToS / 法律边界，不是技术难题。</p>
+<h3>快照定位 vs 坐标定位</h3>
+<p>快照（可访问性树）带稳定 ref；坐标定位对 viewport 和字体敏感。除画布类应用外一律选快照。这是本次实测中“点击一次即中”的原因。</p>
+<h3>截图 vs 结构化抽取</h3>
+<p>截图给人看，<code>evaluate</code> 抽取给程序用。做数据采集时直接抽字段，不要让模型看图读数——后者是幻觉高发区。</p>
+<h3>MCP 会话 vs CI 确定性执行</h3>
+<p>MCP 会话适合<strong>探索与生成</strong>（找出步骤、生成测试代码）；确定性回归交给 CI 跑 Playwright Test。不要在 MCP 会话里跑完整回归——慢、贵、不稳定。这是官方架构意图，也是成本上最大的取舍。</p>
+<h3>多引擎覆盖的成本曲线</h3>
+<p>Chromium 覆盖大多数场景；Firefox / WebKit 引擎截图各加一次本地运行，边际成本低；但“多引擎测试编排 + 视觉 diff”才是真正的成本跳跃点，应只对已知引擎敏感的页面启用。</p>
+<h2>失败模式与验证方法</h2>
+<p>浏览器自动化的失败不是“跑不起来”一种。按发生层次分成六类：环境、定位、状态、网络/风控、证据、编排。</p>
+<div class="table-wrap"><table><thead><tr><th>层次</th><th>失败模式</th><th>典型现象</th><th>根因</th><th>检测方法</th><th>缓解/验证</th></tr></thead><tbody>
+<tr><td>环境</td><td>浏览器二进制缺失或版本不匹配</td><td>启动即报 executable does not exist</td><td>Playwright 版本与浏览器 build 不配套</td><td>启动一次空白页导航</td><td><code>npx playwright install</code>；或明确改用宿主 Chrome 并记录版本</td></tr>
+<tr><td>环境</td><td>宿主未加载 MCP</td><td>工具列表为空</td><td>配置未生效、宿主未重启</td><td>检查 <code>tools/list</code></td><td>重载 MCP；查看宿主日志</td></tr>
+<tr><td>定位</td><td>快照 ref 失效</td><td>点击报 element not found</td><td>页面重渲染后旧 ref 过期</td><td>重新 snapshot 对比</td><td>每次交互前刷新快照；不跨页面复用 ref</td></tr>
+<tr><td>定位</td><td>选择器歧义</td><td>点到了错误的同名按钮</td><td>多元素匹配，默认取第一个</td><td>用 role + name 或 <code>find</code> 精确匹配</td><td>缩小 scope；点击后断言目标文本</td></tr>
+<tr><td>定位</td><td>iframe / shadow DOM 隔离</td><td>选择器在 document 里找不到</td><td>元素在 iframe 或 shadow root 内</td><td>检查 frame 树 / shadow root</td><td>用 frameLocator 或在 evaluate 内穿透</td></tr>
+<tr><td>状态</td><td>登录态过期</td><td>操作中途跳登录页</td><td>storage state / cookie 过期</td><td>断言最终 URL 与登录页特征</td><td>会话前人工登录；storage state 当凭证加密保存</td></tr>
+<tr><td>状态</td><td>异步未完成</td><td>断言时元素还在 loading</td><td>网络 / 渲染未完成</td><td>等待目标文本或关键响应，而不是 sleep</td><td>用 <code>wait_for</code>；设置合理超时</td></tr>
+<tr><td>网络/风控</td><td>403 / 验证码 / 等待屏</td><td>返回挑战页而不是内容</td><td>指纹、IP、频率触发风控</td><td>检查状态码、页面标题、挑战页特征</td><td>停止并如实报告；降低频率；只抓公开数据；不绕风控</td></tr>
+<tr><td>网络/风控</td><td>部分资源加载失败</td><td>页面结构残缺</td><td>第三方脚本或接口超时</td><td>检查 network requests</td><td>等待关键请求；屏蔽无关资源</td></tr>
+<tr><td>证据</td><td>模型声称完成但无产物</td><td>对话说“已完成”</td><td>没有读回值、截图或断言</td><td>要求 read-back / artifact</td><td>无证据 = 未完成；写入门禁</td></tr>
+<tr><td>证据</td><td>把截图当数据</td><td>截图内容与页面不一致</td><td>视觉模型误读、缩放、遮挡</td><td>对照 <code>evaluate</code> 读回值</td><td>截图给人看，读回值给程序用</td></tr>
+<tr><td>编排</td><td>并行会话 profile 锁</td><td>第二个浏览器启动失败</td><td>同一 userDataDir 被占用</td><td>看启动错误</td><td>用隔离 context；或串行化</td></tr>
+<tr><td>编排</td><td>跨引擎差异</td><td>Chromium 通过，WebKit 失败</td><td>引擎 CSS / JS / 时序差异</td><td>多引擎截图 + 断言</td><td>记录引擎与版本；只对已知敏感页启用</td></tr>
+<tr><td>成本</td><td>快照过大</td><td>上下文被 DOM 淹没</td><td>页面 DOM 巨大</td><td>观察响应长度 / token</td><td>用 <code>evaluate</code> 精确抽取；限制 snapshot 范围</td></tr>
+</tbody></table></div>
+<h3>最小证据清单</h3>
+<p>每条任务必须四选四：</p>
+<ol>
+<li>最终 URL；</li>
+<li>一个读回值或断言结果（不是“看起来成功了”）；</li>
+<li>一个可回查的产物（截图、快照或结构化 JSON 路径）；</li>
+<li>引擎与版本（Chromium / Firefox / WebKit + 版本号）。</li>
+</ol>
+<p>缺任意一项，任务就应记为失败而不是成功。报告是触发，不是结论。</p>
+<h2>适用边界与“不建议”</h2>
+<h3>技术边界</h3>
+<ul>
+<li><strong>登录墙</strong>：MCP 不会替你登录；需要人工先建立会话或提供 storage state。</li>
+<li><strong>反爬 / 验证码</strong>：这是法律与工程的双重边界，不是“技术难题”。不绕、不猜、不重试到被封。</li>
+<li><strong>跨域 iframe / shadow DOM / 原生对话框</strong>：支持程度因站点而异，必须逐站验证。</li>
+<li><strong>Canvas / WebGL / 地图 / 视频</strong>：DOM 里没有可读文本，快照和选择器都失效，只能截图或走官方 API。</li>
+<li><strong>文件系统与下载</strong>：浏览器沙箱限制文件访问；上传 / 下载需要显式工具并校验文件大小 / 哈希。</li>
+<li><strong>真实设备</strong>：模拟器不是真机；iOS Safari、Android Chrome 的兼容问题需要云设备农场。</li>
+</ul>
+<h3>法律与合规边界</h3>
+<ul>
+<li><strong>ToS / robots</strong>：只抓公开允许的内容；robots 不允许就不抓；不把“能访问”当成“被授权”。</li>
+<li><strong>PII 与凭证</strong>：storage state、cookie、token 等同凭证；不得写进日志、对话或页面。</li>
+<li><strong>频率</strong>：遵守站点限速；高频抓取是封禁和法律责任的双重风险。</li>
+<li><strong>版权</strong>：抽取事实和结构化字段，不整篇复制受版权保护的正文。</li>
+</ul>
+<h3>测试分层边界</h3>
+<div class="table-wrap"><table><thead><tr><th>层</th><th>适合工具</th><th>浏览器自动化是否适用</th></tr></thead><tbody>
+<tr><td>单元</td><td>测试框架</td><td>不适用</td></tr>
+<tr><td>接口 / 集成</td><td>HTTP 客户端、契约测试</td><td>通常不适用，除非必须经过浏览器</td></tr>
+<tr><td>E2E</td><td>Playwright Test</td><td>适用，只覆盖关键旅程</td></tr>
+<tr><td>探索 / 一次性任务</td><td>Playwright MCP</td><td>适用，产出应转成可重复脚本</td></tr>
+</tbody></table></div>
+<p>不要用 E2E 替代单元 / 接口测试：慢、脆、定位成本高。MCP 会话负责探索，CI 负责确定性回归，两者不要混。</p>
+<h3>运行边界</h3>
+<ul>
+<li><strong>Headless vs headed</strong>：部分站点对 headless 有不同行为；调试用 headed，CI 用 headless，并在页面记录这个差异。</li>
+<li><strong>视口 / 字体 / OS</strong>：截图 diff 对这些敏感；固定 viewport、字体与 OS，否则 diff 全是噪声。</li>
+<li><strong>浏览器版本</strong>：固定版本并记录；升级浏览器等于改变被测环境。</li>
+<li><strong>并行度</strong>：受 profile 锁、站点限速、测试数据冲突三重约束；并行不一定更快。</li>
+<li><strong>Flaky</strong>：重试会掩盖真实 bug；flaky 用例应隔离而不是无限重试。</li>
+</ul>
+<h3>何时换路线</h3>
+<div class="table-wrap"><table><thead><tr><th>场景</th><th>更合适的路线</th></tr></thead><tbody>
+<tr><td>站点有官方 API</td><td>官方 API / HTTP 客户端，优先于浏览器</td></tr>
+<tr><td>只需读取静态 HTML</td><td>直接 HTTP 抓取，不必启动浏览器</td></tr>
+<tr><td>需要登录且无 API</td><td>人工导出 + 受控脚本，或明确不支持</td></tr>
+<tr><td>需要真实设备兼容</td><td>云设备农场（BrowserStack / Sauce）</td></tr>
+<tr><td>需要绕过风控</td><td>不做；这是边界不是需求</td></tr>
+</tbody></table></div>
+<h2>7 条非显而易见的取舍</h2>
+<h3>快照 ref 是会话资产，不是测试资产</h3>
+<p>快照里的 <code>ref=e4</code> 只在当前会话 / 当前 DOM 状态下有效；把它写进测试代码，页面一改版就全断。正确做法是：MCP 会话里用 ref 探索，导出测试时转成语义定位（role + name / 稳定 test-id）。</p>
+<h3>隔离浏览器 = 新指纹</h3>
+<p>内置浏览器用独立 profile，好处是不污染用户数据；坏处是一个全新的浏览器指纹，在风控严格的站点上更容易被挑战。控真实 Chrome 的路线复用真实登录态和指纹，但把用户账号暴露给自动化，且绕风控的合规风险更高。选型不是“哪个更好”，而是“这个站点属于哪一类”。</p>
+<h3>MCP 探索贵，CI 回归便宜</h3>
+<p>MCP 会话每步都要模型决策，Token 和时间成本高；Playwright Test 在 CI 里是确定性的、便宜的。所以 MCP 会话的价值不在“这次跑通了”，而在产出一份可重复执行的测试文件。只做一次性会话、不落地测试，等于把最贵的部分重复付费。</p>
+<h3>截图是给人看的，读回值才是证据</h3>
+<p>截图适合人工排查和视觉回归，但让模型“看截图读数字”是幻觉高发区：缩放、遮挡、颜色对比都会导致误读。数据抽取一律用 <code>evaluate</code> 读 DOM 文本或属性；截图只作为辅助证据。</p>
+<h3>多引擎覆盖的边际成本不是线性的</h3>
+<p>加第二个、第三个引擎跑同一用例，成本接近线性；但一旦引入多引擎编排 + 视觉 diff + 基线管理，成本是阶跃式上升：基线维护、字体差异、阈值调参、误报处理。所以策略是：默认 Chromium，只对已知引擎敏感的关键页启用多引擎 diff。</p>
+<h3>并行不是免费的</h3>
+<p>并行会话会遇到三类冲突：同一 userDataDir 的 profile 锁、站点限速、测试数据互相污染。正确顺序是：先串行验证稳定性，再按站点限速和测试数据隔离能力逐步加并行度。</p>
+<h3>“能启动”和“能完成任务”差两级</h3>
+<p><code>tools/list</code> 返回 25 个工具只证明可启动（L3）；要在真实宿主里完成一次导航、交互、断言才叫 L4。用户选型时应看实测记录，不是工具数量。</p>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>来源</th><th>来源 URL</th><th>抓取时间</th><th>许可证</th><th>置信度</th></tr></thead><tbody>
+<tr><td>Playwright MCP 工具数 / 宿主闭环</td><td>Skill Attest 本地实测（2026-12-13）</td><td>—</td><td>2026-12-13</td><td>自有记录</td><td>verified</td></tr>
+<tr><td>arXiv 抽取实测</td><td>真实站点实测</td><td>https://arxiv.org/abs/2005.11401</td><td>2026-12-13</td><td>页面元数据按 arXiv 条款</td><td>verified</td></tr>
+<tr><td>Firefox / WebKit 截图</td><td>Playwright 1.66 引擎实测</td><td>—</td><td>2026-12-13</td><td>自有记录</td><td>verified</td></tr>
+<tr><td>宿主配置命令</td><td>microsoft/playwright-mcp README</td><td>https://github.com/microsoft/playwright-mcp</td><td>2026-12-13</td><td>Apache-2.0</td><td>claimed</td></tr>
+<tr><td>浏览器版本</td><td>本地运行观测</td><td>—</td><td>2026-12-13</td><td>自有记录</td><td>verified</td></tr>
+</tbody></table></div>
+<p>置信度标注：实测项 = verified；README 文档项 = claimed。本页不含“已验证生产可用”类表述；多引擎编排、登录站点、CI 集成明确标注为未验证。</p>
+<h2>证据覆盖范围</h2>
+<ul>
+<li><strong>已完成</strong>：在 Claude Code 宿主用 Chromium 完成一次真实浏览器闭环——导航、可访问性快照、点击、断言；本地 fixture 点击后 <code>#result</code> 返回 <code>check passed</code>。</li>
+<li><strong>真实站点</strong>：arXiv 摘要页抽出 12 位作者与完整摘要，与页面显示一致。</li>
+<li><strong>跨引擎</strong>：同一 fixture 用例在 Chromium / Firefox / WebKit 各通过一次，记录约 175 / 587 / 308 ms；Firefox 最慢。</li>
+<li><strong>未验证</strong>：登录站点、多引擎视觉 diff、CI 编排、真实设备兼容。这些需要在你的环境复验，本页不把它们写成已完成。</li>
+<li><strong>证据形态</strong>：测试结果经 Excel 读回并渲染为本地 SVG；页面不展示截图、原始日志或任何凭证。</li>
+</ul>
+<blockquote><p>本页是场景技能组合的试点页。未验证的路线不会被写成“生产可用”；如果你在自己的站点复验，请保留最终 URL、读回值、产物路径与引擎版本。</p></blockquote>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How to make a knowledge base maintainable: local indexing, retrieval, and add/delete refresh · Skill Attest Blog</title>
+    <meta name="description" content="Use a local knowledge-base MCP to build Markdown notes into a searchable, citable, updatable corpus: covers multi-knowledge-base, dense and hybrid, tag filtering, routing recommendation, add/delete refresh, change audit, plus 15 failure modes and a six-item evidence checklist." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/knowledge-base/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="How to make a knowledge base maintainable: local indexing, retrieval, and add/delete refresh · Skill Attest Blog" />
+    <meta property="og:description" content="Use a local knowledge-base MCP to build Markdown notes into a searchable, citable, updatable corpus: covers multi-knowledge-base, dense and hybrid, tag filtering, routing recommendation, add/delete refresh, change audit, plus 15 failure modes and a six-item evidence checklist." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/knowledge-base/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/knowledge-base/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-15">2026-12-15</time><span class="tag">Scenario skill stack</span><span class="tag">knowledge base</span><span class="tag">RAG</span><span class="tag">MCP</span></p>
+    <h1>How to make a knowledge base maintainable: local indexing, retrieval, and add/delete refresh</h1>
+    <p class="blog-lede">Use a local knowledge-base MCP to build Markdown notes into a searchable, citable, updatable corpus: covers multi-knowledge-base, dense and hybrid, tag filtering, routing recommendation, add/delete refresh, change audit, plus 15 failure modes and a six-item evidence checklist.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>What users really want is not &quot;built a vector index&quot; but three things:</p>
+<ol>
+<li><strong>Retrievable</strong>: find the source document by semantic or keyword search in the right knowledge base;</li>
+<li><strong>Mutable</strong>: add, delete, and rebuild the index so changes are reflected promptly;</li>
+<li><strong>Explainable</strong>: every result carries source and location, and every change leaves a checkable record.</li>
+</ol>
+<blockquote><p>In one sentence: the core of knowledge-base work is not &quot;stuffing files into an index&quot;, but <strong>keeping the corpus retrievable, citable, and auditable as it is continuously added to, modified, and deleted</strong>.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>What happens when missing</th></tr></thead><tbody>
+<tr><td>Corpus directory</td><td>One subdirectory (shelf) per knowledge category</td><td>Knowledge mixes together, retrieval scope goes out of control</td></tr>
+<tr><td>File format</td><td>Supports <code>.md/.markdown/.txt/.rst/.html/.htm</code> by default</td><td>PDF/extension-less files are skipped</td></tr>
+<tr><td>Embedding model</td><td>Local Ollama / cloud model and its dimension</td><td>Indexing fails or dimensions mismatch</td></tr>
+<tr><td>Runtime environment</td><td>Node 22+, native deps buildable or precompiled binaries present</td><td>Install/startup failure</td></tr>
+<tr><td>Metadata</td><td>frontmatter <code>tags</code> and similar fields</td><td>Cannot filter by tag / discover the facet vocabulary</td></tr>
+<tr><td>Update flow</td><td>Add/delete/rebuild and refresh</td><td>Retrieval results stale or leftover</td></tr>
+<tr><td>Audit</td><td>Change log (hash and path)</td><td>Cannot tell who changed which file</td></tr>
+</tbody></table></div>
+<h2>Recommended flow (tested the local-index route)</h2>
+<p>The following flow passed local testing on 2026-12-15: <code>@jeanibarz/knowledge-base-mcp-server</code> 0.4.0 + local Ollama <code>qwen3-embedding</code> (4096-dim) + local FAISS index, with a corpus of 3 synthetic Markdown files (<code>work/runbooks/deploy.md</code>, <code>work/refund.md</code>, <code>research/rag.md</code>). Cloud embedding, permissions/multi-tenant, large-scale tokenization, and <code>ask_knowledge</code> answer generation were not verified.</p>
+<ol>
+<li><strong>Divide knowledge bases</strong>: one subdirectory per corpus category; record the supported file extensions.</li>
+<li><strong>Pin the embedding model</strong>: confirm model and dimension; the model is registered as active on first startup.</li>
+<li><strong>Build the base and check stats</strong>: <code>list_knowledge_bases</code>, <code>kb_stats</code>, <code>list_models</code>.</li>
+<li><strong>Run fixed queries</strong>: retrieve separately with dense, hybrid, and scoped-to-a-knowledge-base, recording hit sources and scores.</li>
+<li><strong>Check metadata</strong>: <code>list_facets</code> for tags actually present; <code>recommend_knowledge_base</code> for the routing suggestion.</li>
+<li><strong>Add and delete</strong>: <code>add_document</code> to write a new document then re-retrieve; <code>delete_document</code> then confirm results disappear.</li>
+<li><strong>Verify audit</strong>: check paths, before/after hashes, and refresh status in the change log.</li>
+</ol>
+<p>Tested records:</p>
+<ul>
+<li>Service <code>knowledge-base-server</code> 0.4.0, 14 tools (<code>list_knowledge_bases</code>, <code>retrieve_knowledge</code>, <code>ask_knowledge</code>, <code>kb_stats</code>, <code>list_facets</code>, <code>recommend_knowledge_base</code>, <code>add_document</code>, <code>delete_document</code>, <code>reindex_knowledge_base</code>, etc.).</li>
+<li><strong>Install failure (tested)</strong>: the default <code>npm install</code> fails at the node-gyp build stage of <code>hnswlib-node</code> (Xcode license not agreed on this machine); the first <code>npx</code> startup times out. After switching to <code>npm install --ignore-scripts</code> and manually running <code>prebuild-install --runtime napi</code> for <code>faiss-node</code> to fetch the precompiled binary, the service starts with a FAISS flat index.</li>
+<li><code>list_knowledge_bases</code>: <code>research</code> 1 file, <code>work</code> 2 files.</li>
+<li><code>kb_stats</code> (first look): both bases show <code>chunk_count</code> 0; retrieval still returns results. After triggering one write refresh, <code>chunk_count</code> updates to research 1 / work 2, with <code>embedding.provider=ollama</code>, <code>model=qwen3-embedding:latest</code>, <code>dim=4096</code>, <code>index_type=flat</code>.</li>
+<li><code>retrieve_knowledge</code> (dense): query &quot;how to roll back a failed release&quot;, top-1 is <code>work/runbooks/deploy.md</code> (score 0.38, 689 ms); query &quot;refund within 7 days, supervisor approval&quot;, top-1 is <code>work/refund.md</code> (score 0.52, 176 ms); query scoped to <code>research</code> &quot;RAG recall on fixed query set&quot;, top-1 is <code>research/rag.md</code> (score 0.61, 103 ms).</li>
+<li><code>retrieve_knowledge</code> (<code>search_mode=hybrid</code>): query &quot;roll back with kubectl rollout undo&quot;, top-1 is <code>work/runbooks/deploy.md</code> (score 0.03, 159 ms); returns annotated <code>Mode: hybrid (RRF c=60); dense fetched 3, lexical fetched 1</code>.</li>
+<li><code>list_facets</code> (work, tags): <code>deploy</code> 1, <code>rollback</code> 1.</li>
+<li><code>recommend_knowledge_base</code> (&quot;refund approval process&quot;): recommends <code>work</code>, <code>existing_target=work/refund.md</code>, confidence 0.6685, confident=true.</li>
+<li><code>add_document</code> writes <code>work/runbooks/incident.md</code>: <code>indexed=true</code> (285 ms); retrieving &quot;online incident, oncall notification, postmortem&quot; afterward, top-1 is the new document (score 0.58, 189 ms), tags <code>incident</code>, <code>oncall</code>.</li>
+<li><code>delete_document</code>: <code>deleted=true</code> (5 ms); file removed from disk; retrieving the same query again, incident.md no longer appears in results.</li>
+<li>Audit log: one entry each for <code>mcp.add_document</code> and <code>mcp.delete_document</code>, recording path, <code>before_sha256</code>/<code>after_sha256</code>, <code>write_performed</code>, <code>refresh_status</code>, <strong>without document body</strong>.</li>
+<li>Limitations: corpus of only 3 files, queries only 4; PDF/OCR, cloud embedding, concurrent writes, permissions/multi-tenant, large-scale index, and <code>ask_knowledge</code> answer quality not tested.</li>
+</ul>
+<h2>5 comparison dimensions</h2>
+<h3>Keyword vs semantic vs hybrid</h3>
+<p>Keyword (FTS/BM25) excels at exact models and commands; semantic (dense) excels at synonymous phrasing; hybrid fuses both with RRF. On this 3-file small corpus, both dense and hybrid hit the target document, but the score systems differ (dense 0.38–0.61; hybrid&#39;s 0.03 RRF score), so only hits and ranking are comparable across modes, not score magnitudes.</p>
+<h3>Single knowledge base vs multi knowledge base</h3>
+<p>Splitting into multiple shelves (this time <code>work</code> / <code>research</code>) narrows the retrieval scope; retrieval can target one or several knowledge bases. The cost is that cross-base questions need an explicit scope choice, or you rely on routing recommendation; tested <code>recommend_knowledge_base</code> gives the target base and file, but the 0.6685 confidence is not a deterministic promise.</p>
+<h3>Static build vs continuous update</h3>
+<p>A one-time build is simplest; continuous add/delete requires index refresh. Tested that an <code>add_document</code> retrieves the new document immediately; after <code>delete_document</code> results disappear immediately, with the tool stating orphan vectors are &quot;hidden immediately, cleaned up on next refresh&quot;. Selection should weigh consistency after delete/rebuild, not just the first build.</p>
+<h3>Local embedding vs cloud embedding</h3>
+<p>Local Ollama keeps document content off the machine, but depends on the local model and compute; cloud embedding saves local resources, but document chunks leave the device. When internal documents or customer data are involved, validate the data flow on the local route first.</p>
+<h3>Retrieval results vs cited answers</h3>
+<p><code>retrieve_knowledge</code> returns chunks, source paths, line numbers, and <code>kb://</code> URIs, convenient for manual verification; <code>ask_knowledge</code> can further call a local LLM to generate cited answers, but its generation quality and hallucination rate were not verified this time. The default should get &quot;retrieval + source&quot; working first, then enable answer generation.</p>
+<h2>Failure modes and verification methods</h2>
+<p>Knowledge-base work and maintenance failures split into six layers: <strong>environment, install, corpus, retrieval, update, audit</strong>. Items marked <code>[tested]</code> come from the 2026-12-15 local verification; the rest are general engineering experience and need revalidation in the target environment.</p>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Failure mode</th><th>Typical symptom</th><th>Root cause</th><th>Detection method</th><th>Mitigation / verification</th></tr></thead><tbody>
+<tr><td>Environment</td><td>Node version too low</td><td>Startup error</td><td>Tool requires Node 22+</td><td>Check version</td><td>Upgrade Node</td></tr>
+<tr><td>Environment</td><td>Ollama/model missing</td><td>Embedding call fails</td><td>Model not installed</td><td>Check model list and logs</td><td>Pull model and verify dimension first</td></tr>
+<tr><td>Install</td><td>Native module build fails</td><td>node-gyp exits 69</td><td>Missing Xcode license / build env</td><td>Check install logs</td><td><code>--ignore-scripts</code> + precompiled binary <code>[tested]</code></td></tr>
+<tr><td>Install</td><td>First npx startup times out</td><td>No output, timeout</td><td>Install/build stuck</td><td>Check process and logs</td><td>Local install and pin version <code>[tested]</code></td></tr>
+<tr><td>Install</td><td>Precompiled binary missing</td><td>Cannot find <code>.node</code></td><td>prebuild-install not run</td><td>require error</td><td>Manual <code>prebuild-install --runtime napi</code> <code>[tested]</code></td></tr>
+<tr><td>Corpus</td><td>File extension not whitelisted</td><td>Document not indexed</td><td>Default only accepts text/Markdown/HTML</td><td><code>kb_stats</code> file count</td><td>Change extension or add extensions <code>[tested]</code></td></tr>
+<tr><td>Corpus</td><td>Hidden directories skipped</td><td>Notes not found</td><td>Leading <code>.</code> excluded</td><td>Check directory structure</td><td>Move out of hidden directories</td></tr>
+<tr><td>Corpus</td><td>Chunks too large/too small</td><td>Poor recall or context quality</td><td>Default chunk 1000 / overlap 200</td><td>Check chunk count and content</td><td>Tune chunking and heading structure</td></tr>
+<tr><td>Corpus</td><td>frontmatter tags missing</td><td><code>list_facets</code> empty</td><td>No <code>tags</code> written</td><td>Check <code>list_facets</code></td><td>Add metadata <code>[tested]</code></td></tr>
+<tr><td>Retrieval</td><td>Score threshold default too broad</td><td>Returns irrelevant results</td><td>Default distance threshold 2 very broad</td><td>Check scores and disclaimer</td><td>Lower threshold or enable gating <code>[tested]</code></td></tr>
+<tr><td>Retrieval</td><td>Comparing scores across modes</td><td>Misjudges hybrid as worse</td><td>Dense and RRF score systems differ</td><td>Check mode annotations</td><td>Compare hits/ranking only <code>[tested]</code></td></tr>
+<tr><td>Retrieval</td><td>Wrong scope</td><td>Results from wrong knowledge base</td><td>No knowledge_base specified</td><td>Check source path</td><td>Explicitly scope <code>[tested]</code></td></tr>
+<tr><td>Update</td><td>Stats lag/interrupted</td><td><code>kb_stats</code> shows chunk 0</td><td>First indexing incomplete or stats not refreshed</td><td>Compare with retrieval results</td><td>Trigger refresh/recheck after write <code>[tested]</code></td></tr>
+<tr><td>Update</td><td>Leftover vectors after delete</td><td>Assumes fully purged</td><td>Orphan vectors cleaned only on next refresh</td><td>Re-retrieve and check refresh</td><td>Hide immediately + schedule refresh <code>[tested]</code></td></tr>
+<tr><td>Audit</td><td>Log has no body to replay</td><td>Cannot restore content from log</td><td>By design only hashes and paths stored</td><td>Read log fields</td><td>Separate backup/version control <code>[tested]</code></td></tr>
+</tbody></table></div>
+<h3>Minimal evidence checklist</h3>
+<p>Every knowledge-base launch or change must have all six items present:</p>
+<ol>
+<li>Tool and version, embedding model and dimension, index type;</li>
+<li>Corpus root, knowledge-base division, file count and chunk count;</li>
+<li>Retrieval mode (dense/hybrid/lexical), query set, hit sources and ordering;</li>
+<li>Tag/facets and routing recommendation results (if used);</li>
+<li>Re-retrieval results and refresh status after add/delete operations;</li>
+<li>Change audit log (paths, before/after hashes, refresh status).</li>
+</ol>
+<p>If any item is missing, &quot;built&quot; just means a local index exists, not a maintainable knowledge base.</p>
+<h2>Applicability boundaries and &quot;not recommended&quot;</h2>
+<h3>Technical boundaries</h3>
+<ul>
+<li><strong>Formats</strong>: indexes Markdown/text/HTML etc. by default; PDF requires explicit enabling and carries extraction quality risk; images/scans/OCR not supported.</li>
+<li><strong>Native dependencies</strong>: <code>faiss-node</code>/<code>hnswlib-node</code> need compilation or precompiled binaries on some platforms; cross-platform deployment must prevalidate.</li>
+<li><strong>Scale</strong>: only 3 files tested; indexing time, memory, and query latency for large-scale corpora not verified.</li>
+<li><strong>Concurrent writes</strong>: a locking mechanism for multiple processes writing the same index exists, but concurrent writes/conflicts not tested.</li>
+<li><strong>Answer generation</strong>: <code>ask_knowledge</code> depends on a local or OpenAI-compatible LLM; answer quality not verified this time.</li>
+<li><strong>Permissions</strong>: local single-user tool, no multi-tenant/RBAC/row-level permissions.</li>
+</ul>
+<h3>Compliance and security boundaries</h3>
+<ul>
+<li><strong>Unauthorized documents</strong>: do not index files you have no right to handle; shared deployments should disable write tools (<code>KB_INGEST_ENABLED=off</code>).</li>
+<li><strong>PII/secrets</strong>: desensitize before ingestion; the audit log stores only hashes and paths, but still contains knowledge-base names and paths.</li>
+<li><strong>Local vs cloud</strong>: local embedding keeps documents off the machine; before switching to a cloud provider, confirm the data flow and terms.</li>
+<li><strong>Prompt injection</strong>: knowledge-base content may contain untrusted instructions; do not treat retrieved content directly as system instructions.</li>
+</ul>
+<h3>Validation boundaries</h3>
+<div class="table-wrap"><table><thead><tr><th>Validation layer</th><th>Method</th><th>Applies to</th></tr></thead><tbody>
+<tr><td>Build</td><td>File count/chunk count/model dimension</td><td>Every build</td></tr>
+<tr><td>Retrieval</td><td>Fixed query top-k and source</td><td>Every corpus change</td></tr>
+<tr><td>Scope</td><td>Query results scoped to a KB</td><td>Multiple knowledge bases</td></tr>
+<tr><td>Update</td><td>Re-retrieve after add/delete</td><td>Every change</td></tr>
+<tr><td>Metadata</td><td><code>list_facets</code> vs actual tags</td><td>Every frontmatter change</td></tr>
+<tr><td>Audit</td><td>Change-log hash and path</td><td>Every write</td></tr>
+</tbody></table></div>
+<p>Do not use only &quot;retrieval returned content&quot; as a success criterion.</p>
+<h3>Operational boundaries</h3>
+<ul>
+<li><strong>Build a small corpus first, then expand</strong>; one subdirectory per knowledge category.</li>
+<li><strong>Pin the embedding model</strong>, record dimension and index type.</li>
+<li><strong>Validate with a fixed query set</strong>, do not look at a single result only.</li>
+<li><strong>Re-run queries after add/delete</strong>, and check <code>kb_stats</code> and refresh status.</li>
+<li><strong>Disable writes for shared deployments</strong>, keep audit logs for local writes.</li>
+</ul>
+<h3>When to switch routes</h3>
+<div class="table-wrap"><table><thead><tr><th>Scenario</th><th>More suitable route</th></tr></thead><tbody>
+<tr><td>Enterprise permissions/multi-tenant</td><td>Enterprise knowledge platform / RBAC-enabled system</td></tr>
+<tr><td>Keyword-only lookups</td><td>SQLite FTS / grep</td></tr>
+<tr><td>Team document sync</td><td>Outline/Confluence native search or API MCP</td></tr>
+<tr><td>Very large corpus</td><td>Dedicated vector DB / search service (see vector database selection)</td></tr>
+<tr><td>Need strongly cited answers</td><td>Retrieval + LLM + citation-verification flow</td></tr>
+</tbody></table></div>
+<h2>7 non-obvious trade-offs</h2>
+<h3>Building is easy, maintaining is hard</h3>
+<p>The first index only proves &quot;it can be queried&quot;; the real maintenance points are that a newly added document is immediately queryable, a deleted one immediately disappears, and stats and refresh status stay consistent. Tested that the tool describes orphan vectors as &quot;hidden immediately, cleaned up on next refresh&quot;, so delete acceptance must look at both retrieval results and refresh status.</p>
+<h3>Native dependencies are the primary startup blocker</h3>
+<p>The default install gets stuck at the node-gyp build of <code>hnswlib-node</code> (Xcode license); <code>faiss-node</code> also needs a precompiled binary. Switching machines, Node versions, or CI all require prevalidating this step; you cannot assume <code>npx</code> works in one shot.</p>
+<h3>Having results does not mean they are relevant</h3>
+<p>The retrieval tool ships with a disclaimer that &quot;results are not necessarily relevant&quot;; the default <code>threshold</code> of 2 is very broad and filters almost nothing. To reduce noise you must lower the threshold, enable gating, or add query-set validation.</p>
+<h3>Stats may lag; do not rely only on kb_stats</h3>
+<p>The first time <code>kb_stats</code> was viewed, both bases showed <code>chunk_count</code> 0, yet retrieval already returned results; only after triggering one write refresh did stats update to 1/2. Health checks should combine retrieval, file count, and refresh status.</p>
+<h3>Multi knowledge base needs explicit scope and routing</h3>
+<p>Splitting bases narrows the retrieval surface, but cross-base questions must pick the right scope; <code>recommend_knowledge_base</code> gives <code>work/refund.md</code> with 0.6685 confidence, suitable as a candidate, not an automatic routing guarantee.</p>
+<h3>Scores are only comparable within the same mode</h3>
+<p>Dense returns 0.38–0.61 distance/similarity scores, hybrid returns a 0.03 RRF score annotated <code>RRF c=60</code>. Comparing score magnitudes across modes yields wrong conclusions; compare hits and ranking only.</p>
+<h3>The audit log not storing the body is both a strength and a limit</h3>
+<p>The change log can prove &quot;who changed which file, and what the before/after hashes were&quot;, but cannot restore content from it. Recovering content still requires a version control system or backup; this is the trade-off between privacy and traceability.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Source URL</th><th>Fetched</th><th>License</th><th>Confidence</th></tr></thead><tbody>
+<tr><td><code>@jeanibarz/knowledge-base-mcp-server</code> 0.4.0 / 14 tools</td><td>Skill Attest local testing</td><td>https://www.npmjs.com/package/@jeanibarz/knowledge-base-mcp-server</td><td>2026-12-15</td><td>Unlicense (per repo)</td><td>verified (behavior) / claimed (license)</td></tr>
+<tr><td>FAISS flat index / Ollama qwen3-embedding 4096-dim</td><td>Local testing</td><td>https://ollama.com/library/qwen3-embedding</td><td>2026-12-15</td><td>Per model card</td><td>verified (dimension) / claimed (license)</td></tr>
+<tr><td>3-file corpus / 4 queries / tags / routing / add-delete</td><td>Local testing</td><td>—</td><td>2026-12-15</td><td>Own synthetic data</td><td>verified</td></tr>
+<tr><td>Install failure and precompiled-binary workaround</td><td>Local testing</td><td>https://github.com/ewfian/faiss-node</td><td>2026-12-15</td><td>MIT (per repo)</td><td>verified (behavior)</td></tr>
+<tr><td>Hybrid retrieval RRF and chunk annotations</td><td>Tool output/README</td><td>https://github.com/jeanibarz/knowledge-base-mcp-server</td><td>2026-12-15</td><td>Unlicense (per repo)</td><td>verified (tool output) / claimed (docs)</td></tr>
+</tbody></table></div>
+<p>Confidence annotations: tested items = verified; README/doc items = claimed. This page contains no &quot;production-ready/enterprise-grade&quot; phrasing; cloud embedding, PDF/OCR, permissions/multi-tenant, scale, concurrent writes, and <code>ask_knowledge</code> quality are explicitly marked as unverified.</p>
+<h2>Evidence coverage</h2>
+<ul>
+<li><strong>Completed</strong>: local FAISS + Ollama qwen3-embedding (4096-dim); built a base from a 3-file corpus; dense/hybrid/scoped retrieval all hit the target document and returned source and line numbers.</li>
+<li><strong>Completed</strong>: tag facets (deploy/rollback), routing recommendation (work/refund.md, 0.6685), incident.md retrievable after add, results gone and file removed after delete.</li>
+<li><strong>Completed</strong>: audit log records add/delete paths and before/after SHA-256, no body; reproduced native-dependency install failure and the precompiled-binary workaround.</li>
+<li><strong>Unverified</strong>: cloud embedding, PDF/OCR, permissions/multi-tenant, large corpus, concurrent writes, <code>ask_knowledge</code> answer quality and hallucination rate. These need revalidation in your environment; this page does not write them as done.</li>
+</ul>
+<blockquote><p>This page is a scenario-skill-stack article and does not constitute an &quot;enterprise knowledge base&quot; commitment. If you revalidate in your own project, keep the tool/model versions, corpus scope and file count, retrieval queries and sources, and the post add/delete refresh and audit logs.</p></blockquote>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

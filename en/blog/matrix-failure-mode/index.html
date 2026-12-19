@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Failure Mode × Troubleshooting Matrix: From Symptom to Verification and Mitigation · Skill Attest Blog</title>
+    <meta name="description" content="Maps 14 high-frequency failure classes (silent recalculation, path drift, unactivated environments, version/year mismatch, parser truncation, flaky selectors, PII leakage, false success, and more) to symptoms, likely causes, verification actions, mitigations, and the matching scenario pages. Separates M9.20 local tests (verified) from CP document-level pages (claimed), with a troubleshooting order, decision rules, and evidence boundaries." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/matrix-failure-mode/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Failure Mode × Troubleshooting Matrix: From Symptom to Verification and Mitigation · Skill Attest Blog" />
+    <meta property="og:description" content="Maps 14 high-frequency failure classes (silent recalculation, path drift, unactivated environments, version/year mismatch, parser truncation, flaky selectors, PII leakage, false success, and more) to symptoms, likely causes, verification actions, mitigations, and the matching scenario pages. Separates M9.20 local tests (verified) from CP document-level pages (claimed), with a troubleshooting order, decision rules, and evidence boundaries." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/matrix-failure-mode/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/matrix-failure-mode/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Content matrix</span><span class="tag">Failure mode</span><span class="tag">Troubleshooting</span><span class="tag">Symptom triage</span><span class="tag">MCP</span></p>
+    <h1>Failure Mode × Troubleshooting Matrix: From Symptom to Verification and Mitigation</h1>
+    <p class="blog-lede">Maps 14 high-frequency failure classes (silent recalculation, path drift, unactivated environments, version/year mismatch, parser truncation, flaky selectors, PII leakage, false success, and more) to symptoms, likely causes, verification actions, mitigations, and the matching scenario pages. Separates M9.20 local tests (verified) from CP document-level pages (claimed), with a troubleshooting order, decision rules, and evidence boundaries.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>What users actually need is not &quot;does the tool run&quot; but &quot;when it breaks, where do I look first, how do I confirm, and which route do I fall back to&quot;. Failure is rarely just an error message: more often the tool returns success, the model says &quot;done&quot;, and the artifact is wrong, empty, or written to the wrong place. This page answers four questions:</p>
+<ol>
+<li><strong>Which cause matches the symptom</strong>: split &quot;it looks broken&quot; into layers you can localize, instead of reinstalling from scratch;</li>
+<li><strong>How to verify</strong>: each failure class gets a re-checkable action, not &quot;run it again and see&quot;;</li>
+<li><strong>How to mitigate or degrade</strong>: once the cause is confirmed, fix it, change a parameter, or switch routes;</li>
+<li><strong>How far to trust it</strong>: which failures come from local tests (verified) and which are only document-level inference (claimed).</li>
+</ol>
+<blockquote><p>In one sentence: this matrix is a navigation and judgment layer for troubleshooting. It chains &quot;symptom → likely cause → verification action → mitigation/degradation → matching page&quot;, but <strong>a report is a trigger, not a conclusion</strong> — every row still has to be re-checked in your environment.</p></blockquote>
+<h2>Dimensions and how to read them</h2>
+<p>Each row is a failure class. The columns are defined as follows:</p>
+<div class="table-wrap"><table><thead><tr><th>Column</th><th>Meaning</th><th>How to read it</th></tr></thead><tbody>
+<tr><td>Symptom/scenario</td><td>What you actually see, and where</td><td>Classify by symptom first, not by guessing the tool</td></tr>
+<tr><td>Likely cause</td><td>The most common root cause for that symptom</td><td>A hypothesis, not a verdict; confirm with the verification action</td></tr>
+<tr><td>Verification action</td><td>The smallest action that can confirm or falsify the cause</td><td>Must be re-checkable, not &quot;feels better now&quot;</td></tr>
+<tr><td>Mitigation/degradation</td><td>The fix or fallback once the cause is confirmed</td><td>If you cannot fix it, degrade; do not force it</td></tr>
+<tr><td>Matching page</td><td>The scenario&#39;s detailed evidence and steps (relative link)</td><td>Click through for the full failure table and boundaries</td></tr>
+<tr><td>Evidence basis</td><td>verified (local test) / claimed (document-level) / untested</td><td>Determines how far the conclusion can be trusted</td></tr>
+</tbody></table></div>
+<p>Three hard reading rules:</p>
+<ul>
+<li><strong>Symptom → cause → verification → mitigation</strong>: do not skip verification and start changing config; falsify first, then act.</li>
+<li><strong>Evidence label before conclusion</strong>: rows marked <code>verified</code> come from M9.20 local tests (e.g. invoice silent recalculation, API environment not activated); rows marked <code>claimed</code> come from CP document-level pages and are <strong>not tested end-to-end locally or on a host</strong>.</li>
+<li><strong>A report is a trigger, not a conclusion</strong>: every &quot;likely cause&quot; here is only a starting point; confirmation comes from the verification action, not from this table.</li>
+</ul>
+<h2>Failure mode × scenario troubleshooting matrix</h2>
+<p>The table covers 14 high-frequency failure classes. <code>verified</code> rows have M9.20 test records; <code>claimed</code> rows come from CP document-level pages and need a minimum verification first.</p>
+<div class="table-wrap"><table><thead><tr><th>Symptom/scenario</th><th>Likely cause</th><th>Verification action</th><th>Mitigation/degradation</th><th>Matching page</th><th>Evidence basis</th></tr></thead><tbody>
+<tr><td>Invoice total changed but tool returns success</td><td>Tool silently recalculates from line items and overwrites the passed total</td><td>Recompute independently with Decimal before/after; compare to PDF read-back total</td><td>Treat the tool as a renderer; compute and check outside it</td><td><a href="../invoice-management/">invoice-management</a></td><td>verified</td></tr>
+<tr><td>Generated file &quot;fails&quot; or lands in an unexpected directory</td><td>Relative path resolved against the service cwd, or output directory missing</td><td>Check the real on-disk location and file size after the call</td><td>Always use absolute paths and pre-create directories</td><td><a href="../invoice-management/">invoice-management</a> / <a href="../system-design/">system-design</a></td><td>verified</td></tr>
+<tr><td>All API requests return <code>Invalid URL</code></td><td>Only <code>env_create</code> was called, not <code>env_switch</code>; environment not active</td><td>Check the active environment in <code>env_list</code></td><td>Activate before sending requests</td><td><a href="../api-testing/">api-testing</a></td><td>verified</td></tr>
+<tr><td>Protected endpoint returns 401/403</td><td>Missing token, expired token, or insufficient scope</td><td>Assert once without a token and once with one</td><td>Put negative cases in the smoke set; least privilege</td><td><a href="../api-testing/">api-testing</a></td><td>verified</td></tr>
+<tr><td>Tax tool refuses to compute or returns stale-year numbers</td><td>Year/state profile not covered, or old-year rate table reused</td><td>Read the fail-closed error and the output year note</td><td>Switch to a supported year/state, or switch tools</td><td><a href="../tax-planning/">tax-planning</a></td><td>verified</td></tr>
+<tr><td>Tool version numbers disagree</td><td>Package version and serverInfo internal version out of sync</td><td>Record package version, serverInfo, and repo commit together</td><td>Trust package version + commit</td><td><a href="../system-design/">system-design</a> / <a href="../compliance-privacy-audit/">compliance-privacy-audit</a></td><td>verified</td></tr>
+<tr><td>Empty responses or truncated content</td><td>Output budget too small, abstract snippet truncated, full source overflows context</td><td>Count empty responses; check returned character count</td><td>Raise the budget; fetch by section; save full text to disk</td><td><a href="../prompt-optimization/">prompt-optimization</a> / <a href="../academic-writing/">academic-writing</a></td><td>verified</td></tr>
+<tr><td>Click reports element not found or hits the wrong button</td><td>Stale snapshot ref, ambiguous selector, iframe/shadow DOM isolation</td><td>Re-snapshot; match precisely with role+name</td><td>Refresh snapshot before each interaction; narrow scope</td><td><a href="../browser-automation/">browser-automation</a></td><td>verified</td></tr>
+<tr><td>Same case passes sometimes and fails sometimes</td><td>Async not finished, cross-engine differences, parallel profile lock</td><td>Wait for key responses instead of sleep; run each engine once</td><td>Isolate context; enable multi-engine only for sensitive pages</td><td><a href="../browser-automation/">browser-automation</a></td><td>verified</td></tr>
+<tr><td>Code syntax broken after redaction</td><td>In-place replacement leaves fragments, or regex and AST find different sets</td><td>Run lint/tests after replacement; compare both scanners</td><td>Back up first; cross-check multiple scanners</td><td><a href="../compliance-privacy-audit/">compliance-privacy-audit</a></td><td>verified</td></tr>
+<tr><td>Write fails on dimension or retrieval stops working</td><td>Collection dimension mismatches embedding, or client version removed the old API</td><td>Read the dimension error; test both retrieval tools</td><td>Build the collection at the model dimension; pin the client version</td><td><a href="../vector-db-selection/">vector-db-selection</a></td><td>verified</td></tr>
+<tr><td>Retrieval hits the wrong paper or stale data</td><td>Title/keyword ranking unreliable, or data snapshot expired</td><td>Confirm title/authors by ID/DOI; label snapshot dates</td><td>Re-check by ID; cross-check freshness</td><td><a href="../academic-writing/">academic-writing</a> / <a href="../financial-analysis/">financial-analysis</a></td><td>verified / claimed</td></tr>
+<tr><td>Model says &quot;done&quot; but there is no artifact</td><td>No read-back value, screenshot, or assertion</td><td>Require a read-back / artifact</td><td>No evidence = not done; add a write gate</td><td><a href="../browser-automation/">browser-automation</a></td><td>verified</td></tr>
+<tr><td>Model changed after the validator &quot;auto-repaired&quot; it</td><td>Dangling connections auto-removed; repair receipt not read</td><td>Read the <code>repaired</code> receipt and re-audit connections</td><td>Re-validate after repair; do not treat it as no-change</td><td><a href="../system-design/">system-design</a></td><td>verified</td></tr>
+</tbody></table></div>
+<h2>Deep dives on high-frequency failure modes</h2>
+<p>The six classes below recur in tests and are the easiest to misread as &quot;the tool is broken&quot; or &quot;the model got worse&quot;.</p>
+<h3>Silent recalculation and the &quot;success text&quot; trap</h3>
+<p>The invoice tool recalculates totals from line items, which avoids &quot;a wrong input total produces a wrong PDF&quot;, but it <strong>silently overwrites</strong> the passed value: in testing <code>total=1300</code> became 1200 and the tool still returned success. The error path is worse — missing fields, invalid currency, and relative-path failures all return plain text with <code>isError</code> not set to <code>true</code>. An integrator that only checks the JSON-RPC <code>isError</code> will treat failure as success. The correct approach is to check the returned text, whether the artifact exists and its size, and the read-back content together; always recompute amounts independently outside the tool.</p>
+<h3>Paths and output directories</h3>
+<p>Path problems hit almost every file-based tool: invoice relative <code>outputPath</code> fails outright; PPT with a relative <code>--folder-path</code> reports <code>No such file or directory</code>; system design with a relative <code>outputPath</code> does not error but writes to the service cwd; academic writing fails to compile when the output directory is missing. The common thread is that <strong>a relative path either fails or drifts, and does not always error</strong>. Absolute paths, pre-created directories, and checking the real on-disk location after the call are the cheapest safeguards.</p>
+<h3>Auth and environment activation</h3>
+<p>The most common &quot;the tool looks broken&quot; in API testing is an unactivated environment: <code>env_create</code> only saves variables, and without <code>env_switch</code> relative URLs fail to resolve and report <code>Invalid URL</code>. Auth is the same — testing only the success path misses regressions, so no token → 401, wrong token → 401/403, and correct token → 200 should all be in the smoke set. Write operations must also separate test and production databases, and a write must be followed by a GET to confirm the resource is actually readable.</p>
+<h3>Version and year mismatch</h3>
+<p>Version mismatch disguises itself as &quot;the feature disappeared&quot;: the Qdrant client resolved to 1.20.0 under <code>^1.16.2</code>, the old <code>search</code> API was removed so <code>semantic_search</code> broke while <code>hybrid_search</code> still worked; the compliance tool&#39;s serverInfo reported 1.30.0 while the package metadata said 0.4.0. Year mismatch is subtler: the tax tool rejects taxYear 2023, NY TY2026 fails closed, and CA 2026 output notes it uses TY2024 rate schedules. A correct federal year does not mean the state profile updated the same year; cross-year comparisons must record each model&#39;s actual year.</p>
+<h3>Parser, render truncation, and output budget</h3>
+<p>Truncation is often misread as &quot;the model got worse&quot;: the first prompt-evaluation round with <code>num_predict=100</code> produced 14/20 empty responses, looking like the model could not do the task, and raising it to 400 made the empty responses disappear; arXiv abstract snippets carry <code>… [truncated]</code>, usable for screening but conclusions must go back to the full text; the full LaTeX source at 74,162 characters overflows context when returned at once. pypdf read-back may also warn about missing <code>fontTools</code> — a successful compile is not a clean read-back, so warnings must be recorded and key fields checked.</p>
+<h3>Selectors, flakiness, and the PII boundary</h3>
+<p>Browser automation failures split by layer: stale snapshot refs, ambiguous selectors, iframe/shadow DOM isolation, unfinished async, cross-engine differences, and parallel profile locks. Flaky cases should be isolated, not retried forever — retries hide real bugs. The PII boundary is another &quot;success but dangerous&quot; class: in-place redaction breaks code syntax, regex and AST find different sets (AST missed the hardcoded key), arXiv source may contain author emails, and cloud-model evaluation turns test data into a leak point. The &quot;0 bytes egress&quot; in a receipt is an architectural claim whose scope explicitly was not measured; it needs packet capture or offline verification.</p>
+<h2>Troubleshooting order and decision rules</h2>
+<p>Troubleshooting is not &quot;reinstall from scratch&quot;; it is narrowing scope in a fixed order. Follow these rules:</p>
+<ol>
+<li><strong>First confirm the failure is real</strong>: does the artifact exist, is its size/page count reasonable, can key fields be read back, do <code>isError</code> and the returned text agree. Many &quot;failures&quot; are false successes, and many &quot;successes&quot; are empty artifacts.</li>
+<li><strong>Then localize by layer</strong>: environment (startup/deps/version) → input/contract (fields, enums, parameter names) → execution (auth, environment activation, selectors) → output/read-back (paths, truncation, warnings) → data boundary (egress, PII).</li>
+<li><strong>Evidence basis before conclusion</strong>: <code>verified</code> failure modes can be matched directly; <code>claimed</code> CP-page failure modes are only document-level inference and need a minimum verification before you trust them.</li>
+<li><strong>If it does not reproduce, record it as untested</strong>: one pass is not stability; isolate flaky cases and record engine/version/environment instead of hiding them with retries.</li>
+<li><strong>A report is a trigger, not a conclusion</strong>: this page gives the starting point; confirmation comes from the verification action, and after a fix you re-run the same verification.</li>
+</ol>
+<p>Rule of thumb: <strong>falsify false success first, then localize the root cause by layer, then decide how much to trust by evidence basis</strong>.</p>
+<h2>Failure modes and verification</h2>
+<p>The table maps each failure class to &quot;minimum verification evidence&quot; and &quot;pass criterion&quot; for post-fix re-checks. It takes a different angle from the troubleshooting matrix above: that one answers &quot;how to find the cause&quot;, this one answers &quot;how to prove it is fixed&quot;.</p>
+<div class="table-wrap"><table><thead><tr><th>Failure class</th><th>Minimum verification evidence</th><th>Pass criterion</th></tr></thead><tbody>
+<tr><td>Silent recalculation</td><td>Independent Decimal recompute + PDF read-back total</td><td>Input, recompute, and read-back agree</td></tr>
+<tr><td>Path drift</td><td>Absolute path + real on-disk location + file size</td><td>Artifact is in the expected directory with a sane size</td></tr>
+<tr><td>Unactivated environment</td><td>Active environment in <code>env_list</code> + one relative-URL request</td><td>Relative URL resolves, no <code>Invalid URL</code></td></tr>
+<tr><td>Missing auth</td><td>Two assertions, without and with a token</td><td>401 and 200 both match expectations</td></tr>
+<tr><td>Version mismatch</td><td>Package version + serverInfo + repo commit</td><td>All three recorded and consistent; feature matches version</td></tr>
+<tr><td>Year/state mismatch</td><td>Fail-closed error + output year note</td><td>Uncovered items are refused, not approximated</td></tr>
+<tr><td>Output truncation</td><td>Returned character count + empty-response count</td><td>No unexpected truncation; empty output counted separately</td></tr>
+<tr><td>Selector failure</td><td>Re-snapshot + role+name assertion</td><td>Target text is correct after the click</td></tr>
+<tr><td>Flakiness</td><td>Multi-engine/multi-run records</td><td>Stable pass or isolated, not retry-masked</td></tr>
+<tr><td>PII leakage</td><td>Scan results + receipt scope + packet capture/offline</td><td>No PII egress; claims independently verified</td></tr>
+<tr><td>Dimension/API failure</td><td>Dimension error + both retrieval tools tested</td><td>Write succeeds and both retrievals work</td></tr>
+<tr><td>Wrong retrieval hit</td><td>ID/DOI + title/author check</td><td>Cited object matches the target</td></tr>
+<tr><td>False success</td><td>Read-back value + artifact path + assertion</td><td>Re-checkable evidence, not a verbal &quot;done&quot;</td></tr>
+<tr><td>Auto-repair changed model</td><td><code>repaired</code> receipt + re-audited connections</td><td>Model matches expectations after repair</td></tr>
+</tbody></table></div>
+<h2>Not recommended / switch routes</h2>
+<p>This matrix <strong>cannot prove</strong> the following:</p>
+<ul>
+<li>It cannot prove a failure mode will happen in your environment; it is only a likely cause that needs a verification action.</li>
+<li>It cannot treat <code>claimed</code> CP-page failure modes as verified; they are document-level inference, not tested end-to-end.</li>
+<li>It cannot replace the full failure table and boundaries of a single scenario page; the matrix only navigates.</li>
+<li>It cannot guarantee the snapshot still holds; tool versions, APIs, and supply change, so re-check by date.</li>
+</ul>
+<p>When not to use it, and which route to switch to:</p>
+<div class="table-wrap"><table><thead><tr><th>Situation</th><th>Better route</th></tr></thead><tbody>
+<tr><td>Need end-to-end production verification</td><td>Read the matching scenario page and re-check; do not rely on the matrix alone</td></tr>
+<tr><td>Failure involves sensitive data/compliance</td><td>Read the data-boundary and compliance pages first, then troubleshoot</td></tr>
+<tr><td>Repeatedly flaky and cannot isolate</td><td>Switch to a deterministic test runner, not endless retries</td></tr>
+<tr><td>Tool silently changes data with no receipt</td><td>Switch to a tool with an explicit error contract, or add strong outer validation</td></tr>
+<tr><td>Remote rendering/cloud model causes egress</td><td>Switch to local rendering/local model, or send only redacted data</td></tr>
+</tbody></table></div>
+<h2>Non-obvious trade-offs</h2>
+<ol>
+<li><strong>&quot;Success&quot; is more dangerous than &quot;failure&quot;</strong>: an error at least stops; silent recalculation, false success, and auto-repair that changes the model carry errors downstream while &quot;looking right&quot;. Triage should put false success ahead of errors.</li>
+<li><strong>Verification actions are worth more than cause lists</strong>: this page lists many likely causes, but only the verification action localizes; a cause without verification is just a guess.</li>
+<li><strong>Absolute paths trade portability for determinism</strong>: relative paths &quot;look cleaner&quot; but drift with cwd and do not always error; absolute paths make artifact location predictable, at the cost of path-joining in scripts.</li>
+<li><strong>Fail closed interrupts the flow but is safer than &quot;a rough number&quot;</strong>: the tax tool refusing an uncovered year/state interrupts, but is more trustworthy than approximating with a nearby year; triage should treat fail closed as correct behavior, not a bug.</li>
+<li><strong>Multiple scanners/engines cost more but buy coverage</strong>: regex and AST find different sets, and one engine passing does not mean all do; cross-checking raises recall at the cost of maintenance and false-positive handling.</li>
+<li><strong>Evidence basis sets troubleshooting depth</strong>: <code>verified</code> failures can be matched and fixed directly; <code>claimed</code> failures need a minimum verification first, or you may troubleshoot on a wrong premise.</li>
+<li><strong>A report is a trigger, not a conclusion</strong>: treating the matrix as a diagnosis invites overconfidence; it only tells you where to look, and the conclusion still comes from your environment and verification actions.</li>
+</ol>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Source</th><th>Content</th><th>Snapshot/date</th><th>Confidence and basis</th></tr></thead><tbody>
+<tr><td>M9.20</td><td>Local tests and failure modes for 13 bundles</td><td>2026-12-16</td><td>verified (local execution); unexecuted steps labeled</td></tr>
+<tr><td>M9.9</td><td>Evidence pack for 19 A-class scenarios</td><td>2026-12-12</td><td>Document-level + partial tests; labeled per scenario</td></tr>
+<tr><td>M9.10</td><td>Evidence pack for 25 B-class scenarios</td><td>2026-12-12</td><td>Document-level; D4–D6 pending</td></tr>
+<tr><td>M9.24</td><td>Scenario admission audit (21 published / 23 blocked / 15 C)</td><td>2026-12-16</td><td>Audit record; publication gate basis</td></tr>
+<tr><td>M9.35</td><td>Full scenario coverage and CP classes</td><td>2026-12-16</td><td>Coverage-publication exception; CP-A/B/C definitions</td></tr>
+<tr><td>Published scenario pages</td><td>Failure tables and read-back evidence per scenario</td><td>2026-12-15/16</td><td>verified (L3.5/L4 · T)</td></tr>
+</tbody></table></div>
+<blockquote><p>Basis note: <code>verified</code> rows come from M9.20 local tests and published scenario pages; <code>claimed</code> rows come from CP document-level pages, not tested end-to-end locally or on a host. This page does not describe CP pages as verified, and does not invent call results or numbers.</p></blockquote>
+<h2>Further reading</h2>
+<ul>
+<li><a href="../matrix-scenario-skill-stacks/">Scenario × skill stack overview</a>: evidence tiers and selection entry for 59 scenarios.</li>
+<li><a href="../matrix-host-scenario/">Host × scenario matrix</a>: connection differences and failure modes across 8 host classes.</li>
+<li><a href="../matrix-role-host/">Role × host matrix</a>: recommended bundles and permission conflicts for 7 roles.</li>
+<li><a href="../matrix-constraint-solution/">Constraint × solution matrix</a>: routes under local, read-only, no-Key, and low-budget constraints.</li>
+<li><a href="../matrix-skill-alternatives/">Skill alternatives and bundles matrix</a>: alternative routes and switching costs per scenario.</li>
+<li><a href="../matrix-data-boundary/">Data boundary × scenario matrix</a>: local/model/remote MCP/OAuth/sensitive data.</li>
+<li><a href="../matrix-evidence-level/">Evidence level × scenario matrix</a>: honest grading of L1–L4 and H-T-G.</li>
+<li><a href="../matrix-workflow-bundle/">Multi-skill workflow matrix</a>: 2–4 skill chains with breakpoints and degradation.</li>
+<li><a href="../matrix-industry-scenario/">Industry × scenario matrix</a>: industry priorities and compliance differences.</li>
+<li><a href="../browser-automation/">How to choose browser automation</a>: selectors, flakiness, and the evidence checklist.</li>
+<li><a href="../api-testing/">How to do API testing safely</a>: environment activation, auth, and write-then-read.</li>
+<li><a href="../invoice-management/">How to make invoice management checkable</a>: silent recalculation, paths, and read-back.</li>
+<li><a href="../academic-writing/">Academic writing from source to verifiable PDF</a>: truncation, missing templates, and read-back warnings.</li>
+<li><a href="../tax-planning/">Tax planning with deterministic, reviewable results</a>: year/state mismatch and fail closed.</li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

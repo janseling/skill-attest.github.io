@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>AI 代码生成为什么没有可信 MCP：首轮误判与生成后验证审计 · Skill Attest 博客</title>
+    <meta name="description" content="M9.8 供给审计（2026-12-11）记录 AI 代码生成热度 146 万、首轮 8 个误判、复核后仅 trae-mcp（4★）1 个候选，核心不足。本文说明为什么当前不建议直接采用，给出生成后编译、类型检查、测试与人工审查等替代流程、验收检查与自建条件。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/ai-code-generation/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="AI 代码生成为什么没有可信 MCP：首轮误判与生成后验证审计 · Skill Attest 博客" />
+    <meta property="og:description" content="M9.8 供给审计（2026-12-11）记录 AI 代码生成热度 146 万、首轮 8 个误判、复核后仅 trae-mcp（4★）1 个候选，核心不足。本文说明为什么当前不建议直接采用，给出生成后编译、类型检查、测试与人工审查等替代流程、验收检查与自建条件。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/ai-code-generation/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/ai-code-generation/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">场景技能组合</span><span class="tag">AI 代码生成</span><span class="tag">约束型方案</span><span class="tag">MCP</span></p>
+    <h1>AI 代码生成为什么没有可信 MCP：首轮误判与生成后验证审计</h1>
+    <p class="blog-lede">M9.8 供给审计（2026-12-11）记录 AI 代码生成热度 146 万、首轮 8 个误判、复核后仅 trae-mcp（4★）1 个候选，核心不足。本文说明为什么当前不建议直接采用，给出生成后编译、类型检查、测试与人工审查等替代流程、验收检查与自建条件。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>AI 代码生成是热门搜索词，但“能生成代码”不等于“有可信技能”。这条页面回答四件事：</p>
+<ol>
+<li><strong>需求侧</strong>：用户想找“让 AI 生成可运行代码”的技能，M9.8 记录该场景热度为 146 万。</li>
+<li><strong>供给侧</strong>：M9.8 §10 首轮 8 个候选被判定为误判，复核后仅 trae-mcp（4★）1 个候选，核心不足。</li>
+<li><strong>判断侧</strong>：区分“代码生成”“代码补全”“代码审查”三种能力，避免把关键词命中当成核心适配。</li>
+<li><strong>决策侧</strong>：在供给不足时，给出不依赖 MCP 的替代流程与自建/补测条件。</li>
+</ol>
+<blockquote><p>一句话：AI 代码生成的核心不是“生成了代码”，而是“生成的代码能被验证”。</p></blockquote>
+<h2>前置条件</h2>
+<div class="table-wrap"><table><thead><tr><th>前置</th><th>说明</th><th>缺失时的表现</th></tr></thead><tbody>
+<tr><td>语言与框架</td><td>明确语言、框架、版本</td><td>生成不兼容代码</td></tr>
+<tr><td>需求描述</td><td>清晰的输入/输出与约束</td><td>生成偏离需求</td></tr>
+<tr><td>验收手段</td><td>编译、类型检查、测试</td><td>只凭“看起来对”</td></tr>
+<tr><td>代码审查</td><td>人工审查流程</td><td>引入缺陷或漏洞</td></tr>
+<tr><td>许可证边界</td><td>生成代码的来源与许可</td><td>合规风险</td></tr>
+<tr><td>隐私边界</td><td>代码是否允许外发</td><td>代码外泄</td></tr>
+</tbody></table></div>
+<h2>为什么当前不建议直接采用</h2>
+<p>M9.8 §10（2026-12-11）对 59 个场景做了供给抽样。AI 代码生成的审计结果如下：</p>
+<ul>
+<li>热度 146 万，首轮可信候选 1 个（另有 8 个误判），复核后核心不足，供给层判定为 C。</li>
+<li>复核后仅 <strong>trae-mcp（4★）</strong> 1 个候选，未达到 D2 的“至少 3 个可信技能”。</li>
+<li>首轮误判说明：关键词命中（如“code”“generate”）会把非核心仓库计入，必须人工复核。</li>
+<li>D3 要求至少 2 个核心适配；本场景核心不足，两项均不达标。</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>审计项</th><th>结果</th><th>含义</th></tr></thead><tbody>
+<tr><td>热度</td><td>146 万</td><td>需求存在</td></tr>
+<tr><td>首轮候选</td><td>1（8 误判）</td><td>关键词命中多</td></tr>
+<tr><td>复核后核心</td><td>仅 trae-mcp（4★）</td><td>核心不足</td></tr>
+<tr><td>证据级别</td><td>桌面研究（claimed）</td><td>未在本机或宿主实测</td></tr>
+</tbody></table></div>
+<p>因此本页是<strong>约束型方案 / 供给审计</strong>，不是“已验证工具指南”。本页没有本地运行、没有宿主端到端验证，也不把任何候选写成“可用”。</p>
+<h2>可行的替代流程</h2>
+<p>在可信生成技能不足时，优先用成熟、可验收的替代路线，而不是硬凑一个 MCP。</p>
+<div class="table-wrap"><table><thead><tr><th>替代路线</th><th>适用</th><th>代价</th><th>验收</th></tr></thead><tbody>
+<tr><td>通用代码助手</td><td>多语言生成</td><td>代码外发</td><td>编译 + 测试</td></tr>
+<tr><td>模板/脚手架</td><td>重复结构</td><td>不通用</td><td>人工确认</td></tr>
+<tr><td>代码审查</td><td>生成后把关</td><td>人工成本</td><td>审查通过</td></tr>
+<tr><td>类型检查/编译</td><td>所有代码</td><td>只查类型与语法</td><td>零错误</td></tr>
+<tr><td>测试套件</td><td>行为正确性</td><td>需维护测试</td><td>通过率</td></tr>
+</tbody></table></div>
+<p>一个安全的落地顺序：</p>
+<ol>
+<li><strong>先明确语言、框架与版本</strong>：生成结果必须与目标栈兼容。</li>
+<li><strong>把需求写成可验收的输入/输出</strong>：避免“生成一个功能”这类模糊描述。</li>
+<li><strong>生成后先编译与类型检查</strong>：第一道验收是编译器。</li>
+<li><strong>用测试套件验证行为</strong>：第二道验收是测试。</li>
+<li><strong>人工审查安全与许可证并保留回退</strong>：第三道验收是审查，失败时回到模板或手写。</li>
+</ol>
+<h2>5 个对比维度</h2>
+<h3>代码生成 vs 代码补全</h3>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th>代码生成</th><th>代码补全</th></tr></thead><tbody>
+<tr><td>粒度</td><td>函数/模块</td><td>行/片段</td></tr>
+<tr><td>输入</td><td>需求描述</td><td>上下文</td></tr>
+</tbody></table></div>
+<p>判断：生成与补全是不同粒度；把补全工具当生成工具，会高估能力。</p>
+<h3>关键词命中 vs 核心适配</h3>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th>关键词命中</th><th>核心适配</th></tr></thead><tbody>
+<tr><td>判定依据</td><td>名称/描述含关键词</td><td>能力与场景一致</td></tr>
+<tr><td>本次结果</td><td>8 个误判</td><td>仅 1 个候选</td></tr>
+</tbody></table></div>
+<p>判断：首轮 8 个误判说明关键词检索噪声大；D2/D3 的人工复核不可省略。</p>
+<h3>生成速度 vs 可验证性</h3>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th>生成速度</th><th>可验证性</th></tr></thead><tbody>
+<tr><td>关注</td><td>多快出代码</td><td>代码是否正确</td></tr>
+<tr><td>风险</td><td>快但错</td><td>慢但稳</td></tr>
+<tr><td>验收</td><td>无</td><td>编译 + 测试</td></tr>
+</tbody></table></div>
+<p>判断：生成速度不能替代可验证性；没有验收的“快”只是把风险后移。</p>
+<h3>单文件生成 vs 仓库级生成</h3>
+<p>仓库级生成需要上下文与索引，供给更稀缺；单文件生成是更稳的起点。仓库级生成还可能覆盖或冲突现有结构，应小步生成 + Diff 审查。</p>
+<h3>自动生成 vs 人工审查</h3>
+<p>安全敏感代码必须保留人工审查；自动化能提速，但不能替代对安全与许可证的把关。</p>
+<h2>失败模式与验证</h2>
+<div class="table-wrap"><table><thead><tr><th>失败模式</th><th>表现</th><th>根因</th><th>检测</th><th>缓解</th></tr></thead><tbody>
+<tr><td>误判为核心</td><td>把非生成工具计入</td><td>关键词命中</td><td>核对能力描述</td><td>人工复核</td></tr>
+<tr><td>生成不兼容代码</td><td>编译失败</td><td>语言/版本不符</td><td>编译</td><td>明确栈与版本</td></tr>
+<tr><td>幻觉 API</td><td>调用不存在方法</td><td>模型臆造</td><td>编译/测试</td><td>编译器先行</td></tr>
+<tr><td>偏离需求</td><td>功能不符</td><td>需求模糊</td><td>测试</td><td>可验收的输入/输出</td></tr>
+<tr><td>安全漏洞</td><td>注入/越权</td><td>未审查</td><td>静态分析</td><td>人工审查</td></tr>
+<tr><td>许可证污染</td><td>引入不兼容代码</td><td>来源不明</td><td>许可证扫描</td><td>人工审查</td></tr>
+<tr><td>代码外泄</td><td>私有代码上传</td><td>云端默认</td><td>审计网络</td><td>隐私边界</td></tr>
+<tr><td>只信生成不验证</td><td>未编译就提交</td><td>跳过验收</td><td>检查 CI</td><td>强制编译与测试</td></tr>
+<tr><td>破坏现有结构</td><td>覆盖/冲突</td><td>仓库级生成</td><td>Diff 审查</td><td>小步生成 + 审查</td></tr>
+<tr><td>版本漂移</td><td>升级后行为变</td><td>未锁定版本</td><td>记录版本</td><td>固定版本并回归</td></tr>
+</tbody></table></div>
+<h2>证据清单与边界</h2>
+<div class="table-wrap"><table><thead><tr><th>证据项</th><th>状态</th><th>说明</th></tr></thead><tbody>
+<tr><td>热度 146 万</td><td>claimed</td><td>M9.8 §10，桌面研究</td></tr>
+<tr><td>首轮 1（8 误判）</td><td>claimed</td><td>桌面研究</td></tr>
+<tr><td>复核后仅 trae-mcp（4★）</td><td>claimed</td><td>M9.8 §10 记录</td></tr>
+<tr><td>本地实测 / 宿主端到端</td><td>未做</td><td>本页无本地运行与 L4 验证</td></tr>
+</tbody></table></div>
+<p>边界：本页不推荐任何具体生成工具，也不声称任何候选“可用”；候选与星级来自 2026-12-11 的桌面研究，可能随时间变化；替代流程是通用工程经验，未在本页逐项实测。</p>
+<h2>什么条件下值得自建/补测</h2>
+<p>只有当以下条件同时满足时，才值得为 AI 代码生成补测或自建：</p>
+<ol>
+<li>能找到至少 3 个可信生成技能，且其中至少 2 个是核心适配；</li>
+<li>至少 1 个技能有可核验的能力证据（文档示例、Tool Schema、演示）；</li>
+<li>有明确的宿主兼容路径与可复制配置；</li>
+<li>有可执行的验收手段（编译、类型检查、测试、审查）；</li>
+<li>隐私与许可证边界可接受。</li>
+</ol>
+<p>补测清单：语言/框架覆盖、上下文范围、幻觉率、安全审查、许可证、隐私、版本锁定。</p>
+<h2>非显而易见取舍</h2>
+<h3>首轮误判说明关键词检索不可靠</h3>
+<p>8 个误判说明“code”“generate”这类关键词会把非核心仓库计入；供给审计必须人工复核，不能只看数量。</p>
+<h3>生成能力不等于可交付代码</h3>
+<p>生成只是起点，可交付需要编译、测试与审查；把“生成了”当成“完成了”，会把风险后移。</p>
+<h3>生成速度与可验证性冲突</h3>
+<p>生成越快，越容易跳过验收；在供给不足时，宁可慢一点也要保留编译与测试。</p>
+<h3>仓库级生成的破坏性</h3>
+<p>仓库级生成可能覆盖或冲突现有结构；小步生成 + Diff 审查比一次性大改更安全。</p>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>来源</th><th>时间</th><th>置信度</th></tr></thead><tbody>
+<tr><td>热度 146 万 / 首轮 1（8 误判）</td><td>M9.8 §10</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>复核后仅 trae-mcp（4★）</td><td>M9.8 §10</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>替代流程与验收</td><td>通用工程经验</td><td>—</td><td>未验证</td></tr>
+</tbody></table></div>
+<p>置信度标注：本页所有供给数据均为桌面研究（claimed），没有本地或宿主实测；替代流程为通用经验，需在目标环境复验。</p>
+<h2>延伸阅读</h2>
+<ul>
+<li><a href="../code-completion/">代码补全为什么没有可信 MCP</a></li>
+<li><a href="../code-refactoring/">代码重构怎么做得可验证</a></li>
+<li><a href="../automated-testing/">自动化测试怎么落地</a></li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

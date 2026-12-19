@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Making code refactoring verifiable: structural search, rewrite, and testing · Skill Attest Blog</title>
+    <meta name="description" content="Use ast-grep for structural search and rewriting instead of regex brute-force replacement. Compares syntax matching vs semantic renaming, preview vs apply, single-file vs cross-file, rewrite vs testing, AST vs regex, with 15 failure modes and a six-item evidence checklist." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/code-refactoring/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Making code refactoring verifiable: structural search, rewrite, and testing · Skill Attest Blog" />
+    <meta property="og:description" content="Use ast-grep for structural search and rewriting instead of regex brute-force replacement. Compares syntax matching vs semantic renaming, preview vs apply, single-file vs cross-file, rewrite vs testing, AST vs regex, with 15 failure modes and a six-item evidence checklist." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/code-refactoring/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/code-refactoring/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-14">2026-12-14</time><span class="tag">Scenario skill stack</span><span class="tag">code refactoring</span><span class="tag">ast-grep</span><span class="tag">code quality</span></p>
+    <h1>Making code refactoring verifiable: structural search, rewrite, and testing</h1>
+    <p class="blog-lede">Use ast-grep for structural search and rewriting instead of regex brute-force replacement. Compares syntax matching vs semantic renaming, preview vs apply, single-file vs cross-file, rewrite vs testing, AST vs regex, with 15 failure modes and a six-item evidence checklist.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>What users really want is not &quot;batch string replacement&quot; but three things:</p>
+<ol>
+<li><strong>Change the right thing</strong>: only change the target syntax structure, without hitting comments, strings, or same-named variables;</li>
+<li><strong>Change it completely</strong>: every call, import, and type that should follow does follow;</li>
+<li><strong>Make the change verifiable</strong>: after the rewrite there is a syntax check, tests, or type check to fall back on.</li>
+</ol>
+<blockquote><p>In one line: the core of code refactoring is not &quot;the replacement succeeded&quot;, but <strong>turning a single change into a verifiable change under syntax and semantic constraints</strong>.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>Behavior when missing</th></tr></thead><tbody>
+<tr><td>Target pattern</td><td>The syntax structure to change (call, declaration, import, etc.)</td><td>Matches too broadly or 0 hits</td></tr>
+<tr><td>Language and parser</td><td>JavaScript / TypeScript / Go / Python, etc.</td><td>Parse failure or pattern mismatch</td></tr>
+<tr><td>Workspace root</td><td><code>workspaceRoot</code> and relative paths</td><td>The tool rejects absolute paths</td></tr>
+<tr><td>Blast radius</td><td>Single file / directory / whole repo</td><td>Missed changes or wrong changes</td></tr>
+<tr><td>Symbol relations</td><td>Imports, definitions, types, dynamic references</td><td>Runtime errors after the rewrite</td></tr>
+<tr><td>Verification means</td><td>Syntax check, unit tests, type check, build</td><td>Don&#39;t know whether it broke</td></tr>
+<tr><td>Rollback</td><td>Branch / backup / diff</td><td>Cannot restore</td></tr>
+</tbody></table></div>
+<h2>Recommended workflow (ast-grep route, tested)</h2>
+<p>The workflow below was verified passing on 2026-12-14: ast-grep MCP search -&gt; rewrite preview -&gt; apply -&gt; add imports -&gt; Node behavior test.</p>
+<ol>
+<li><strong>Search first, don&#39;t change</strong>: search with the target pattern and confirm the hit count and locations match expectations.</li>
+<li><strong>Look at the preview</strong>: <code>rewrite</code> + <code>apply=false</code>, check each <code>replacement</code>.</li>
+<li><strong>Apply in a small scope</strong>: single file / single directory first, <code>apply=true</code>.</li>
+<li><strong>Fill semantic gaps</strong>: imports, definitions, types, callers; a structural rewrite does not add these automatically.</li>
+<li><strong>Run verification</strong>: <code>node --check</code> / unit tests / type check / build.</li>
+<li><strong>Look at the diff</strong>: confirm only the target structure changed, with no format drift or wrong hits.</li>
+<li><strong>Leave evidence</strong>: record the pattern, rewrite, file scope, hit count, verification commands, and results.</li>
+</ol>
+<p>Test log:</p>
+<ul>
+<li><code>ast-grep-mcp</code> (<code>npx -y ast-grep-mcp</code>), 4 tools; bundles <code>ast-grep 0.43.0</code> internally.</li>
+<li>The test file had two double-parameter <code>console.log</code> calls.</li>
+<li><code>console.log($A)</code> search failed (exit 1, empty stderr); verified directly via the CLI: the single metavariable <code>$A</code> only matches single-parameter calls, double-parameter calls need <code>$$$ARGS</code>.</li>
+<li>Switched to <code>console.log($$$ARGS)</code> -&gt; <code>logger.info($$$ARGS)</code>: the preview returned 2 matches and replacements; after <code>apply=true</code>, 2 replacements were actually made; searching <code>logger.info($$$ARGS)</code> hit 2 locations.</li>
+<li>After the rewrite <code>logger</code> was undefined; after adding <code>import { logger } from &quot;./logger.mjs&quot;</code>, the Node behavior test returned <code>150</code>, output <code>[logger] summarizing 3</code> / <code>[logger] total 150</code>.</li>
+<li><code>node --check</code> passed; the <code>console.log</code> count in the file is 0.</li>
+<li>Limitation: cross-file symbol renaming, type checking, large repos, and dynamic references were not verified.</li>
+</ul>
+<h2>5 comparison dimensions</h2>
+<h3>Syntax matching vs semantic renaming</h3>
+<p>ast-grep matches by AST structure and can tell code apart from comments/strings; but it is not a language server and does not know &quot;this symbol is referenced elsewhere&quot;. Syntax rewriting suits local, structurally clear replacements; semantic renaming needs an LSP/IDE or a type check as a backstop.</p>
+<h3>Preview vs direct apply</h3>
+<p>The <code>apply=false</code> preview is cheap insurance: you can see each replacement, hit location, and count. Direct <code>apply=true</code> suits cases where the pattern is already verified and the scope is very small; when unsure, always preview first.</p>
+<h3>Single-file vs cross-file / whole-repo</h3>
+<p>A single file is easy to verify; cross-file exposes imports, exports, types, tests, and dynamic references. Complexity order:</p>
+<ol>
+<li>Single file, single pattern;</li>
+<li>Single directory, homogeneous files;</li>
+<li>Cross-directory, import relationships;</li>
+<li>Whole repo, public API / type changes.</li>
+</ol>
+<p>Do not assume &quot;it could be changed in a single file&quot; means it can be safely changed across the whole repo.</p>
+<h3>Structural rewrite vs testing verification</h3>
+<p>A structural rewrite only guarantees &quot;the syntax shape is right&quot;; whether it runs correctly depends on tests. After a rewrite, at minimum:</p>
+<ul>
+<li>Syntax check (<code>node --check</code> / <code>tsc --noEmit</code>);</li>
+<li>Relevant unit tests;</li>
+<li>Build / type check;</li>
+<li>A manual look at the diff.</li>
+</ul>
+<h3>AST vs regex</h3>
+<p>Regex is fast but can be fooled by comments, strings, same-named variables, line breaks, and nesting. AST is a bit slower but matches syntax structure. When it comes to rewriting code, prefer AST; regex only suits pure text, non-code, or confirmed-unambiguous cases.</p>
+<h2>Failure modes and verification methods</h2>
+<p>Code refactoring failures split into six layers: <strong>pattern, scope, semantics, verification, tool, orchestration</strong>. Items marked <code>[tested]</code> come from local verification on 2026-12-14; the rest are general refactoring engineering experience that needs re-verification in the target repo.</p>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Failure mode</th><th>Typical symptom</th><th>Root cause</th><th>Detection method</th><th>Mitigation / verification</th></tr></thead><tbody>
+<tr><td>Pattern</td><td>Wrong metavariable scope</td><td>0 hits</td><td><code>$A</code> matches only a single node</td><td>Inspect the AST via CLI/debug mode first</td><td>For multi-parameter use <code>$$$</code> <code>[tested]</code></td></tr>
+<tr><td>Pattern</td><td>Pattern too broad</td><td>Wrongly hits same-named calls</td><td>Matches only the function name, not object/context</td><td>Check the preview hit count</td><td>Add a selector / context <code>[tested]</code></td></tr>
+<tr><td>Pattern</td><td>Wrong language chosen</td><td>Parse failure / 0 hits</td><td><code>lang</code> does not match the file type</td><td>Read the tool error</td><td>Specify the correct language</td></tr>
+<tr><td>Scope</td><td>Absolute path rejected</td><td>Tool errors</td><td><code>workspaceRoot</code> constraint</td><td>Read the error message</td><td>Use relative paths <code>[tested]</code></td></tr>
+<tr><td>Scope</td><td>Missed a directory</td><td>Some files unchanged</td><td>paths / globs incomplete</td><td>Re-search the old pattern after the rewrite</td><td>Search the whole repo; list the scope</td></tr>
+<tr><td>Scope</td><td>Wrongly edited tests/fixtures</td><td>Test data changed</td><td>Scope includes non-production files</td><td>diff check</td><td>Exclude the directory; apply separately</td></tr>
+<tr><td>Semantics</td><td>Missing import/definition</td><td>Runtime ReferenceError</td><td>A structural rewrite does not add symbols</td><td>Run tests / type check</td><td>Add the import manually <code>[tested]</code></td></tr>
+<tr><td>Semantics</td><td>Cross-file references not updated</td><td>Old calls still present</td><td>Only a single file was changed</td><td>Re-search the old pattern</td><td>Search the whole repo; LSP rename</td></tr>
+<tr><td>Semantics</td><td>Dynamic reference not recognized</td><td>String/reflection calls missed</td><td>The AST cannot see runtime strings</td><td>Search for strings</td><td>Manual review; keep a compatibility layer</td></tr>
+<tr><td>Semantics</td><td>Type mismatch</td><td>Type check fails</td><td>New function signature differs</td><td><code>tsc --noEmit</code></td><td>Update types/callers</td></tr>
+<tr><td>Verification</td><td>Only checking grep count</td><td>Changed but won&#39;t run</td><td>Tests were not run</td><td>Unit tests/build</td><td>Syntax + unit tests + build <code>[tested]</code></td></tr>
+<tr><td>Verification</td><td>Insufficient test coverage</td><td>Regression not caught</td><td>The changed path was not tested</td><td>Coverage / manual test</td><td>Add tests; small commits</td></tr>
+<tr><td>Tool</td><td>exit 1 with no stderr</td><td>Misjudged as a tool fault</td><td>The CLI exits with 1 when there are 0 hits</td><td>Check the hit count</td><td>Verify with a broad pattern first <code>[tested]</code></td></tr>
+<tr><td>Tool</td><td>Format drift</td><td>Huge diff</td><td>The rewrite changed whitespace/quotes</td><td>Look at the diff</td><td>Change only the target node; separate formatting</td></tr>
+<tr><td>Orchestration</td><td>One big change</td><td>Regression can&#39;t be located</td><td>Changes are mixed together</td><td>Look at commit granularity</td><td>Small commits; verify at each step</td></tr>
+</tbody></table></div>
+<h3>Minimal evidence checklist</h3>
+<p>Every structural rewrite must score six out of six:</p>
+<ol>
+<li>The pattern and the rewrite;</li>
+<li>The language, <code>workspaceRoot</code>, paths / globs;</li>
+<li>The preview hit count and locations;</li>
+<li>The files actually applied and the replacement count;</li>
+<li>The verification commands and results (syntax / unit tests / types / build);</li>
+<li>A summary of the diff and the rollback point.</li>
+</ol>
+<p>If any one item is missing, &quot;the replacement succeeded&quot; is just a tool returning, not a mergeable change.</p>
+<h2>Applicable boundaries and &quot;not recommended&quot;</h2>
+<h3>Technical boundaries</h3>
+<ul>
+<li><strong>Cross-file semantic renaming</strong>: use an LSP / IDE / type check, not just AST patterns.</li>
+<li><strong>Dynamic references</strong>: strings, reflection, function names in config; the AST cannot see these and extra search is needed.</li>
+<li><strong>Public API changes</strong>: involving types, exports, and version compatibility, which need manual design and migration.</li>
+<li><strong>Large repos</strong>: limit to a directory first and apply in batches; a whole-repo change at once makes regressions hard to locate.</li>
+<li><strong>Format-sensitive code</strong>: a rewrite may change whitespace/quotes; keep formatting and structural changes in separate commits.</li>
+<li><strong>Generated code / vendor</strong>: usually should not be changed; exclude the directory.</li>
+</ul>
+<h3>Compliance and security boundaries</h3>
+<ul>
+<li><strong>No auto-merge</strong>: after a rewrite, the diff and test results must be reviewed manually.</li>
+<li><strong>Do not bypass review</strong>: refactoring is not a reason to &quot;skip review&quot;; public API changes especially need it.</li>
+<li><strong>Credentials / keys</strong>: search patterns must not match or output keys; scrub logs.</li>
+<li><strong>Licenses</strong>: copying code across repos requires checking the license.</li>
+</ul>
+<h3>Verification boundaries</h3>
+<div class="table-wrap"><table><thead><tr><th>Verification layer</th><th>Method</th><th>Applies to</th></tr></thead><tbody>
+<tr><td>Syntax</td><td><code>node --check</code> / parser</td><td>Every rewrite</td></tr>
+<tr><td>Types</td><td><code>tsc --noEmit</code> / mypy</td><td>TypeScript / Python</td></tr>
+<tr><td>Behavior</td><td>Relevant unit tests</td><td>Where test coverage exists</td></tr>
+<tr><td>Build</td><td>Project build</td><td>Before delivery</td></tr>
+<tr><td>Scope</td><td>Re-search the old pattern</td><td>Every rewrite</td></tr>
+</tbody></table></div>
+<p>Do not use only &quot;grep count is 0&quot; as the success criterion.</p>
+<h3>Runtime boundaries</h3>
+<ul>
+<li><strong>Preview before apply</strong>: default to <code>apply=false</code>.</li>
+<li><strong>Small commits</strong>: one pattern / one directory at a time.</li>
+<li><strong>Keep rollback points</strong>: a branch or backup.</li>
+<li><strong>Record versions</strong>: ast-grep and language parser versions affect matching.</li>
+<li><strong>Exclude generated artifacts</strong>: <code>node_modules</code>, <code>dist</code>, vendor.</li>
+</ul>
+<h3>When to switch routes</h3>
+<div class="table-wrap"><table><thead><tr><th>Scenario</th><th>More suitable route</th></tr></thead><tbody>
+<tr><td>Symbol renaming</td><td>LSP / IDE rename</td></tr>
+<tr><td>Type migration</td><td>Compiler + type check</td></tr>
+<tr><td>Large-scale framework upgrade</td><td>codemod / official migration tooling</td></tr>
+<tr><td>Plain-text replacement</td><td>regex / sed (confirmed unambiguous)</td></tr>
+<tr><td>Public API changes</td><td>Manual design + phased migration</td></tr>
+</tbody></table></div>
+<h2>7 non-obvious tradeoffs</h2>
+<h3><code>$A</code> is not &quot;any arguments&quot;</h3>
+<p>ast-grep&#39;s single metavariable <code>$A</code> matches a single AST node; a double-parameter call needs <code>$$$ARGS</code>. Used wrong, you get 0 hits, exit 1, and empty stderr, which looks like a broken tool but is really a pattern mismatch. Look at the AST debug output first, then fix the pattern.</p>
+<h3>A structural rewrite does not add imports</h3>
+<p>ast-grep only changes the matched syntax node; it does not automatically update imports, types, or callers. After a rewrite you must fill semantic gaps and run tests; otherwise &quot;the replacement succeeded&quot; becomes a runtime <code>ReferenceError</code>.</p>
+<h3>Preview is cheaper than rollback</h3>
+<p><code>apply=false</code> lets you see each replacement and hit location at nearly zero cost; rolling back after a direct apply costs far more. When unsure, always preview first.</p>
+<h3>AST is not a semantic index</h3>
+<p>AST knows syntax structure, not how a symbol is referenced elsewhere. Cross-file renaming, public API changes, and dynamic calls all need an LSP, type checking, or manual investigation.</p>
+<h3>Regex can be fooled by comments and strings</h3>
+<p>When you use regex to replace code, comments, strings, same-named variables, and line breaks can all hit the wrong thing. AST matches syntax structure and naturally avoids these; when it comes to rewriting code, prefer AST.</p>
+<h3>Under-covering tests makes refactoring risk underestimated</h3>
+<p>A structural rewrite passing a syntax check only proves &quot;it parses&quot;; whether the behavior is correct depends on tests. Untested paths mean refactoring blind. Add tests first, or limit the change to a manually verifiable scope.</p>
+<h3>&quot;Replacement done&quot; and &quot;mergeable&quot; differ by two levels</h3>
+<p>Replacement done only proves the tool finished; mergeable still needs a preview, scope check, semantic backfill, test/type check, diff review, and a rollback point. When choosing a tool, look at the verification chain, not at a one-shot batch-replacement demo.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Source URL</th><th>Fetched</th><th>License</th><th>Confidence</th></tr></thead><tbody>
+<tr><td>ast-grep MCP 4 tools / 0.43.0</td><td>Skill Attest local testing</td><td>https://www.npmjs.com/package/ast-grep-mcp</td><td>2026-12-14</td><td>MIT (package declaration)</td><td>verified (behavior) / claimed (license)</td></tr>
+<tr><td><code>$A</code> vs <code>$$$ARGS</code> matching difference</td><td>Local testing + ast-grep CLI</td><td>https://ast-grep.github.io/</td><td>2026-12-14</td><td>MIT (docs)</td><td>verified (behavior)</td></tr>
+<tr><td>2 rewrites + Node test 150</td><td>Local testing</td><td>—</td><td>2026-12-14</td><td>Own record</td><td>verified</td></tr>
+<tr><td><code>workspaceRoot</code> relative-path constraint</td><td>Local testing (M9.11 §5.8)</td><td>—</td><td>2026-12-13</td><td>Own record</td><td>verified</td></tr>
+<tr><td>AST vs regex difference</td><td>ast-grep docs</td><td>https://ast-grep.github.io/guide/</td><td>2026-12-14</td><td>MIT (docs)</td><td>claimed</td></tr>
+</tbody></table></div>
+<p>Confidence labels: tested items = verified; doc items = claimed. This page does not contain &quot;verified production-ready&quot; claims; cross-file symbols, type checking, large repos, and dynamic references are explicitly marked as unverified.</p>
+<h2>Evidence coverage</h2>
+<ul>
+<li><strong>Done</strong>: ast-grep MCP search/preview/apply for 2 <code>console.log</code> -&gt; <code>logger.info</code> rewrites; re-searching the new pattern hit 2 locations.</li>
+<li><strong>Done</strong>: added the import after the rewrite, the Node behavior test returned 150; <code>node --check</code> passed.</li>
+<li><strong>Done</strong>: reproduced the <code>$A</code> 0 hits, exit 1, empty stderr on a double-parameter call.</li>
+<li><strong>Not verified</strong>: cross-file symbol renaming, TypeScript type checking, large repos, dynamic references, public API migration, codemod + formatting coordination. These need re-verification in your repo; this page does not write them up as done.</li>
+</ul>
+<blockquote><p>This page is a scenario skill stack article and does not constitute a &quot;production-ready&quot; commitment. If you re-verify in your own project, keep the pattern/rewrite, scope, preview hit count, applied files, verification commands, and diff summary.</p></blockquote>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

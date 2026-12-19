@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How to make PPT production deliverable: file-based MCP, templates, and read-back validation · Skill Attest Blog</title>
+    <meta name="description" content="Use file-based PowerPoint MCP to turn outlines into readable-back presentations. Compare live PowerPoint vs file-based generation, template fidelity, table and chart capabilities, OS dependencies, single slide vs full deck, with 15 failure modes and a six-item evidence checklist." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/ppt-creation/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="How to make PPT production deliverable: file-based MCP, templates, and read-back validation · Skill Attest Blog" />
+    <meta property="og:description" content="Use file-based PowerPoint MCP to turn outlines into readable-back presentations. Compare live PowerPoint vs file-based generation, template fidelity, table and chart capabilities, OS dependencies, single slide vs full deck, with 15 failure modes and a six-item evidence checklist." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/ppt-creation/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/ppt-creation/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-15">2026-12-15</time><span class="tag">Scenario skill stack</span><span class="tag">PPT</span><span class="tag">presentation</span><span class="tag">MCP</span></p>
+    <h1>How to make PPT production deliverable: file-based MCP, templates, and read-back validation</h1>
+    <p class="blog-lede">Use file-based PowerPoint MCP to turn outlines into readable-back presentations. Compare live PowerPoint vs file-based generation, template fidelity, table and chart capabilities, OS dependencies, single slide vs full deck, with 15 failure modes and a six-item evidence checklist.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>What users really want is not &quot;generate a pptx file&quot; but three things:</p>
+<ol>
+<li><strong>The file opens</strong>: not a corrupted package, not just blank pages;</li>
+<li><strong>Content is verifiable</strong>: titles, body, tables, and charts can all be read back;</li>
+<li><strong>Layout is deliverable</strong>: templates, fonts, page count, and structure match expectations.</li>
+</ol>
+<blockquote><p>In one sentence: the core of PPT production is not &quot;slides were generated&quot;, but <strong>turning content into a deck that opens, reads back, and is deliverable, under template and file constraints</strong>.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>What happens when missing</th></tr></thead><tbody>
+<tr><td>Template / layout</td><td>Master, placeholders, brand colors, fonts</td><td>Inconsistent style after generation</td></tr>
+<tr><td>Content outline</td><td>Title and key points per page</td><td>Page-count inflation or hollow content</td></tr>
+<tr><td>Chart / table data</td><td>Structured arrays, field names</td><td>Empty charts or jumbled categories</td></tr>
+<tr><td>Fonts</td><td>Chinese fonts, brand fonts</td><td>Missing glyphs / substitution / boxes</td></tr>
+<tr><td>Output directory</td><td>Absolute path, writable permission</td><td>Save reports No such file</td></tr>
+<tr><td>Run mode</td><td>Live PowerPoint / file-based library</td><td>OS dependency or permission failure</td></tr>
+<tr><td>Validation means</td><td>Read back page count / text / tables / charts / export PDF</td><td>You only know &quot;saved successfully&quot;</td></tr>
+</tbody></table></div>
+<h2>Recommended flow (tested the file-based route)</h2>
+<p>The following flow passed local testing on 2026-12-15: file-based PowerPoint MCP creates a 5-page deck (title, key points, table, chart, comparison) → saved → python-pptx read-back validation. Live PowerPoint, template fidelity, and PDF export were not verified.</p>
+<ol>
+<li><strong>Set the outline and page count first</strong>: one topic per page; do not generate dozens of pages at once.</li>
+<li><strong>Prepare the output directory</strong>: use an absolute path; confirm the directory exists and is writable.</li>
+<li><strong>Create the presentation</strong>: <code>create-presentation</code> first, then add pages one by one.</li>
+<li><strong>Fill content page by page</strong>: title page, key-points page, table page, chart page, comparison page; use structured objects for data.</li>
+<li><strong>Save</strong>: call <code>save-presentation</code>; record the output path and file size.</li>
+<li><strong>Read-back validation</strong>: use python-pptx or the host to open it, checking page count, text, table rows/columns, chart series and categories.</li>
+<li><strong>Keep evidence</strong>: record tool version, page count, file hash, and read-back results.</li>
+</ol>
+<p>Tested records:</p>
+<ul>
+<li><code>Ichigo3766/powerpoint-mcp</code> (python-pptx route, 11 tools) launched via <code>uv run powerpoint --folder-path &lt;abs&gt;</code>.</li>
+<li>Created <code>q4-review</code>: title page + key-points page + 4×4 table page + bar chart page + comparison page, 5 pages total.</li>
+<li>First save with a relative <code>--folder-path .tmp-ppt/decks</code> failed: <code>No such file or directory: &#39;.tmp-ppt/decks/q4-review.pptx&#39;</code>; after switching to an absolute path the save succeeded, file 38,406 bytes.</li>
+<li>python-pptx read-back: 5 pages; table 4 rows 4 columns; chart type <code>COLUMN_CLUSTERED</code>, 1 series, categories <code>[&#39;华东&#39;,&#39;华北&#39;,&#39;华南&#39;]</code>; body and comparison-page text matches.</li>
+<li>Limitations: not opened in real PowerPoint / Keynote; no PDF export; template/brand fidelity, animation, image generation, and oversized decks not verified.</li>
+</ul>
+<h2>5 comparison dimensions</h2>
+<h3>Live PowerPoint vs file-based generation</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Live PowerPoint MCP</th><th>File-based (python-pptx etc.)</th></tr></thead><tbody>
+<tr><td>Dependencies</td><td>Desktop PowerPoint + OS permissions</td><td>Python library, cross-platform</td></tr>
+<tr><td>Effect</td><td>Can invoke real layout / animation</td><td>Basic shapes / tables / charts</td></tr>
+<tr><td>Template fidelity</td><td>Higher</td><td>Depends on library capability</td></tr>
+<tr><td>Automation</td><td>Limited by desktop app and permissions</td><td>Easy to batch, easy CI</td></tr>
+<tr><td>Best for</td><td>Need real PowerPoint behavior</td><td>Structured generation, batch reports</td></tr>
+</tbody></table></div>
+<p>The live route works better but depends on the desktop app; the file-based route is portable but loses animation and some layouts. When choosing, first ask &quot;does the target environment have PowerPoint&quot;.</p>
+<h3>Template fidelity vs from-scratch generation</h3>
+<p>From-scratch generation is fast, but brand colors, masters, fonts, and footers are all inconsistent; applying a template has high fidelity, but placeholder selection, layout choice, and content length are harder. Complexity order:</p>
+<ol>
+<li>From scratch, single page, fixed layout;</li>
+<li>Multiple pages, unified theme;</li>
+<li>Template application, placeholder filling;</li>
+<li>Brand review, cross-team reuse.</li>
+</ol>
+<p>Do not assume &quot;it can generate one page&quot; means a branded deck is deliverable.</p>
+<h3>Table / chart vs plain text</h3>
+<p>Plain text is easiest to validate; tables expose row/column counts and cell text; charts expose series, categories, chart type, and data source. In testing the chart type was auto-selected as <code>COLUMN_CLUSTERED</code>, but auto-selection does not equal the most business-appropriate choice.</p>
+<h3>OS dependency vs cross-platform</h3>
+<p>The live PowerPoint route is usually tied to Windows/macOS and desktop-app permissions; the file-based route can run on Linux/CI, but fonts and rendering may differ from the desktop build. Cross-platform delivery must be validated in the target opening environment.</p>
+<h3>Single slide vs full deck</h3>
+<p>A single slide validates tool capability; a full deck validates page count, structure, theme consistency, tables/charts, file size, and open speed. The complexity jump point is &quot;structure and validation&quot;, not &quot;add one more page&quot;.</p>
+<h2>Failure modes and validation methods</h2>
+<p>PPT production failures split into six layers: <strong>environment, path, content, layout, file, orchestration</strong>. Items marked <code>[tested]</code> come from the 2026-12-15 local verification; the rest are general presentation-engineering experience and need revalidation in the target environment.</p>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Failure mode</th><th>Typical symptom</th><th>Root cause</th><th>Detection method</th><th>Mitigation / verification</th></tr></thead><tbody>
+<tr><td>Environment</td><td>PowerPoint not installed</td><td>Live tool cannot start</td><td>OS / desktop app missing</td><td>Check startup error</td><td>Switch to file-based route <code>[tested]</code></td></tr>
+<tr><td>Environment</td><td>Python version mismatch</td><td>Dependency install fails</td><td>Project requires 3.12+</td><td>Check uv logs</td><td>Pin Python version <code>[tested]</code></td></tr>
+<tr><td>Environment</td><td>Fonts missing</td><td>Chinese boxes / substitution</td><td>Target machine has no font</td><td>Open to check</td><td>Embed / specify font</td></tr>
+<tr><td>Path</td><td>Relative path misresolved</td><td>Save reports No such file</td><td>Tool cwd differs from expected</td><td>Check error path</td><td>Use absolute path <code>[tested]</code></td></tr>
+<tr><td>Path</td><td>Output directory does not exist</td><td>Save fails</td><td>Directory not created</td><td>Check directory</td><td>Create directory first</td></tr>
+<tr><td>Path</td><td>No write permission</td><td>Permission denied</td><td>Directory read-only</td><td>Check error</td><td>Switch to writable dir / fix permission</td></tr>
+<tr><td>Content</td><td>Too many key points</td><td>Text overflow</td><td>Exceeds layout capacity</td><td>Open to check</td><td>≤4 key points per page; split pages</td></tr>
+<tr><td>Content</td><td>Table rows/columns misaligned</td><td>Data misaligned</td><td>headers/rows mismatch</td><td>Read back table</td><td>Verify row/column count <code>[tested]</code></td></tr>
+<tr><td>Content</td><td>Chart data wrong</td><td>Jumbled categories/series</td><td>Data object structure wrong</td><td>Read back chart</td><td>Verify series/categories <code>[tested]</code></td></tr>
+<tr><td>Content</td><td>Auto chart type inappropriate</td><td>Column chosen when line should be</td><td>Library auto-judges</td><td>Open to check</td><td>Specify type explicitly (if supported)</td></tr>
+<tr><td>Layout</td><td>Template placeholders unfilled</td><td>Empty placeholder / default text</td><td>Layout not matched</td><td>Read back text</td><td>Check placeholders per page</td></tr>
+<tr><td>Layout</td><td>Animation/transitions lost</td><td>Generated deck has no animation</td><td>File-based library unsupported</td><td>Compare with template</td><td>Explicitly unsupported; switch to live route</td></tr>
+<tr><td>Layout</td><td>Image generation depends on external API</td><td>Image fails</td><td>T2I service not configured</td><td>Check env vars</td><td>Do not generate images; use local images</td></tr>
+<tr><td>File</td><td>save not called</td><td>File does not exist</td><td>Only in-memory pages added</td><td>Check output directory</td><td>Save and read back <code>[tested]</code></td></tr>
+<tr><td>Orchestration</td><td>Oversized deck</td><td>Slow open / high memory</td><td>Too many pages generated at once</td><td>Check size/page count</td><td>Batch; split files</td></tr>
+</tbody></table></div>
+<h3>Minimal evidence checklist</h3>
+<p>Every deck generation must have all six items present:</p>
+<ol>
+<li>Tool and version (and run mode: live / file-based);</li>
+<li>Output absolute path and file size / hash;</li>
+<li>Page count and type per page (title / key points / table / chart / comparison);</li>
+<li>Table row/column count and key cells;</li>
+<li>Chart type, series, and categories;</li>
+<li>Read-back result (python-pptx / PowerPoint open / PDF export).</li>
+</ol>
+<p>If any item is missing, &quot;saved successfully&quot; just means the file exists, not a deliverable deck.</p>
+<h2>Applicability boundaries and &quot;not recommended&quot;</h2>
+<h3>Technical boundaries</h3>
+<ul>
+<li><strong>Animation / transitions / video</strong>: file-based libraries usually do not support them; need live PowerPoint or manual addition.</li>
+<li><strong>Complex templates</strong>: limited support for masters, placeholders, SmartArt, pivot tables; validate item by item.</li>
+<li><strong>Live PowerPoint</strong>: depends on desktop app, OS permissions, and file locks; not CI-friendly.</li>
+<li><strong>Image generation</strong>: external T2I API requires configuration; failure should degrade gracefully to local images.</li>
+<li><strong>Oversized decks</strong>: generate in batches; open speed and memory need real measurement.</li>
+<li><strong>Cross-platform fonts</strong>: differing fonts between generation and display machines cause substitution; key decks need validation on the target machine.</li>
+</ul>
+<h3>Compliance and security boundaries</h3>
+<ul>
+<li><strong>Sensitive data</strong>: customer data and financial data go in local files; remote T2I / cloud templates need data-flow confirmation.</li>
+<li><strong>Credentials</strong>: image-generation API keys go in environment variables, not into prompts / the repo.</li>
+<li><strong>Copyright</strong>: template, image, and font licenses must be checked.</li>
+<li><strong>Macros</strong>: do not generate / execute macros; opening unknown macro decks needs manual confirmation.</li>
+</ul>
+<h3>Validation boundaries</h3>
+<div class="table-wrap"><table><thead><tr><th>Validation layer</th><th>Method</th><th>Applies to</th></tr></thead><tbody>
+<tr><td>File</td><td>Exists / size / decompressible</td><td>Every save</td></tr>
+<tr><td>Structure</td><td>Page count / slide type</td><td>Every generation</td></tr>
+<tr><td>Text</td><td>Title / body read back</td><td>Every page</td></tr>
+<tr><td>Table</td><td>Rows/columns / cells</td><td>Table pages</td></tr>
+<tr><td>Chart</td><td>Type / series / categories</td><td>Chart pages</td></tr>
+<tr><td>Visual</td><td>PowerPoint open / PDF export</td><td>Before delivery</td></tr>
+</tbody></table></div>
+<p>Do not use only &quot;saved successfully&quot; as a success criterion.</p>
+<h3>Operational boundaries</h3>
+<ul>
+<li><strong>Absolute paths</strong>: the output directory uses an absolute path.</li>
+<li><strong>Create directory first</strong>: confirm the directory exists before saving.</li>
+<li><strong>Small steps</strong>: 1 page first, then the full deck.</li>
+<li><strong>Read back after saving</strong>: file-level check + content-level check.</li>
+<li><strong>Target-environment validation</strong>: open key decks on the display machine.</li>
+</ul>
+<h3>When to switch routes</h3>
+<div class="table-wrap"><table><thead><tr><th>Scenario</th><th>More suitable route</th></tr></thead><tbody>
+<tr><td>Need animation / real layout</td><td>Live PowerPoint MCP / manual</td></tr>
+<tr><td>Batch report decks</td><td>File-based python-pptx / template filling</td></tr>
+<tr><td>Strict brand templates</td><td>Template + manual review</td></tr>
+<tr><td>Interactive presentation</td><td>Web slides / HTML</td></tr>
+<tr><td>Oversized decks</td><td>Split files / professional tools</td></tr>
+</tbody></table></div>
+<h2>7 non-obvious trade-offs</h2>
+<h3>Relative paths blow up at save time</h3>
+<p>Tested <code>--folder-path .tmp-ppt/decks</code> reporting <code>No such file or directory</code> at save; switching to an absolute path succeeded. A file-based MCP&#39;s working directory is not always the caller&#39;s directory, so default the output path to absolute.</p>
+<h3>Being able to generate slides does not mean being able to deliver a deck</h3>
+<p>Generating 5 pages only proves the tool can add pages; delivery still needs templates, fonts, correct tables/charts, target-machine openability, and no content overflow. When choosing, look at read-back and target-environment validation, not &quot;5 pages generated&quot;.</p>
+<h3>The auto chart type is a default, not a business judgment</h3>
+<p>Tested bar data recognized as <code>COLUMN_CLUSTERED</code>; the library can pick a type, but that does not equal understanding business intent. Chart type, axes, units, and labels still need manual confirmation.</p>
+<h3>The file-based route trades away animation for portability</h3>
+<p>The python-pptx route is cross-platform and easy to batch, but does not preserve animation, transitions, and some SmartArt. When you need real PowerPoint behavior, you must switch to the live route or add manually.</p>
+<h3>Image generation is an external dependency, not a local capability</h3>
+<p>Image tools depend on an external T2I service; they fail if not configured. Treat it as an optional enhancement, default to local images or pure layout, so the generation flow is not blocked by an external API.</p>
+<h3>Table read-back can catch &quot;looks-right&quot; errors</h3>
+<p>A table may look normal when the PPT opens, but row/column misalignment is easy to miss unless you read back cells. After generation, at least read back the header, row/column count, and key cells.</p>
+<h3>&quot;Generation done&quot; and &quot;presentable&quot; differ by two levels</h3>
+<p>Generation done only proves the file was written; presentable still needs target-machine openability, normal fonts, no content overflow, correct chart categories, and no leftover placeholders. During user acceptance, look at these, not file size.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Source URL</th><th>Fetched</th><th>License</th><th>Confidence</th></tr></thead><tbody>
+<tr><td><code>Ichigo3766/powerpoint-mcp</code> 11 tools</td><td>Skill Attest local testing</td><td>https://github.com/Ichigo3766/powerpoint-mcp</td><td>2026-12-15</td><td>MIT (per repo)</td><td>verified (behavior) / claimed (license)</td></tr>
+<tr><td>5-page deck / 38,406 bytes</td><td>Local testing</td><td>—</td><td>2026-12-15</td><td>Own records</td><td>verified</td></tr>
+<tr><td>python-pptx read back 4×4 table / COLUMN_CLUSTERED</td><td>Local testing</td><td>https://python-pptx.readthedocs.io/</td><td>2026-12-15</td><td>MIT</td><td>verified (behavior)</td></tr>
+<tr><td>Relative-path save failure</td><td>Local testing</td><td>—</td><td>2026-12-15</td><td>Own records</td><td>verified</td></tr>
+<tr><td>Live PowerPoint route</td><td><code>ykuwai/ppt-mcp</code> README</td><td>https://github.com/ykuwai/ppt-mcp</td><td>2026-12-15</td><td>MIT (per repo)</td><td>claimed</td></tr>
+</tbody></table></div>
+<p>Confidence annotations: tested items = verified; README/doc items = claimed. This page contains no &quot;verified production-ready&quot; phrasing; live PowerPoint, template fidelity, animation, PDF export, image generation, and cross-platform fonts are explicitly marked as unverified.</p>
+<h2>Evidence coverage</h2>
+<ul>
+<li><strong>Completed</strong>: file-based PowerPoint MCP created a 5-page deck (title, key points, 4×4 table, bar chart, comparison page), saved as a 38,406-byte pptx.</li>
+<li><strong>Completed</strong>: python-pptx read-back: 5 pages, table 4×4, chart <code>COLUMN_CLUSTERED</code> / 1 series / 3 categories, body consistent.</li>
+<li><strong>Completed</strong>: reproduced the relative <code>--folder-path</code> save failure; absolute path succeeded.</li>
+<li><strong>Unverified</strong>: real PowerPoint / Keynote open, template/brand fidelity, animation/transitions, PDF export, image-generation API, large decks, cross-platform fonts. These need revalidation in your environment; this page does not write them as done.</li>
+</ul>
+<blockquote><p>This page is a scenario-skill-stack article and does not constitute a &quot;production-ready&quot; commitment. If you revalidate in your own project, keep the tool version, output path, page count, table/chart read-back results, file hash, and target-environment open results.</p></blockquote>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

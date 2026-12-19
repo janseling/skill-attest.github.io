@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Why UX optimization has no trustworthy MCP: a usability-testing audit with two candidates · Skill Attest Blog</title>
+    <meta name="description" content="The M9.8 supply audit (2026-12-11) records UX optimization at 1.25 million heat with two trusted candidates (accessibility, 2 stars); supply is insufficient. This page explains why direct adoption is not recommended and gives alternative flows (usability testing, accessibility audit, instrumentation, A/B), acceptance checks, and build criteria." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/ux-optimization/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Why UX optimization has no trustworthy MCP: a usability-testing audit with two candidates · Skill Attest Blog" />
+    <meta property="og:description" content="The M9.8 supply audit (2026-12-11) records UX optimization at 1.25 million heat with two trusted candidates (accessibility, 2 stars); supply is insufficient. This page explains why direct adoption is not recommended and gives alternative flows (usability testing, accessibility audit, instrumentation, A/B), acceptance checks, and build criteria." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/ux-optimization/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/ux-optimization/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">UX optimization</span><span class="tag">constraint solution</span><span class="tag">MCP</span></p>
+    <h1>Why UX optimization has no trustworthy MCP: a usability-testing audit with two candidates</h1>
+    <p class="blog-lede">The M9.8 supply audit (2026-12-11) records UX optimization at 1.25 million heat with two trusted candidates (accessibility, 2 stars); supply is insufficient. This page explains why direct adoption is not recommended and gives alternative flows (usability testing, accessibility audit, instrumentation, A/B), acceptance checks, and build criteria.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>UX optimization is a broad, high-volume search term, but &quot;a tool exists&quot; does not mean &quot;a trustworthy skill exists&quot;. This page answers four things:</p>
+<ol>
+<li><strong>Demand side</strong>: users want a skill that helps optimize user experience; M9.8 records a heat value of 1.25 million for this scenario.</li>
+<li><strong>Supply side</strong>: M9.8 §10 records two trusted candidates, with accessibility (2 stars) as the core example; supply is insufficient.</li>
+<li><strong>Judgment side</strong>: distinguish &quot;accessibility audit&quot;, &quot;usability testing&quot;, &quot;behavioral analytics&quot;, and &quot;A/B experiments&quot; as four capabilities, so a single tool is not mistaken for a complete UX solution.</li>
+<li><strong>Decision side</strong>: when supply is insufficient, give alternative flows that do not depend on MCP plus build and re-test criteria.</li>
+</ol>
+<blockquote><p>In one sentence: UX optimization is not &quot;install a tool&quot;, but &quot;improve experience with observable evidence&quot;.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>What happens when missing</th></tr></thead><tbody>
+<tr><td>Target users and scenarios</td><td>Clear users, tasks, environment</td><td>Optimization loses focus</td></tr>
+<tr><td>Observable metrics</td><td>Task completion rate, time, error rate</td><td>Cannot judge improvement</td></tr>
+<tr><td>Usability testing</td><td>Recruited users and scripts</td><td>Subjective judgment only</td></tr>
+<tr><td>Accessibility standard</td><td>WCAG level and checks</td><td>Compliance risk</td></tr>
+<tr><td>Instrumentation/analytics</td><td>Behavioral data collection</td><td>No quantitative basis</td></tr>
+<tr><td>A/B capability</td><td>Splitting and statistics</td><td>Cannot validate effect</td></tr>
+</tbody></table></div>
+<h2>Why direct adoption is not recommended now</h2>
+<p>M9.8 §10 (2026-12-11) sampled supply across 59 scenarios. The audit result for UX optimization is:</p>
+<ul>
+<li>Heat 1.25 million, <strong>two trusted candidates</strong>, with <strong>accessibility (2 stars)</strong> as the core example; supply layer judged C.</li>
+<li>D2 requires at least three trusted skills for a scenario page; this scenario has only two and fails.</li>
+<li>D3 requires at least two core-fit skills; this scenario has insufficient core and fails.</li>
+<li>A single accessibility tool covers only accessibility checks, not usability testing, behavioral analytics, or A/B experiments.</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>Audit item</th><th>Result</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>Heat</td><td>1.25 million</td><td>Demand exists</td></tr>
+<tr><td>Trusted candidates</td><td>2</td><td>Insufficient supply</td></tr>
+<tr><td>Core example</td><td>accessibility (2 stars)</td><td>Narrow coverage</td></tr>
+<tr><td>Evidence level</td><td>Desktop research (claimed)</td><td>Not tested locally or on a host</td></tr>
+</tbody></table></div>
+<p>This page is therefore a <strong>constraint solution / supply audit</strong>, not a &quot;verified tool guide&quot;. It has no local run and no host end-to-end verification, and it does not describe any candidate as &quot;usable&quot;.</p>
+<h2>Feasible alternative flows</h2>
+<p>When trustworthy UX skills are insufficient, prefer mature, checkable alternatives instead of forcing an MCP.</p>
+<div class="table-wrap"><table><thead><tr><th>Alternative</th><th>Fits</th><th>Cost</th><th>Acceptance</th></tr></thead><tbody>
+<tr><td>Usability testing</td><td>Task flows</td><td>Recruitment cost</td><td>Task completion rate</td></tr>
+<tr><td>Accessibility audit</td><td>Compliance and access</td><td>Learning curve</td><td>WCAG checks</td></tr>
+<tr><td>Instrumentation/analytics</td><td>Real usage</td><td>Data governance</td><td>Metric change</td></tr>
+<tr><td>A/B experiments</td><td>Comparing options</td><td>Traffic and statistics</td><td>Significance</td></tr>
+<tr><td>Heuristic evaluation</td><td>Quick screening</td><td>Subjectivity</td><td>Issue list</td></tr>
+</tbody></table></div>
+<p>A safe rollout order:</p>
+<ol>
+<li><strong>Define target users and tasks first</strong>: without a task definition, optimization loses focus.</li>
+<li><strong>Choose observable metrics</strong>: task completion rate, time, error rate, satisfaction.</li>
+<li><strong>Run usability testing</strong>: even a small sample exposes major obstacles.</li>
+<li><strong>Run an accessibility audit</strong>: check against WCAG items.</li>
+<li><strong>Validate with instrumentation and A/B, and keep a fallback</strong>: quantify the improvement and return to the original option when A/B fails.</li>
+</ol>
+<h2>Five comparison dimensions</h2>
+<h3>Accessibility audit vs usability testing</h3>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>Accessibility audit</th><th>Usability testing</th></tr></thead><tbody>
+<tr><td>Focus</td><td>Accessibility compliance</td><td>Task completion experience</td></tr>
+<tr><td>Method</td><td>Rule checks</td><td>User observation</td></tr>
+<tr><td>Output</td><td>Issue list</td><td>Behavioral insight</td></tr>
+</tbody></table></div>
+<p>Judgment: accessibility tools sit in the left column and cover only accessibility; usability testing needs real users, and the two cannot replace each other.</p>
+<h3>Qualitative insight vs quantitative metrics</h3>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>Qualitative insight</th><th>Quantitative metrics</th></tr></thead><tbody>
+<tr><td>Source</td><td>Interviews/observation</td><td>Instrumentation/experiments</td></tr>
+<tr><td>Strength</td><td>Explains why</td><td>Measures how much</td></tr>
+</tbody></table></div>
+<p>Judgment: qualitative explains &quot;why&quot; and quantitative measures &quot;how much&quot;; relying on one is one-sided, so combine them.</p>
+<h3>Single-point tool vs full UX process</h3>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>Single-point tool</th><th>Full UX process</th></tr></thead><tbody>
+<tr><td>Coverage</td><td>One stage</td><td>Research→design→validation</td></tr>
+<tr><td>Supply</td><td>Exists (but scarce)</td><td>Scarce</td></tr>
+</tbody></table></div>
+<p>Judgment: a single accessibility tool cannot represent a full UX process; when supply is insufficient, fill the gap with process rather than a tool.</p>
+<h3>Heuristic evaluation vs user testing</h3>
+<p>Heuristic evaluation suits quick screening and user testing suits validation; they are sequential, not substitutes. Use heuristic evaluation to narrow the problem space first, then confirm with user testing.</p>
+<h3>Local observation vs remote/at-scale</h3>
+<p>Local observation is detail-rich and remote at-scale is broad; choose by stage and do not do only one. Use local observation early to understand problems, and remote at-scale later to validate.</p>
+<h2>Failure modes and validation</h2>
+<div class="table-wrap"><table><thead><tr><th>Failure mode</th><th>Symptom</th><th>Root cause</th><th>Detection</th><th>Mitigation</th></tr></thead><tbody>
+<tr><td>Tool substituted for process</td><td>Only accessibility checks done</td><td>Supply misjudgment</td><td>Check coverage</td><td>Add usability testing</td></tr>
+<tr><td>Missing metrics</td><td>Cannot judge improvement</td><td>No baseline</td><td>Check instrumentation</td><td>Define metrics first</td></tr>
+<tr><td>Sample bias</td><td>Conclusions unrepresentative</td><td>Recruitment bias</td><td>Review sample</td><td>Diversify recruitment</td></tr>
+<tr><td>Qualitative only</td><td>Cannot quantify</td><td>No instrumentation</td><td>Check data</td><td>Add quantitative</td></tr>
+<tr><td>Quantitative only</td><td>Unknown cause</td><td>No observation</td><td>Check insight</td><td>Add qualitative</td></tr>
+<tr><td>Accessibility gaps</td><td>Compliance fails</td><td>Not audited</td><td>WCAG checks</td><td>Dedicated audit</td></tr>
+<tr><td>A/B misjudgment</td><td>Significance error</td><td>Statistical error</td><td>Recheck statistics</td><td>Pre-register and sample size</td></tr>
+<tr><td>Privacy violation</td><td>Data misuse</td><td>No consent</td><td>Compliance review</td><td>Informed consent</td></tr>
+<tr><td>Local optimization harms overall</td><td>Metrics trade off</td><td>Local optimum</td><td>Multi-metric monitoring</td><td>Global metrics</td></tr>
+<tr><td>Version drift</td><td>Behavior changes after upgrade</td><td>Version not pinned</td><td>Record version</td><td>Pin and regress</td></tr>
+<tr><td>Trusting tool output</td><td>Problem not really solved</td><td>Skipped validation</td><td>User retest</td><td>Retest task completion</td></tr>
+</tbody></table></div>
+<h2>Evidence checklist and boundaries</h2>
+<div class="table-wrap"><table><thead><tr><th>Evidence item</th><th>Status</th><th>Note</th></tr></thead><tbody>
+<tr><td>Heat 1.25 million</td><td>claimed</td><td>M9.8 §10, desktop research</td></tr>
+<tr><td>Two trusted candidates</td><td>claimed</td><td>Desktop research</td></tr>
+<tr><td>accessibility (2 stars)</td><td>claimed</td><td>Recorded in M9.8 §10</td></tr>
+<tr><td>Local testing / host end-to-end</td><td>Not done</td><td>No local run or L4 verification on this page</td></tr>
+</tbody></table></div>
+<p>Boundaries: this page recommends no specific UX tool and does not claim any candidate is &quot;usable&quot;; candidates and star counts come from 2026-12-11 desktop research and may change; alternative flows are general engineering experience and were not individually tested here.</p>
+<h2>When building or re-testing is worth it</h2>
+<p>Only when all of the following hold is it worth re-testing or building for UX optimization:</p>
+<ol>
+<li>At least three trusted UX skills can be found, with at least two core-fit;</li>
+<li>At least one skill has verifiable capability evidence (doc examples, Tool Schema, demo);</li>
+<li>There is a clear host compatibility path and reproducible configuration;</li>
+<li>At least two of usability testing, accessibility, and behavioral analytics are covered;</li>
+<li>There is an executable acceptance means (task completion rate, WCAG checks, metric change).</li>
+</ol>
+<p>Re-test checklist: coverage, sample requirements, privacy compliance, metric definitions, A/B statistics, accessibility level.</p>
+<h2>Non-obvious trade-offs</h2>
+<h3>A single tool is not full UX</h3>
+<p>An accessibility tool covers only accessibility checks; treating &quot;did an accessibility audit&quot; as &quot;optimized UX&quot; misses usability and behavior.</p>
+<h3>Qualitative is needed earlier than quantitative</h3>
+<p>When direction is unclear, qualitative observation explains &quot;why&quot;; chasing quantitative metrics too early may optimize the wrong direction.</p>
+<h3>Small samples can expose big problems</h3>
+<p>Usability testing does not need a large sample to find major obstacles; waiting for &quot;enough sample&quot; often delays improvement.</p>
+<h3>Local optimization can harm the whole</h3>
+<p>Raising click-through may hurt satisfaction; multi-metric monitoring is steadier than single-metric optimization.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Date</th><th>Confidence</th></tr></thead><tbody>
+<tr><td>Heat 1.25 million / two trusted candidates</td><td>M9.8 §10</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>accessibility (2 stars)</td><td>M9.8 §10</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>Alternative flows and acceptance</td><td>General engineering experience</td><td>—</td><td>Unverified</td></tr>
+</tbody></table></div>
+<p>Confidence annotations: all supply data on this page is desktop research (claimed), with no local or host testing; alternative flows are general experience and need revalidation in the target environment.</p>
+<h2>Further reading</h2>
+<ul>
+<li><a href="../cross-browser-testing/">How to judge cross-browser testing</a></li>
+<li><a href="../automated-testing/">How to land automated testing</a></li>
+<li><a href="../user-research/">How to separate surveys from interviews in user research</a></li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

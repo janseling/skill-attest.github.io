@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>设计稿转代码怎么保持 Token 一致：Figma 上下文、组件映射与截图 diff · Skill Attest 博客</title>
+    <meta name="description" content="用 Figma 系 MCP（gethopp/figma-mcp-bridge、grab/cursor-talk-to-figma-mcp、arinspunk/claude-talk-to-figma-mcp）组合出“选节点 → 取上下文/Token → 映射组件 → 生成代码 → 截图 diff → 修复 → 评审”的链路。本文是文档级证据（L2）与组合假设（H），强调 Token 一致性、组件映射与视觉 diff，附 12 类失败模式与本地验证清单。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/design-to-code/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="设计稿转代码怎么保持 Token 一致：Figma 上下文、组件映射与截图 diff · Skill Attest 博客" />
+    <meta property="og:description" content="用 Figma 系 MCP（gethopp/figma-mcp-bridge、grab/cursor-talk-to-figma-mcp、arinspunk/claude-talk-to-figma-mcp）组合出“选节点 → 取上下文/Token → 映射组件 → 生成代码 → 截图 diff → 修复 → 评审”的链路。本文是文档级证据（L2）与组合假设（H），强调 Token 一致性、组件映射与视觉 diff，附 12 类失败模式与本地验证清单。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/design-to-code/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/design-to-code/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">场景技能组合</span><span class="tag">设计稿转代码</span><span class="tag">Figma</span><span class="tag">设计 Token</span><span class="tag">MCP</span></p>
+    <h1>设计稿转代码怎么保持 Token 一致：Figma 上下文、组件映射与截图 diff</h1>
+    <p class="blog-lede">用 Figma 系 MCP（gethopp/figma-mcp-bridge、grab/cursor-talk-to-figma-mcp、arinspunk/claude-talk-to-figma-mcp）组合出“选节点 → 取上下文/Token → 映射组件 → 生成代码 → 截图 diff → 修复 → 评审”的链路。本文是文档级证据（L2）与组合假设（H），强调 Token 一致性、组件映射与视觉 diff，附 12 类失败模式与本地验证清单。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>设计稿转代码真正要的不是“生成一段能跑的 HTML”，而是四件事：</p>
+<ol>
+<li><strong>Token 一致</strong>：颜色、间距、字号、圆角来自设计系统 Token，而不是模型猜的近似值；</li>
+<li><strong>组件可复用</strong>：生成的是映射到现有组件库的代码，而不是一次性硬编码；</li>
+<li><strong>视觉可核对</strong>：用截图 diff 对比设计稿与实现，差异可见、可修；</li>
+<li><strong>闭环可迭代</strong>：生成 → diff → 修复 → 评审形成闭环，而不是一次性输出。</li>
+</ol>
+<blockquote><p>一句话：设计稿转代码的核心不是“把像素翻译成代码”，而是<strong>在 Token 与组件体系内，让生成、对比与修复形成可核对的闭环</strong>。</p></blockquote>
+<h2>前置条件</h2>
+<div class="table-wrap"><table><thead><tr><th>前置</th><th>说明</th><th>缺失时的表现</th></tr></thead><tbody>
+<tr><td>Figma 文件与节点</td><td>可访问的设计文件与目标节点</td><td>取不到上下文</td></tr>
+<tr><td>设计系统/Token</td><td>颜色、间距、字号、圆角定义</td><td>生成值靠猜，漂移</td></tr>
+<tr><td>目标框架</td><td>React/Vue 等与组件库</td><td>生成代码不可用</td></tr>
+<tr><td>代码仓库访问</td><td>宿主提供的仓库读写</td><td>无法落地</td></tr>
+<tr><td>组件映射表</td><td>设计组件 ↔ 代码组件</td><td>生成硬编码</td></tr>
+<tr><td>截图 diff 工具</td><td>Playwright 或视觉对比</td><td>无法核对保真</td></tr>
+<tr><td>命名约定</td><td>设计命名与代码命名对齐</td><td>Token 引用错位</td></tr>
+<tr><td>评审流程</td><td>人工评审生成代码</td><td>质量无兜底</td></tr>
+</tbody></table></div>
+<h2>推荐流程与验证顺序</h2>
+<p>下面把“文档级能力”和“需要本地验证的步骤”分开。<strong>文档级能力来自仓库 README（L2 快照 2026-12-12），组合链路是假设（H），本页未在本机或宿主端到端实测。</strong></p>
+<p><strong>文档级能力（README 已给出配置/命令）</strong></p>
+<ol>
+<li>选型：<code>gethopp/figma-mcp-bridge</code>（1027★，MIT，2026-12-11，Figma 插件 + MCP，npx 启动，绕过 Figma API 限流，支持读写）；<code>grab/cursor-talk-to-figma-mcp</code>（7161★，MIT，2026-12-11，Cursor/Claude Code + Figma 插件，读写设计）；<code>arinspunk/claude-talk-to-figma-mcp</code>（692★，MIT，2026-12-11，Claude Desktop/Code、Cursor、Windsurf、VS Code、Cline，npx/Docker）。</li>
+<li>按文档配置：<code>gethopp</code> 给出 <code>npx @gethopp/figma-mcp-bridge</code> 的 <code>mcpServers</code> 配置 + Figma 插件导入步骤；<code>arinspunk</code> 给出 quick install；<code>grab</code> 给出 Cursor <code>~/.cursor/mcp.json</code> 配置。</li>
+<li>权限：Figma 账号 + 本地插件连接；<code>gethopp</code> 默认关闭 <code>run_script</code>，需显式设置 <code>FIGMA_BRIDGE_ENABLE_RUN_SCRIPT</code>；无服务端 API Key。</li>
+</ol>
+<p><strong>需要本地验证的步骤（本页未执行）</strong></p>
+<ol>
+<li>选节点：在 Figma 中选定目标节点，记录节点 ID。</li>
+<li>取上下文/Token：读取设计上下文与变量定义（如 <code>get_design_context</code>、<code>get_variable_defs</code>），核对 Token 命名。</li>
+<li>映射组件：把设计组件映射到代码组件库，标注无法映射的项。</li>
+<li>生成代码：按目标框架生成组件代码，引用 Token 而非硬编码值。</li>
+<li>截图 diff：用 Playwright 或视觉对比工具截图，与设计稿比对。</li>
+<li>修复：按 diff 结果修复，重复 8–9 直到差异可接受。</li>
+<li>评审：人工评审代码质量、Token 引用与可维护性。</li>
+</ol>
+<h2>5 个对比维度</h2>
+<h3>设计保真：结构化上下文 vs 截图视觉</h3>
+<p>结构化上下文（Token、布局、组件）给的是可复用数据，截图视觉给的是像素保真但结构差。</p>
+<div class="table-wrap"><table><thead><tr><th>方式</th><th>优点</th><th>风险</th></tr></thead><tbody>
+<tr><td>结构化上下文</td><td>可复用、Token 准</td><td>非像素级</td></tr>
+<tr><td>截图视觉</td><td>保真</td><td>结构差、难维护</td></tr>
+</tbody></table></div>
+<p>判断：以结构化上下文为主，截图 diff 做保真核对，两者互补。</p>
+<h3>Token 复用：引用 Token vs 硬编码</h3>
+<p>引用 Token 能保持设计系统一致；硬编码值短期快，长期漂移。</p>
+<div class="table-wrap"><table><thead><tr><th>方式</th><th>优点</th><th>风险</th></tr></thead><tbody>
+<tr><td>引用 Token</td><td>一致、可维护</td><td>需先对齐命名</td></tr>
+<tr><td>硬编码值</td><td>快</td><td>漂移、难改</td></tr>
+</tbody></table></div>
+<p>判断：生成代码必须引用 Token，硬编码只用于临时验证。</p>
+<h3>组件映射：映射组件库 vs 一次性代码</h3>
+<p>映射到现有组件库能复用；一次性代码难维护。</p>
+<div class="table-wrap"><table><thead><tr><th>方式</th><th>优点</th><th>风险</th></tr></thead><tbody>
+<tr><td>映射组件库</td><td>复用、一致</td><td>需映射表</td></tr>
+<tr><td>一次性代码</td><td>快</td><td>重复、难维护</td></tr>
+</tbody></table></div>
+<p>判断：先建组件映射表，再生成；无法映射的项单独标注。</p>
+<h3>框架支持：目标框架 vs 通用输出</h3>
+<p>不同框架（React/Vue）组件模型不同，通用输出往往需要二次改造。</p>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th>目标框架生成</th><th>通用输出</th></tr></thead><tbody>
+<tr><td>可用性</td><td>高</td><td>需改造</td></tr>
+<tr><td>维护</td><td>好</td><td>差</td></tr>
+</tbody></table></div>
+<p>判断：明确目标框架，按框架生成，而不是通用 HTML。</p>
+<h3>迭代闭环：生成→diff→修复 vs 一次性输出</h3>
+<p>闭环能收敛到可接受差异；一次性输出质量不可控。</p>
+<div class="table-wrap"><table><thead><tr><th>方式</th><th>结果</th><th>适用</th></tr></thead><tbody>
+<tr><td>生成→diff→修复</td><td>可收敛</td><td>正式交付</td></tr>
+<tr><td>一次性输出</td><td>不可控</td><td>原型</td></tr>
+</tbody></table></div>
+<p>判断：正式交付必须走闭环，一次性输出只用于原型。</p>
+<h2>失败模式与验证</h2>
+<p>设计稿转代码失败按六层拆：<strong>环境、上下文、Token、组件、视觉、评审</strong>。下表为文档级与通用经验，均需在目标环境复验。</p>
+<div class="table-wrap"><table><thead><tr><th>层次</th><th>失败模式</th><th>典型现象</th><th>根因</th><th>检测方法</th><th>缓解 / 验证</th></tr></thead><tbody>
+<tr><td>环境</td><td>插件未运行</td><td>取不到上下文</td><td>Figma 插件未连</td><td>检查连接</td><td>启动插件并重连</td></tr>
+<tr><td>环境</td><td>多工具争用 bridge</td><td><code>run_script</code> 被拒</td><td>同时多进程连接</td><td>看错误</td><td>单进程连接</td></tr>
+<tr><td>上下文</td><td>节点 ID 失效</td><td>读取失败</td><td>节点被删/改</td><td>核对节点</td><td>重新选节点</td></tr>
+<tr><td>上下文</td><td>上下文过大</td><td>Token 超限</td><td>大文件全量读</td><td>看上下文大小</td><td>只取目标节点</td></tr>
+<tr><td>Token</td><td>Token 命名漂移</td><td>引用错位</td><td>设计/代码命名不一致</td><td>核对命名</td><td>先对齐命名</td></tr>
+<tr><td>Token</td><td>硬编码值</td><td>与设计系统脱节</td><td>未引用 Token</td><td>检查代码</td><td>强制引用 Token</td></tr>
+<tr><td>组件</td><td>缺组件映射</td><td>生成硬编码</td><td>无映射表</td><td>检查映射</td><td>建映射表</td></tr>
+<tr><td>组件</td><td>非标准组件</td><td>无法映射</td><td>设计无对应组件</td><td>人工判断</td><td>标注并人工处理</td></tr>
+<tr><td>视觉</td><td>响应式断点缺失</td><td>布局错</td><td>未处理断点</td><td>多尺寸截图</td><td>补断点</td></tr>
+<tr><td>视觉</td><td>字体/图标缺失</td><td>渲染差异</td><td>资源未引入</td><td>对比截图</td><td>引入资源</td></tr>
+<tr><td>视觉</td><td>截图 diff 噪声</td><td>误报差异</td><td>渲染环境不同</td><td>固定环境</td><td>统一渲染环境</td></tr>
+<tr><td>评审</td><td>生成代码不可运行</td><td>构建失败</td><td>依赖/语法错</td><td>跑构建</td><td>构建 + 测试</td></tr>
+</tbody></table></div>
+<h2>证据清单与边界</h2>
+<p>本页是 CP-A：公开仓库 README/配置文档快照（L2）、组合假设（H）、编辑成稿（A）。<strong>没有任何一项是本机或宿主端到端实测。</strong></p>
+<div class="table-wrap"><table><thead><tr><th>项目</th><th>内容</th><th>状态</th></tr></thead><tbody>
+<tr><td>三个仓库存在与星级/许可证</td><td>gethopp 1027★、grab 7161★、arinspunk 692★，均 MIT</td><td>claimed（README 快照 2026-12-12）</td></tr>
+<tr><td>宿主配置命令</td><td><code>npx @gethopp/figma-mcp-bridge</code>、quick install、Cursor JSON</td><td>claimed（README）</td></tr>
+<tr><td>权限开关</td><td><code>run_script</code> 默认关闭，需 <code>FIGMA_BRIDGE_ENABLE_RUN_SCRIPT</code></td><td>claimed（README）</td></tr>
+<tr><td>组合链路（取上下文→映射→生成→diff）</td><td>假设</td><td>未验证（H）</td></tr>
+<tr><td>生成代码与 Token 一致性</td><td>未执行</td><td>未验证</td></tr>
+<tr><td>框架适配</td><td>未执行</td><td>未验证</td></tr>
+<tr><td>截图 diff 闭环</td><td>未执行</td><td>未验证</td></tr>
+<tr><td>宿主端到端（L4）</td><td>未执行</td><td>未验证</td></tr>
+</tbody></table></div>
+<p>上线前必须本地验证：真实 Figma 文件的上下文读取、Token 引用一致性、组件映射、目标框架构建、截图 diff 闭环。</p>
+<h2>不建议使用与换路线</h2>
+<ul>
+<li><strong>不建议全自动处理复杂交互动效</strong>：动效与原型交互需人工。</li>
+<li><strong>不建议无设计系统项目全自动</strong>：无 Token 时生成值靠猜。</li>
+<li><strong>不建议非标准组件硬映射</strong>：标注并人工处理。</li>
+<li><strong>不建议跳过截图 diff</strong>：保真必须核对。</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>场景</th><th>更合适的路线</th></tr></thead><tbody>
+<tr><td>有设计系统</td><td>Figma 上下文 + Token + 组件映射 + diff</td></tr>
+<tr><td>无设计系统</td><td>先建 Token，再生成</td></tr>
+<tr><td>只需只读上下文</td><td>官方 Figma Dev Mode MCP（只读）+ 人工编码</td></tr>
+<tr><td>复杂动效</td><td>人工实现 + 视觉核对</td></tr>
+</tbody></table></div>
+<h2>非显而易见的取舍</h2>
+<h3>设计上下文给结构，截图给保真</h3>
+<p>结构化上下文可复用但非像素级；截图保真但结构差。关键是“生成 → diff → 修复”闭环，而不是二选一。</p>
+<h3>Token 命名漂移会让生成代码与设计系统脱节</h3>
+<p>Token 提取比截图更有价值，但命名漂移会让引用错位。先对齐命名，再生成。</p>
+<h3>组件映射表比模型能力更决定质量</h3>
+<p>没有映射表，模型只能硬编码。建映射表比换更强的模型更能提升可维护性。</p>
+<h3>截图 diff 的敌人是噪声</h3>
+<p>渲染环境不同会产生误报。固定渲染环境、统一字体与图标，比调阈值更有效。</p>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>来源</th><th>来源 URL</th><th>抓取时间</th><th>许可证</th><th>置信度</th></tr></thead><tbody>
+<tr><td>gethopp/figma-mcp-bridge 1027★</td><td>M9.9 A1/A18</td><td>https://github.com/gethopp/figma-mcp-bridge</td><td>2026-12-12</td><td>MIT（仓库声明）</td><td>claimed</td></tr>
+<tr><td>grab/cursor-talk-to-figma-mcp 7161★</td><td>M9.9 A1/A18</td><td>https://github.com/grab/cursor-talk-to-figma-mcp</td><td>2026-12-12</td><td>MIT（仓库声明）</td><td>claimed</td></tr>
+<tr><td>arinspunk/claude-talk-to-figma-mcp 692★</td><td>M9.9 A1/A18</td><td>https://github.com/arinspunk/claude-talk-to-figma-mcp</td><td>2026-12-12</td><td>MIT（仓库声明）</td><td>claimed</td></tr>
+<tr><td>组合链路与失败模式</td><td>M9.9 A18 D5/D6</td><td>见 M9.9 §2 A18</td><td>2026-12-12</td><td>—</td><td>未验证（H）</td></tr>
+</tbody></table></div>
+<p>置信度标注：README/文档项 = claimed；组合链路与本地行为 = 未验证。本页不含“生产可用/已验证”类表述。</p>
+<h2>延伸阅读</h2>
+<ul>
+<li><a href="../ui-design/">UI 设计：Figma 读写与 Token 一致性</a></li>
+<li><a href="../browser-automation/">浏览器自动化：截图与视觉核对</a></li>
+<li><a href="../system-design/">系统设计：组件组合与边界</a></li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

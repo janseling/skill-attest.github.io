@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>学术写作怎么从源码到可验证 PDF：arXiv 抽取、Tectonic 编译与 pypdf 读回 · Skill Attest 博客</title>
+    <meta name="description" content="用 arxiv-latex-mcp 抽取 arXiv 论文的摘要、章节与 LaTeX 源码，用单二进制 Tectonic 0.17.0 编译合成 LaTeX fixture，再用 pypdf 7.3.1 读回标题、摘要、章节、公式、表格与参考文献；覆盖检索精度、参数名校验、模板宏包缺失、输出目录不存在、首次字体下载与源码 PII 边界，附 16 类失败模式与六项证据清单。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/academic-writing/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="学术写作怎么从源码到可验证 PDF：arXiv 抽取、Tectonic 编译与 pypdf 读回 · Skill Attest 博客" />
+    <meta property="og:description" content="用 arxiv-latex-mcp 抽取 arXiv 论文的摘要、章节与 LaTeX 源码，用单二进制 Tectonic 0.17.0 编译合成 LaTeX fixture，再用 pypdf 7.3.1 读回标题、摘要、章节、公式、表格与参考文献；覆盖检索精度、参数名校验、模板宏包缺失、输出目录不存在、首次字体下载与源码 PII 边界，附 16 类失败模式与六项证据清单。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/academic-writing/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/academic-writing/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">场景技能组合</span><span class="tag">学术写作</span><span class="tag">LaTeX</span><span class="tag">arXiv</span><span class="tag">MCP</span></p>
+    <h1>学术写作怎么从源码到可验证 PDF：arXiv 抽取、Tectonic 编译与 pypdf 读回</h1>
+    <p class="blog-lede">用 arxiv-latex-mcp 抽取 arXiv 论文的摘要、章节与 LaTeX 源码，用单二进制 Tectonic 0.17.0 编译合成 LaTeX fixture，再用 pypdf 7.3.1 读回标题、摘要、章节、公式、表格与参考文献；覆盖检索精度、参数名校验、模板宏包缺失、输出目录不存在、首次字体下载与源码 PII 边界，附 16 类失败模式与六项证据清单。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>用户真正要的不是“让模型帮我写一段论文”，而是一条可检查的学术写作链路：</p>
+<ol>
+<li><strong>源码可得</strong>：能按 arXiv ID 取到摘要、章节结构与 LaTeX 源码，而不是只拿到一段不可核对的摘要；</li>
+<li><strong>编译可复现</strong>：在目标机器上把 <code>.tex</code> 编译成 PDF，知道需要哪些引擎、宏包与模板；</li>
+<li><strong>内容可读回</strong>：编译出的 PDF 能读回标题、章节、公式、表格和引用，而不是只看“编译成功”；</li>
+<li><strong>边界可说清</strong>：哪些是源码抽取、哪些是本地编译、哪些只是合成 fixture，避免把演示写成完整论文验证。</li>
+</ol>
+<blockquote><p>一句话：学术写作的核心不是“生成文本”，而是<strong>源码 → 编译 → 读回 → 引用核对</strong>的闭环；任何一段都不能用“看起来写好了”代替。</p></blockquote>
+<h2>前置条件</h2>
+<div class="table-wrap"><table><thead><tr><th>前置</th><th>说明</th><th>缺失时的表现</th></tr></thead><tbody>
+<tr><td>arXiv ID / 论文来源</td><td>用于检索与抽取的唯一标识</td><td>只能靠标题搜索，容易命中错误论文</td></tr>
+<tr><td>抽取工具</td><td>例如 <code>arxiv-latex-mcp</code>，需可启动的 <code>uvx</code> 环境</td><td>无法取到章节与源码</td></tr>
+<tr><td>LaTeX 引擎</td><td>本地 TeX 或单二进制 Tectonic 等</td><td>只能编辑文本，不能编译验证</td></tr>
+<tr><td>输出目录</td><td>编译前显式创建</td><td>引擎报输出目录不存在</td></tr>
+<tr><td>模板与宏包</td><td>论文模板 <code>.sty</code> 与依赖宏包</td><td>源码抽取成功但编译失败</td></tr>
+<tr><td>读回工具</td><td>例如 <code>pypdf</code></td><td>只能目检 PDF，无法做字段核对</td></tr>
+<tr><td>数据边界</td><td>论文源码可能含作者邮箱等个人信息</td><td>直接复制到公开文章造成 PII 泄露</td></tr>
+</tbody></table></div>
+<h2>推荐流程（已实测 arXiv 抽取 + Tectonic 编译 + pypdf 读回路线）</h2>
+<p>以下流程在 2026-12-16 本地实测：<code>arxiv-latex-mcp</code> 0.4.0（经 <code>uvx</code> 启动，本地 stdio）抽取 arXiv:1706.03762 的元数据、章节与 LaTeX 源码；<code>Tectonic 0.17.0</code> 编译合成 LaTeX fixture；<code>pypdf 7.3.1</code> 读回 PDF 文本。<strong>原论文全文源码直接编译未通过（缺 <code>nips_2017.sty</code>），真正编译成功的是合成 fixture；宿主内端到端、真实投稿模板与完整引用链路均未验证。</strong></p>
+<ol>
+<li><strong>确定论文标识</strong>：优先用 arXiv ID（如 <code>1706.03762</code>），不要只依赖标题搜索。</li>
+<li><strong>取摘要与章节结构</strong>：调用 <code>get_paper_abstract</code> 与 <code>list_paper_sections</code>，先建立章节清单与摘要事实。</li>
+<li><strong>按需取章节或全量源码</strong>：短内容用 <code>get_paper_section</code>（<code>section_path</code> 必须用原文章节标题）；需要完整源码再用 <code>get_paper_prompt</code>，并注意上下文体积。</li>
+<li><strong>准备可编译 fixture</strong>：用抽取到的元数据与章节名构造合成 <code>.tex</code>，包含公式、表格、交叉引用与参考文献；不要直接把论文全文复制进验证稿。</li>
+<li><strong>先创建输出目录再编译</strong>：用明确引擎编译到已存在目录，保存日志与 PDF 字节数。</li>
+<li><strong>读回 PDF 文本</strong>：用 <code>pypdf</code> 抽取文本，逐项核对标题、摘要、章节、公式、表格与参考文献是否出现。</li>
+<li><strong>记录边界</strong>：保留工具版本、调用参数、耗时、失败日志、输出大小、读回字段，以及未验证项。</li>
+</ol>
+<p>实测记录：</p>
+<ul>
+<li><strong>工具与版本</strong>：<code>arxiv-latex-mcp</code> 0.4.0 通过 <code>uvx arxiv-latex-mcp</code> 启动，暴露 5 个工具：<code>get_paper_prompt</code>、<code>get_paper_abstract</code>、<code>list_paper_sections</code>、<code>get_paper_section</code>、<code>search_papers</code>。<code>Tectonic 0.17.0</code> 为 aarch64 单二进制（无需本机 Xcode 许可或完整 TeX 安装）；<code>pypdf 7.3.1</code> 可导入并读回 PDF。</li>
+<li><strong>摘要抽取</strong>：<code>get_paper_abstract</code> 传 <code>arxiv_id: &quot;1706.03762&quot;</code>，本机耗时 7 ms，返回 1,142 字符摘要，内容与论文主题一致。</li>
+<li><strong>章节抽取</strong>：<code>list_paper_sections</code> 传同一 <code>arxiv_id</code>，耗时 2 ms，返回 8 个章节：Introduction、Background、Model Architecture、Why Self-Attention、Training、Results、Conclusion、Attention Visualizations。</li>
+<li><strong>按章节抽取</strong>：<code>get_paper_section</code> 必须同时传 <code>arxiv_id</code> 与 <code>section_path: &quot;Introduction&quot;</code>，本机耗时 6 ms，返回 5,579 字符；<code>section_path</code> 要写章节标题原文，不能传数字编号。</li>
+<li><strong>全量源码抽取</strong>：<code>get_paper_prompt</code> 传 <code>arxiv_id</code>，耗时 3 ms，返回 74,162 字符 LaTeX 源码，包含 <code>\documentclass</code>、宏包、自定义命令与正文。全量源码很大，直接放进对话会占用大量上下文。</li>
+<li><strong>参数校验</strong>：把参数名写成 <code>paper_id</code> 或 <code>section</code> 会被拒绝；错误文本明确指出缺少必填属性，例如 <code>Input validation error: &#39;arxiv_id&#39; is a required property</code> 与 <code>Input validation error: &#39;section_path&#39; is a required property</code>。</li>
+<li><strong>检索结果</strong>：<code>search_papers</code> 查询 <code>transformer attention</code>、<code>max_results: 3</code>，耗时 218 ms，返回 3 篇，首条为 <code>2209.15001</code>《Dilated Neighborhood Attention Transformer》；改用标题式查询 <code>ti:Attention Is All You Need</code>、<code>max_results: 1</code> 时，返回的是另一篇论文 <code>1806.11202</code>《Quit When You Can: Efficient Evaluation of Ensembles with Ordering Optimization》。检索结果不能直接当作引用事实，必须人工核对标题与 ID。</li>
+<li><strong>合成源码编译</strong>：<code>.tmp-b12/work/main.tex</code> 经 <code>tectonic -X compile --outdir .tmp-b12/work/out .tmp-b12/work/main.tex</code> 编译成功，生成 25,004 字节 PDF（输出目录必须先存在）。随后构造 1,701 字节的合成综述 fixture <code>review.tex</code>，包含标题、作者占位、摘要、引用 arXiv:1706.03762、8 个章节名、公式、表格与 <code>thebibliography</code>，编译为 33,206 字节、2 页 PDF；首次编译日志出现 <code>downloading lmroman10-italic.otf</code>，说明引擎可能按需获取字体资源。</li>
+<li><strong>PDF 文本读回</strong>：<code>pypdf 7.3.1</code> 读出 <code>review.pdf</code> 共 2 页；抽取文本包含标题“Synthetic Literature Review Draft: Attention Mechanisms”、合成摘要、8 个章节名、公式 <code>score = extracted sections + compiled pages readback fields</code>、Table 1 三行状态与参考文献 <code>[1] A. Vaswani et al. Attention Is All You Need. arXiv:1706.03762, 2017.</code>。读回时 pypdf 提示缺少 <code>fontTools</code>，无法完整解析 CFF Type1 字体编码，但文本字段仍可核对；该警告需记录，不能把“有警告但能读”当作无问题。</li>
+<li><strong>编译失败（实测）</strong>：输出目录不存在时报错 <code>error: output directory &quot;.tmp-b12/work/nonexistent-dir&quot; does not exist</code>；直接编译 arXiv 原论文全文时在第 17 行失败：<code>! LaTeX Error: File &#39;nips_2017.sty&#39; not found.</code>，没有生成页面（<code>No pages of output.</code>）。源码抽取成功不等于原论文可编译。</li>
+<li><strong>局限</strong>：只验证一个 arXiv ID、一个本地引擎、一个合成 fixture 与一个 PDF 读回工具；未验证宿主内完整写作工作流、Overleaf/版本库同步、BibTeX/Biber 引用处理、复杂公式/图表排版、多语言字体、PDF 视觉一致性、真实投稿模板与学术不端边界。</li>
+</ul>
+<h2>5 个对比维度</h2>
+<h3>arXiv 源码抽取 vs PDF 文本抽取</h3>
+<p>PDF 抽取拿到的是最终版式文本，适合快速查摘要与段落，但公式、引用键、表格结构和修订痕迹往往丢失；arXiv LaTeX 源码保留章节结构、<code>\cite</code> 键与自定义宏，适合作为写作与编译输入，但需要处理模板、宏包与源码中的个人信息。两者应交叉核对，而不是互相替代。</p>
+<h3>Tectonic 单二进制 vs 完整 TeX 发行版 / Overleaf</h3>
+<p>Tectonic 单二进制降低本机与 CI 的安装门槛，不必拉取完整 TeX Live；但论文模板依赖的 <code>.sty</code> 仍是硬约束，且首次编译可能下载字体或资源。完整 TeX Live 更接近投稿环境，Overleaf 适合协作与模板预览，但都可能带来环境漂移与凭证/同步问题。关键是固定引擎版本、模板版本与编译日志。</p>
+<h3>合成 fixture 编译 vs 原论文全文编译</h3>
+<p>合成 fixture 能验证“引擎可用、最小文档可编译、PDF 可读回”，但无法证明某篇论文的模板与宏包依赖齐全。原论文全文编译才检验真实投稿链路；本次原论文因缺少 <code>nips_2017.sty</code> 失败，因此只能报告 fixture 编译通过，不能把结果外推到“能编译任意 arXiv 论文”。</p>
+<h3>按章节抽取 vs 全量源码抽取</h3>
+<p><code>get_paper_section</code> 只取目标章节（本次 Introduction 5,579 字符），上下文可控，适合核对与引用；<code>get_paper_prompt</code> 返回 74,162 字符完整源码，适合需要全文结构或本地编译的场景，但容易挤占上下文。工作流应默认按章节抽取，需要完整源码时再显式获取并保存到文件。</p>
+<h3>编译成功 vs PDF 文本读回</h3>
+<p>编译命令退出成功只说明引擎没有报错，不代表标题、摘要、章节、公式、表格与引用都进入 PDF。本次用 <code>pypdf</code> 逐项读回这些字段，才能确认产物内容与预期一致；读回工具自身的字体解析警告也要单独记录。没有读回的“编译通过”不能作为验收结论。</p>
+<h2>失败模式与验证方法</h2>
+<p>学术写作失败按六层拆：<strong>环境、检索、抽取、编译、引用与内容、数据与合规</strong>。标 <code>[实测]</code> 的来自 2026-12-16 的本地验证，其余为通用经验，需在目标环境复验。</p>
+<div class="table-wrap"><table><thead><tr><th>层次</th><th>失败模式</th><th>典型现象</th><th>根因</th><th>检测方法</th><th>缓解 / 验证</th></tr></thead><tbody>
+<tr><td>环境</td><td>输出目录不存在</td><td><code>output directory ... does not exist</code></td><td>编译前未创建目录</td><td>看引擎错误</td><td>先 <code>mkdir -p</code> 再编译 <code>[实测]</code></td></tr>
+<tr><td>环境</td><td>首次编译下载字体/资源</td><td>日志出现 <code>downloading ...otf</code></td><td>引擎按需取资源</td><td>看首次编译日志</td><td>预取资源或接受联网编译并记录 <code>[实测]</code></td></tr>
+<tr><td>检索</td><td>标题式查询命中错误论文</td><td><code>ti:Attention Is All You Need</code> 返回 <code>1806.11202</code></td><td>检索语法/排序未按预期</td><td>核对标题、作者、ID</td><td>用 arXiv ID 复核并人工确认 <code>[实测]</code></td></tr>
+<tr><td>检索</td><td>只按关键词取首条</td><td>首条不是目标论文</td><td>相关性排序</td><td>看多条结果</td><td>多结果核对或不作为引用依据 <code>[实测]</code></td></tr>
+<tr><td>抽取</td><td>参数名不匹配</td><td>提示缺少必填属性</td><td>用了 <code>paper_id</code>/<code>section</code></td><td>读工具错误文本</td><td>使用 schema 中的 <code>arxiv_id</code>/<code>section_path</code> <code>[实测]</code></td></tr>
+<tr><td>抽取</td><td>章节路径不是原文标题</td><td>找不到章节</td><td><code>section_path</code> 传数字/简写</td><td>用 <code>list_paper_sections</code> 清单核对</td><td>传精确章节标题 <code>[实测]</code></td></tr>
+<tr><td>抽取</td><td>全量源码撑爆上下文</td><td>单次返回 74,162 字符</td><td>直接取全文</td><td>看返回字符数</td><td>按章节取或先落盘再读 <code>[实测]</code></td></tr>
+<tr><td>抽取</td><td>源码含作者邮箱等 PII</td><td>源码中出现个人信息</td><td>直接复制公开</td><td>发布前扫描邮箱/姓名</td><td>只引用必要元数据，不复制个人信息 <code>[实测]</code></td></tr>
+<tr><td>编译</td><td>模板宏包缺失</td><td><code>File &#39;nips_2017.sty&#39; not found</code></td><td>本机无论文模板依赖</td><td>看编译日志与是否产出页面</td><td>安装模板包或明确仅验证 fixture <code>[实测]</code></td></tr>
+<tr><td>编译</td><td>读回工具字体警告</td><td><code>fontTools is required...</code></td><td>PDF 使用 CFF/Type1 字体</td><td>读回 stderr/警告</td><td>记录警告并核对关键字段 <code>[实测]</code></td></tr>
+<tr><td>编译</td><td>交叉引用未定义</td><td>出现 <code>??</code> 或 undefined reference</td><td>未二次编译或标签拼错</td><td>检查日志与 PDF 文本</td><td>多遍编译并读回编号</td></tr>
+<tr><td>引用</td><td>引用键/参考文献不匹配</td><td>文中引用与列表对不上</td><td><code>.bib</code> 键错误或未运行 BibTeX/Biber</td><td>对照引用键与参考文献表</td><td>固定引用键并读回 <code>[1]</code></td></tr>
+<tr><td>引用</td><td>引用检索结果未核对</td><td>引用了错误论文</td><td>搜索首条不可靠</td><td>核对 ID/标题/作者</td><td>用 DOI/arXiv ID 人工核对 <code>[实测]</code></td></tr>
+<tr><td>内容</td><td>把合成 fixture 当论文结论</td><td>页面/报告误导</td><td>把验证稿当研究内容</td><td>检查类型与来源声明</td><td>明确标注 synthetic fixture</td></tr>
+<tr><td>数据</td><td>论文源码/稿件涉密或受限</td><td>未授权外泄</td><td>上传到不可控服务</td><td>审查许可与数据分级</td><td>公开 arXiv 源与合成数据，敏感稿不出机</td></tr>
+<tr><td>数据</td><td>生成内容触发学术不端</td><td>代写/伪造引用</td><td>用模型生成论文正文或文献</td><td>人工审查与来源核验</td><td>仅做工具链与编辑辅助，遵守期刊/学校规范</td></tr>
+</tbody></table></div>
+<h3>最小证据清单</h3>
+<p>每次宣称“学术写作链路可编译可验证”必须六项齐备：</p>
+<ol>
+<li>论文标识与来源（arXiv ID/DOI、标题、抓取日期、许可）；</li>
+<li>工具与版本（MCP 工具名/版本、启动方式、引擎版本、读回库版本）；</li>
+<li>抽取结果（摘要/章节清单/章节原文或源码哈希与字符数）；</li>
+<li>编译记录（输入 <code>.tex</code>、模板/宏包依赖、完整命令、日志、输出 PDF 字节数与页数）；</li>
+<li>读回核对（标题、摘要、章节、公式、表格、引用逐项是否出现，工具警告记录）；</li>
+<li>边界声明（未验证项、是否为合成 fixture、PII/许可/学术规范确认）。</li>
+</ol>
+<p>缺任意一项，“能写论文/能编译论文”只是未经验证的说法。</p>
+<h2>适用边界与“不建议”</h2>
+<h3>技术边界</h3>
+<ul>
+<li><strong>论文范围</strong>：只实测 arXiv:1706.03762 的元数据/章节/源码抽取；其他学科、非英文论文、旧版 arXiv 源与无 LaTeX 源码的论文未验证。</li>
+<li><strong>引擎与模板</strong>：只验证 Tectonic 0.17.0 对合成 fixture 的编译；原论文模板 <code>nips_2017.sty</code> 缺失，真实会议/期刊模板与完整 TeX Live 未验证。</li>
+<li><strong>引用链路</strong>：未运行 BibTeX/Biber，未验证 <code>.bib</code> 管理、引用样式与多语言参考文献；只在合成 fixture 的 <code>thebibliography</code> 中读回一条引用。</li>
+<li><strong>排版复杂度</strong>：未验证复杂公式、算法伪代码、多图布局、长表格、脚注、附录与超链接；首次编译可能联网获取字体。</li>
+<li><strong>宿主与同步</strong>：只测本地 stdio 与本地 CLI；Claude Desktop/Code/Cursor/VS Code 内端到端、Overleaf/Git 同步、多人协作与审阅未验证。</li>
+<li><strong>读回质量</strong>：pypdf 出现 fontTools 警告；PDF 视觉一致性、字体嵌入完整性与版面检查未验证。</li>
+</ul>
+<h3>合规与安全边界</h3>
+<ul>
+<li><strong>PII</strong>：arXiv 源码可能包含作者邮箱、致谢与未公开信息；写入公开页面或提交仓库前要扫描并脱敏，本页不复制个人信息。</li>
+<li><strong>许可与引用</strong>：抽取源码用于写作辅助前确认论文/模板许可与期刊政策；引用以 DOI/arXiv ID 人工核对为准，不把模型生成文献当真实来源。</li>
+<li><strong>学术规范</strong>：工具链只辅助检索、整理、编辑与编译检查，不代写、不伪造数据、不绕过同行评议；成稿责任仍由作者承担。</li>
+<li><strong>受限稿件</strong>：未发表、涉密或受 NDA 约束的论文不要发送到外部检索/编译服务；本地工具也要确认数据留存策略。</li>
+</ul>
+<h3>验证边界</h3>
+<div class="table-wrap"><table><thead><tr><th>验证层</th><th>方法</th><th>适用</th></tr></thead><tbody>
+<tr><td>检索</td><td>标题/ID/作者人工核对</td><td>每次引用前</td></tr>
+<tr><td>抽取</td><td>摘要/章节/源码长度与关键字段核对</td><td>每次取论文</td></tr>
+<tr><td>编译</td><td>固定引擎与模板，保存完整日志</td><td>每次改 <code>.tex</code></td></tr>
+<tr><td>读回</td><td>PDF 文本逐项核对标题/公式/表格/引用</td><td>每次生成 PDF</td></tr>
+<tr><td>引用</td><td>引用键与参考文献列表对照</td><td>每次增删引用</td></tr>
+<tr><td>合规</td><td>邮箱/PII/许可/期刊政策检查</td><td>每次对外发布</td></tr>
+</tbody></table></div>
+<p>不要只用“模型说写好了”或“编译没有红字”作为成功标准。</p>
+<h3>运行边界</h3>
+<ul>
+<li><strong>先取元数据再取全文</strong>；用 ID 而不是只依赖搜索首条。</li>
+<li><strong>章节按需抽取</strong>；全量源码先落盘，避免挤占上下文。</li>
+<li><strong>编译前创建输出目录</strong>；保存引擎版本、命令、日志与 PDF 大小/页数。</li>
+<li><strong>每次编译后读回</strong>；把读回字段与预期逐项比对。</li>
+<li><strong>原论文模板缺失就如实报告</strong>；不要用合成 fixture 冒充原论文编译成功。</li>
+<li><strong>合成或公开数据优先</strong>；公开前扫描 PII，遵守许可与学术规范。</li>
+</ul>
+<h3>何时换路线</h3>
+<div class="table-wrap"><table><thead><tr><th>场景</th><th>更合适的路线</th></tr></thead><tbody>
+<tr><td>只需要读摘要/段落</td><td>PDF 抽取或论文页面阅读，不必取全量源码</td></tr>
+<tr><td>需要完整投稿模板编译</td><td>完整 TeX Live / 投稿平台模板 + 本地编译</td></tr>
+<tr><td>多人在线协作与评论</td><td>Overleaf 等协作平台（注意权限与数据边界）</td></tr>
+<tr><td>只需要格式转换</td><td>Pandoc 等转换工具，不必引入 MCP</td></tr>
+<tr><td>需要严格引用管理</td><td>Zotero/BibTeX/Biber + 人工核对</td></tr>
+<tr><td>稿件涉密或未发表</td><td>本地离线工具链，禁止外部检索与上传</td></tr>
+</tbody></table></div>
+<h2>7 条非显而易见的取舍</h2>
+<h3>能抽取源码不等于能编译原论文</h3>
+<p><code>get_paper_prompt</code> 顺利返回 74,162 字符源码，但直接编译在 <code>nips_2017.sty</code> 缺失处失败。源码可得性与编译可得性是两条独立证据链；必须分别记录“抽取成功”与“编译成功”的输入对象。</p>
+<h3>编译成功不等于内容正确</h3>
+<p>引擎退出成功只证明语法与依赖通过；本次用 <code>pypdf</code> 读回标题、摘要、8 个章节、公式、表格与参考文献，才确认内容进入 PDF。验收标准应是“可读回的关键字段”，而不是日志末尾没有 error。</p>
+<h3>合成 fixture 是验证引擎的最小证据，不是论文验证</h3>
+<p>合成 <code>review.tex</code> 能证明“Tectonic 可编译最小文档且 PDF 可读回”，但它没有原论文的模板、宏包与复杂排版。把 fixture 结果写成“已编译论文”会误导读者；正确说法是“引擎链路已验证，原论文模板待补”。</p>
+<h3>检索结果必须按 ID/标题二次核对</h3>
+<p><code>ti:Attention Is All You Need</code> 返回了另一篇论文 <code>1806.11202</code>；只用关键词首条或标题查询会引入错误引用。稳定的做法是用 arXiv ID/DOI 确认，再核对标题与作者。</p>
+<h3>全量源码是上下文成本</h3>
+<p>74,162 字符的源码一次返回会显著占用上下文；按章节抽取 5,579 字符更适合核对与编辑。需要完整源码时，先保存到文件再按需读取，比反复塞进对话更可控。</p>
+<h3>单二进制降低安装门槛，但不消除模板依赖</h3>
+<p>Tectonic 0.17.0 不依赖完整 TeX 安装，解决了本机环境限制；但模板 <code>.sty</code> 与首次字体下载仍是实际约束。CI 里应固定引擎版本、模板包与资源获取策略，不能假设“有二进制就能编译任意论文”。</p>
+<h3>学术写作的核心是引用与编译闭环</h3>
+<p>模型可以帮忙梳理结构、改写与检查，但学术写作的验收在源码、编译日志、PDF 读回与引用核对。没有这些证据，文本生成得再流畅也不构成可验证的学术写作链路。</p>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>来源</th><th>来源 URL</th><th>抓取时间</th><th>许可证</th><th>置信度</th></tr></thead><tbody>
+<tr><td><code>arxiv-latex-mcp</code> 0.4.0 / 5 工具 / 参数 schema</td><td>Skill Attest 本地实测</td><td>https://github.com/takashiishida/arxiv-latex-mcp</td><td>2026-12-16</td><td>MIT（M9.10 桌面研究）</td><td>verified（行为）/ claimed（许可证）</td></tr>
+<tr><td>arXiv:1706.03762 摘要 1,142 字符 / 8 章节 / Introduction 5,579 字符 / 源码 74,162 字符</td><td>本地实测（M9.20 §13）</td><td>https://arxiv.org/abs/1706.03762</td><td>2026-12-16</td><td>arXiv 页面声明为准</td><td>verified（抽取行为）</td></tr>
+<tr><td>检索 <code>transformer attention</code> 3 条 / <code>ti:</code> 查询返回 1806.11202</td><td>本地实测</td><td>https://arxiv.org/abs/1706.03762</td><td>2026-12-16</td><td>公开检索结果</td><td>verified</td></tr>
+<tr><td>Tectonic 0.17.0 合成 fixture 编译 25,004 字节 / 33,206 字节 2 页 PDF</td><td>本地实测</td><td>https://github.com/tectonic-typesetting/tectonic</td><td>2026-12-16</td><td>以发行包声明为准</td><td>verified（行为）/ claimed（许可证）</td></tr>
+<tr><td>原论文源码编译失败：<code>nips_2017.sty</code> 缺失</td><td>本地实测</td><td>https://arxiv.org/abs/1706.03762</td><td>2026-12-16</td><td>公开源码</td><td>verified</td></tr>
+<tr><td>pypdf 7.3.1 读回标题/摘要/章节/公式/表格/引用 + fontTools 警告</td><td>本地实测</td><td>https://pypi.org/project/pypdf/</td><td>2026-12-16</td><td>BSD-3-Clause（以包声明为准）</td><td>verified（行为）/ claimed（许可证）</td></tr>
+<tr><td>核心技能桌面研究（arxiv-latex-mcp 等）</td><td>M9.10</td><td>—</td><td>2026-12-12</td><td>各仓库声明</td><td>claimed</td></tr>
+</tbody></table></div>
+<p>置信度标注：本地实测项 = verified；README/文档与桌面研究项 = claimed。本页不含“生产可用/企业级”类表述；原论文全文编译、完整引用链路、真实投稿模板与宿主端到端明确标注为未验证。</p>
+<h2>证据覆盖范围</h2>
+<ul>
+<li><strong>已完成</strong>：启动 <code>arxiv-latex-mcp</code> 0.4.0，核对 5 个工具与参数 schema；抽取 arXiv:1706.03762 摘要、8 个章节、Introduction 章节（5,579 字符）与全量 LaTeX 源码（74,162 字符）；核对参数名错误与章节标题要求。</li>
+<li><strong>已完成</strong>：记录检索行为与精度问题：<code>transformer attention</code> 返回 3 条；<code>ti:Attention Is All You Need</code> 命中另一篇论文 <code>1806.11202</code>，说明必须按 ID/标题核对。</li>
+<li><strong>已完成</strong>：用 <code>Tectonic 0.17.0</code> 编译合成 fixture（<code>main.tex</code> 25,004 字节；<code>review.tex</code> 33,206 字节、2 页），记录输出目录不存在与 <code>nips_2017.sty</code> 缺失两类失败，并确认原论文全文未编译通过。</li>
+<li><strong>已完成</strong>：用 <code>pypdf 7.3.1</code> 读回合成 PDF 的标题、摘要、章节、公式、表格与参考文献，并记录 fontTools 警告。</li>
+<li><strong>未验证</strong>：其他论文/学科与非英文稿件、真实会议/期刊模板、完整 TeX Live 与 Overleaf 同步、BibTeX/Biber 引用链路、复杂公式/图表排版、PDF 视觉一致性与字体嵌入、宿主内端到端、多人协作与学术不端边界。这些需要在你的环境复验，本页不把它们写成已完成。</li>
+</ul>
+<blockquote><p>本页是场景技能组合文章，不构成“学术写作保证编译通过”承诺。若你在自己的项目复验，请保留论文 ID 与来源、工具与引擎版本、抽取字符数与关键字段、编译命令/日志/PDF 大小与页数、PDF 读回字段，以及合成/公开数据与 PII/许可确认记录。</p></blockquote>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

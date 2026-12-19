@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Skill Alternatives and Bundles Matrix: Route Switches, Downgrades, and Role Division · Skill Attest Blog</title>
+    <meta name="description" content="Puts 19 scenarios&#39; anchor skills, alternative/downgrade routes, role division, switching costs, and evidence basis into one matrix. Compares Playwright MCP vs Puppeteer/openchrome/test runner, Figma bridge vs official read-only, arxiv vs arxiv-latex, local invoice PDF vs regional e-invoice, local Qdrant vs managed, deterministic tax engine vs LLM estimate, and local knowledge base vs enterprise permissions, with 10 failure modes and route-switch rules." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/matrix-skill-alternatives/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Skill Alternatives and Bundles Matrix: Route Switches, Downgrades, and Role Division · Skill Attest Blog" />
+    <meta property="og:description" content="Puts 19 scenarios&#39; anchor skills, alternative/downgrade routes, role division, switching costs, and evidence basis into one matrix. Compares Playwright MCP vs Puppeteer/openchrome/test runner, Figma bridge vs official read-only, arxiv vs arxiv-latex, local invoice PDF vs regional e-invoice, local Qdrant vs managed, deterministic tax engine vs LLM estimate, and local knowledge base vs enterprise permissions, with 10 failure modes and route-switch rules." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/matrix-skill-alternatives/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/matrix-skill-alternatives/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Content matrix</span><span class="tag">Skill alternatives</span><span class="tag">Skill bundles</span><span class="tag">Switching cost</span><span class="tag">MCP</span></p>
+    <h1>Skill Alternatives and Bundles Matrix: Route Switches, Downgrades, and Role Division</h1>
+    <p class="blog-lede">Puts 19 scenarios&#39; anchor skills, alternative/downgrade routes, role division, switching costs, and evidence basis into one matrix. Compares Playwright MCP vs Puppeteer/openchrome/test runner, Figma bridge vs official read-only, arxiv vs arxiv-latex, local invoice PDF vs regional e-invoice, local Qdrant vs managed, deterministic tax engine vs LLM estimate, and local knowledge base vs enterprise permissions, with 10 failure modes and route-switch rules.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>What users actually need to answer is not &quot;which skill is strongest&quot; but three more concrete questions:</p>
+<ol>
+<li><strong>What other routes exist for the same scenario</strong>: beyond the anchor skill, is there an alternative route or a narrower downgrade route;</li>
+<li><strong>What it costs to switch</strong>: switching cost, permission/data boundaries, verification gaps, not just a feature table;</li>
+<li><strong>Who does what in a bundle</strong>: which skill handles retrieval, execution, validation, and evidence, so functions don&#39;t stack up redundantly.</li>
+</ol>
+<blockquote><p>In one sentence: the skill alternatives and bundles matrix is not a &quot;tool leaderboard&quot; but <strong>a way to put anchors, alternatives, downgrades, role division, and switching costs together so you can judge whether the current route is worth switching</strong>. This page is a navigation and judgment layer; it does not replace the steps and evidence on a single scenario page. CP-A/B pages are document-level evidence (L2 · H · untested); this page does not describe them as verified.</p></blockquote>
+<h2>Dimensions and how to read them</h2>
+<div class="table-wrap"><table><thead><tr><th>Role</th><th>Meaning</th><th>How to read it</th></tr></thead><tbody>
+<tr><td>Anchor skill</td><td>The skill with the strongest evidence and the page&#39;s main recommendation</td><td>Look at it first, then alternatives</td></tr>
+<tr><td>Alternative route</td><td>Another route for the same scenario with different trade-offs</td><td>It changes capability boundaries or data location, not &quot;better&quot;</td></tr>
+<tr><td>Downgrade route</td><td>A narrower but safer/cheaper fallback</td><td>The fallback when constraints can&#39;t be met</td></tr>
+</tbody></table></div>
+<p>An alternative is not an upgrade. Many alternatives trade capability for boundaries: local for privacy, read-only for safety, deterministic for coverage. Local stdio/CLI keeps data on the machine but consumes local compute and has narrow coverage; remote MCP/managed services save operations and cover more, but data leaves the machine and depends on network and quotas. Before switching, confirm whether data can leave the machine, rather than comparing features first.</p>
+<p>Evidence basis has two tiers: <strong>Verified (L3.5/L4 · T)</strong> pages contain local or host-side tests and read-back evidence (e.g. browser automation, tax planning, vector database selection, knowledge base, invoice management, academic writing); <strong>Document-level (CP-A/B, L2 · H · untested)</strong> capability comes from public README/config snapshots and the bundle is a hypothesis (e.g. UI design, customer service, cross-border e-commerce, contract clause review). The anchor and alternative in the same scenario may have different evidence tiers; check the evidence basis before switching, and don&#39;t replace a verified anchor with a document-level alternative.</p>
+<p>Switching cost is not just &quot;swap a package&quot;; it also includes config migration, credential/permission rebuild, verification gaps, and whether other skills in the bundle must change too. High-cost switches usually change both the data boundary and the verification method.</p>
+<h2>Skill alternatives and bundles matrix</h2>
+<p>Each row is a scenario. Anchor skills come from published pages or evidence packs; alternative/downgrade routes are labeled by evidence basis, and CP pages are document-level.</p>
+<div class="table-wrap"><table><thead><tr><th>Scenario</th><th>Anchor skill</th><th>Alternative/downgrade route</th><th>Role division</th><th>Switching cost/risk</th><th>Evidence basis</th></tr></thead><tbody>
+<tr><td><a href="../browser-automation/">Browser automation</a></td><td>Playwright MCP</td><td>openchrome (real Chrome), Puppeteer, Playwright Test (CI)</td><td>MCP explores → Test executes deterministically → Excel/ECharts keeps evidence</td><td>Profile lock, ToS boundary, login state</td><td>Verified L4 (Chromium)</td></tr>
+<tr><td><a href="../automated-testing/">Automated testing</a></td><td>Playwright MCP + @playwright/test</td><td>SeleniumBase MCP (unprobed), fast-playwright (Token optimization)</td><td>MCP generates → Test executes → report</td><td>Fragile selectors, CI integration</td><td>Verified L4 · T</td></tr>
+<tr><td><a href="../cross-browser-testing/">Cross-browser testing</a></td><td>Playwright multi-engine</td><td>Cloud device farm (BrowserStack/Sauce, not included)</td><td>Engine matrix → result table → comparison chart</td><td>Visual diff, baseline maintenance</td><td>Verified L4+L3.5 · T</td></tr>
+<tr><td><a href="../ui-design/">UI design</a></td><td>Figma bridge (gethopp/grab/arinspunk)</td><td>Official Dev Mode MCP (read-only) + manual edits</td><td>Read/Token → controlled edits → screenshot diff</td><td>Mis-edits, <code>run_script</code>, multi-process lock</td><td>Document-level CP-A (L2)</td></tr>
+<tr><td><a href="../design-to-code/">Design-to-code</a></td><td>Figma bridge</td><td>Official read-only + manual coding; screenshot + vision model</td><td>Context/Token → component mapping → code → diff</td><td>Token drift, missing component mapping</td><td>Document-level CP-A (L2)</td></tr>
+<tr><td><a href="../research-literature-review/">Research assistant/literature review</a></td><td>arxiv-mcp-server</td><td>arxiv-latex-mcp (LaTeX source), ZotPilot (Zotero), yzfly (Chinese translation)</td><td>Search → PDF/LaTeX → notes → citation check</td><td>Single-source coverage, rate limits, citation hallucination</td><td>Verified L3.5 · T (arXiv-only)</td></tr>
+<tr><td><a href="../academic-writing/">Academic writing</a></td><td>arxiv-latex-mcp + Tectonic</td><td>Full TeX Live/Overleaf, Pandoc</td><td>Extract → write → compile → read back</td><td>Missing templates, BibTeX unverified</td><td>Verified L3.5 · T</td></tr>
+<tr><td><a href="../invoice-management/">Invoice management</a></td><td>Local invoice PDF (markslorach)</td><td>Regional e-invoice (Factur-X/ZUGFeRD/Peppol, Taiwan, Green Invoice)</td><td>JSON → Decimal recompute → PDF → read back</td><td>Not a legal e-invoice, narrow currency enum</td><td>Verified L3.5 · T</td></tr>
+<tr><td><a href="../vector-db-selection/">Vector database selection</a></td><td>Local Qdrant</td><td>Pinecone managed, SQLite FTS (small data)</td><td>Embedding → write → query → compare</td><td>Dimension/dependency traps, scale unverified</td><td>Verified L3.5 · T</td></tr>
+<tr><td><a href="../tax-planning/">Tax planning</a></td><td>Deterministic engine (irs-taxpayer-mcp)</td><td>General LLM estimate, official tax software/CPA</td><td>Facts → engine → cross-check → human review</td><td>Narrow coverage, fail closed</td><td>Verified L3.5 · T</td></tr>
+<tr><td><a href="../knowledge-base/">Knowledge base</a></td><td>Local FAISS knowledge-base MCP</td><td>Enterprise platform (Outline/Confluence), vector DB</td><td>Import → index → retrieve → audit</td><td>Permissions/multi-tenant, scale unverified</td><td>Verified L3.5 · T</td></tr>
+<tr><td><a href="../data-visualization/">Data visualization</a></td><td>Local ECharts SVG</td><td>AntV remote (data egress), Chart.js (native deps)</td><td>Data → option → render → read back</td><td>CDN dependency, native module build</td><td>Verified L3.5 · T</td></tr>
+<tr><td><a href="../api-testing/">API testing</a></td><td>cocax api-testing-mcp</td><td>Postman official remote OAuth, curl + scripts</td><td>Import spec → environment → assertions → flow</td><td>Young ecosystem, CI unverified</td><td>Verified L3.5 · T</td></tr>
+<tr><td><a href="../compliance-privacy-audit/">Compliance and privacy audit</a></td><td>PrivacyScrubber + GDPR Shift-Left</td><td>Enterprise DLP/CASB, manual audit</td><td>Redact → scan → regulation mapping → fix and keep evidence</td><td>Multi-jurisdiction, formal audit unverified</td><td>Verified L3.5 · T</td></tr>
+<tr><td><a href="../code-refactoring/">Code refactoring</a></td><td>ast-grep</td><td>Compiler/IDE refactor + manual, codemod</td><td>Search → plan → rewrite → test</td><td>Cross-file symbols, type checking</td><td>Verified L3.5 · T</td></tr>
+<tr><td><a href="../system-design/">System design</a></td><td>draw-uml-mcp + AWS architecture diagram</td><td>fast-asdlc (spec-driven), plain-text ADR + Mermaid</td><td>Model → validate → diagram → cross-check</td><td>Remote PlantUML data egress</td><td>Verified L3.5 · T</td></tr>
+<tr><td><a href="../prompt-optimization/">Prompt optimization</a></td><td>claude-prompts</td><td>Markdown + Git, PromptHouse</td><td>Prompt library → render → evaluation set → regression</td><td>Host lock-in, evaluation-set cost</td><td>Verified L3.5 · T</td></tr>
+<tr><td><a href="../customer-service/">Customer service</a></td><td>Zendesk MCP</td><td>Read-only knowledge base + manual reply, Intercom/Jitbit</td><td>Ticket → knowledge base → draft → human gate</td><td>OAuth config, scope boundary</td><td>Document-level CP-A (L2)</td></tr>
+<tr><td><a href="../cross-border-ecommerce/">Cross-border e-commerce</a></td><td>Shopify MCP</td><td>Ryze offline CSV, official Shopify MCP (unprobed)</td><td>Read-only analysis → small write-back → verify</td><td>Currency/tax, multi-store isolation</td><td>Document-level CP-A (L2)</td></tr>
+</tbody></table></div>
+<blockquote><p>Reading note: the anchor and alternative in the same row may have different evidence bases. Replacing a verified anchor with a document-level alternative means actively lowering the evidence tier, so a minimum verification is required.</p></blockquote>
+<h2>Key alternative comparisons</h2>
+<h3>Playwright MCP vs Puppeteer/openchrome vs test runner</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Playwright MCP</th><th>openchrome/Puppeteer</th><th>Playwright Test (CI)</th></tr></thead><tbody>
+<tr><td>Role</td><td>Exploration and generation</td><td>Control real Chrome / lightweight automation</td><td>Deterministic regression</td></tr>
+<tr><td>Login state</td><td>Needs storage state or manual login</td><td>Reuses real profile</td><td>Uses storage state</td></tr>
+<tr><td>Risk-control exposure</td><td>New profile, easily challenged</td><td>Real fingerprint, higher ToS risk</td><td>Same as MCP route</td></tr>
+<tr><td>Cost</td><td>Model decision per step, expensive</td><td>Medium</td><td>Cheap and stable in CI</td></tr>
+<tr><td>Evidence</td><td>Verified L4 (Chromium)</td><td>Core candidates unverified</td><td>Verified L4 · T</td></tr>
+</tbody></table></div>
+<p>Judgment: explore with MCP, regress with Test, and only consider openchrome-type routes for real login sites. The three are not alternatives but a division of labor; running full regression in an MCP session is the most expensive misuse.</p>
+<h3>Figma bridge vs official read-only</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Bridge (read/write)</th><th>Official Dev Mode MCP (read-only)</th></tr></thead><tbody>
+<tr><td>Capability</td><td>Read + modify auto-layout/components</td><td>Read design context only</td></tr>
+<tr><td>Risk</td><td>Mis-edits, overwriting manual changes</td><td>Can&#39;t modify, needs manual work</td></tr>
+<tr><td>Default protection</td><td><code>run_script</code> off by default</td><td>No write capability</td></tr>
+<tr><td>Best for</td><td>Controlled small edits</td><td>Review, reading before code generation</td></tr>
+<tr><td>Evidence</td><td>Document-level CP-A</td><td>Not included in this batch</td></tr>
+</tbody></table></div>
+<p>Judgment: for reading/review/code generation only, the read-only route is more stable; introduce a writable bridge only when batch layout changes are truly needed, and force backups. Writable capability is a double-edged sword, not a default.</p>
+<h3>arxiv-mcp-server vs arxiv-latex-mcp</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>arxiv-mcp-server</th><th>arxiv-latex-mcp</th></tr></thead><tbody>
+<tr><td>Strength</td><td>Search, abstract, download, BibTeX, topic monitoring</td><td>LaTeX source, section extraction</td></tr>
+<tr><td>Tool count</td><td>19 (0.8.2)</td><td>5 (0.4.0)</td></tr>
+<tr><td>Download</td><td>Built-in <code>download_paper</code> fails without <code>[pdf]</code> extra</td><td>Does not handle PDF download</td></tr>
+<tr><td>Best for</td><td>Quick scanning, initial screening</td><td>Academic writing, source-level extraction</td></tr>
+<tr><td>Evidence</td><td>Verified L3.5 (arXiv-only)</td><td>Verified L3.5 · T</td></tr>
+</tbody></table></div>
+<p>Judgment: use arxiv-mcp-server for review screening; use arxiv-latex-mcp to read source and write papers. They can be combined: the former searches, the latter extracts sections. Neither single source covers paywalled journals or multi-source deduplication.</p>
+<h3>Local invoice PDF vs regional e-invoice</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Local generic PDF</th><th>Regional e-invoice standard</th></tr></thead><tbody>
+<tr><td>Output</td><td>Human-readable PDF</td><td>Structured XML/UUID/signature</td></tr>
+<tr><td>Compliance</td><td>Not a legal document</td><td>Verifiable by the counterparty&#39;s system</td></tr>
+<tr><td>Coverage</td><td>Single page, narrow currency enum</td><td>Per jurisdiction standard</td></tr>
+<tr><td>Best for</td><td>Drafts, demos, internal attachments</td><td>Formal issuance, machine integration</td></tr>
+<tr><td>Evidence</td><td>Verified L3.5 · T</td><td>Desktop research, untested</td></tr>
+</tbody></table></div>
+<p>Judgment: a generic PDF suits human reading and internal attachments; regulated jurisdictions require a specific XML structure, unique identifier, and validator. The two cannot replace each other; a PDF is at most a human-readable copy of a standard invoice.</p>
+<h3>Local Qdrant vs managed vector DB</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Local Qdrant</th><th>Pinecone managed</th></tr></thead><tbody>
+<tr><td>Runtime</td><td>Docker/local process</td><td>Vendor cloud service</td></tr>
+<tr><td>Data location</td><td>Local/self-managed server</td><td>Third party</td></tr>
+<tr><td>Operations</td><td>You manage version, volume, backup</td><td>Vendor manages</td></tr>
+<tr><td>Verification status</td><td>Local 1.20.3 tested</td><td>Document-level, untested</td></tr>
+<tr><td>Best for</td><td>Data cannot leave the domain, controllable cost</td><td>No ops team, fast launch</td></tr>
+</tbody></table></div>
+<p>Judgment: choose local when data cannot leave the domain; choose managed when there is no ops team. Switching cost is mainly dimensions/dependencies and operations, not features; a local run does not complete the selection.</p>
+<h3>Deterministic tax engine vs LLM estimate</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Deterministic engine</th><th>General LLM estimate</th></tr></thead><tbody>
+<tr><td>Arithmetic</td><td>Same input, same output, with trace</td><td>Guesses, hard to reproduce</td></tr>
+<tr><td>Coverage</td><td>Explicitly modeled years/states, rejects out-of-range</td><td>Looks flexible, easily fabricates</td></tr>
+<tr><td>Privacy</td><td>Local CLI can be offline, 0600</td><td>Facts may pass through the model</td></tr>
+<tr><td>Best for</td><td>Calculations, planning drafts</td><td>Explaining rules, organizing questions</td></tr>
+<tr><td>Evidence</td><td>Verified L3.5 · T</td><td>Not applicable</td></tr>
+</tbody></table></div>
+<p>Judgment: use the deterministic engine to produce numbers first, then let the model explain and organize, rather than letting the model do arithmetic. A deterministic tool solves arithmetic and reproducibility, not tax judgment.</p>
+<h3>Local knowledge base vs enterprise permission platform</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Local FAISS knowledge base</th><th>Enterprise platform (RBAC)</th></tr></thead><tbody>
+<tr><td>Permissions</td><td>Single user, no multi-tenant</td><td>Row-level/role permissions</td></tr>
+<tr><td>Data location</td><td>Local</td><td>Platform/cloud</td></tr>
+<tr><td>Maintenance</td><td>You manage index and refresh</td><td>Platform-managed</td></tr>
+<tr><td>Best for</td><td>Individuals/small teams, sensitive corpora</td><td>Organization-level, strong permissions</td></tr>
+<tr><td>Evidence</td><td>Verified L3.5 · T</td><td>Document-level, untested</td></tr>
+</tbody></table></div>
+<p>Judgment: use local for individuals or small teams with sensitive corpora; use an enterprise platform when organization-level permissions and governance are needed. Building a local index is easy; maintenance and permissions are hard, and switching cost is mainly governance, not retrieval.</p>
+<h2>When to switch/downgrade</h2>
+<div class="table-wrap"><table><thead><tr><th>Trigger</th><th>Switch to</th><th>Reason</th></tr></thead><tbody>
+<tr><td>Data cannot leave the machine</td><td>Local stdio/CLI, local model</td><td>Remote MCP is out</td></tr>
+<tr><td>Read-only only</td><td>Read-only token/scope, dry-run</td><td>Writes stay in test env or manual</td></tr>
+<tr><td>No API Key</td><td>Local model, fixture, no-Key tools</td><td>Cloud tools needing keys are out</td></tr>
+<tr><td>Need determinism/offline</td><td>Deterministic engine, local compile</td><td>Same input, same output, fail closed</td></tr>
+<tr><td>Need organization-level permissions</td><td>Enterprise platform/RBAC system</td><td>Local single-user tools don&#39;t cover it</td></tr>
+<tr><td>Need large scale/high concurrency</td><td>Managed service or dedicated benchmark</td><td>Single-machine small samples don&#39;t extrapolate</td></tr>
+<tr><td>Need legal e-invoice</td><td>Regional standard platform + validator</td><td>A generic PDF is not a compliance document</td></tr>
+</tbody></table></div>
+<p>Downgrade principle: lower capability, not evidence. Better to fall back to a narrower but verifiable route than to prop up a verified anchor with a document-level alternative that &quot;looks like it runs&quot;.</p>
+<h2>Failure modes and verification</h2>
+<p>Failures in alternatives and bundles are mostly &quot;switched the route but not the verification method&quot;. The table lists 10 typical failure modes.</p>
+<div class="table-wrap"><table><thead><tr><th>Failure mode</th><th>Symptom</th><th>How to verify or mitigate</th></tr></thead><tbody>
+<tr><td>Treating an alternative as an upgrade</td><td>Swapped tools, capability boundary got narrower</td><td>Write down what the alternative trades (privacy/cost/coverage)</td></tr>
+<tr><td>Using a document-level alternative for a verified anchor</td><td>Fails on launch</td><td>Run a sandbox/read-only token/demo minimum verification</td></tr>
+<tr><td>Duplicated functions in a bundle</td><td>Two skills do the same thing</td><td>Define retrieval/execution/validation/evidence roles</td></tr>
+<tr><td>Treating an MCP session as regression</td><td>Slow, expensive, unstable</td><td>Explore with MCP, regress with the test runner</td></tr>
+<tr><td>Switching route without switching credentials</td><td>Over-broad permissions or 401</td><td>Rebuild scope, run negative cases</td></tr>
+<tr><td>Local alternative secretly goes online</td><td>Data egress</td><td>Re-run offline, audit endpoints and dependencies</td></tr>
+<tr><td>Deterministic alternative still returns numbers out of range</td><td>Approximate values for uncovered years/jurisdictions</td><td>Check fail closed; reject when uncovered</td></tr>
+<tr><td>Read-only alternative actually has write scope</td><td>Unauthorized writes to the target system</td><td>Check scope, run no-permission negative cases</td></tr>
+<tr><td>Dependency version drift</td><td>Half the tools fail</td><td>Pin versions and re-run all tools</td></tr>
+<tr><td>Treating matrix ranking as endorsement</td><td>Reading &quot;alternative&quot; as &quot;recommended&quot;</td><td>The matrix is a judgment layer, not product endorsement</td></tr>
+</tbody></table></div>
+<h3>Minimum verification checklist</h3>
+<p>Every route switch or downgrade needs at least: what is being switched (capability, data location, cost, coverage); the new route&#39;s evidence basis (verified / document-level / unverified); verification actions and results (offline, scope, fail closed, read-back); whether the bundle&#39;s role division still holds; the rollback path (which route to return to if the new one fails); and unverified items (explicitly state what was not done). Missing any one, &quot;switched&quot; is just a verbal claim.</p>
+<h2>When not to use</h2>
+<p>This matrix <strong>cannot prove</strong> the following: that an alternative route is better than the anchor (it only shows different trade-offs); that CP-A/B alternatives work on a real host (they are document-level candidates only); that every skill in a bundle is tested end-to-end (most only verified a single segment); or that it can replace the prerequisites, steps, and failure modes of a single scenario page (the matrix only navigates).</p>
+<p>When not to use it: when you need end-to-end production verification, do not rely on the matrix alone; when sensitive data, compliance, or financial definitions are involved, read the data boundaries on the matching scenario page first; do not force document-level alternatives into a verified chain just to &quot;complete a bundle&quot;.</p>
+<h2>Non-obvious trade-offs</h2>
+<ol>
+<li><strong>Alternatives often trade capability for boundaries</strong>: local for privacy, read-only for safety, deterministic for coverage; there is no free alternative, only transferred cost.</li>
+<li><strong>A bundle&#39;s value is in division, not stacking</strong>: MCP explores, Test executes, Excel/ECharts keeps evidence; mixing the three loses both speed and evidence.</li>
+<li><strong>Writable capability is a double-edged sword</strong>: a Figma bridge makes layout changes easy, but one mis-edit can overwrite manual changes; <code>run_script</code> off by default is protection, not restriction.</li>
+<li><strong>A single-source alternative doesn&#39;t solve coverage</strong>: switching arxiv to arxiv-latex only changes the extraction method; multi-source deduplication and paywalled journals still need separate work.</li>
+<li><strong>A local run does not complete the selection</strong>: local Qdrant/knowledge base only proves the chain executes; permissions, scale, backup, and cost still need separate comparison.</li>
+<li><strong>Downgrade capability, not evidence</strong>: falling back to a narrower but verifiable route beats propping up a verified anchor with a document-level alternative.</li>
+</ol>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Source</th><th>Content</th><th>Snapshot/date</th><th>Confidence and basis</th></tr></thead><tbody>
+<tr><td>M9.9</td><td>Evidence pack for 19 A-class scenarios (anchors, alternative bundles, failure modes)</td><td>2026-12-12</td><td>Document-level + partial tests, labeled per scenario</td></tr>
+<tr><td>M9.10</td><td>Evidence pack for 25 B-class scenarios (anchors, alternatives, merge/downgrade decisions)</td><td>2026-12-12</td><td>Document-level; D4–D6 pending</td></tr>
+<tr><td>M9.20</td><td>D5 bundle integration log (local tests)</td><td>2026-12-15/16</td><td>Local tests, verified (behavior)</td></tr>
+<tr><td>M9.24</td><td>Scenario admission audit (published/blocked/C-class)</td><td>2026-12-16</td><td>Audit record; publication gate basis</td></tr>
+<tr><td>M9.35</td><td>Full scenario coverage and CP class definitions</td><td>2026-12-16</td><td>Coverage-publication exception; CP-A/B/C</td></tr>
+<tr><td>Published scenario pages</td><td>Tests and read-back for 21 scenarios / 20 posts</td><td>2026-12-15/16</td><td>Verified L3.5/L4 · T</td></tr>
+</tbody></table></div>
+<p>Confidence labels: local tests = verified; README/docs and desktop research = claimed. This page does not describe CP document-level pages as verified, nor &quot;alternative&quot; as &quot;recommended&quot;.</p>
+<h2>Further reading</h2>
+<ul>
+<li><a href="../matrix-scenario-skill-stacks/">Scenario × skill stack overview</a>: evidence tiers and selection entry for 59 scenarios.</li>
+<li><a href="../matrix-host-scenario/">Host × scenario matrix</a>: compatibility differences across 8 host types.</li>
+<li><a href="../matrix-role-host/">Role × host matrix</a>: recommended bundles and permission conflicts for 7 roles.</li>
+<li><a href="../matrix-constraint-solution/">Constraint × solution matrix</a>: routes under local, read-only, no-Key, and low-budget constraints.</li>
+<li><a href="../matrix-failure-mode/">Failure mode × troubleshooting matrix</a>: symptom to verification and mitigation.</li>
+<li><a href="../matrix-data-boundary/">Data boundary × scenario matrix</a>: local/model/remote MCP/OAuth/sensitive data.</li>
+<li><a href="../matrix-evidence-level/">Evidence level × scenario matrix</a>: honest grading of L1–L4 and H-T-G.</li>
+<li><a href="../matrix-workflow-bundle/">Multi-skill workflow matrix</a>: 2–4 skill chains with breakpoints and degradation.</li>
+<li><a href="../matrix-industry-scenario/">Industry × scenario matrix</a>: industry priorities and compliance differences.</li>
+<li><a href="../browser-automation/">How to choose browser automation</a>: Playwright MCP and the real-browser route.</li>
+<li><a href="../vector-db-selection/">How to make vector database selection reproducible</a>: local Qdrant evaluation and dimension traps.</li>
+<li><a href="../invoice-management/">How to make invoice management verifiable</a>: local PDF generation and read-back.</li>
+<li><a href="../ui-design/">How to make UI design controllable</a>: Figma reading, Token extraction, and controlled edits.</li>
+<li><a href="../research-literature-review/">How to do research reading and literature review without fabricating citations</a>: arXiv single source and citation checks.</li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

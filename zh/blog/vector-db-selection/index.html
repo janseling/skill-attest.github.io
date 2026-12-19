@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>向量数据库选型怎么做得可复现：本地 Qdrant 评测、维度与依赖陷阱 · Skill Attest 博客</title>
+    <meta name="description" content="用本地 Qdrant + Ollama embedding 跑固定查询集，记录召回、延迟、过滤与 hybrid 结果。对比托管与自托管、维度兼容、dense 与 hybrid、延迟与召回、依赖稳定性，附 15 类失败模式与六项证据清单。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/vector-db-selection/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="向量数据库选型怎么做得可复现：本地 Qdrant 评测、维度与依赖陷阱 · Skill Attest 博客" />
+    <meta property="og:description" content="用本地 Qdrant + Ollama embedding 跑固定查询集，记录召回、延迟、过滤与 hybrid 结果。对比托管与自托管、维度兼容、dense 与 hybrid、延迟与召回、依赖稳定性，附 15 类失败模式与六项证据清单。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/vector-db-selection/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/vector-db-selection/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-15">2026-12-15</time><span class="tag">场景技能组合</span><span class="tag">向量数据库</span><span class="tag">Qdrant</span><span class="tag">选型</span></p>
+    <h1>向量数据库选型怎么做得可复现：本地 Qdrant 评测、维度与依赖陷阱</h1>
+    <p class="blog-lede">用本地 Qdrant + Ollama embedding 跑固定查询集，记录召回、延迟、过滤与 hybrid 结果。对比托管与自托管、维度兼容、dense 与 hybrid、延迟与召回、依赖稳定性，附 15 类失败模式与六项证据清单。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>用户真正要的不是“功能对比表”，而是三件事：</p>
+<ol>
+<li><strong>能用数据选</strong>：同一份数据、同一组查询，跑出召回与延迟；</li>
+<li><strong>维度与模型对得上</strong>：embedding 维度、距离度量、hybrid 配置不出错；</li>
+<li><strong>结果可复现</strong>：工具版本、依赖版本、数据集与查询集都能重跑。</li>
+</ol>
+<blockquote><p>一句话：向量数据库选型的核心不是“谁功能多”，而是<strong>在固定数据、固定查询与固定版本下，把召回、延迟、过滤与运维成本测出来</strong>。</p></blockquote>
+<h2>前置条件</h2>
+<div class="table-wrap"><table><thead><tr><th>前置</th><th>说明</th><th>缺失时的表现</th></tr></thead><tbody>
+<tr><td>嵌入模型</td><td>模型名、维度、语言能力</td><td>维度不匹配 / 检索质量差</td></tr>
+<tr><td>数据与分块</td><td>文档、元数据、分块策略</td><td>召回不可比</td></tr>
+<tr><td>固定查询集</td><td>查询与期望命中的文档 ID</td><td>只能看“感觉准”</td></tr>
+<tr><td>向量库实例</td><td>自托管 / 托管、版本、端口</td><td>连不上或版本漂移</td></tr>
+<tr><td>距离度量</td><td>Cosine / Dot / Euclid</td><td>分数不可比</td></tr>
+<tr><td>过滤字段</td><td>payload 结构与过滤条件</td><td>过滤为空或报错</td></tr>
+<tr><td>延迟口径</td><td>是否含 embedding、冷/热启动</td><td>延迟数字误导</td></tr>
+</tbody></table></div>
+<h2>推荐流程（已实测本地 Qdrant 路线）</h2>
+<p>以下流程在 2026-12-15 实测通过：Docker Qdrant 1.20.3 + Ollama <code>qwen3-embedding</code>（4096 维）+ <code>@mhalder/qdrant-mcp-server</code> 3.3.5（20 工具）+ 固定 8 篇合成文档与 4 条查询。Pinecone 托管、大规模、权限/多租户、备份恢复未验证。</p>
+<ol>
+<li><strong>固定版本</strong>：记录 Qdrant、embedding 模型、MCP server、Qdrant JS client 版本。</li>
+<li><strong>确认维度</strong>：先查 embedding 模型输出的向量维度，再建 collection。</li>
+<li><strong>准备数据与查询集</strong>：文档带元数据；每条查询写清期望命中的 ID。</li>
+<li><strong>写入并核对</strong>：<code>add_documents</code> 后 <code>get_collection_info</code> 核对 <code>pointsCount</code>、<code>vectorSize</code>、距离度量。</li>
+<li><strong>跑 dense 与 hybrid</strong>：<code>semantic_search</code> 与 <code>hybrid_search</code> 各跑一遍固定查询集，记录 top-1/top-3 与耗时。</li>
+<li><strong>测过滤</strong>：用 metadata filter 验证过滤后的结果集与分数。</li>
+<li><strong>测依赖与重启</strong>：钉住客户端版本，重启容器/进程后复跑；记录冷启动与热查询延迟。</li>
+</ol>
+<p>实测记录：</p>
+<ul>
+<li>Qdrant <code>qdrant/qdrant:latest</code> 容器返回版本 <code>1.20.3</code>，本地 <code>127.0.0.1:6333</code>。</li>
+<li>Ollama 已有 <code>qwen3-embedding:latest</code>，向量维度 4096；<code>@mhalder/qdrant-mcp-server</code> 3.3.5 列出 20 个工具（集合管理、文档、语义/混合/代码/ Git 检索等）。</li>
+<li><strong>失败 1（维度）</strong>：用 <code>create_collection</code>（<code>enableHybrid=true</code>）建集合时，工具按默认模型创建了 768 维；<code>add_documents</code> 写入 qwen3 的 4096 维向量时报错：<code>expected dim: 768, got 4096 for vector &#39;dense&#39;</code>。改用 Qdrant REST 按 4096 维重建集合后写入成功。</li>
+<li><strong>失败 2（依赖）</strong>：npm 解析 <code>@qdrant/js-client-rest</code> 的 <code>^1.16.2</code> 到 <code>1.20.0</code>，<code>semantic_search</code> 报 <code>this.client.search is not a function</code>（1.20 移除旧 <code>search</code> 接口，改为 <code>query</code>）；<code>hybrid_search</code> 用 <code>query</code> 仍可用。用 npm overrides 钉到 <code>1.16.2</code> 后 <code>semantic_search</code> 恢复。</li>
+<li>成功链路：<code>add_documents</code> 写入 8 篇（1,336 ms）；<code>get_collection_info</code>：<code>vectorSize=4096</code>、<code>pointsCount=8</code>、<code>distance=Cosine</code>、<code>hybridEnabled=true</code>。</li>
+<li>4 条中文查询（退款到账 / 忘记密码 / 下载发票 / 接口 429 限流）：<code>semantic_search</code> top-1 命中 4/4，耗时 42–77 ms；<code>hybrid_search</code> top-1 命中 4/4，耗时 60–69 ms；两条路径首条均为期望文档。</li>
+<li>过滤测试：<code>semantic_search</code> 加 <code>category=billing</code> 过滤后返回 2 条（退款政策 0.710、发票 0.322），只含 billing 文档。</li>
+<li>分数：dense 分数约 0.58–0.70，hybrid 分数为 0.5 / 0.333 / 0.25 等 RRF 风格分值，二者不可直接比较。</li>
+<li>局限：数据只有 8 篇、查询只有 4 条；未测 Pinecone、规模/内存、并发、重建索引、权限、多租户、备份恢复、迁移与成本。</li>
+</ul>
+<h2>5 个对比维度</h2>
+<h3>托管 vs 自托管</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Pinecone（托管）</th><th>Qdrant（自托管，本次实测）</th></tr></thead><tbody>
+<tr><td>运行</td><td>厂商云服务</td><td>Docker/本地进程</td></tr>
+<tr><td>数据位置</td><td>第三方</td><td>本机/自管服务器</td></tr>
+<tr><td>运维</td><td>厂商负责</td><td>自己管版本、卷、备份</td></tr>
+<tr><td>验证状态</td><td>README/文档</td><td>本地 1.20.3 实测</td></tr>
+<tr><td>适合</td><td>无运维团队、快速上线</td><td>数据不出域、可控成本</td></tr>
+</tbody></table></div>
+<p>本页不把 Pinecone 写成已验证：没有 API Key 与真实索引，只把它作为托管路线对照。</p>
+<h3>维度与 embedding 模型兼容</h3>
+<p>不同 embedding 模型维度不同（本次 qwen3-embedding 为 4096）。集合维度必须在写入前确定；MCP 工具的自动建集合若只认识默认模型维度（本次 768），就会在建集合时埋下维度错误。选型时把“维度是否可显式指定/查询”列为硬条件。</p>
+<h3>dense vs hybrid</h3>
+<p>dense（语义向量）适合口语化与同义表达；hybrid（dense + BM25 稀疏向量 + RRF）适合型号、错误码、专有名词等关键词。本次 4 条查询上两者 top-1 都是 4/4，但这只说明在“干净的小样本”上都能命中，不能证明 hybrid 更好；要证明收益，需要加入关键词重、缩写、多语言查询集。</p>
+<h3>延迟 vs 召回</h3>
+<p>本次 query 耗时 42–77 ms 包含 embedding 调用，不是纯数据库延迟；16 条查询（4 查询 × dense/hybrid）耗时相近，hybrid 并未明显更慢。要做延迟选型，应把 embedding 时间与检索时间拆开，并跑冷启动、并发与更大数据量。</p>
+<h3>依赖与版本稳定性</h3>
+<p>本次在稳定版本上遇到两个真实问题：集合默认维度 768 与自定义模型 4096 不一致；<code>@qdrant/js-client-rest</code> 自动升到 1.20 后 <code>semantic_search</code> 失效而 <code>hybrid_search</code> 仍可用。选型时“SDK/依赖是否钉版本”和“功能是否都走新 API”与数据库本身同样重要。</p>
+<h2>失败模式与验证方法</h2>
+<p>向量库选型与接入失败按六层拆：<strong>环境、配置、数据、检索、依赖、评测</strong>。标 <code>[实测]</code> 的来自 2026-12-15 的本地验证，其余为通用工程经验，需在目标环境复验。</p>
+<div class="table-wrap"><table><thead><tr><th>层次</th><th>失败模式</th><th>典型现象</th><th>根因</th><th>检测方法</th><th>缓解 / 验证</th></tr></thead><tbody>
+<tr><td>环境</td><td>向量库未启动</td><td>连接拒绝</td><td>容器/进程未起</td><td>看端口/日志</td><td>启动后 <code>/</code> 探活 <code>[实测]</code></td></tr>
+<tr><td>环境</td><td>端口被占用</td><td>启动失败</td><td>6333/6334 冲突</td><td>看错误</td><td>换端口或停旧容器</td></tr>
+<tr><td>环境</td><td>embedding 模型缺失</td><td>调用 404/失败</td><td>Ollama 未拉模型</td><td>列模型列表</td><td>先拉模型并验证维度</td></tr>
+<tr><td>环境</td><td>内存/磁盘不足</td><td>写入/构建慢</td><td>数据量或模型大</td><td>看资源</td><td>评估容量</td></tr>
+<tr><td>配置</td><td>集合维度不匹配</td><td><code>expected dim: 768, got 4096</code></td><td>默认模型维度覆盖自定义模型</td><td><code>get_collection_info</code></td><td>先查维度再建集合 <code>[实测]</code></td></tr>
+<tr><td>配置</td><td>距离度量不一致</td><td>分数不可比</td><td>Cosine/Dot 混用</td><td>看集合配置</td><td>固定度量并记录</td></tr>
+<tr><td>配置</td><td>hybrid 未启用</td><td>稀疏向量写入失败</td><td>集合未建 sparse vector</td><td>看集合配置</td><td>建集合时启用 <code>[实测]</code></td></tr>
+<tr><td>数据</td><td>空集合/未写入</td><td>检索为空</td><td>写入失败却未检查</td><td><code>get_collection_info</code></td><td>核对 pointsCount <code>[实测]</code></td></tr>
+<tr><td>数据</td><td>ID 冲突</td><td>覆盖旧文档</td><td>重复 ID</td><td>查 points</td><td>命名规范/幂等写入</td></tr>
+<tr><td>数据</td><td>payload 字段缺失</td><td>过滤为空</td><td>元数据未写</td><td>查 payload</td><td>统一元数据 schema <code>[实测]</code></td></tr>
+<tr><td>检索</td><td>过滤字段名错</td><td>0 结果 / 报错</td><td>key 与 payload 不一致</td><td>对比 payload</td><td>固定 filter 测试 <code>[实测]</code></td></tr>
+<tr><td>检索</td><td>跨模式比分数</td><td>误以为 hybrid 更差</td><td>dense 分数与 RRF 分值不同</td><td>看返回分数结构</td><td>只比 top-k 与命中 <code>[实测]</code></td></tr>
+<tr><td>依赖</td><td>JS client 漂移</td><td><code>client.search is not a function</code></td><td>caret 升级到 1.20</td><td>锁定并重跑</td><td>overrides 钉 1.16.2 <code>[实测]</code></td></tr>
+<tr><td>依赖</td><td>npm 原生模块警告</td><td>tree-sitter peer 冲突</td><td>依赖树版本交叉</td><td>看 install 输出</td><td>记录警告；钉版本 <code>[实测]</code></td></tr>
+<tr><td>评测</td><td>样本过小/单次计时</td><td>召回 100% 但不可外推</td><td>查询集太小、单次延迟</td><td>扩查询集、多次运行</td><td>报告样本量与口径 <code>[实测]</code></td></tr>
+</tbody></table></div>
+<h3>最小证据清单</h3>
+<p>每次向量库评测必须六项齐备：</p>
+<ol>
+<li>向量库版本、embedding 模型与维度、MCP server 与 SDK 版本；</li>
+<li>集合配置（维度、距离、hybrid/sparse、过滤字段）；</li>
+<li>数据集规模、分块策略与查询集；</li>
+<li>dense/hybrid 的 top-1/top-k 命中与分数；</li>
+<li>延迟口径（是否含 embedding、冷/热、样本数）；</li>
+<li>过滤结果与重建/重启后的复跑结果。</li>
+</ol>
+<p>缺任意一项，“选型报告”就只是功能表，不是可复现评测。</p>
+<h2>适用边界与“不建议”</h2>
+<h3>技术边界</h3>
+<ul>
+<li><strong>托管服务</strong>：本页未实测 Pinecone；云服务的延迟、配额、区域与价格按厂商文档核对。</li>
+<li><strong>规模</strong>：只测 8 篇文档；百万级向量的内存、索引构建、召回质量未验证。</li>
+<li><strong>维度漂移</strong>：MCP 建集合可能只认识默认模型维度；自定义模型需先确认维度或手工建集合。</li>
+<li><strong>依赖 API 变化</strong>：Qdrant JS client 1.20 移除旧 <code>search</code>，不同 MCP 工具可能未适配；需钉版本并复测全部检索工具。</li>
+<li><strong>权限与多租户</strong>：认证、API Key、租户隔离未验证；不要把未鉴权的实例暴露公网。</li>
+<li><strong>备份与迁移</strong>：快照、恢复、跨库迁移未验证。</li>
+</ul>
+<h3>安全与合规边界</h3>
+<ul>
+<li><strong>数据位置</strong>：自托管不等于合规，仍需访问控制、加密、备份与审计；托管服务需核对数据驻留。</li>
+<li><strong>凭证</strong>：Qdrant API Key、embedding 提供商 Key 用环境变量，不进 prompt/仓库/日志。</li>
+<li><strong>PII</strong>：评测用合成数据；真实数据入库前脱敏或确认授权。</li>
+<li><strong>公网暴露</strong>：HTTP 模式必须加反向代理、HTTPS 与鉴权，不要直接暴露。</li>
+</ul>
+<h3>验证边界</h3>
+<div class="table-wrap"><table><thead><tr><th>验证层</th><th>方法</th><th>适用</th></tr></thead><tbody>
+<tr><td>连接</td><td>服务版本与集合列表</td><td>每次启动</td></tr>
+<tr><td>写入</td><td>pointsCount / vectorSize</td><td>每次建库</td></tr>
+<tr><td>召回</td><td>固定查询集 top-k 命中</td><td>每次评测</td></tr>
+<tr><td>过滤</td><td>payload filter 结果</td><td>每次改元数据</td></tr>
+<tr><td>混合</td><td>dense 与 hybrid 对照</td><td>每次调参</td></tr>
+<tr><td>依赖</td><td>钉版本后全工具复跑</td><td>每次升级</td></tr>
+</tbody></table></div>
+<p>不要只用“检索结果看起来对”作为选型依据。</p>
+<h3>运行边界</h3>
+<ul>
+<li><strong>先查维度再建集合</strong>；自定义 embedding 模型不要依赖工具默认维度。</li>
+<li><strong>hybrid 集合要启用 sparse vector</strong>，否则写入/检索失败。</li>
+<li><strong>用固定查询集</strong>，每条查询带期望文档 ID。</li>
+<li><strong>锁定 SDK 版本</strong>并复跑 <code>semantic_search</code>/<code>hybrid_search</code> 全部工具。</li>
+<li><strong>评测结束后清理容器与集合</strong>，保留版本与结果记录。</li>
+</ul>
+<h3>何时换路线</h3>
+<div class="table-wrap"><table><thead><tr><th>场景</th><th>更合适的路线</th></tr></thead><tbody>
+<tr><td>无运维团队</td><td>托管向量库（Pinecone 等）</td></tr>
+<tr><td>数据不能出域</td><td>自托管 Qdrant/Milvus 等</td></tr>
+<tr><td>关键词/型号检索重</td><td>hybrid / BM25 + dense</td></tr>
+<tr><td>小数据量</td><td>SQLite FTS / 内存向量即可</td></tr>
+<tr><td>强权限/多租户</td><td>企业搜索/带 RBAC 的平台</td></tr>
+<tr><td>大规模基准</td><td>专门基准工具与生产量级数据</td></tr>
+</tbody></table></div>
+<h2>7 条非显而易见的取舍</h2>
+<h3>默认维度会把自定义模型挡在门外</h3>
+<p>实测 <code>create_collection</code> 按默认 embedding 模型创建了 768 维集合；换成 qwen3-embedding（4096 维）后写入直接失败。建集合前必须显式确认模型维度。</p>
+<h3>SDK 小版本漂移会让一半工具失效</h3>
+<p><code>@qdrant/js-client-rest</code> 从 1.16.2 自动升到 1.20 后，<code>semantic_search</code> 报 <code>client.search is not a function</code>，而 <code>hybrid_search</code> 因改用 <code>query</code> 仍正常。只测 hybrid 会误以为“检索没问题”。钉版本并两个工具都测。</p>
+<h3>dense 与 hybrid 分数不可比</h3>
+<p>dense 返回 0.58–0.70 的余弦相似度；hybrid 返回 0.5/0.333/0.25 的 RRF 风格分值。拿两类分数直接比“谁更好”是错误比较；要比命中与排名。</p>
+<h3>小查询集全中不能证明检索好</h3>
+<p>4 条查询 top-1 都是 4/4，只能证明链路通；要证明召回质量，需要更大、更难的查询集（关键词、缩写、多语言、否定句），并记录 top-3/recall@k。</p>
+<h3>延迟里包含 embedding 调用</h3>
+<p>42–77 ms 的 query 延迟包含 Ollama embedding 请求；它不是纯向量检索延迟。做容量与成本模型时，要把 embedding 与检索拆开。</p>
+<h3>过滤能缩小结果集，也依赖 payload 一致</h3>
+<p><code>category=billing</code> 过滤后只剩 2 条，说明过滤生效；同时要求写入时 payload 字段一致，否则过滤会静默变空或报错。</p>
+<h3>本地跑通不等于选型完成</h3>
+<p>本地 Qdrant 只证明“这条链路可执行”；选型还要比较托管成本、运维、权限、备份、规模与锁定风险。没有固定查询集与运维要求的比较，只是功能表。</p>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>来源</th><th>来源 URL</th><th>抓取时间</th><th>许可证</th><th>置信度</th></tr></thead><tbody>
+<tr><td>Qdrant 1.20.3 本地容器</td><td>Skill Attest 本地实测</td><td>https://hub.docker.com/r/qdrant/qdrant</td><td>2026-12-15</td><td>Apache-2.0（项目声明）</td><td>verified（行为）/ claimed（许可证）</td></tr>
+<tr><td><code>@mhalder/qdrant-mcp-server</code> 3.3.5 / 20 工具</td><td>本地实测</td><td>https://www.npmjs.com/package/@mhalder/qdrant-mcp-server</td><td>2026-12-15</td><td>MIT（包声明）</td><td>verified（行为）/ claimed（许可证）</td></tr>
+<tr><td><code>@qdrant/js-client-rest</code> 1.20.0 与钉 1.16.2</td><td>本地实测</td><td>https://www.npmjs.com/package/@qdrant/js-client-rest</td><td>2026-12-15</td><td>Apache-2.0（包声明）</td><td>verified（行为）</td></tr>
+<tr><td><code>qwen3-embedding</code> 4096 维</td><td>本地 Ollama 实测</td><td>https://ollama.com/library/qwen3-embedding</td><td>2026-12-15</td><td>以模型卡为准</td><td>verified（维度）/ claimed（许可证）</td></tr>
+<tr><td>8 文档 / 4 查询 / 延迟 / 过滤</td><td>本地实测</td><td>—</td><td>2026-12-15</td><td>自有合成数据</td><td>verified</td></tr>
+<tr><td>Pinecone 官方 MCP</td><td>文档/仓库 README</td><td>https://github.com/pinecone-io/pinecone-mcp</td><td>2026-12-15</td><td>Apache-2.0（仓库声明）</td><td>claimed（未实测）</td></tr>
+</tbody></table></div>
+<p>置信度标注：实测项 = verified；README/文档项 = claimed。本页不含“最佳向量库/生产可用”类表述；Pinecone、规模、权限、备份、迁移与成本明确标注为未验证。</p>
+<h2>证据覆盖范围</h2>
+<ul>
+<li><strong>已完成</strong>：本地 Qdrant 1.20.3 + Ollama qwen3-embedding（4096 维）+ Qdrant MCP 3.3.5；8 篇文档写入；4 条查询 dense/hybrid top-1 均 4/4；过滤返回 2 条。</li>
+<li><strong>已完成</strong>：复现默认维度 768 与 4096 维冲突；复现 JS client 1.20 下 <code>semantic_search</code> 失效与钉 1.16.2 恢复。</li>
+<li><strong>已完成</strong>：记录 dense 与 hybrid 分数差异与查询延迟口径（含 embedding）。</li>
+<li><strong>未验证</strong>：Pinecone 托管、百万级数据、并发、重建索引、权限/多租户、备份恢复、迁移、成本与真实业务查询集。这些需要在你的环境复验，本页不把它们写成已完成。</li>
+</ul>
+<blockquote><p>本页是场景技能组合文章，不构成“最佳选型”结论。若你在自己的项目复验，请保留向量库/模型/MCP/SDK 版本、集合配置、数据集与查询集、top-k 命中、延迟口径与过滤结果。</p></blockquote>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

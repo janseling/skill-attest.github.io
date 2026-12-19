@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>约束 × 方案矩阵：本地、只读、无 Key、低预算下怎么选路线 · Skill Attest 博客</title>
+    <meta name="description" content="把 11 类约束（本地/不出云、只读、无 Key、离线确定性、PII 合规、低预算、单用户、无代码执行、多宿主、小上下文、审计）映射到可用路线、锚点页面、代价、验证方法与降级路径。区分已验证页面与 CP 文档级页面，附 12 类失败模式与证据边界。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/matrix-constraint-solution/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="约束 × 方案矩阵：本地、只读、无 Key、低预算下怎么选路线 · Skill Attest 博客" />
+    <meta property="og:description" content="把 11 类约束（本地/不出云、只读、无 Key、离线确定性、PII 合规、低预算、单用户、无代码执行、多宿主、小上下文、审计）映射到可用路线、锚点页面、代价、验证方法与降级路径。区分已验证页面与 CP 文档级页面，附 12 类失败模式与证据边界。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/matrix-constraint-solution/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/matrix-constraint-solution/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">内容矩阵</span><span class="tag">约束 × 方案</span><span class="tag">本地部署</span><span class="tag">只读</span><span class="tag">无 Key</span><span class="tag">MCP</span></p>
+    <h1>约束 × 方案矩阵：本地、只读、无 Key、低预算下怎么选路线</h1>
+    <p class="blog-lede">把 11 类约束（本地/不出云、只读、无 Key、离线确定性、PII 合规、低预算、单用户、无代码执行、多宿主、小上下文、审计）映射到可用路线、锚点页面、代价、验证方法与降级路径。区分已验证页面与 CP 文档级页面，附 12 类失败模式与证据边界。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>用户真正要的不是“哪个技能最强”，而是“在我的限制下，哪条路线还能跑通”。约束往往先于选型出现：数据不能出机、只能只读、没有 API Key、预算有限、要离线可复现、要留审计证据。这些条件会直接淘汰掉一半候选。</p>
+<p>这条页面回答四个问题：</p>
+<ol>
+<li><strong>约束怎么归类</strong>：把零散的限制归成 11 类，每类有明确的判定标准；</li>
+<li><strong>每类约束对应什么路线</strong>：可用路线、锚点页面、代价与风险；</li>
+<li><strong>怎么验证约束真的被满足</strong>：不是“看起来本地”，而是有可复查的验证动作；</li>
+<li><strong>不满足时怎么降级</strong>：约束无法满足时，退到哪条更窄但更安全的路线。</li>
+</ol>
+<blockquote><p>一句话：约束 × 方案矩阵是“限制优先”的选型层。它先问“你不能做什么”，再问“剩下能做什么”，而不是先排名再补边界。</p></blockquote>
+<p>本页只讨论工具链与工程验证，不构成合规、法律或采购建议。产品侧红线不变：服务端零执行，只存 digest/标签，不存输入/输出原文与 PII；报告是触发器，不是结论。</p>
+<h2>维度与读法</h2>
+<p>矩阵的每一行是一类约束，列定义如下：</p>
+<div class="table-wrap"><table><thead><tr><th>列</th><th>含义</th><th>读法</th></tr></thead><tbody>
+<tr><td>约束</td><td>外部强加的限制</td><td>先判断它是硬约束还是偏好</td></tr>
+<tr><td>可用路线</td><td>在该约束下仍能跑通的方案</td><td>路线要能落到具体工具/流程</td></tr>
+<tr><td>锚点技能/页面</td><td>对应场景页或矩阵页（相对链接）</td><td>点进去看证据等级与步骤</td></tr>
+<tr><td>代价/风险</td><td>选这条路要放弃什么</td><td>没有免费约束，只有转移的成本</td></tr>
+<tr><td>验证方法</td><td>怎么证明约束被满足</td><td>必须是可复查的动作，不是口头声明</td></tr>
+<tr><td>不满足时降级</td><td>约束无法满足时的退路</td><td>更窄、更安全、更少自动化</td></tr>
+</tbody></table></div>
+<h3>11 类约束</h3>
+<ul>
+<li><strong>本地/不出云</strong>：数据、模型、索引都在本机，不经过第三方服务。</li>
+<li><strong>只读/不写</strong>：只能读，不能改目标系统（生产库、工单、店铺、仓库）。</li>
+<li><strong>无 API Key</strong>：不能申请或使用云端凭证，只能本地或匿名。</li>
+<li><strong>离线/确定性</strong>：断网可跑，同一输入给同一输出，可复现。</li>
+<li><strong>PII/合规</strong>：输入含个人信息或受监管数据，不能外发、不能落明文。</li>
+<li><strong>低预算</strong>：免费层、单机算力或小样本，不能按量付费。</li>
+<li><strong>单用户/无 OAuth</strong>：没有多租户或 OAuth 流程，只有单机单账号。</li>
+<li><strong>无代码执行/无沙箱</strong>：客户端不执行第三方脚本，或没有隔离环境。</li>
+<li><strong>多宿主可移植</strong>：同一路线要在多个宿主（Claude Code、Cursor、VS Code 等）可用。</li>
+<li><strong>小上下文/Token 预算</strong>：上下文窗口或调用预算有限，不能整库整页塞进去。</li>
+<li><strong>审计/可追溯</strong>：要留下版本、范围、哈希、回执，能复查。</li>
+</ul>
+<h3>证据等级口径</h3>
+<p>矩阵里的锚点页分三档，务必区分：</p>
+<ul>
+<li><strong>已验证（L3.5/L4 · T）</strong>：页面内有本地或宿主端实测与读回证据，例如浏览器自动化、税务筹划、合规与隐私审计、向量数据库选型、知识库建设、接口测试、提示词工程优化。</li>
+<li><strong>文档级（CP-A/B，L2 · H · 未实测）</strong>：能力来自公开 README/配置快照，组合是假设，例如智能客服、跨境电商、合同条款审查、UI 设计。</li>
+<li><strong>供给审计（CP-C，L2 · 未达标）</strong>：供给不足，页面本身是约束型指南，例如库存管理、数据库迁移、代码补全。</li>
+</ul>
+<p>日期口径：供给抽样为 2026-12-11 快照，A/B 证据包为 2026-12-12，本地联调与审计为 2026-12-15/16。任何“最新”判断都以这些快照为准。</p>
+<h2>约束 × 方案矩阵</h2>
+<p>下表把 11 类约束映射到路线、锚点、代价、验证与降级。锚点页的证据等级以页面内标注为准，不要把 CP 文档级读成已验证。</p>
+<div class="table-wrap"><table><thead><tr><th>约束</th><th>可用路线</th><th>锚点技能/页面</th><th>代价/风险</th><th>验证方法</th><th>不满足时降级</th></tr></thead><tbody>
+<tr><td>本地/不出云</td><td>本地 stdio MCP + 本地模型/文件</td><td><a href="../compliance-privacy-audit/">合规与隐私审计</a>、<a href="../tax-planning/">税务筹划</a>、<a href="../knowledge-base/">知识库建设</a></td><td>无云端规模，运维自己扛</td><td>断网复跑、抓包、回执 scope</td><td>只读导出 + 人工处理</td></tr>
+<tr><td>只读/不写</td><td>只读 token/scope、只读工具、dry-run</td><td><a href="../api-testing/">接口测试</a>、<a href="../customer-service/">智能客服</a>（CP-A）、<a href="../cross-border-ecommerce/">跨境电商</a>（CP-A）</td><td>功能受限，写回需人工</td><td>检查 scope、负例 401、dry-run</td><td>导出 CSV + 人工操作</td></tr>
+<tr><td>无 API Key</td><td>本地模型、fixture、无 Key 工具</td><td><a href="../browser-automation/">浏览器自动化</a>、<a href="../vector-db-selection/">向量数据库选型</a>、<a href="../knowledge-base/">知识库建设</a></td><td>本地算力与质量上限</td><td>无 Key 启动、本地端点核对</td><td>合成 fixture + 人工抽检</td></tr>
+<tr><td>离线/确定性</td><td>确定性引擎、本地 CLI、本地编译</td><td><a href="../tax-planning/">税务筹划</a>、<a href="../invoice-management/">发票管理</a>、<a href="../academic-writing/">学术写作</a></td><td>覆盖范围窄，超界即拒绝</td><td>同输入同输出、trace、fail closed</td><td>官方表/人工复核</td></tr>
+<tr><td>PII/合规</td><td>本地脱敏 + 合成数据 + 人工门禁</td><td><a href="../compliance-privacy-audit/">合规与隐私审计</a>、<a href="../tax-planning/">税务筹划</a>、<a href="../contract-review/">合同条款审查</a>（CP-A）</td><td>脱敏可能破坏语法或丢信息</td><td>已知样本脱敏/恢复、回执哈希</td><td>合成 fixture + 人工复核</td></tr>
+<tr><td>低预算</td><td>免费层、本地算力、小样本</td><td><a href="../compliance-privacy-audit/">合规与隐私审计</a>、<a href="../vector-db-selection/">向量数据库选型</a></td><td>限额与规模受限</td><td>check_status、分批、样本量记录</td><td>缩小范围或换本地工具</td></tr>
+<tr><td>单用户/无 OAuth</td><td>本地 stdio、单机 profile、单账号</td><td><a href="../browser-automation/">浏览器自动化</a>、<a href="../tax-planning/">税务筹划</a></td><td>无多租户、无并发</td><td>单进程/单 profile 复跑</td><td>共享 token 违反最小权限，改只读</td></tr>
+<tr><td>无代码执行/无沙箱</td><td>只读工具、受控执行、不跑第三方脚本</td><td><a href="../api-testing/">接口测试</a>、<a href="../browser-automation/">浏览器自动化</a></td><td>能力受限，需人工兜底</td><td>不执行脚本、只读 schema</td><td>人工执行 + 回执记录</td></tr>
+<tr><td>多宿主可移植</td><td>stdio + 标准配置 + 最小公分母</td><td><a href="../browser-automation/">浏览器自动化</a>、<a href="../api-testing/">接口测试</a>、<a href="../prompt-optimization/">提示词工程优化</a></td><td>宿主差异，取最小公分母</td><td>逐宿主 tools/list + 端到端</td><td>单宿主 + 记录差异</td></tr>
+<tr><td>小上下文/Token 预算</td><td>结构化抽取、分块、按需读取</td><td><a href="../browser-automation/">浏览器自动化</a>、<a href="../academic-writing/">学术写作</a>、<a href="../vector-db-selection/">向量数据库选型</a></td><td>可能丢信息或漏字段</td><td>读回值、命中率、分块核对</td><td>落盘后分段处理</td></tr>
+<tr><td>审计/可追溯</td><td>trace、回执 digest、版本与范围记录</td><td><a href="../tax-planning/">税务筹划</a>、<a href="../compliance-privacy-audit/">合规与隐私审计</a>、<a href="../knowledge-base/">知识库建设</a></td><td>只存摘要，不含原文</td><td>回执哈希、版本、范围核对</td><td>人工记录版本与范围</td></tr>
+</tbody></table></div>
+<blockquote><p>读法提醒：同一行里“锚点页”可能同时出现已验证页和 CP 页。先看页面内的证据标注，再决定是直接采用还是先做最小验证。</p></blockquote>
+<h2>常见约束组合</h2>
+<p>约束很少单独出现，组合起来会改变结论。以下四条判断比单行更重要。</p>
+<h3>本地 + PII → 本地 CLI / 确定性引擎</h3>
+<p>当“数据不能出机”和“含个人信息”同时成立，云端 MCP 基本被排除。税务筹划页的本地 CLI 是典型：<code>template</code>/<code>validate</code>/<code>plan</code> 不启动 MCP、不调用模型、不联网，facts 文件权限 0600，未知字段（如姓名）直接拒绝。合规页的本地脱敏同理：先 <code>mask_text</code> 再给模型或日志。判断：本地 + PII 时，优先确定性引擎或本地 CLI，而不是“本地部署的云端模型”。</p>
+<h3>只读 + 生产 → 不申请写 scope</h3>
+<p>只读约束在生产环境是硬约束。接口测试页在 fixture 上做写后读，但生产只跑只读冒烟；智能客服、跨境电商这类 CP-A 页面也强调“先只读、再小范围写回”。判断：只读 + 生产时，不要为了“功能完整”去申请写权限；写操作留在测试环境或人工执行。</p>
+<h3>无 Key → 本地模型 / fixture</h3>
+<p>没有 API Key 时，需要 Key 的云端工具直接出局。向量数据库选型用本地 Qdrant + Ollama embedding，知识库建设用本地 FAISS + Ollama，浏览器自动化用本地 Playwright，都不依赖云端 Key。判断：无 Key 时，先确认工具能否本地启动并给出可读回的结果，再谈质量；质量不足时用 fixture + 人工抽检补。</p>
+<h3>审计 → trace / 回执 digest，不存原文</h3>
+<p>审计约束和“只存摘要”的产品红线一致：要能复查，但不保留原始输入输出。税务筹划的 <code>plan --json</code> 给出 9 步 calculationTrace、假设、来源与 privacy 字段；合规页的回执带 <code>receipt_sha256</code> 与扫描范围；知识库的审计日志只存路径与哈希、不存正文。判断：审计时记录版本、范围、哈希与 trace，原文留在本地受控位置，不进回执。</p>
+<h2>失败模式与验证</h2>
+<p>约束型选型的失败，多半是“以为满足了，其实没有”。下表列出 12 类典型失败模式。</p>
+<div class="table-wrap"><table><thead><tr><th>失败模式</th><th>表现</th><th>如何验证或缓解</th></tr></thead><tbody>
+<tr><td>把“本地”当“已隔离”</td><td>回执写 0 bytes egress，但自述未测量</td><td>抓包或断网复验，不把架构声明当证据</td></tr>
+<tr><td>只读 token 实际带写 scope</td><td>越权写目标系统</td><td>检查 scope，跑负例（无权限应 401/403）</td></tr>
+<tr><td>无 Key 路线偷偷联网</td><td>数据出境</td><td>断网复跑、审查端点与依赖</td></tr>
+<tr><td>确定性引擎超界仍给数</td><td>未覆盖年度/辖区返回近似值</td><td>检查 fail closed，未覆盖就拒绝</td></tr>
+<tr><td>脱敏破坏语法</td><td>代码无法解析</td><td>脱敏后跑 lint/test，先备份</td></tr>
+<tr><td>免费层限额中途被拒</td><td>扫描/评估中断</td><td>先 check_status，分批处理</td></tr>
+<tr><td>单用户假设被多进程打破</td><td>profile 锁死、并发写坏</td><td>隔离 context，串行验证</td></tr>
+<tr><td>小上下文截断丢字段</td><td>结论缺项或错位</td><td>读回值核对，分块后逐段验证</td></tr>
+<tr><td>审计只存摘要无法复现</td><td>复查时对不上</td><td>同时存版本、范围、哈希与 trace</td></tr>
+<tr><td>多宿主配置漂移</td><td>A 宿主可用，B 宿主失败</td><td>逐宿主 tools/list + 端到端复验</td></tr>
+<tr><td>把 CP 文档级当已验证</td><td>上线即失败</td><td>先做沙箱/只读 token/demo 最小验证</td></tr>
+<tr><td>把报告当结论</td><td>直接据此决策</td><td>固定人工复核门禁，报告只作触发器</td></tr>
+</tbody></table></div>
+<h3>最小验证清单</h3>
+<p>每次宣称“约束已满足”至少要有：</p>
+<ol>
+<li>约束的判定标准（什么叫“本地”“只读”“无 Key”）；</li>
+<li>路线与工具版本（含运行方式：stdio/CLI/本地服务）；</li>
+<li>验证动作与结果（断网、scope 检查、fail closed、读回值）；</li>
+<li>降级路径（约束无法满足时退到哪）；</li>
+<li>证据等级（已验证 / 文档级 / 供给审计）；</li>
+<li>未验证项（明确写出没做什么）。</li>
+</ol>
+<p>缺任意一项，“满足约束”就只是口头声明。</p>
+<h2>不建议使用 / 换路线</h2>
+<p>约束型矩阵<strong>不能证明</strong>以下事情：</p>
+<ul>
+<li>不能证明“本地”就等于“安全”或“合规”；本地仍需访问控制、加密与审计。</li>
+<li>不能证明 CP-A/B 页面在真实宿主里可用；它们只是文档级候选。</li>
+<li>不能证明 CP-C 场景“没有工具”；只说明当前供给未达门槛。</li>
+<li>不能替代单场景页的前置条件、步骤与失败模式；矩阵只做导航。</li>
+<li>不能保证快照之后仍成立；版本与供给会变化。</li>
+</ul>
+<p>不建议使用的情形与换路线：</p>
+<div class="table-wrap"><table><thead><tr><th>情形</th><th>更合适的路线</th></tr></thead><tbody>
+<tr><td>需要组织级 DLP / 跨 SaaS 覆盖</td><td>企业 DLP / CASB，而非本地脱敏</td></tr>
+<tr><td>需要正式合规审计/认证</td><td>专业审计机构 + 法务，工具只做触发器</td></tr>
+<tr><td>需要多租户/强权限</td><td>带 RBAC 的平台，而非单用户本地工具</td></tr>
+<tr><td>需要大规模/高并发</td><td>托管服务或专用基准，而非单机小样本</td></tr>
+<tr><td>需要端到端生产验证</td><td>在你的环境复验，不要只看矩阵</td></tr>
+<tr><td>供给不足的 CP-C 场景</td><td>先读替代流程与自建条件，不要硬凑低星工具</td></tr>
+</tbody></table></div>
+<h2>非显而易见取舍</h2>
+<ol>
+<li><strong>本地更隐私，但少了编排</strong>：税务筹划的本地 CLI 不联网、不调模型，适合敏感事实；MCP 45 工具更适合交互式比较。实际流程常是“本地 CLI 算数 + MCP/人整理问题”，而不是二选一。</li>
+<li><strong>fail closed 好过“给个大概”</strong>：未覆盖的年度、州或表项直接拒绝，会打断流程，但比用邻近年份糊一个数安全。</li>
+<li><strong>只读不是“少功能”，是“少事故面”</strong>：只读约束牺牲写回能力，换来的是不会误改生产数据；写操作留在测试环境或人工执行。</li>
+<li><strong>无 Key 不等于无成本</strong>：本地模型省了 Key，但吃算力、质量有上限；省下的是凭证管理，付出的是本地资源与人工抽检。</li>
+<li><strong>审计只存摘要，可追溯但不含原文</strong>：回执能证明“跑过、范围、版本、哈希”，但不能替代原文；复现要靠版本 + 范围 + 本地留存。</li>
+<li><strong>小上下文逼出结构化抽取</strong>：Token 预算紧时，<code>evaluate</code> 读字段、按章节抽取、top-k 检索反而比整页塞入更可验证。</li>
+<li><strong>多宿主可移植的代价是最小公分母</strong>：为了跨宿主可用，路线会退到 stdio + 标准配置，放弃某些宿主专属能力。</li>
+</ol>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>来源</th><th>内容</th><th>快照/日期</th><th>置信度与口径</th></tr></thead><tbody>
+<tr><td>M9.8</td><td>多维准入、59 场景供给抽样、约束型方案门槛</td><td>2026-12-11</td><td>桌面研究，claimed</td></tr>
+<tr><td>M9.9</td><td>A 类 19 场景 D4–D6 证据包</td><td>2026-12-12</td><td>文档级 + 部分实测，逐场景标注</td></tr>
+<tr><td>M9.10</td><td>B 类 25 场景 D4–D6 证据包</td><td>2026-12-12</td><td>文档级，D4–D6 待验</td></tr>
+<tr><td>M9.20</td><td>D5 组合联调日志（本地实测）</td><td>2026-12-15/16</td><td>本地实测，verified（行为）</td></tr>
+<tr><td>M9.24</td><td>场景准入审计（发布/阻塞/C 类）</td><td>2026-12-16</td><td>审计记录，发布门禁口径</td></tr>
+<tr><td>M9.35</td><td>全场景覆盖与 CP 类别定义</td><td>2026-12-16</td><td>覆盖发布例外，CP-A/B/C</td></tr>
+<tr><td>已发布场景页</td><td>21 场景 / 20 篇的实测与读回</td><td>2026-12-15/16</td><td>已验证 L3.5/L4 · T</td></tr>
+</tbody></table></div>
+<p>置信度标注：本地实测项 = verified；README/文档与桌面研究项 = claimed。本页不把 CP 文档级写成已验证，也不把“本地”写成“合规”。</p>
+<h2>延伸阅读</h2>
+<ul>
+<li><a href="../matrix-scenario-skill-stacks/">场景 × 技能栈总览</a>：59 个场景的证据分层与选型入口。</li>
+<li><a href="../matrix-host-scenario/">宿主 × 场景矩阵</a>：8 类宿主与场景的兼容差异。</li>
+<li><a href="../matrix-role-host/">角色 × 宿主矩阵</a>：7 类角色的推荐组合与权限冲突。</li>
+<li><a href="../matrix-skill-alternatives/">技能替代与组合矩阵</a>：同场景替代路线与切换成本。</li>
+<li><a href="../matrix-failure-mode/">失败模式 × 排查矩阵</a>：症状到验证与缓解。</li>
+<li><a href="../matrix-data-boundary/">数据边界 × 场景矩阵</a>：本地/模型/远程 MCP/OAuth/敏感数据。</li>
+<li><a href="../matrix-evidence-level/">证据等级 × 场景矩阵</a>：L1–L4 与 H-T-G 的诚实分级。</li>
+<li><a href="../matrix-workflow-bundle/">多技能工作流矩阵</a>：2–4 技能链与断点降级。</li>
+<li><a href="../matrix-industry-scenario/">行业 × 场景矩阵</a>：行业优先级与合规差异。</li>
+<li><a href="../compliance-privacy-audit/">合规与隐私审计</a>：本地脱敏、规则对照与代码扫描。</li>
+<li><a href="../tax-planning/">税务筹划</a>：本地确定性引擎与 fail-closed 边界。</li>
+<li><a href="../contract-review/">合同条款审查</a>：条款抽取、法源检索与人工复核。</li>
+<li><a href="../vector-db-selection/">向量数据库选型</a>：本地 Qdrant 评测与维度陷阱。</li>
+<li><a href="../prompt-optimization/">提示词工程优化</a>：版本化、评估集与严格输出契约。</li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>提示词工程优化怎么做得可回归：版本化、20 条评估集与严格输出契约 · Skill Attest 博客</title>
+    <meta name="description" content="用本地提示词 MCP 管理提示词版本，并用 20 条合成工单评估集做 v1→v2 回归：对比 JSON 可解析率、枚举合规率与完全匹配率（0/20 → 20/20），覆盖参数校验、版本历史/对比、%clean 修饰符位置、推理模型输出预算与云端模型数据边界，附 15 类失败模式与六项证据清单。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/prompt-optimization/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="提示词工程优化怎么做得可回归：版本化、20 条评估集与严格输出契约 · Skill Attest 博客" />
+    <meta property="og:description" content="用本地提示词 MCP 管理提示词版本，并用 20 条合成工单评估集做 v1→v2 回归：对比 JSON 可解析率、枚举合规率与完全匹配率（0/20 → 20/20），覆盖参数校验、版本历史/对比、%clean 修饰符位置、推理模型输出预算与云端模型数据边界，附 15 类失败模式与六项证据清单。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/prompt-optimization/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/prompt-optimization/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">场景技能组合</span><span class="tag">提示词工程</span><span class="tag">评估</span><span class="tag">回归</span><span class="tag">MCP</span></p>
+    <h1>提示词工程优化怎么做得可回归：版本化、20 条评估集与严格输出契约</h1>
+    <p class="blog-lede">用本地提示词 MCP 管理提示词版本，并用 20 条合成工单评估集做 v1→v2 回归：对比 JSON 可解析率、枚举合规率与完全匹配率（0/20 → 20/20），覆盖参数校验、版本历史/对比、%clean 修饰符位置、推理模型输出预算与云端模型数据边界，附 15 类失败模式与六项证据清单。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>用户真正要的不是“改了一版提示词，感觉更好了”，而是三件事：</p>
+<ol>
+<li><strong>提示词可版本化</strong>：每次修改有版本号、变更摘要与可对比的 diff，能回退；</li>
+<li><strong>效果可回归</strong>：同一评估集、同一模型参数，改前改后跑同一套指标，而不是凭印象；</li>
+<li><strong>输出契约可约束</strong>：类别/优先级枚举、JSON 字段与大小写稳定，下游能解析而不是靠猜。</li>
+</ol>
+<blockquote><p>一句话：提示词工程优化的核心不是“写得更有气势”，而是<strong>把提示词当代码管理：版本化、固定评估集、量化回归、显式边界</strong>。</p></blockquote>
+<h2>前置条件</h2>
+<div class="table-wrap"><table><thead><tr><th>前置</th><th>说明</th><th>缺失时的表现</th></tr></thead><tbody>
+<tr><td>提示词库/工作区</td><td>本地工作区目录存在、可写</td><td>MCP 启动失败或无处落盘</td></tr>
+<tr><td>任务与标签体系</td><td>类别、优先级等封闭枚举及定义</td><td>模型输出自由标签，无法比对</td></tr>
+<tr><td>评估集</td><td>固定输入 + 期望输出（合成脱敏）</td><td>改完只能“感觉更好”</td></tr>
+<tr><td>模型与参数</td><td>明确模型名/版本、温度、种子、输出预算</td><td>结果不可比</td></tr>
+<tr><td>输出契约</td><td>字段、枚举、大小写、是否允许 Markdown</td><td>下游解析失败</td></tr>
+<tr><td>版本与审计</td><td>版本历史、diff、变更说明</td><td>无法回退或定位退化</td></tr>
+<tr><td>数据边界</td><td>是否允许把评估输入发给云端模型</td><td>真实工单/PII 外泄</td></tr>
+</tbody></table></div>
+<h2>推荐流程（已实测本地提示词库 + 评估回归路线）</h2>
+<p>以下流程在 2026-12-16 本地实测通过：<code>claude-prompts</code> 5.1.1 创建并版本化提示词，<code>prompt_engine</code> 渲染提示词，20 条合成工单通过本地 Ollama 端点调用 <code>deepseek-v4.1-flash:1017-cloud</code>（温度 0、种子 42），对比 v1 与 v2 的 JSON 可解析率、枚举合规率与完全匹配率。<strong>只测了一个分类任务、一个模型、20 条合成样本；跨宿主 hook 差异、门禁强制、多步链、真实生产数据均未验证。</strong></p>
+<ol>
+<li><strong>定义任务与封闭标签</strong>：明确 <code>category</code>（billing/technical/account/shipping）与 <code>priority</code>（low/medium/high/urgent）及每个标签的定义。</li>
+<li><strong>准备固定评估集</strong>：本页使用 20 条合成支持工单与期望标签；真实项目应脱敏并避免把评估集当训练集反复拟合。</li>
+<li><strong>创建提示词 v1</strong>：通过 <code>resource_manager</code> 先 <code>validate</code> 再 <code>create</code>；记录返回的版本号与写入回执。</li>
+<li><strong>渲染并跑基线</strong>：用 <code>prompt_engine</code> 的 <code>%clean</code> 模式渲染提示词（修饰符放最前），同一模型参数跑完 20 条，记录每条原始输出与指标。</li>
+<li><strong>分析失败并修改提示词</strong>：v1 输出大量自由标签（如 Billing、Bug、Critical）且大小写不一致；v2 增加枚举定义、优先级规则与严格 JSON 输出契约。</li>
+<li><strong>更新版本并跑回归</strong>：<code>resource_manager</code> 的 <code>update</code> 保存为版本 2；用 <code>history</code> 查版本历史、<code>compare</code> 看 diff；同一评估集与模型参数重跑。</li>
+<li><strong>保留证据</strong>：版本号、diff、评估集、逐条结果、汇总指标、模型/参数与数据边界确认。指标不提升就不要宣称优化。</li>
+</ol>
+<p>实测记录：</p>
+<ul>
+<li><strong>安装与启动</strong>：<code>claude-prompts</code> 5.1.1 通过 npm 本地安装（需要 <code>--legacy-peer-deps</code> 解决 peer 依赖冲突）；MCP 启动前必须存在 <code>MCP_WORKSPACE</code> 目录（否则拒绝启动）。服务暴露 3 个工具：<code>prompt_engine</code>、<code>system_control</code>、<code>resource_manager</code>；初始工作区列出 52 个内置提示词。</li>
+<li><strong>创建 v1</strong>：<code>resource_manager</code> 的 <code>validate</code> 先检查草稿（返回 <code>valid: true</code> 与规范化 id），再 <code>create</code>。id <code>ticket-triage-eval</code> 被规范化成 <code>ticket_triage_eval</code>；创建返回版本 1、写入回执（<code>prompt.yaml</code>、<code>user-message.md</code>）与刷新状态 <code>loaded</code>。随后用带连字符的旧 id <code>inspect</code> 返回 <code>Prompt not found</code>，必须使用规范化下划线 id。</li>
+<li><strong>v1 模板</strong>：<code>Classify this support ticket.\n\nTicket: {{ ticket }}\n\nReturn JSON with fields category and priority.</code>，仅声明 <code>ticket</code> 为必填字符串（最小长度 5）。</li>
+<li><strong>渲染与参数校验</strong>：<code>%clean &gt;&gt;ticket_triage_eval ticket=&quot;...&quot;</code> 可以拿到干净的用户提示词；缺少 <code>ticket</code> 参数时返回 <code>isError: true</code> 与 <code>Argument validation failed: ticket: Value must contain at least 5 characters</code>。把 <code>%clean</code> 放在命令末尾（<code>&gt;&gt;ticket_triage_eval ... %clean</code>）时仍注入了 CAGEERF 框架说明，修饰符必须放在命令最前。</li>
+<li><strong>评估 harness</strong>：20 条合成支持工单覆盖 4 个类别与 4 个优先级；每条通过 <code>prompt_engine</code> 渲染后发给本地 Ollama 端点（<code>http://127.0.0.1:11434/api/generate</code>，模型 <code>deepseek-v4.1-flash:1017-cloud</code>，<code>temperature=0</code>、<code>seed=42</code>、<code>num_predict=400</code>），再解析 JSON 与期望标签比对。</li>
+<li><strong>v1 基线结果</strong>：20 条中 19 条可解析出 JSON，但枚举合规 <strong>0/20</strong>、完全匹配 <strong>0/20</strong>；输出类别大量为 <code>Billing</code>、<code>Bug</code>、<code>Account Access</code>、<code>Returns &amp; Replacements</code> 等自由文本，优先级出现 <code>Critical</code>，大小写与枚举均不符合约束。</li>
+<li><strong>输出预算陷阱</strong>：首次用 <code>num_predict=100</code> 时，推理模型的思考内容耗尽预算，20 条中有 14 条返回空 <code>response</code>（可解析仅 6/20）；把 <code>num_predict</code> 提到 400 后空响应消失。评估前必须确认“空输出”不是被当作模型能力差。</li>
+<li><strong>v2 修改</strong>：<code>resource_manager update</code> 保存版本 2，返回 <code>Version 2 saved</code> 与 <code>+18 additions, -5 deletions</code> 变更摘要；模板增加 4 个 category 定义、4 个 priority 定义、边界规则（如安全事件/全租户不可用为 urgent，重复扣费/无法登录/付费订单损坏为 high）与严格 JSON 契约（只输出小写枚举、无 Markdown）。<code>history</code> 列出 v1/v2 时间与摘要，<code>compare(from_version=1, to_version=2)</code> 返回统一 diff；缺少版本号时 <code>compare</code> 返回明确错误。</li>
+<li><strong>v2 回归结果</strong>：JSON 可解析 <strong>20/20</strong>、枚举合规 <strong>20/20</strong>、完全匹配 <strong>20/20</strong>（类别 20/20、优先级 20/20），同一评估集与模型参数。</li>
+<li><strong>局限</strong>：只测一个模型与一个任务；每个配置只跑一次（温度 0）；未测跨宿主 hook/框架行为差异、质量门禁强制、多步链、提示词注入、真实工单脱敏与人类评审；云端模型意味着评估输入会发送到模型提供方。</li>
+</ul>
+<h2>5 个对比维度</h2>
+<h3>提示词库 MCP vs 本地 Markdown + Git</h3>
+<p>本地 Markdown + Git 可移植、diff 与评审成熟，但缺运行时参数校验、模板渲染与提示词发现；<code>claude-prompts</code> 提供版本、模板渲染、参数校验与 diff，但引入工作区目录、工具约定与包依赖。真实项目常是“MCP 管运行时资产 + Git 做仓库审计”的组合，而不是二选一。</p>
+<h3>单版本提示词 vs 版本化 + 回归</h3>
+<p>只保存当前提示词最简单，但改坏后无法回退，也无法回答“为什么这一版更好”。版本化 + 固定评估集能把“感觉更好”变成可比较的指标；本次 v1→v2 的差异明确体现在枚举合规与完全匹配上，而不是语气偏好。</p>
+<h3>主观评价 vs 固定评估集指标</h3>
+<p>主观评价适合开放式创作；分类/抽取/结构化输出任务应先看可解析率、枚举合规率与完全匹配率。注意指标不是目标本身：如果评估集泄露进提示词或只测 20 条简单样本，100% 也不代表泛化；仍需保留困难样本与人工抽检。</p>
+<h3>内联参数 vs inputs/脚本传参</h3>
+<p>命令内联 <code>ticket=&quot;...&quot;</code> 最直观，适合短文本单次渲染；长文本、引号/换行与数组/对象参数更容易出现转义问题。批量评估应使用脚本按结构化输入逐条渲染，并把命令与原始输入一起记录；本次评估即由脚本生成内联参数并对每条保存原始输出。</p>
+<h3>框架注入 vs 干净模式</h3>
+<p>默认 <code>prompt_engine</code> 会注入 CAGEERF 框架说明，适合需要结构化思考的复杂任务；评估分类契约时额外框架文本可能改变输出格式，因此用 <code>%clean</code> 只取模板本体。修饰符必须前置；错误放置会保留注入且不易察觉。</p>
+<h2>失败模式与验证方法</h2>
+<p>提示词工程失败按六层拆：<strong>环境、契约、评估、模型、版本、数据</strong>。标 <code>[实测]</code> 的来自 2026-12-16 的本地验证，其余为提示词工程通用经验，需在目标环境复验。</p>
+<div class="table-wrap"><table><thead><tr><th>层次</th><th>失败模式</th><th>典型现象</th><th>根因</th><th>检测方法</th><th>缓解 / 验证</th></tr></thead><tbody>
+<tr><td>环境</td><td>npm peer 依赖冲突</td><td>安装失败</td><td>peer 版本不匹配</td><td>看 npm 日志</td><td><code>--legacy-peer-deps</code> 或固定版本 <code>[实测]</code></td></tr>
+<tr><td>环境</td><td>工作区目录不存在</td><td>MCP 拒绝启动</td><td><code>MCP_WORKSPACE</code> 指向不存在路径</td><td>看启动错误</td><td>先创建目录再启动 <code>[实测]</code></td></tr>
+<tr><td>环境</td><td>带连字符 id 找不到</td><td><code>Prompt not found</code></td><td>id 被规范化为下划线</td><td><code>inspect</code> 回看 id</td><td>使用规范化 id <code>[实测]</code></td></tr>
+<tr><td>契约</td><td>未定义封闭枚举</td><td>输出 Billing/Bug/Critical</td><td>提示词只写“字段名”</td><td>检查 schema 合规率</td><td>定义枚举、大小写与输出格式 <code>[实测]</code></td></tr>
+<tr><td>契约</td><td>输出夹带 Markdown</td><td>JSON 解析失败</td><td>未禁止代码块</td><td>解析器报错</td><td>明确“仅 JSON，无 Markdown” <code>[实测]</code></td></tr>
+<tr><td>评估</td><td>输出预算被思考耗尽</td><td>响应为空</td><td><code>num_predict</code> 太小</td><td>统计空响应数</td><td>提高预算并记录空输出比例 <code>[实测]</code></td></tr>
+<tr><td>评估</td><td>指标口径不清</td><td>“准确率”不可比</td><td>未区分解析/枚举/完全匹配</td><td>固定指标定义</td><td>分别记录三个指标 <code>[实测]</code></td></tr>
+<tr><td>评估</td><td>样本太少/过拟合</td><td>100% 但泛化差</td><td>只测 20 条简单样本</td><td>留出集/困难样本</td><td>扩展样本并人工抽检</td></tr>
+<tr><td>评估</td><td>模型版本漂移</td><td>同提示词结果变差</td><td>模型/供应商更新</td><td>记录模型版本与时间</td><td>固定模型版本并回归</td></tr>
+<tr><td>模型</td><td>缺少必填参数</td><td>返回参数校验错误</td><td>未传 <code>ticket</code></td><td>看 <code>isError</code> 与错误文本</td><td>调用前校验参数 <code>[实测]</code></td></tr>
+<tr><td>模型</td><td>修饰符位置错误</td><td>仍注入框架文本</td><td><code>%clean</code> 未放在最前</td><td>检查渲染结果</td><td>修饰符前置 <code>[实测]</code></td></tr>
+<tr><td>版本</td><td>更新未留说明</td><td>diff 无法解释</td><td>版本描述缺失</td><td>看 history/compare</td><td>写清变更原因与评估结果 <code>[实测]</code></td></tr>
+<tr><td>版本</td><td>比较参数缺失</td><td>compare 报错</td><td>未传 from/to version</td><td>看错误提示</td><td>传两个版本号 <code>[实测]</code></td></tr>
+<tr><td>数据</td><td>真实工单发给云端模型</td><td>PII 外泄</td><td>评估用生产数据</td><td>审查数据源与端点</td><td>合成/脱敏数据 + 本地模型 <code>[实测]</code></td></tr>
+<tr><td>数据</td><td>提示词含密钥/客户名</td><td>资产泄露</td><td>直接写进模板</td><td>仓库扫描</td><td>模板用变量注入，不落敏感值</td></tr>
+</tbody></table></div>
+<h3>最小证据清单</h3>
+<p>每次宣称“提示词优化”必须六项齐备：</p>
+<ol>
+<li>提示词库/工具与版本（含工作区、运行方式）；</li>
+<li>版本记录（版本号、变更摘要、diff）；</li>
+<li>固定评估集（输入、期望标签、样本数、来源与脱敏说明）；</li>
+<li>模型与参数（模型名/版本、温度、种子、输出预算、端点归属）；</li>
+<li>改前改后指标（JSON 可解析率、枚举合规率、完全匹配率，含逐条原始输出）；</li>
+<li>数据边界与未验证项（是否发云端、跨宿主差异、门禁/链、人工评审）。</li>
+</ol>
+<p>缺任意一项，“优化了提示词”只是主观判断。</p>
+<h2>适用边界与“不建议”</h2>
+<h3>技术边界</h3>
+<ul>
+<li><strong>任务范围</strong>：只测 4 类目 × 4 优先级的短文本分类；开放式写作、长文摘要、代码生成、多轮对话未验证。</li>
+<li><strong>模型范围</strong>：只跑 <code>deepseek-v4.1-flash:1017-cloud</code> 一个模型；换模型、换版本或换供应商需重跑回归。</li>
+<li><strong>采样与统计</strong>：温度 0 单次跑 20 条，没有重复采样与置信区间；100% 不代表生产分布准确率。</li>
+<li><strong>宿主与 hook</strong>：只测本地 stdio 与本地 Ollama 端点；Claude Desktop/Cursor/VS Code/OpenCode 等宿主的 hook/框架注入差异未验证。</li>
+<li><strong>门禁与链</strong>：本次未配置质量门禁、未执行多步链；门禁强制与链上下文传递未验证。</li>
+<li><strong>工作区形态</strong>：资源保存在工作区 <code>resources/prompts/&lt;category&gt;/&lt;id&gt;/</code> 下的 YAML/Markdown；导出为原生 skills 未验证。</li>
+</ul>
+<h3>合规与安全边界</h3>
+<ul>
+<li><strong>数据出境</strong>：本次使用云端模型，评估输入是合成工单；真实客户工单、PII 或内部提示词不要发给未确认的云端模型。</li>
+<li><strong>提示词资产</strong>：提示词可能包含业务规则与专有知识；入库前审查是否含密钥、内部 URL 或客户名。</li>
+<li><strong>评估集泄露</strong>：不要把评估集直接写进提示词当示例后仍报告同一评估集为留出集；区分开发集与验证集。</li>
+<li><strong>模型输出不可信</strong>：提示词优化不能防止提示词注入；来自用户的内容要与系统指令分离并做输出校验。</li>
+</ul>
+<h3>验证边界</h3>
+<div class="table-wrap"><table><thead><tr><th>验证层</th><th>方法</th><th>适用</th></tr></thead><tbody>
+<tr><td>版本</td><td>history/compare 与 diff</td><td>每次修改</td></tr>
+<tr><td>参数</td><td>缺参/非法长度校验</td><td>每次改 arguments</td></tr>
+<tr><td>渲染</td><td><code>%clean</code> 输出核对</td><td>每次改模板</td></tr>
+<tr><td>评估</td><td>固定集逐条输出 + 三指标</td><td>每次改提示词/模型</td></tr>
+<tr><td>契约</td><td>JSON 解析与枚举校验</td><td>结构化输出任务</td></tr>
+<tr><td>数据</td><td>端点和输入来源审查</td><td>每次评估</td></tr>
+</tbody></table></div>
+<p>不要只用“读起来更清楚”作为成功标准。</p>
+<h3>运行边界</h3>
+<ul>
+<li><strong>先定评估集，再改提示词</strong>；没有基线的修改无法判断好坏。</li>
+<li><strong>固定模型、参数与端点</strong>；把模型版本和评估日期写进记录。</li>
+<li><strong>把空输出与解析失败分开统计</strong>；推理模型要给足输出预算。</li>
+<li><strong>修饰符前置</strong>；检查实际渲染文本而不是只看模板源码。</li>
+<li><strong>每次更新写变更说明与指标</strong>；保留 diff 和逐条输出。</li>
+<li><strong>合成或脱敏数据</strong>；云端模型输入前确认数据分级。</li>
+</ul>
+<h3>何时换路线</h3>
+<div class="table-wrap"><table><thead><tr><th>场景</th><th>更合适的路线</th></tr></thead><tbody>
+<tr><td>只需要简单模板复用</td><td>本地 Markdown + Git + 应用层渲染</td></tr>
+<tr><td>需要云端提示词 CMS 与协作</td><td>PromptHouse 等托管库（需评估数据流向）</td></tr>
+<tr><td>需要复合工具/多 MCP 编排</td><td>mcpn 等组合工具</td></tr>
+<tr><td>需要模型自动评估</td><td>独立评估框架 + LLM-as-judge + 人工抽检</td></tr>
+<tr><td>需要宿主级 hook/框架分发</td><td>宿主原生 skills/插件 + 跨宿主回归</td></tr>
+<tr><td>对隐私极敏感</td><td>本地模型 + 本地提示词库，不出机</td></tr>
+</tbody></table></div>
+<h2>7 条非显而易见的取舍</h2>
+<h3>评估集比提示词库更决定价值</h3>
+<p><code>claude-prompts</code> 能存模板、管版本、做 diff，但如果没有 20 条固定评估集与明确指标，“版本 2”只是另一段文字。本次 v1→v2 的关键不是库本身，而是先有标签与基线，再把失败（自由标签、大小写、缺枚举）转成 v2 的契约规则。</p>
+<h3>输出预算不足会伪装成“模型更差”</h3>
+<p>第一次跑 v1 时 <code>num_predict=100</code>，多数响应为空，看起来像模型不会做；提高到 400 后空响应消失。推理模型的评估必须区分<strong>空输出、解析失败、标签错误</strong>，否则会把基础设施问题误判成提示词质量。</p>
+<h3>封闭枚举要写进提示词，也要写进校验器</h3>
+<p>v1 输出 <code>Billing</code>、<code>Bug</code>、<code>Critical</code> 等内容并非完全“看不懂”，但不符合下游枚举与大小写契约。提示词里明确枚举是第一步，评估 harness 用 schema 校验是第二步；两者缺一不可。</p>
+<h3>修饰符位置是隐藏开关</h3>
+<p>把 <code>%clean</code> 写在命令末尾仍会注入 CAGEERF 框架说明，写在最前才得到干净模板。这类语法差异不会报错，只会悄悄改变模型输入；必须检查渲染后的实际文本。</p>
+<h3>版本 diff 需要人写得清</h3>
+<p><code>update</code> 自动记录 +18/-5 与文件 diff，<code>compare</code> 显示模板变化；但“为什么改”与“改后指标”不会被自动记录。没有变更说明的版本历史只能考古，不能用于审计或回滚决策。</p>
+<h3>云端模型让评估本身成为数据流出点</h3>
+<p>评估集常被当作“测试数据”而忽略，但它同样包含业务信息。本次只用合成工单并选择云端模型；真实工单评估要么脱敏，要么切本地模型，否则提示词优化环节会成为合规章节之外的泄露口。</p>
+<h3>100% 是回归通过，不是泛化结论</h3>
+<p>20 条合成样本上 v2 全对，只能证明<strong>在固定集合与固定模型上回归通过</strong>。要继续扩展，需要更多样/困难样本、留出集和人工抽检；不要把页面里的 20/20 当成生产准确率承诺。</p>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>来源</th><th>来源 URL</th><th>抓取时间</th><th>许可证</th><th>置信度</th></tr></thead><tbody>
+<tr><td><code>claude-prompts</code> 5.1.1 / 3 工具 / 52 内置提示词</td><td>Skill Attest 本地实测</td><td>https://www.npmjs.com/package/claude-prompts</td><td>2026-12-16</td><td>以 npm 包声明为准</td><td>verified（行为）/ claimed（许可证）</td></tr>
+<tr><td>提示词创建/版本 1/写入回执/id 规范化</td><td>本地实测</td><td>https://github.com/minipuft/claude-prompts-mcp</td><td>2026-12-16</td><td>MIT（M9.9 桌面研究）</td><td>verified（行为）/ claimed（许可证）</td></tr>
+<tr><td>v1 20 条评估：可解析 19/20、枚举合规 0/20、完全匹配 0/20</td><td>本地实测</td><td>—</td><td>2026-12-16</td><td>合成数据</td><td>verified</td></tr>
+<tr><td>版本 2 更新 + history/compare diff</td><td>本地实测</td><td>https://github.com/minipuft/claude-prompts-mcp</td><td>2026-12-16</td><td>合成数据</td><td>verified</td></tr>
+<tr><td>v2 20 条评估：可解析/合规/完全匹配 20/20</td><td>本地实测</td><td>—</td><td>2026-12-16</td><td>合成数据</td><td>verified</td></tr>
+<tr><td>模型 <code>deepseek-v4.1-flash:1017-cloud</code> 与本地 Ollama 端点</td><td>本地实测</td><td>http://127.0.0.1:11434</td><td>2026-12-16</td><td>模型/服务条款为准</td><td>verified（行为）/ claimed（条款）</td></tr>
+<tr><td>核心技能桌面研究（claude-prompts 等）</td><td>M9.9 §A19</td><td>—</td><td>2026-12-12</td><td>各仓库声明</td><td>claimed</td></tr>
+</tbody></table></div>
+<p>置信度标注：实测项 = verified；README/文档与桌面研究项 = claimed。本页不含“生产可用/企业级”类表述；跨宿主 hook、门禁强制、多步链、真实数据与开放式任务明确标注为未验证。</p>
+<h2>证据覆盖范围</h2>
+<ul>
+<li><strong>已完成</strong>：本地安装并启动 <code>claude-prompts</code> 5.1.1，验证工作区要求、3 个工具与 52 个内置提示词；通过 <code>validate</code>/<code>create</code> 建立 v1 并拿到写入回执与版本号；验证 id 规范化、必填参数校验与 <code>%clean</code> 位置差异。</li>
+<li><strong>已完成</strong>：20 条合成工单评估集上跑 v1 基线（JSON 可解析 19/20、枚举合规 0/20、完全匹配 0/20）；发现并记录输出预算不足导致的空响应问题。</li>
+<li><strong>已完成</strong>：用 <code>update</code> 生成版本 2（枚举/优先级定义 + 严格 JSON 契约），<code>history</code>/<code>compare</code> 验证版本记录与 diff；同一评估集与模型参数跑出 20/20 可解析、20/20 枚举合规、20/20 完全匹配。</li>
+<li><strong>未验证</strong>：其他模型/版本与重复采样、更多任务类型与困难样本、跨宿主 hook/框架行为、质量门禁强制、多步链上下文传递、提示词注入防护、导出 skills、真实工单脱敏与人工评审。这些需要在你的环境复验，本页不把它们写成已完成。</li>
+</ul>
+<blockquote><p>本页是场景技能组合文章，不构成“提示词优化保证效果”承诺。若你在自己的项目复验，请保留工具版本、版本号与 diff、评估集与标签来源、模型/参数/端点、逐条原始输出与改前改后指标，以及数据是否发送到云端模型的确认记录。</p></blockquote>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How to narrow logistics optimization to something checkable: freight comparison, carrier choice, and ocean intelligence · Skill Attest Blog</title>
+    <meta name="description" content="Use a shipping-rate MCP to compare UPS/FedEx/USPS/DHL and ocean costs before shipping, forming a checkable carrier choice. This page explains the chain under document-level evidence (L2) and a combination hypothesis (H), makes clear current supply covers only &quot;quotes/ocean intelligence&quot; and not route optimization or warehouse planning, and covers stale quotes, surcharges, and address validation." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/logistics-optimization/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="How to narrow logistics optimization to something checkable: freight comparison, carrier choice, and ocean intelligence · Skill Attest Blog" />
+    <meta property="og:description" content="Use a shipping-rate MCP to compare UPS/FedEx/USPS/DHL and ocean costs before shipping, forming a checkable carrier choice. This page explains the chain under document-level evidence (L2) and a combination hypothesis (H), makes clear current supply covers only &quot;quotes/ocean intelligence&quot; and not route optimization or warehouse planning, and covers stale quotes, surcharges, and address validation." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/logistics-optimization/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/logistics-optimization/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">logistics optimization</span><span class="tag">freight comparison</span><span class="tag">ocean freight</span><span class="tag">MCP</span></p>
+    <h1>How to narrow logistics optimization to something checkable: freight comparison, carrier choice, and ocean intelligence</h1>
+    <p class="blog-lede">Use a shipping-rate MCP to compare UPS/FedEx/USPS/DHL and ocean costs before shipping, forming a checkable carrier choice. This page explains the chain under document-level evidence (L2) and a combination hypothesis (H), makes clear current supply covers only &quot;quotes/ocean intelligence&quot; and not route optimization or warehouse planning, and covers stale quotes, surcharges, and address validation.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>&quot;Logistics optimization&quot; sounds large, but current tool supply covers only a small slice. This page solves four things:</p>
+<ol>
+<li><strong>Compare before shipping</strong>: compare UPS/FedEx/USPS/DHL and ocean freight costs instead of choosing a carrier by experience;</li>
+<li><strong>Cost convention is checkable</strong>: look at base freight, surcharges, transit time, and destination together, not just one number;</li>
+<li><strong>Ocean intelligence is referenceable</strong>: D&amp;D, congestion, and risk indicators aid judgment instead of guesswork;</li>
+<li><strong>Boundaries are clear</strong>: it covers only &quot;freight comparison/ocean intelligence&quot;, not route optimization, warehouse planning, or fulfillment.</li>
+</ol>
+<blockquote><p>In one sentence: the core of logistics optimization is not &quot;optimize the whole network&quot;, but <strong>making freight comparison and carrier choice checkable before shipping, while being clear it cannot cover routes and warehousing</strong>.</p></blockquote>
+<p>This page follows the Coverage Published (CP-B) convention: evidence comes from public repo READMEs and config docs (L2), a combination hypothesis (H), and an editorial draft (A). <strong>It was not tested end-to-end locally or in a host</strong>; below we separate document-level capability from steps you must verify first.</p>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>What happens when missing</th></tr></thead><tbody>
+<tr><td>Parcel/cargo parameters</td><td>Dimensions, weight, piece count</td><td>Inaccurate or impossible quotes</td></tr>
+<tr><td>Destination</td><td>Country/region, postal code</td><td>Wrong quote or unreachable</td></tr>
+<tr><td>Carrier account</td><td>UPS/FedEx/USPS/DHL account and API</td><td>Cannot get quotes</td></tr>
+<tr><td>Transit requirement</td><td>Standard/express/economy</td><td>Wrong service level chosen</td></tr>
+<tr><td>Surcharge convention</td><td>Fuel, remote area, oversize, etc.</td><td>Cost underestimated</td></tr>
+<tr><td>Ocean parameters</td><td>Origin/destination port, volume, terms</td><td>Ocean intelligence not applicable</td></tr>
+<tr><td>Auth and permissions</td><td>Carrier API, ocean service key</td><td>Calls rejected</td></tr>
+<tr><td>Data boundary</td><td>Ship-from/to addresses, cargo info</td><td>Privacy/compliance risk</td></tr>
+</tbody></table></div>
+<h2>Recommended flow and verification order</h2>
+<p>At the document level the chain is &quot;input parameters → pull quotes → compare → choose → record&quot;. <strong>Document-level capability</strong> means actions the repo README/config examples claim to support; <strong>needs local verification</strong> means steps you must run and record in your own environment.</p>
+<ol>
+<li><strong>Prepare parcel/cargo parameters</strong>: dimensions, weight, piece count, destination, transit requirement; wrong parameters make every quote wrong.</li>
+<li><strong>Pull quotes</strong>: use a shipping-rate MCP (e.g., shippingrates) to query UPS/FedEx/USPS/DHL quotes; use ocean intelligence tools for ocean freight.</li>
+<li><strong>Compare cost and transit</strong>: compare base freight, surcharges, and transit time together, not just base freight.</li>
+<li><strong>Choose a carrier</strong>: choose by cost, transit, and coverage; record the basis.</li>
+<li><strong>Verify surcharges and address</strong>: confirm fuel, remote-area, and oversize surcharges, and validate address reachability.</li>
+<li><strong>Record and keep evidence</strong>: save quotes, parameters, choice basis, and timestamps; quotes expire.</li>
+<li><strong>Handle fulfillment separately</strong>: label/fulfillment tools are not included in this chain and must be integrated separately.</li>
+</ol>
+<blockquote><p>Suggested verification order: first verify &quot;parameters are correct and quotes are obtainable&quot;, then &quot;surcharge and transit conventions are clear&quot;, and only then &quot;the choice is reasonable&quot;. Stale quotes or missed surcharges make the comparison wrong.</p></blockquote>
+<h2>5 comparison dimensions</h2>
+<h3>Parcel shipping vs ocean freight: two comparison logics</h3>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>Parcel shipping</th><th>Ocean freight</th></tr></thead><tbody>
+<tr><td>Carrier</td><td>UPS/FedEx/USPS/DHL</td><td>Shipping lines/freight forwarders</td></tr>
+<tr><td>Billing</td><td>Weight/volume/surcharges</td><td>Container type/volume/surcharges</td></tr>
+<tr><td>Transit</td><td>Days</td><td>Weeks</td></tr>
+<tr><td>Intelligence</td><td>Mostly quotes</td><td>D&amp;D/congestion/risk</td></tr>
+</tbody></table></div>
+<p>Judgment: parcel and ocean are two comparison logics. Parcel looks at per-piece quotes and surcharges; ocean looks at container type, volume, and D&amp;D/congestion intelligence. Conflating them picks the wrong tool; this page handles them separately.</p>
+<h3>Carrier coverage: four express carriers vs ocean intelligence</h3>
+<div class="table-wrap"><table><thead><tr><th>Tool</th><th>Coverage</th><th>Type</th><th>Fit</th></tr></thead><tbody>
+<tr><td>shippingrates (alexeybusygin)</td><td>UPS/FedEx/USPS/DHL</td><td>Parcel quotes</td><td>E-commerce shipping</td></tr>
+<tr><td>shippingrates (vinaybhosle)</td><td>Ocean D&amp;D/freight/congestion</td><td>Ocean intelligence</td><td>Ocean decisions</td></tr>
+</tbody></table></div>
+<p>Judgment: the two same-named tools cover completely different things—one does parcel quotes, the other ocean intelligence. Choose by transport mode first, then tool; do not mix them because the names match.</p>
+<h3>Transit vs cost</h3>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>Low cost</th><th>High transit</th></tr></thead><tbody>
+<tr><td>Service level</td><td>Economy/standard</td><td>Express</td></tr>
+<tr><td>Fit</td><td>Non-urgent</td><td>Transit-sensitive</td></tr>
+<tr><td>Risk</td><td>Slow</td><td>Expensive</td></tr>
+</tbody></table></div>
+<p>Judgment: transit and cost usually trade off. Comparison cannot look only at the lowest price; check whether transit meets the need. Treating the cheapest as optimal is a common error.</p>
+<h3>Surcharges vs base freight</h3>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>Base freight only</th><th>Including surcharges</th></tr></thead><tbody>
+<tr><td>Cost accuracy</td><td>Low</td><td>High</td></tr>
+<tr><td>Risk</td><td>Underestimate cost</td><td>Must verify convention</td></tr>
+<tr><td>Verification</td><td>Simple</td><td>Item-by-item check</td></tr>
+</tbody></table></div>
+<p>Judgment: surcharges (fuel, remote area, oversize) often push actual cost above the base quote. Comparing only base freight underestimates cost; comparison must include the surcharge convention.</p>
+<h3>Auth and cost: account vs per-call billing</h3>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>Carrier account</th><th>Per-call billing</th></tr></thead><tbody>
+<tr><td>Cost</td><td>Account contract rate</td><td>Per-call fee</td></tr>
+<tr><td>Fit</td><td>Own account</td><td>No account/temporary</td></tr>
+<tr><td>Risk</td><td>Account permission</td><td>Accumulating fees</td></tr>
+</tbody></table></div>
+<p>Judgment: with a carrier account you get contract rates; without one you may pay per call (ocean intelligence is billed per call). Cost models differ, so choose by total cost, not a single quote.</p>
+<h2>Failure modes and validation</h2>
+<p>The table splits failures into four layers: <strong>parameters, quotes, cost, compliance</strong>. All items are document-level inferences or general logistics-engineering experience and <strong>must be revalidated in the target environment</strong>; they are not test results.</p>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Failure mode</th><th>Typical symptom</th><th>Root cause</th><th>Detection method</th><th>Mitigation / verification</th></tr></thead><tbody>
+<tr><td>Parameters</td><td>Wrong dimensions/weight</td><td>Inaccurate quote</td><td>Wrong input parameters</td><td>Check parameters</td><td>Standardized measurement</td></tr>
+<tr><td>Parameters</td><td>Wrong destination</td><td>Wrong quote or unreachable</td><td>Wrong postal code/region</td><td>Validate address</td><td>Address validation</td></tr>
+<tr><td>Quotes</td><td>Stale quote</td><td>Actual price differs</td><td>Quotes expire</td><td>Check timestamp</td><td>Re-quote before shipping</td></tr>
+<tr><td>Quotes</td><td>Missed surcharges</td><td>Cost underestimated</td><td>Fuel/remote not included</td><td>Item-by-item check</td><td>Compare with surcharges</td></tr>
+<tr><td>Quotes</td><td>Wrong service level</td><td>Transit mismatch</td><td>Wrong level chosen</td><td>Check transit</td><td>Choose level by need</td></tr>
+<tr><td>Quotes</td><td>Carrier unreachable</td><td>Cannot ship</td><td>Coverage gap</td><td>Check coverage</td><td>Switch carrier</td></tr>
+<tr><td>Cost</td><td>Base freight only</td><td>Actually more expensive</td><td>Surcharges ignored</td><td>Compare total cost</td><td>Total-cost comparison</td></tr>
+<tr><td>Cost</td><td>Insufficient account permission</td><td>No contract rate</td><td>Account not authorized</td><td>Check response</td><td>Add account permission</td></tr>
+<tr><td>Compliance</td><td>Address/cargo info leak</td><td>Privacy risk</td><td>Sent to remote service</td><td>Check data flow</td><td>Redact and minimize</td></tr>
+<tr><td>Compliance</td><td>Dangerous/restricted goods mis-shipped</td><td>Compliance risk</td><td>Category not validated</td><td>Check category</td><td>Category compliance check</td></tr>
+<tr><td>Compliance</td><td>Cross-border misjudgment</td><td>Customs issues</td><td>Regulations not checked</td><td>Human check</td><td>Explicitly no customs judgment</td></tr>
+<tr><td>Compliance</td><td>Untraceable quote source</td><td>Cannot recheck</td><td>Not recorded</td><td>Check evidence</td><td>Save quote and time</td></tr>
+</tbody></table></div>
+<h2>Evidence checklist and boundaries</h2>
+<div class="table-wrap"><table><thead><tr><th>Item</th><th>Status</th><th>Note</th></tr></thead><tbody>
+<tr><td>alexeybusygin shippingrates supports four express carriers</td><td>claimed</td><td>From README, not tested</td></tr>
+<tr><td>vinaybhosle shippingrates supports ocean intelligence</td><td>claimed</td><td>From repo description, not tested</td></tr>
+<tr><td>Ocean billed per call ($0.02–$0.10)</td><td>claimed</td><td>From repo description, not tested</td></tr>
+<tr><td>Chain &quot;parameters → quotes → compare → choose&quot; is feasible</td><td>unverified</td><td>Combination hypothesis (H), not integrated</td></tr>
+<tr><td>Surcharges can be auto-verified</td><td>unverified</td><td>Requires carrier convention</td></tr>
+<tr><td>Address validation can be automated</td><td>unverified</td><td>Requires address service</td></tr>
+<tr><td>Covers route optimization/warehouse planning</td><td>not covered</td><td>Supply is quotes/ocean intelligence only</td></tr>
+<tr><td>Host end-to-end (L4)</td><td>unverified</td><td>Not claimed here</td></tr>
+<tr><td>Real tool execution (L3.5)</td><td>unverified</td><td>Not claimed here</td></tr>
+</tbody></table></div>
+<blockquote><p>Boundary: all tool capabilities on this page are document-level (L2) evidence, the combination is a hypothesis (H), and the draft is editorial (A). <strong>There is no L3.5/L4 testing and no host end-to-end verification</strong>; this page explicitly narrows to &quot;freight comparison/ocean intelligence&quot; and does not write &quot;can quote&quot; as &quot;can optimize the logistics network&quot;.</p></blockquote>
+<h2>Not recommended and when to switch routes</h2>
+<ul>
+<li><strong>Do not treat freight comparison as logistics network optimization</strong>: route optimization, warehouse planning, and fulfillment are out of scope.</li>
+<li><strong>Do not look only at base freight</strong>: surcharges make actual cost higher; compare with surcharges included.</li>
+<li><strong>Do not order with stale quotes</strong>: quotes expire; re-quote before shipping.</li>
+<li><strong>Do not let tools judge customs/dangerous goods</strong>: these need humans and specialized systems.</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>Situation</th><th>More suitable route</th></tr></thead><tbody>
+<tr><td>Need route optimization</td><td>Professional TMS/route-planning system</td></tr>
+<tr><td>Need warehouse planning</td><td>WMS/warehouse system</td></tr>
+<tr><td>Need labels/fulfillment</td><td>Carrier platform or ERP</td></tr>
+<tr><td>Only need pre-ship comparison</td><td>Shipping-rate MCP + human check</td></tr>
+</tbody></table></div>
+<h2>Non-obvious trade-offs</h2>
+<h3>Logistics optimization is broad; current supply covers only &quot;quotes&quot;</h3>
+<p>&quot;Logistics optimization&quot; includes routes, warehousing, fulfillment, and customs, but current MCPs cover only freight comparison and ocean intelligence. Treating &quot;can compare&quot; as &quot;can optimize the network&quot; is the biggest over-promise; this page narrows to quotes.</p>
+<h3>Two same-named tools cover completely different things</h3>
+<p>alexeybusygin and vinaybhosle both ship shippingrates, but one does parcel quotes and the other ocean intelligence. Choose by transport mode first, then tool; the same name does not mean the same capability.</p>
+<h3>Surcharges are a cost black hole</h3>
+<p>Base freight looks cheap, but fuel, remote-area, and oversize surcharges can make it more expensive. Comparison must include the surcharge convention, or &quot;cheapest&quot; is an illusion.</p>
+<h3>Quotes expire; comparison is not one-off</h3>
+<p>Freight fluctuates with fuel, peak season, and capacity. A single comparison cannot be reused long-term; re-quote before shipping and record timestamps, or ordering at an old price loses money.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Source URL</th><th>Fetched</th><th>License</th><th>Confidence</th></tr></thead><tbody>
+<tr><td>alexeybusygin shippingrates (4★)</td><td>M9.10 desktop research</td><td>https://github.com/alexeybusygin/shippingrates-mcp</td><td>2026-12-12</td><td>MIT (per repo)</td><td>claimed</td></tr>
+<tr><td>vinaybhosle shippingrates (2★)</td><td>M9.10 desktop research</td><td>https://github.com/vinaybhosle/shippingrates-mcp</td><td>2026-12-12</td><td>MIT (per repo)</td><td>claimed</td></tr>
+<tr><td>Ocean billed per call ($0.02–$0.10)</td><td>M9.10 desktop research</td><td>See M9.10 §2 B8</td><td>2026-12-12</td><td>—</td><td>claimed</td></tr>
+<tr><td>Combination hypothesis and failure modes</td><td>M9.10 §2 B8</td><td>See M9.10</td><td>2026-12-12</td><td>—</td><td>unverified (H)</td></tr>
+</tbody></table></div>
+<p>Confidence annotations: README/doc and desktop-research items = claimed; combination and flow = unverified (H). This page contains no &quot;verified/production-ready/enterprise-grade&quot; phrasing.</p>
+<h2>Further reading</h2>
+<ul>
+<li><a href="../cross-border-ecommerce/">How to make cross-border e-commerce checkable</a>: freight comparison is often part of cross-border fulfillment; compare its read/write boundaries and fulfillment flow.</li>
+<li><a href="../ecommerce-operations/">How to make e-commerce operations checkable</a>: logistics cost is one e-commerce operations metric; see its metric conventions.</li>
+<li><a href="../excel-automation/">How to automate Excel without corrupting the workbook</a>: freight comparison tables are often checked in spreadsheets; see its read-back and single-writer principles.</li>
+<li><a href="../knowledge-base/">How to make a knowledge base maintainable</a>: carrier policies and surcharge conventions need to become searchable knowledge; see its citation and update practices.</li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

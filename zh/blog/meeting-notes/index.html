@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>会议纪要怎么做得可执行：转写、说话人分段与待办模板 · Skill Attest 博客</title>
+    <meta name="description" content="用文档级证据梳理会议纪要场景的技能组合：Parakeet 本地转写、Whisper 实时转写、Apple SpeechAnalyzer 本地转写，以及“先转写再分段再摘要”的顺序。明确这是 L2 文档证据与组合假设，转写不等于纪要，附 12 类失败模式与本地验证清单。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/meeting-notes/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="会议纪要怎么做得可执行：转写、说话人分段与待办模板 · Skill Attest 博客" />
+    <meta property="og:description" content="用文档级证据梳理会议纪要场景的技能组合：Parakeet 本地转写、Whisper 实时转写、Apple SpeechAnalyzer 本地转写，以及“先转写再分段再摘要”的顺序。明确这是 L2 文档证据与组合假设，转写不等于纪要，附 12 类失败模式与本地验证清单。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/meeting-notes/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/meeting-notes/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">场景技能组合</span><span class="tag">会议纪要</span><span class="tag">语音转写</span><span class="tag">待办</span><span class="tag">MCP</span></p>
+    <h1>会议纪要怎么做得可执行：转写、说话人分段与待办模板</h1>
+    <p class="blog-lede">用文档级证据梳理会议纪要场景的技能组合：Parakeet 本地转写、Whisper 实时转写、Apple SpeechAnalyzer 本地转写，以及“先转写再分段再摘要”的顺序。明确这是 L2 文档证据与组合假设，转写不等于纪要，附 12 类失败模式与本地验证清单。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>用户真正要的不是“把录音转成文字”，而是四件事：</p>
+<ol>
+<li><strong>结论可检索</strong>：关键决策、分歧与结论能从纪要里找到；</li>
+<li><strong>待办可执行</strong>：谁、做什么、何时完成，能直接进入任务系统；</li>
+<li><strong>说话人可区分</strong>：多人会议能分清谁说了什么，而不是一锅粥；</li>
+<li><strong>隐私可控</strong>：涉密会议不出机，转写与摘要的边界清楚。</li>
+</ol>
+<blockquote><p>一句话：会议纪要的核心不是“转写”，而是<strong>把录音变成可检索、可执行、可追溯的结论与待办</strong>。</p></blockquote>
+<h2>前置条件</h2>
+<div class="table-wrap"><table><thead><tr><th>前置</th><th>说明</th><th>缺失时的表现</th></tr></thead><tbody>
+<tr><td>录音/视频</td><td>清晰音频、单声道或多轨</td><td>转写错误率高</td></tr>
+<tr><td>语言与口音</td><td>会议语言、方言、专业术语</td><td>专有名词识别错</td></tr>
+<tr><td>参会人名单</td><td>姓名、角色、发言习惯</td><td>说话人无法归属</td></tr>
+<tr><td>转写工具</td><td>本地模型或云服务</td><td>无法转写或隐私外泄</td></tr>
+<tr><td>摘要/待办模板</td><td>结论、分歧、待办、负责人、截止</td><td>纪要是流水账</td></tr>
+<tr><td>校对流程</td><td>谁校对关键结论</td><td>错误结论进入执行</td></tr>
+<tr><td>数据边界</td><td>是否涉密、能否上云</td><td>敏感内容外泄</td></tr>
+</tbody></table></div>
+<h2>推荐流程与验证顺序</h2>
+<p>以下流程是<strong>组合假设（H）</strong>，基于 2026-12-12 的公开 README/配置快照整理；标“文档级”的步骤只有仓库文档支持，标“需本地验证”的步骤必须在你的环境复跑。</p>
+<ol>
+<li><strong>确认数据边界</strong>：先判断会议是否涉密、能否使用云转写（需本地验证）。</li>
+<li><strong>转写</strong>：Parakeet 本地转写、Whisper 实时转写或 Apple SpeechAnalyzer 本地转写（文档级，未本地验证）。</li>
+<li><strong>分段与说话人</strong>：按时间戳切分，标注说话人（文档级：说话人分离未验证）。</li>
+<li><strong>摘要</strong>：用 LLM 提炼结论、分歧与决策（需本地验证）。</li>
+<li><strong>待办提取</strong>：谁、做什么、何时，映射到任务系统（需本地验证）。</li>
+<li><strong>人工校对</strong>：关键结论与数字逐条核对（需本地验证）。</li>
+<li><strong>归档</strong>：保存转写、纪要、待办与校对记录（需本地验证）。</li>
+</ol>
+<blockquote><p>顺序要点：<strong>先转写再分段再摘要</strong>。跳过分段直接摘要，会把不同人的观点混在一起。</p></blockquote>
+<h2>5 个对比维度</h2>
+<h3>本地转写 vs 云转写</h3>
+<div class="table-wrap"><table><thead><tr><th>方式</th><th>隐私</th><th>质量</th><th>成本</th></tr></thead><tbody>
+<tr><td>本地（Parakeet/Apple 文档）</td><td>高，不出机</td><td>依赖模型与硬件</td><td>一次性硬件/算力</td></tr>
+<tr><td>云（Whisper API 等）</td><td>低，内容出境</td><td>通常更好</td><td>按量计费</td></tr>
+<tr><td>混合</td><td>中</td><td>中</td><td>中</td></tr>
+</tbody></table></div>
+<p>判断：涉密会议优先本地；公开会议可用云换取质量。先确认数据分类，再选路线。</p>
+<h3>实时 vs 离线</h3>
+<div class="table-wrap"><table><thead><tr><th>方式</th><th>优点</th><th>风险</th><th>适用</th></tr></thead><tbody>
+<tr><td>实时（Whisper 文档）</td><td>边开边出</td><td>延迟、错误累积</td><td>远程会议、即时记录</td></tr>
+<tr><td>离线</td><td>质量更稳、可重跑</td><td>会后才有结果</td><td>重要会议、需校对</td></tr>
+</tbody></table></div>
+<p>判断：实时适合速记，离线适合正式纪要；两者可以叠加（实时草稿 + 离线精修）。</p>
+<h3>说话人分离 vs 单一音轨</h3>
+<div class="table-wrap"><table><thead><tr><th>方式</th><th>可读性</th><th>依赖</th><th>风险</th></tr></thead><tbody>
+<tr><td>说话人分离</td><td>高，能归属观点</td><td>多轨或分离模型</td><td>重叠发言难分</td></tr>
+<tr><td>单一音轨</td><td>低</td><td>无</td><td>观点混淆</td></tr>
+</tbody></table></div>
+<p>判断：多人会议的价值在“谁说了什么”；没有说话人分离，纪要容易把反对意见写成共识。</p>
+<h3>摘要质量 vs 待办质量</h3>
+<p>摘要好看不等于待办可执行。待办需要负责人、动作、截止与验收标准；摘要只需要结论。组合假设建议把待办模板作为独立输出，而不是从摘要里“顺便”提取。</p>
+<h3>隐私 vs 便利</h3>
+<p>云转写与云摘要方便，但会议内容可能含客户信息、未公开计划或人事讨论。本地路线牺牲部分质量换取不出机；混合路线需要明确哪些片段可以上云。</p>
+<h2>失败模式与验证</h2>
+<p>会议纪要失败按六层拆：<strong>环境、音频、转写、说话人、摘要、流程</strong>。本页为 CP-B，全部条目需在目标环境复验；标“文档级”的仅表示仓库 README 有相关描述。</p>
+<div class="table-wrap"><table><thead><tr><th>层次</th><th>失败模式</th><th>典型现象</th><th>根因</th><th>检测方法</th><th>缓解 / 验证</th></tr></thead><tbody>
+<tr><td>环境</td><td>模型/依赖缺失</td><td>转写起不来</td><td>本地模型或 FFmpeg 未装</td><td>看启动日志</td><td>预装模型与依赖</td></tr>
+<tr><td>环境</td><td>硬件不足</td><td>转写极慢</td><td>CPU/内存不够</td><td>看耗时</td><td>换硬件或云</td></tr>
+<tr><td>音频</td><td>音质差</td><td>大量错字</td><td>噪声、回声、远场</td><td>抽样对照</td><td>用外接麦、降噪</td></tr>
+<tr><td>音频</td><td>多人重叠</td><td>句子错乱</td><td>同时发言</td><td>听原音对照</td><td>说话人分离 + 人工</td></tr>
+<tr><td>转写</td><td>专有名词错</td><td>人名/产品名错</td><td>领域词未适配</td><td>关键词抽查</td><td>术语表/热词</td></tr>
+<tr><td>转写</td><td>时间戳漂移</td><td>定位不准</td><td>长音频累积误差</td><td>对照原音</td><td>分段转写</td></tr>
+<tr><td>说话人</td><td>说话人混淆</td><td>观点归属错</td><td>无分离或分离差</td><td>抽查归属</td><td>多轨或分离模型</td></tr>
+<tr><td>说话人</td><td>匿名无法映射</td><td>“说话人1”不知是谁</td><td>无参会人名单</td><td>对照名单</td><td>会前登记 + 映射</td></tr>
+<tr><td>摘要</td><td>把分歧写成共识</td><td>结论失真</td><td>摘要过度概括</td><td>对照转写</td><td>保留分歧与反对意见</td></tr>
+<tr><td>摘要</td><td>数字/日期错</td><td>待办截止错</td><td>摘要幻觉</td><td>逐条核对</td><td>关键数字人工校对</td></tr>
+<tr><td>摘要</td><td>待办不可执行</td><td>只有“跟进”</td><td>无负责人/截止</td><td>检查待办字段</td><td>强制模板</td></tr>
+<tr><td>流程</td><td>涉密内容上云</td><td>数据外泄</td><td>未判断数据边界</td><td>审查调用链</td><td>涉密走本地</td></tr>
+</tbody></table></div>
+<h3>最小证据清单</h3>
+<p>每次“Agent 生成会议纪要”至少保留：音频来源与时长、转写工具与版本、语言与模型、说话人映射、摘要与待办、关键结论的校对记录、数据边界判断。缺任意一项，“纪要生成了”只是文件存在。</p>
+<h2>证据清单与边界</h2>
+<p>状态列取值：verified / claimed / 未验证。本页为 CP-B，<strong>没有 verified 项</strong>；claimed 指公开 README/配置快照（2026-12-12），未验证指需要本地复跑。</p>
+<div class="table-wrap"><table><thead><tr><th>项目</th><th>证据等级</th><th>状态</th><th>说明</th></tr></thead><tbody>
+<tr><td>Parakeet 本地转写</td><td>L2 文档</td><td>claimed</td><td>README 描述，未本地执行</td></tr>
+<tr><td>Whisper 实时转写</td><td>L2 文档</td><td>claimed</td><td>README 描述，未本地执行</td></tr>
+<tr><td>Apple SpeechAnalyzer 本地转写</td><td>L2 文档</td><td>claimed</td><td>README 描述，未本地执行</td></tr>
+<tr><td>Luna 自托管会议笔记</td><td>L2 文档</td><td>claimed</td><td>README 描述，未本地执行</td></tr>
+<tr><td>各工具宿主列表</td><td>L2 文档</td><td>claimed</td><td>配置示例，未在宿主端到端</td></tr>
+<tr><td>组合链“转写→分段→摘要→待办”可行</td><td>H 组合假设</td><td>未验证</td><td>需本地联调</td></tr>
+<tr><td>说话人分离质量</td><td>—</td><td>未验证</td><td>需多人会议样本</td></tr>
+<tr><td>摘要与待办准确率</td><td>—</td><td>未验证</td><td>需人工标注对照</td></tr>
+</tbody></table></div>
+<p>边界：本页不声称任何工具“已验证”“生产可用”或“宿主端到端可用”；转写不等于纪要，摘要与待办质量需要本地复验。</p>
+<h2>不建议使用与换路线</h2>
+<ul>
+<li><strong>不建议把转写当逐字法律记录</strong>：ASR 有错误，不能作为法律证据。</li>
+<li><strong>不建议涉密会议用云转写</strong>：内容可能出境。</li>
+<li><strong>不建议跳过说话人分离</strong>：多人会议观点会混淆。</li>
+<li><strong>不建议只输出摘要</strong>：没有待办字段，纪要无法执行。</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>场景</th><th>更合适的路线</th></tr></thead><tbody>
+<tr><td>涉密会议</td><td>本地转写 + 本地摘要</td></tr>
+<tr><td>公开会议、追求质量</td><td>云转写 + 人工校对</td></tr>
+<tr><td>需要实时速记</td><td>实时转写 + 会后精修</td></tr>
+<tr><td>需要正式纪要</td><td>离线转写 + 说话人分离 + 模板</td></tr>
+<tr><td>需要法律级记录</td><td>专业速记/人工转写</td></tr>
+</tbody></table></div>
+<h2>非显而易见取舍</h2>
+<h3>转写不等于纪要</h3>
+<p>转写工具很多，但纪要质量取决于摘要与待办模板。把“转写完成”当“纪要完成”，会得到一份没人想读的流水账。</p>
+<h3>说话人分离决定可读性</h3>
+<p>没有说话人分离，纪要容易把反对意见写成共识。多人会议先解决“谁说了什么”，再谈摘要。</p>
+<h3>实时与离线是两种产品</h3>
+<p>实时适合速记，离线适合正式纪要；把实时结果直接当正式纪要，错误会累积。</p>
+<h3>隐私是路线选择，不是参数</h3>
+<p>涉密会议不是“调低云服务权限”能解决的，而是根本不该上云。先判断数据分类，再选工具。</p>
+<h3>待办需要独立模板</h3>
+<p>从摘要里“顺便”提取待办，容易漏掉负责人与截止。把待办作为独立输出，强制字段，才能进入任务系统。</p>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>来源</th><th>抓取时间</th><th>置信度</th></tr></thead><tbody>
+<tr><td>Parakeet / Whisper / Apple / Luna 工具描述与宿主</td><td>M9.10 §2 B13（GitHub README 快照）</td><td>2026-12-12</td><td>claimed（L2 文档）</td></tr>
+<tr><td>组合链与顺序</td><td>M9.10 §2 B13 D5（H）</td><td>2026-12-12</td><td>未验证（组合假设）</td></tr>
+<tr><td>失败模式分层</td><td>会议/转写工程通用经验 + M9.10</td><td>2026-12-12</td><td>未验证（需本地复验）</td></tr>
+</tbody></table></div>
+<h2>延伸阅读</h2>
+<ul>
+<li><a href="../translation-localization/">翻译与本地化怎么做得可审校</a>：多语言内容的术语与审校。</li>
+<li><a href="../knowledge-base/">知识库建设怎么做得可维护</a>：把纪要沉淀为可检索知识。</li>
+<li><a href="../automated-testing/">自动化测试怎么做得可复现</a>：用可复现流程验证工具输出。</li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

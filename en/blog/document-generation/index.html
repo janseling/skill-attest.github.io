@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Why document generation is still not recommended for direct skill adoption after review: misjudgment correction, supply audit, and a fallback flow · Skill Attest Blog</title>
+    <meta name="description" content="This is a constraint/supply-audit page, not a tool recommendation. The M9.8 supply audit (2026-12-11 snapshot) first rated document generation A, then corrected it to C on review: of 8 candidates only docgen-mcp (4★) is core, while DevDocs (2110★) and touchdesigner (82★) are not core fits. It covers why the misjudgment happened, the demand-supply mismatch, a template/structured-output fallback flow, five comparison dimensions, failure modes, and build/retest criteria, without claiming any local or host verification." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/document-generation/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Why document generation is still not recommended for direct skill adoption after review: misjudgment correction, supply audit, and a fallback flow · Skill Attest Blog" />
+    <meta property="og:description" content="This is a constraint/supply-audit page, not a tool recommendation. The M9.8 supply audit (2026-12-11 snapshot) first rated document generation A, then corrected it to C on review: of 8 candidates only docgen-mcp (4★) is core, while DevDocs (2110★) and touchdesigner (82★) are not core fits. It covers why the misjudgment happened, the demand-supply mismatch, a template/structured-output fallback flow, five comparison dimensions, failure modes, and build/retest criteria, without claiming any local or host verification." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/document-generation/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/document-generation/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">document generation</span><span class="tag">constraint solution</span><span class="tag">content automation</span><span class="tag">MCP</span></p>
+    <h1>Why document generation is still not recommended for direct skill adoption after review: misjudgment correction, supply audit, and a fallback flow</h1>
+    <p class="blog-lede">This is a constraint/supply-audit page, not a tool recommendation. The M9.8 supply audit (2026-12-11 snapshot) first rated document generation A, then corrected it to C on review: of 8 candidates only docgen-mcp (4★) is core, while DevDocs (2110★) and touchdesigner (82★) are not core fits. It covers why the misjudgment happened, the demand-supply mismatch, a template/structured-output fallback flow, five comparison dimensions, failure modes, and build/retest criteria, without claiming any local or host verification.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>Document generation is a classic &quot;first-pass misjudgment, downgraded on review&quot; case. This page recommends no tool; it answers four questions:</p>
+<ol>
+<li><strong>How large is the demand</strong>: document generation has a heat value of 10.3 million in the M9.8 supply sample, a high-demand content/office scenario;</li>
+<li><strong>Why the first pass misjudged it</strong>: the first pass counted DevDocs (2110★), touchdesigner (82★), and others by keyword hit, but review found they are not core fits for &quot;document generation&quot;;</li>
+<li><strong>The real supply after review</strong>: of 8 candidates only <code>docgen-mcp</code> (4★) is core, below the scenario-page D2 threshold (≥3 trusted skills) and D3 threshold (≥2 core fits);</li>
+<li><strong>How to work without a skill</strong>: build a checkable fallback flow with templates, structured data, and general tools, plus build/retest criteria.</li>
+</ol>
+<blockquote><p>In one sentence: this is a constraint guide for &quot;not recommended to adopt directly / alternatives and build criteria&quot;, not a verified tool guide. The M9.8 supply audit (2026-12-11 snapshot) classifies document generation as Tier C (insufficient supply) after review; this page claims no local or host end-to-end verification.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>What happens when missing</th></tr></thead><tbody>
+<tr><td>Document type</td><td>Report, manual, contract annex, API doc, etc.</td><td>Wrong template; structure mismatch</td></tr>
+<tr><td>Structured data source</td><td>Fields needed to generate the document and their sources</td><td>Manual filling only; no batch</td></tr>
+<tr><td>Template and styles</td><td>Section structure, fonts, headers/footers, numbering</td><td>Inconsistent output format</td></tr>
+<tr><td>Variable mapping</td><td>Data fields to template placeholders</td><td>Placeholders left or misplaced</td></tr>
+<tr><td>Output format</td><td>PDF/DOCX/Markdown/HTML</td><td>Deliverable not accepted</td></tr>
+<tr><td>Validation means</td><td>Field read-back, structure check, link check</td><td>You only know &quot;it generated&quot;</td></tr>
+<tr><td>Compliance boundary</td><td>Whether external commitments, legal, or brand rules apply</td><td>Output goes out of bounds</td></tr>
+</tbody></table></div>
+<h2>Why direct adoption is not recommended now</h2>
+<p>The M9.8 §10 supply sample (2026-12-11) concludes for document generation: heat 10.3 million, 8 trusted candidates (1 core after review), core candidate example <code>docgen-mcp</code> (4★), supply tier <strong>C (insufficient supply)</strong>. The review note explicitly says &quot;first-pass misjudgment; after review only docgen-mcp (4★) is core&quot;. This is a desktop-research conclusion marked claimed, not tested locally or on a host.</p>
+<div class="table-wrap"><table><thead><tr><th>Audit item</th><th>Threshold (M9.8 §2)</th><th>Document value</th><th>Verdict</th></tr></thead><tbody>
+<tr><td>D2 trusted skill count</td><td>Scenario page ≥ 3</td><td>8 candidates, but only 1 core after review</td><td>Fails</td></tr>
+<tr><td>D3 core fit</td><td>≥ 2 core</td><td>Only <code>docgen-mcp</code> (4★)</td><td>Fails</td></tr>
+<tr><td>First-pass misjudged candidates</td><td>—</td><td>DevDocs (2110★), touchdesigner (82★) not core</td><td>Removed</td></tr>
+<tr><td>Supply tier</td><td>—</td><td>C (insufficient supply)</td><td>Do not invest</td></tr>
+</tbody></table></div>
+<p>Key judgments: the count is an illusion (8 candidates, only 1 core after review, the rest keyword-adjacent); high stars do not mean core (DevDocs (2110★) is documentation reading/search, touchdesigner (82★) targets creative tooling, neither &quot;generate a document from a template&quot;); quality uncertain (<code>docgen-mcp</code> has only 4★, and desktop research did not confirm templates/variable mapping/multi-format export); do not invent alternatives (this page adds no repos or stars beyond M9.8).</p>
+<p>So the positioning is: <strong>do not hand document generation to an unverified low-star skill; use a template + structured data + general tools flow, and revisit when supply or build criteria mature.</strong></p>
+<h2>A workable fallback flow (general tools, not a skill recommendation)</h2>
+<p>The flow below uses templates, structured data, and general tools, depends on no MCP skill, and claims no local verification; it is a reproducible engineering practice to revalidate in your environment.</p>
+<ol>
+<li><strong>Determine document type and template</strong>: define section structure, styles, and numbering; freeze the template as a reusable file.</li>
+<li><strong>Prepare structured data</strong>: organize the fields needed for generation into JSON/CSV; specify each field&#39;s source and required status.</li>
+<li><strong>Build variable mapping</strong>: map data fields to template placeholders; list unmapped and extra fields.</li>
+<li><strong>Render the document</strong>: fill the template with data via a template engine or script; output the target format (Markdown/HTML/DOCX/PDF).</li>
+<li><strong>Read back and validate</strong>: extract output text; check key fields, section completeness, numbering continuity, and link validity.</li>
+<li><strong>Run negative cases</strong>: missing fields, overlong text, special characters, empty data, invalid format; record output and errors.</li>
+<li><strong>Keep evidence</strong>: save the template, input data, mapping table, output file, read-back results, and negative cases.</li>
+</ol>
+<h2>5 comparison dimensions</h2>
+<h3>A single low-star repo vs a template + structured-data flow</h3>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th><code>docgen-mcp</code> (4★, desktop research)</th><th>Template + structured-data flow</th></tr></thead><tbody>
+<tr><td>Checkability</td><td>Output structure unconfirmed</td><td>Template and mapping reviewable item by item</td></tr>
+<tr><td>Coverage</td><td>Templates/multi-format unconfirmed</td><td>Cover what you need, add what is missing</td></tr>
+<tr><td>Maintenance</td><td>Depends on one repo&#39;s activity</td><td>Depends on your own templates and scripts</td></tr>
+<tr><td>Risk</td><td>Low-star, unclear coverage</td><td>Human mapping errors, but auditable</td></tr>
+</tbody></table></div>
+<p>Judgment: with insufficient supply, a template flow&#39;s checkability beats an unconfirmed low-star skill. The core of document generation is correct structure and fields, not automation.</p>
+<h3>Keyword hit vs core fit</h3>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>Keyword hit (first-pass misjudgment)</th><th>Core fit (after review)</th></tr></thead><tbody>
+<tr><td>Basis</td><td>Name/description contains &quot;doc&quot;</td><td>Actually generates documents from templates</td></tr>
+<tr><td>Example</td><td>DevDocs (2110★), touchdesigner (82★)</td><td><code>docgen-mcp</code> (4★)</td></tr>
+<tr><td>Risk</td><td>High-star adjacent counted as core</td><td>Too few core candidates</td></tr>
+</tbody></table></div>
+<p>Judgment: the first-pass misjudgment shows that &quot;high stars + keyword&quot; creates an illusion of sufficient supply. Review must ask &quot;does it actually do this&quot;, not &quot;does its name contain the word&quot;.</p>
+<h3>Template filling vs free generation</h3>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>Template filling</th><th>Free generation</th></tr></thead><tbody>
+<tr><td>Controllability</td><td>Fixed structure, checkable fields</td><td>Flexible structure, hard to check</td></tr>
+<tr><td>Fit</td><td>Reports, manuals, compliance docs</td><td>Drafts, creative content</td></tr>
+<tr><td>Risk</td><td>Template inflexibility</td><td>Structure drift, factual hallucination</td></tr>
+</tbody></table></div>
+<p>Judgment: use template filling for deliverables and compliance documents; free generation suits drafts only and needs human fact review.</p>
+<h3>Single document vs batch and versions</h3>
+<p>A single document validates fields and layout; batch needs unique numbers, idempotency, concurrent output directories, retry on failure, and a manifest; versions also need diff and archiving. The M9.8 snapshot has no evidence that <code>docgen-mcp</code> covers these, so batch scenarios should default to script orchestration, not a single-document template.</p>
+<h3>Desktop-research evidence vs local verification</h3>
+<p>All supply facts here come from the M9.8 §10 desktop research (2026-12-11) with claimed confidence. That is enough to support &quot;insufficient supply, do not adopt yet&quot;, but not enough to support &quot;some tool handles templates/multi-format correctly&quot;. Any positive recommendation needs fresh data and local verification.</p>
+<h2>Failure modes and validation</h2>
+<p>Document-generation failures split into six layers: <strong>template, data, mapping, rendering, output, compliance</strong>. The table is general engineering experience to revalidate in your environment; this page contains no tested items.</p>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Failure mode</th><th>Typical symptom</th><th>Root cause</th><th>Detection method</th><th>Mitigation / verification</th></tr></thead><tbody>
+<tr><td>Template</td><td>Template mismatches document type</td><td>Missing or extra sections</td><td>Wrong template</td><td>Compare with document spec</td><td>Maintain templates per type</td></tr>
+<tr><td>Template</td><td>Inconsistent styles/numbering</td><td>Broken headers/footers</td><td>Styles not frozen</td><td>Spot-check output</td><td>Freeze styles in template</td></tr>
+<tr><td>Data</td><td>Missing required fields</td><td>Placeholders left</td><td>Incomplete data source</td><td>Validate required fields</td><td>Schema validation before render</td></tr>
+<tr><td>Data</td><td>Wrong field types</td><td>Broken date/amount format</td><td>No type conversion</td><td>Check field types</td><td>Type validation before render</td></tr>
+<tr><td>Mapping</td><td>Misplaced placeholders</td><td>Content in wrong place</td><td>Wrong mapping table</td><td>Check field by field</td><td>Maintain mapping table and test</td></tr>
+<tr><td>Mapping</td><td>Extra/unused fields</td><td>Irrelevant content in output</td><td>Mapping not cleaned</td><td>Compare field list</td><td>Clean unmapped fields</td></tr>
+<tr><td>Rendering</td><td>Special characters break structure</td><td>Broken tables/tags</td><td>No escaping</td><td>Use special-character cases</td><td>Escape and test escaping</td></tr>
+<tr><td>Rendering</td><td>Overlong text overflow</td><td>Broken layout</td><td>No length constraint</td><td>Use long-text cases</td><td>Truncation/pagination strategy</td></tr>
+<tr><td>Output</td><td>Format not accepted</td><td>Counterparty cannot open</td><td>Format/version incompatibility</td><td>Open with target tool</td><td>Pin output format and version</td></tr>
+<tr><td>Output</td><td>Trusting generation success</td><td>Missing/blank file</td><td>No read-back</td><td>Check size and text</td><td>Read back key fields</td></tr>
+<tr><td>Compliance</td><td>Output over-commits</td><td>Unauthorized statements in external docs</td><td>No compliance review</td><td>Compare with brand/legal rules</td><td>Human review and template constraints</td></tr>
+<tr><td>Compliance</td><td>Real data leak</td><td>PII on a public page</td><td>Real data used as sample</td><td>Inspect samples and artifacts</td><td>Synthetic/redacted data only</td></tr>
+</tbody></table></div>
+<h3>Minimal evidence checklist</h3>
+<p>Every document generation should keep: template, input data, mapping table, output file, read-back results, and negative cases. If any is missing, &quot;the document was generated&quot; is just a file existing, not a checkable document process.</p>
+<h2>Evidence checklist and boundaries</h2>
+<div class="table-wrap"><table><thead><tr><th>Evidence item</th><th>Source</th><th>Status</th></tr></thead><tbody>
+<tr><td>Heat 10.3 million</td><td>M9.8 §10 (2026-12-11)</td><td>claimed (desktop research)</td></tr>
+<tr><td>8 trusted candidates, 1 core after review</td><td>M9.8 §10 (2026-12-11)</td><td>claimed (desktop research)</td></tr>
+<tr><td><code>docgen-mcp</code> (4★) is core</td><td>M9.8 §10 (2026-12-11)</td><td>claimed (desktop research)</td></tr>
+<tr><td>DevDocs (2110★), touchdesigner (82★) not core</td><td>M9.8 §10 (2026-12-11)</td><td>claimed (desktop research)</td></tr>
+<tr><td>Supply tier C (insufficient supply)</td><td>M9.8 §10 / M9.24 §5</td><td>claimed (audit conclusion)</td></tr>
+<tr><td>Local or host end-to-end</td><td>Not executed</td><td>Unverified</td></tr>
+</tbody></table></div>
+<p>Boundaries: this page claims no tool is usable, claims no local or host verification, and adds no repos or stars beyond M9.8. It only supports &quot;insufficient supply after review, do not adopt directly yet&quot;.</p>
+<h2>When building or retesting is worth it</h2>
+<div class="table-wrap"><table><thead><tr><th>Condition</th><th>Judgment</th><th>Action</th></tr></thead><tbody>
+<tr><td>Fixed document type, few fields</td><td>Template flow is enough</td><td>Template + structured data + read-back</td></tr>
+<tr><td>Multi-format/multi-language delivery</td><td>Template flow struggles</td><td>Custom rendering pipeline; define a format matrix first</td></tr>
+<tr><td>Batch and versions needed</td><td>High risk</td><td>Script orchestration + idempotency + diff</td></tr>
+<tr><td>≥3 trusted skills and ≥2 core appear</td><td>Supply passes</td><td>Re-collect data, run D4/D5 before evaluating</td></tr>
+<tr><td>Clear ROI and a team to maintain it</td><td>Worth building</td><td>Write acceptance criteria and template spec first</td></tr>
+</tbody></table></div>
+<p>The right way to retest is to re-collect data per the M9.8 §4 replacement rules, not to write a page or go live directly.</p>
+<h2>Non-obvious trade-offs</h2>
+<p><strong>High stars do not mean core fit.</strong> DevDocs (2110★) has far more stars than <code>docgen-mcp</code> (4★), but it is a documentation reading/search tool, not &quot;generate a document from a template&quot;. The first-pass misjudgment treated a high-star adjacent tool as core supply; review&#39;s value is asking &quot;does it actually do this&quot;.</p>
+<p><strong>Candidate count creates an illusion of sufficient supply.</strong> 8 candidates look sufficient, but only 1 is core after review. D2 counts &quot;trusted skills&quot;; D3 asks &quot;core fit&quot;. Looking only at count leads to the wrong conclusion.</p>
+<p><strong>Template filling trades flexibility for checkability.</strong> Template filling has a fixed structure and checkable fields, fitting deliverables and compliance; free generation is flexible but hard to check, prone to structure drift and factual hallucination. Prefer templates for deliverables.</p>
+<p><strong>Batch generation amplifies a single-document error into a batch error.</strong> A single wrong document is just a redo; a wrong batch is a stream of wrong documents. Before batching, build idempotency, a manifest, and per-document read-back.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Snapshot</th><th>Confidence</th></tr></thead><tbody>
+<tr><td>Document generation heat 10.3 million</td><td>M9.8 §10</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>8 trusted candidates, 1 core after review</td><td>M9.8 §10</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td><code>docgen-mcp</code> (4★) is core</td><td>M9.8 §10</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>DevDocs (2110★), touchdesigner (82★) not core</td><td>M9.8 §10</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>Supply tier C (insufficient supply)</td><td>M9.8 §10 / M9.24 §5</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>D2/D3 threshold definitions</td><td>M9.8 §2</td><td>2026-12-13</td><td>Documented convention</td></tr>
+</tbody></table></div>
+<p>Confidence note: all supply facts here are desktop research (claimed), with no local or host testing; the fallback flow is general engineering practice to revalidate in your environment.</p>
+<h2>Further reading</h2>
+<ul>
+<li><a href="../excel-automation/">How to do Excel automation without corrupting the workbook</a>: general ideas for structured data and read-back validation;</li>
+<li><a href="../knowledge-base/">How to make knowledge base construction checkable</a>: boundaries of document organization, retrieval, and sync;</li>
+<li><a href="../invoice-management/">How to make invoice management checkable</a>: template rendering + text read-back that transfers to document generation.</li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

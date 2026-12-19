@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>知识库建设怎么做得可维护：本地索引、检索、新增与删除 · Skill Attest 博客</title>
+    <meta name="description" content="用本地知识库 MCP 把 Markdown 笔记建成可检索、可引用、可更新的语料：覆盖多知识库、dense 与 hybrid、标签筛选、路由推荐、新增与删除刷新、变更审计，附 15 类失败模式与六项证据清单。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/knowledge-base/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="知识库建设怎么做得可维护：本地索引、检索、新增与删除 · Skill Attest 博客" />
+    <meta property="og:description" content="用本地知识库 MCP 把 Markdown 笔记建成可检索、可引用、可更新的语料：覆盖多知识库、dense 与 hybrid、标签筛选、路由推荐、新增与删除刷新、变更审计，附 15 类失败模式与六项证据清单。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/knowledge-base/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/knowledge-base/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-15">2026-12-15</time><span class="tag">场景技能组合</span><span class="tag">知识库</span><span class="tag">RAG</span><span class="tag">MCP</span></p>
+    <h1>知识库建设怎么做得可维护：本地索引、检索、新增与删除</h1>
+    <p class="blog-lede">用本地知识库 MCP 把 Markdown 笔记建成可检索、可引用、可更新的语料：覆盖多知识库、dense 与 hybrid、标签筛选、路由推荐、新增与删除刷新、变更审计，附 15 类失败模式与六项证据清单。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>用户真正要的不是“建了一个向量索引”，而是三件事：</p>
+<ol>
+<li><strong>查得到</strong>：按语义或关键词在正确的知识库里找到来源文档；</li>
+<li><strong>改得动</strong>：新增、删除、重建后索引能及时反映变化；</li>
+<li><strong>说得清</strong>：每个结果带来源与位置，变更留下可核对记录。</li>
+</ol>
+<blockquote><p>一句话：知识库建设的核心不是“把文件塞进索引”，而是<strong>让语料在持续新增、修改、删除的情况下仍然可检索、可引用、可审计</strong>。</p></blockquote>
+<h2>前置条件</h2>
+<div class="table-wrap"><table><thead><tr><th>前置</th><th>说明</th><th>缺失时的表现</th></tr></thead><tbody>
+<tr><td>语料目录</td><td>每类知识一个子目录（shelf）</td><td>知识混在一起，检索范围失控</td></tr>
+<tr><td>文件格式</td><td>默认支持 <code>.md/.markdown/.txt/.rst/.html/.htm</code></td><td>PDF/无扩展名文件被跳过</td></tr>
+<tr><td>嵌入模型</td><td>本地 Ollama / 云端模型与维度</td><td>索引失败或维度不匹配</td></tr>
+<tr><td>运行环境</td><td>Node 22+、原生依赖可构建或预编译二进制</td><td>安装/启动失败</td></tr>
+<tr><td>元数据</td><td>frontmatter <code>tags</code> 等字段</td><td>无法按标签筛选/发现词表</td></tr>
+<tr><td>更新流程</td><td>新增/删除/重建与刷新</td><td>检索结果过期或残留</td></tr>
+<tr><td>审计</td><td>变更日志（哈希与路径）</td><td>不知道谁改了哪个文件</td></tr>
+</tbody></table></div>
+<h2>推荐流程（已实测本地索引路线）</h2>
+<p>以下流程在 2026-12-15 实测通过：<code>@jeanibarz/knowledge-base-mcp-server</code> 0.4.0 + 本地 Ollama <code>qwen3-embedding</code>（4096 维）+ 本地 FAISS 索引，语料为 3 篇合成 Markdown（<code>work/runbooks/deploy.md</code>、<code>work/refund.md</code>、<code>research/rag.md</code>）。云端 embedding、权限/多租户、大规模分词与 <code>ask_knowledge</code> 生成回答未验证。</p>
+<ol>
+<li><strong>划分知识库</strong>：每类语料一个子目录；记录支持的文件扩展名。</li>
+<li><strong>固定嵌入模型</strong>：确认模型与维度；首次启动会注册模型为 active。</li>
+<li><strong>建库并检查统计</strong>：<code>list_knowledge_bases</code>、<code>kb_stats</code>、<code>list_models</code>。</li>
+<li><strong>跑固定查询</strong>：分别用 dense、hybrid、指定知识库范围检索，记录命中来源与分数。</li>
+<li><strong>查元数据</strong>：<code>list_facets</code> 看实际存在的标签；<code>recommend_knowledge_base</code> 看路由建议。</li>
+<li><strong>新增与删除</strong>：<code>add_document</code> 写入新文档后重新检索；<code>delete_document</code> 后确认结果消失。</li>
+<li><strong>核对审计</strong>：检查变更日志里的路径、前后哈希与刷新状态。</li>
+</ol>
+<p>实测记录：</p>
+<ul>
+<li>服务 <code>knowledge-base-server</code> 0.4.0，14 个工具（<code>list_knowledge_bases</code>、<code>retrieve_knowledge</code>、<code>ask_knowledge</code>、<code>kb_stats</code>、<code>list_facets</code>、<code>recommend_knowledge_base</code>、<code>add_document</code>、<code>delete_document</code>、<code>reindex_knowledge_base</code> 等）。</li>
+<li><strong>安装失败（实测）</strong>：默认 <code>npm install</code> 在 <code>hnswlib-node</code> 的 node-gyp 构建阶段失败（本机未同意 Xcode 许可证）；首次 <code>npx</code> 启动超时。改用 <code>npm install --ignore-scripts</code> 后手动为 <code>faiss-node</code> 执行 <code>prebuild-install --runtime napi</code> 取得预编译二进制，服务以 FAISS flat 索引启动。</li>
+<li><code>list_knowledge_bases</code>：<code>research</code> 1 篇、<code>work</code> 2 篇。</li>
+<li><code>kb_stats</code>（首次）：两库 <code>chunk_count</code> 显示 0；检索仍能返回结果。触发一次写入刷新后，<code>chunk_count</code> 更新为 research 1 / work 2，<code>embedding.provider=ollama</code>、<code>model=qwen3-embedding:latest</code>、<code>dim=4096</code>、<code>index_type=flat</code>。</li>
+<li><code>retrieve_knowledge</code>（dense）：查询“发布失败怎么回滚”top-1 为 <code>work/runbooks/deploy.md</code>（score 0.38，689 ms）；查询“退款 7 天 主管审批”top-1 为 <code>work/refund.md</code>（score 0.52，176 ms）；限定 <code>research</code> 查询“RAG 召回率 固定查询集”top-1 为 <code>research/rag.md</code>（score 0.61，103 ms）。</li>
+<li><code>retrieve_knowledge</code>（<code>search_mode=hybrid</code>）：查询“kubectl rollout undo 回滚”top-1 为 <code>work/runbooks/deploy.md</code>（score 0.03，159 ms）；返回标注 <code>Mode: hybrid (RRF c=60); dense fetched 3, lexical fetched 1</code>。</li>
+<li><code>list_facets</code>（work，tags）：<code>deploy</code> 1、<code>rollback</code> 1。</li>
+<li><code>recommend_knowledge_base</code>（“退款审批流程”）：推荐 <code>work</code>，<code>existing_target=work/refund.md</code>，confidence 0.6685，confident=true。</li>
+<li><code>add_document</code> 写入 <code>work/runbooks/incident.md</code>：<code>indexed=true</code>（285 ms）；随后检索“线上故障 值班 通知 复盘”top-1 为新文档（score 0.58，189 ms），tags 为 <code>incident</code>、<code>oncall</code>。</li>
+<li><code>delete_document</code>：<code>deleted=true</code>（5 ms）；文件从磁盘移除；再检索同一查询，结果中不再出现 incident.md。</li>
+<li>审计日志：<code>mcp.add_document</code> 与 <code>mcp.delete_document</code> 各一条，记录 path、<code>before_sha256</code>/<code>after_sha256</code>、<code>write_performed</code>、<code>refresh_status</code>，<strong>不含文档正文</strong>。</li>
+<li>局限：语料仅 3 篇、查询仅 4 条；未测 PDF/OCR、云 embedding、并发写入、权限/多租户、大规模索引、<code>ask_knowledge</code> 生成答案质量。</li>
+</ul>
+<h2>5 个对比维度</h2>
+<h3>关键词 vs 语义 vs hybrid</h3>
+<p>关键词（FTS/BM25）擅长精确型号与命令；语义（dense）擅长同义表达；hybrid 用 RRF 融合两者。本次 3 篇小语料上 dense 与 hybrid 都命中目标文档，但分数体系不同（dense 0.38–0.61；hybrid 0.03 的 RRF 分值），只能比命中与排名，不能跨模式比分数大小。</p>
+<h3>单一知识库 vs 多知识库</h3>
+<p>按主题拆成多个 shelf（本次 <code>work</code> / <code>research</code>）可以缩小检索范围；检索时可指定单个或多个知识库。代价是跨库问题需要显式选择范围，或者依赖路由推荐；实测 <code>recommend_knowledge_base</code> 给出目标库与文件，但置信度 0.6685 不是确定性承诺。</p>
+<h3>静态建库 vs 持续更新</h3>
+<p>一次性建库最简单；持续新增/删除需要刷新索引。实测 <code>add_document</code> 后立即检索能命中新文档；<code>delete_document</code> 后结果立即消失，工具说明孤儿向量“立即隐藏，下次刷新清理”。选型要看删除/重建后的一致性，而不是只看首次建库。</p>
+<h3>本地 embedding vs 云端 embedding</h3>
+<p>本地 Ollama 让文档内容不出机器，但依赖本机模型与算力；云端 embedding 省本地资源，但文档分块会离开设备。涉及内部文档或客户资料时，先用本地路线验证数据流向。</p>
+<h3>检索结果 vs 带引用答案</h3>
+<p><code>retrieve_knowledge</code> 返回分块、来源路径、行号与 <code>kb://</code> URI，便于人工核对；<code>ask_knowledge</code> 可以再调用本地 LLM 生成带引用的答案，但本次未验证其生成质量与幻觉率。默认应先把“检索 + 来源”跑通，再启用答案生成。</p>
+<h2>失败模式与验证方法</h2>
+<p>知识库建设与维护失败按六层拆：<strong>环境、安装、语料、检索、更新、审计</strong>。标 <code>[实测]</code> 的来自 2026-12-15 的本地验证，其余为通用工程经验，需在目标环境复验。</p>
+<div class="table-wrap"><table><thead><tr><th>层次</th><th>失败模式</th><th>典型现象</th><th>根因</th><th>检测方法</th><th>缓解 / 验证</th></tr></thead><tbody>
+<tr><td>环境</td><td>Node 版本过低</td><td>启动报错</td><td>工具要求 Node 22+</td><td>看版本</td><td>升级 Node</td></tr>
+<tr><td>环境</td><td>Ollama/模型缺失</td><td>embedding 调用失败</td><td>未安装模型</td><td>看模型列表与日志</td><td>先拉模型并验证维度</td></tr>
+<tr><td>安装</td><td>原生模块构建失败</td><td>node-gyp 退出 69</td><td>缺 Xcode 许可/编译环境</td><td>看安装日志</td><td><code>--ignore-scripts</code> + 预编译二进制 <code>[实测]</code></td></tr>
+<tr><td>安装</td><td>首次 npx 启动超时</td><td>无输出、超时</td><td>安装/构建卡住</td><td>看进程与日志</td><td>本地安装并固定版本 <code>[实测]</code></td></tr>
+<tr><td>安装</td><td>预编译二进制缺失</td><td>找不到 <code>.node</code></td><td>未执行 prebuild-install</td><td>require 报错</td><td>手动 <code>prebuild-install --runtime napi</code> <code>[实测]</code></td></tr>
+<tr><td>语料</td><td>文件扩展名不在白名单</td><td>文档未被索引</td><td>默认只收文本/Markdown/HTML</td><td><code>kb_stats</code> 文件数</td><td>改扩展名或配置额外扩展名 <code>[实测]</code></td></tr>
+<tr><td>语料</td><td>隐藏目录被跳过</td><td>笔记找不到</td><td>以 <code>.</code> 开头被排除</td><td>检查目录结构</td><td>移出隐藏目录</td></tr>
+<tr><td>语料</td><td>分块过大/过小</td><td>召回或上下文质量差</td><td>默认 chunk 1000/overlap 200</td><td>看 chunk 数与内容</td><td>调整分块与标题结构</td></tr>
+<tr><td>语料</td><td>frontmatter 标签缺失</td><td><code>list_facets</code> 为空</td><td>未写 <code>tags</code></td><td>看 <code>list_facets</code></td><td>补元数据 <code>[实测]</code></td></tr>
+<tr><td>检索</td><td>分数阈值默认过宽</td><td>返回不相关结果</td><td>默认 distance 阈值 2 很宽</td><td>看分数与免责声明</td><td>调低阈值或开启 gating <code>[实测]</code></td></tr>
+<tr><td>检索</td><td>跨模式比分数</td><td>误判 hybrid 更差</td><td>dense 与 RRF 分值体系不同</td><td>看模式标注</td><td>只比命中/排名 <code>[实测]</code></td></tr>
+<tr><td>检索</td><td>范围选错</td><td>结果来自错误知识库</td><td>未指定 knowledge_base</td><td>看来源路径</td><td>显式限定范围 <code>[实测]</code></td></tr>
+<tr><td>更新</td><td>统计滞后/中断</td><td><code>kb_stats</code> 显示 chunk 0</td><td>首次索引未完成或统计未刷新</td><td>与检索结果对照</td><td>触发刷新/写入后复查 <code>[实测]</code></td></tr>
+<tr><td>更新</td><td>删除后残留向量</td><td>以为已彻底清除</td><td>孤儿向量下次刷新才清理</td><td>再检索并看 refresh</td><td>立即隐藏 + 安排刷新 <code>[实测]</code></td></tr>
+<tr><td>审计</td><td>日志无正文可回放</td><td>无法靠日志还原内容</td><td>设计上只存哈希与路径</td><td>读日志字段</td><td>另有备份/版本库 <code>[实测]</code></td></tr>
+</tbody></table></div>
+<h3>最小证据清单</h3>
+<p>每次知识库上线或变更必须六项齐备：</p>
+<ol>
+<li>工具与版本、嵌入模型与维度、索引类型；</li>
+<li>语料根目录、知识库划分、文件数与分块数；</li>
+<li>检索模式（dense/hybrid/lexical）、查询集、命中来源与排序；</li>
+<li>标签/facets 与路由推荐结果（如使用）；</li>
+<li>新增/删除操作后的重新检索结果与刷新状态；</li>
+<li>变更审计日志（路径、前后哈希、刷新状态）。</li>
+</ol>
+<p>缺任意一项，“建好了”就只是本地索引存在，不是可维护的知识库。</p>
+<h2>适用边界与“不建议”</h2>
+<h3>技术边界</h3>
+<ul>
+<li><strong>格式</strong>：默认只索引 Markdown/文本/HTML 等；PDF 需显式开启并有提取质量风险；图片/扫描件/OCR 不支持。</li>
+<li><strong>原生依赖</strong>：<code>faiss-node</code>/<code>hnswlib-node</code> 在部分平台需要编译或预编译二进制；跨平台部署要预验。</li>
+<li><strong>规模</strong>：只测 3 篇；大规模语料的索引时间、内存、查询延迟未验证。</li>
+<li><strong>并发写入</strong>：多进程写同一索引加锁机制存在，但并发写入/冲突未实测。</li>
+<li><strong>答案生成</strong>：<code>ask_knowledge</code> 依赖本地或兼容 OpenAI 的 LLM，本次未验证回答质量。</li>
+<li><strong>权限</strong>：本地单用户工具，不含多租户/RBAC/行级权限。</li>
+</ul>
+<h3>合规与安全边界</h3>
+<ul>
+<li><strong>未授权文档</strong>：不要索引无权处理的文件；共享部署需关闭写入工具（<code>KB_INGEST_ENABLED=off</code>）。</li>
+<li><strong>PII/密钥</strong>：入库前脱敏；审计日志只存哈希与路径，但仍含知识库名与路径。</li>
+<li><strong>本地 vs 云端</strong>：本地 embedding 文档不出机器；切云端 provider 前确认数据流向与条款。</li>
+<li><strong>提示注入</strong>：知识库内容可能含不可信指令；不要把检索内容直接当系统指令执行。</li>
+</ul>
+<h3>验证边界</h3>
+<div class="table-wrap"><table><thead><tr><th>验证层</th><th>方法</th><th>适用</th></tr></thead><tbody>
+<tr><td>建库</td><td>文件数/分块数/模型维度</td><td>每次建库</td></tr>
+<tr><td>检索</td><td>固定查询 top-k 与来源</td><td>每次改语料</td></tr>
+<tr><td>范围</td><td>指定 KB 查询结果</td><td>多知识库</td></tr>
+<tr><td>更新</td><td>新增/删除后重新检索</td><td>每次变更</td></tr>
+<tr><td>元数据</td><td><code>list_facets</code> 与实际标签</td><td>每次改 frontmatter</td></tr>
+<tr><td>审计</td><td>变更日志哈希与路径</td><td>每次写入</td></tr>
+</tbody></table></div>
+<p>不要只用“检索返回了内容”作为成功标准。</p>
+<h3>运行边界</h3>
+<ul>
+<li><strong>先建小语料再扩展</strong>；每类知识一个子目录。</li>
+<li><strong>固定嵌入模型</strong>，记录维度与索引类型。</li>
+<li><strong>用固定查询集验证</strong>，不要只看一次结果。</li>
+<li><strong>新增/删除后重跑查询</strong>，并检查 <code>kb_stats</code> 与刷新状态。</li>
+<li><strong>共享部署关闭写入</strong>，本地写入保留审计日志。</li>
+</ul>
+<h3>何时换路线</h3>
+<div class="table-wrap"><table><thead><tr><th>场景</th><th>更合适的路线</th></tr></thead><tbody>
+<tr><td>企业权限/多租户</td><td>企业知识平台 / 带 RBAC 的系统</td></tr>
+<tr><td>只查精确关键词</td><td>SQLite FTS / grep</td></tr>
+<tr><td>团队文档同步</td><td>Outline/Confluence 原生搜索或 API MCP</td></tr>
+<tr><td>超大规模语料</td><td>专门向量库/搜索服务（见向量数据库选型）</td></tr>
+<tr><td>需要强引用答案</td><td>检索 + LLM + 引用核对流程</td></tr>
+</tbody></table></div>
+<h2>7 条非显而易见的取舍</h2>
+<h3>建库容易，维护难</h3>
+<p>首次索引只证明“能查”；真正的维护点是新增后立即可查、删除后立即消失、统计与刷新状态一致。实测删除后工具说明孤儿向量“立即隐藏、下次刷新清理”，所以删除验收要同时看检索结果与刷新状态。</p>
+<h3>原生依赖是首要启动障碍</h3>
+<p>默认安装卡在 <code>hnswlib-node</code> 的 node-gyp 构建（Xcode 许可）；<code>faiss-node</code> 也需要预编译二进制。换机器、换 Node 版本、换 CI 都要预验这一步，不能假设 <code>npx</code> 一把过。</p>
+<h3>有结果不等于相关</h3>
+<p>检索工具返回时自带免责声明“结果不一定相关”；<code>threshold</code> 默认 2 很宽，几乎不会过滤。要降噪需调低阈值、启用 gating 或增加查询集验证。</p>
+<h3>统计可能滞后，不能只看 kb_stats</h3>
+<p>本次首次查看 <code>kb_stats</code> 时两库 <code>chunk_count</code> 为 0，但检索已经能返回结果；触发一次写入刷新后统计才更新为 1/2。健康检查应结合检索、文件数与刷新状态。</p>
+<h3>多知识库需要显式范围与路由</h3>
+<p>拆库能缩小检索面，但跨库问题必须选对范围；<code>recommend_knowledge_base</code> 给出 <code>work/refund.md</code> 与 0.6685 置信度，适合作为候选，不是自动路由保证。</p>
+<h3>分数只在同一模式内可比</h3>
+<p>dense 返回 0.38–0.61 的距离/相似度分值，hybrid 返回 0.03 的 RRF 分值并标注 <code>RRF c=60</code>。跨模式比较分数大小会得出错误结论；只比较命中与排名。</p>
+<h3>审计日志不存正文是优点也是限制</h3>
+<p>变更日志能证明“谁在何时改了哪个文件、前后哈希是什么”，但不能靠它还原内容。要恢复内容仍需版本库或备份；这是隐私与可追溯之间的取舍。</p>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>来源</th><th>来源 URL</th><th>抓取时间</th><th>许可证</th><th>置信度</th></tr></thead><tbody>
+<tr><td><code>@jeanibarz/knowledge-base-mcp-server</code> 0.4.0 / 14 工具</td><td>Skill Attest 本地实测</td><td>https://www.npmjs.com/package/@jeanibarz/knowledge-base-mcp-server</td><td>2026-12-15</td><td>Unlicense（仓库声明）</td><td>verified（行为）/ claimed（许可证）</td></tr>
+<tr><td>FAISS flat 索引 / Ollama qwen3-embedding 4096 维</td><td>本地实测</td><td>https://ollama.com/library/qwen3-embedding</td><td>2026-12-15</td><td>模型卡为准</td><td>verified（维度）/ claimed（许可证）</td></tr>
+<tr><td>3 篇语料 / 4 查询 / 标签 / 路由 / 增删</td><td>本地实测</td><td>—</td><td>2026-12-15</td><td>自有合成数据</td><td>verified</td></tr>
+<tr><td>安装失败与预编译二进制绕过</td><td>本地实测</td><td>https://github.com/ewfian/faiss-node</td><td>2026-12-15</td><td>MIT（仓库声明）</td><td>verified（行为）</td></tr>
+<tr><td>混合检索 RRF 与片段说明</td><td>工具输出/README</td><td>https://github.com/jeanibarz/knowledge-base-mcp-server</td><td>2026-12-15</td><td>Unlicense（仓库声明）</td><td>verified（工具输出）/ claimed（文档）</td></tr>
+</tbody></table></div>
+<p>置信度标注：实测项 = verified；README/文档项 = claimed。本页不含“生产可用/企业级”类表述；云端 embedding、PDF/OCR、权限/多租户、大规模、并发写入、<code>ask_knowledge</code> 质量明确标注为未验证。</p>
+<h2>证据覆盖范围</h2>
+<ul>
+<li><strong>已完成</strong>：本地 FAISS + Ollama qwen3-embedding（4096 维）；3 篇语料建库；dense/hybrid/限定知识库检索均命中目标文档并返回来源与行号。</li>
+<li><strong>已完成</strong>：标签 facets（deploy/rollback）、路由推荐（work/refund.md，0.6685）、新增 incident.md 后可检索、删除后结果消失与文件移除。</li>
+<li><strong>已完成</strong>：审计日志记录 add/delete 路径与前后 SHA-256，无正文；复现原生依赖安装失败与预编译二进制绕过。</li>
+<li><strong>未验证</strong>：云端 embedding、PDF/OCR、权限/多租户、大规模语料、并发写入、<code>ask_knowledge</code> 答案质量与幻觉率。这些需要在你的环境复验，本页不把它们写成已完成。</li>
+</ul>
+<blockquote><p>本页是场景技能组合文章，不构成“企业知识库”承诺。若你在自己的项目复验，请保留工具/模型版本、语料范围与文件数、检索查询与来源、新增/删除后的刷新与审计日志。</p></blockquote>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How to Land Automated Testing: The Division of Labor Between Playwright MCP and Test · Skill Attest Blog</title>
+    <meta name="description" content="Let an AI assistant turn a browser interaction into a repeatable, verifiable test. Compares MCP exploration vs Playwright Test execution, snapshots vs semantic locators, single cases vs suites, local vs CI, single engine vs multiple engines, with 14 failure modes and a six-item evidence checklist." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/automated-testing/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="How to Land Automated Testing: The Division of Labor Between Playwright MCP and Test · Skill Attest Blog" />
+    <meta property="og:description" content="Let an AI assistant turn a browser interaction into a repeatable, verifiable test. Compares MCP exploration vs Playwright Test execution, snapshots vs semantic locators, single cases vs suites, local vs CI, single engine vs multiple engines, with 14 failure modes and a six-item evidence checklist." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/automated-testing/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/automated-testing/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-14">2026-12-14</time><span class="tag">Scenario skill stack</span><span class="tag">Automated testing</span><span class="tag">Playwright</span><span class="tag">MCP</span></p>
+    <h1>How to Land Automated Testing: The Division of Labor Between Playwright MCP and Test</h1>
+    <p class="blog-lede">Let an AI assistant turn a browser interaction into a repeatable, verifiable test. Compares MCP exploration vs Playwright Test execution, snapshots vs semantic locators, single cases vs suites, local vs CI, single engine vs multiple engines, with 14 failure modes and a six-item evidence checklist.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>What users actually want is not &quot;have the AI click a button once&quot; but three things:</p>
+<ol>
+<li><strong>Repeatable</strong>: runs today, still runs after tomorrow&#39;s redesign, not a one-off demo;</li>
+<li><strong>Verifiable</strong>: there&#39;s a test file, an exit code, a report, not the model saying &quot;the test passed&quot;;</li>
+<li><strong>Maintainable</strong>: selectors, test data, and wait strategies won&#39;t all break two weeks later.</li>
+</ol>
+<blockquote><p>In one sentence: MCP handles exploration and generation, the test runner handles deterministic execution, and the reporting layer handles evidence. Don&#39;t mix the three.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>Symptom when missing</th></tr></thead><tbody>
+<tr><td>Host has MCP connected</td><td><code>claude mcp add playwright npx @playwright/mcp@latest</code> or VS Code one-click install</td><td>Tool list is empty</td></tr>
+<tr><td>Reachable test environment</td><td>Local fixture, staging, or a controlled test site; don&#39;t point directly at production write operations</td><td>Tests pollute real data</td></tr>
+<tr><td>Test account / storage state</td><td>Login sites need a manual login first or a provided storage state</td><td>Redirected to login mid-run, case fails</td></tr>
+<tr><td>Assertion target</td><td>&quot;X appears after clicking&quot; rather than &quot;take a look at the page&quot;</td><td>Can&#39;t determine pass or fail</td></tr>
+<tr><td>Test runner</td><td><code>@playwright/test</code> and the corresponding browser channel</td><td>Can only click manually, can&#39;t go into CI</td></tr>
+<tr><td>Report output</td><td>JSON reporter, JUnit, or HTML report</td><td>Results stay only in the conversation, can&#39;t be reviewed</td></tr>
+</tbody></table></div>
+<h2>Recommended flow (tested)</h2>
+<p>The following flow passed testing on 2026-12-13: local fixture (<code>http://127.0.0.1:8770/index.html</code>) → MCP exploration → write 1 <code>@playwright/test</code> case → JSON reporter → Excel results table → local SVG report.</p>
+<ol>
+<li><strong>MCP exploration</strong>: in the host, navigate, take a snapshot, click, read back the target value. The goal is not &quot;it ran this time&quot; but confirming the steps, selectors, and assertion points.</li>
+<li><strong>Write the test file</strong>: convert the exploration results into semantic locators (role + name / stable test-id), write <code>tests/check.spec.js</code>; don&#39;t copy the <code>ref=e4</code> from the snapshot.</li>
+<li><strong>Run locally</strong>: <code>npx playwright test --reporter=json</code>, confirm the exit code is 0 and <code>unexpected = 0</code> in the JSON.</li>
+<li><strong>Archive results</strong>: write the case name, status, duration, and engine into Excel; compute the pass rate with a formula and read it back to verify.</li>
+<li><strong>Visualize the report</strong>: generate a Passed/Failed chart with a local ECharts SVG, as a static image for a page or weekly report.</li>
+<li><strong>Stop on failure</strong>: on any step failure, preserve the scene (screenshot, trace, JSON); don&#39;t auto-retry until it &quot;looks like it passed&quot;.</li>
+</ol>
+<p>Test records:</p>
+<ul>
+<li>MCP closed loop: snapshot identifies the <code>Run check</code> button → click → <code>#result</code> returns <code>check passed</code>.</li>
+<li>Playwright Test: <code>expected 1 / unexpected 0</code>, case duration 164 ms; local list run wall clock about 1.3 s (including startup).</li>
+<li>Excel: wrote 8 + 10 cells, formula read back <code>Total 1 / Passed 1 / Failed 0 / Pass rate 1 / Total duration 164</code>.</li>
+<li>ECharts: 2,059-byte local SVG, containing only the W3C namespace, no remote data references.</li>
+</ul>
+<h2>5 comparison dimensions</h2>
+<h3>MCP session vs Playwright Test: two tools, not either/or</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Playwright MCP</th><th><code>@playwright/test</code></th></tr></thead><tbody>
+<tr><td>Primary use</td><td>Exploration, generation, one-off verification</td><td>Deterministic execution, regression, CI</td></tr>
+<tr><td>Cost</td><td>Model decision per step, high token / time</td><td>Cheap to run, parallelizable, cacheable</td></tr>
+<tr><td>Stability</td><td>Affected by session and page state</td><td>Fixed code, fixed environment, repeatable</td></tr>
+<tr><td>Deliverable</td><td>Step and selector knowledge</td><td>Test files, exit codes, reports</td></tr>
+<tr><td>Correct relationship</td><td>Upstream</td><td>Downstream</td></tr>
+</tbody></table></div>
+<p>Conclusion: <strong>MCP is for &quot;learning how to test&quot;, Test is for &quot;testing this way every time&quot;.</strong> Doing only MCP sessions without landing test files means paying repeatedly for the most expensive exploration.</p>
+<h3>Accessibility snapshot vs CSS / XPath selectors</h3>
+<p>Snapshots carry role, name, and stable refs, suitable for exploration and semantic locators; CSS / XPath is compact but bound to DOM structure and breaks on redesign. Recommended order:</p>
+<ol>
+<li><code>getByRole</code> + accessible name;</li>
+<li>Stable <code>data-testid</code>;</li>
+<li>Text locators (with limited scope);</li>
+<li>CSS / XPath only as a last resort.</li>
+</ol>
+<p>The <code>ref=e4</code> in a snapshot is a <strong>session asset</strong>, not a test asset; it must be replaced with semantic locators when exporting.</p>
+<h3>Single-case verification vs test suite: different cost curves</h3>
+<p>A single passing case only proves &quot;this path works&quot;; a suite exposes test data conflicts, execution order, parallel locks, and global state pollution. The cost jump point is not the number of cases but <strong>shared state</strong>:</p>
+<ul>
+<li>Single case: a few seconds;</li>
+<li>10 independent cases: still close to linear;</li>
+<li>10 cases sharing login state / database: order dependencies and parallel conflicts start to appear;</li>
+<li>Entering CI parallelism: needs test data isolation, account pools, cleanup strategies.</li>
+</ul>
+<p>So verify stability serially first, then gradually add parallelism.</p>
+<h3>Local run vs CI: determinism comes from a fixed environment</h3>
+<p>Passing locally doesn&#39;t mean passing in CI. Differences usually come from: browser version, screen / viewport, timezone, fonts, network egress, environment variables and secrets, parallelism. Minimum requirements for CI:</p>
+<ul>
+<li>Pin Playwright and browser versions;</li>
+<li>Pin viewport / locale / timezone;</li>
+<li>Inject test accounts and base URL from environment variables, don&#39;t write them into the repo;</li>
+<li>Preserve trace / screenshot / video on failure, and set a retention period.</li>
+</ul>
+<h3>Chromium-only vs multiple engines: coverage is not linear</h3>
+<p>Chromium covers most scenarios at the lowest cost; adding Firefox / WebKit has a low marginal runtime cost, but once you introduce <strong>multi-engine orchestration + visual diff + baseline management</strong>, the cost jumps a step. Strategy:</p>
+<ul>
+<li>Default to Chromium;</li>
+<li>Enable multiple engines only for key journeys known to be engine-sensitive;</li>
+<li>Record multi-engine results separately per engine, don&#39;t merge them into &quot;all green&quot;.</li>
+</ul>
+<p>This page&#39;s testing only covers Chromium (host Chrome 158 channel); Firefox / WebKit test orchestration is still unverified.</p>
+<h2>Failure modes and verification methods</h2>
+<p>Automated testing failures fall into six layers: <strong>environment, locating, state, network, evidence, orchestration</strong>. Items marked <code>[tested]</code> come from local verification on 2026-12-13; the rest are general Playwright engineering experience and must be re-verified in the target environment.</p>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Failure mode</th><th>Typical symptom</th><th>Root cause</th><th>Detection method</th><th>Mitigation / verification</th></tr></thead><tbody>
+<tr><td>Environment</td><td>Browser channel missing</td><td>Startup reports executable not found</td><td>Corresponding browser not installed, or wrong channel name</td><td>Run a blank-page navigation once</td><td><code>npx playwright install</code>; or pin <code>channel: chrome</code> and record the version <code>[tested]</code></td></tr>
+<tr><td>Environment</td><td>Dependency / version drift</td><td>Passes locally, fails in CI</td><td>Playwright and browser versions inconsistent</td><td>Compare versions on both ends</td><td>Lock versions; cache browsers in CI <code>[tested]</code></td></tr>
+<tr><td>Locating</td><td>Snapshot ref written into the test</td><td>element not found after redesign</td><td>ref is only valid in the current session</td><td>Search test files for <code>ref=</code></td><td>Convert to semantic locators when exporting</td></tr>
+<tr><td>Locating</td><td>Ambiguous selector</td><td>Clicked the wrong same-named button</td><td>Multiple elements match, defaults to the first</td><td>Assert the target text after clicking</td><td>Use role + name / <code>data-testid</code> to narrow scope</td></tr>
+<tr><td>Locating</td><td>iframe / shadow DOM</td><td>Element not found in document</td><td>Element is inside a frame / shadow root</td><td>Check the frame tree</td><td>frameLocator / pierce the shadow root</td></tr>
+<tr><td>State</td><td>Login state expired</td><td>Redirected to login mid-run</td><td>storage state expired</td><td>Assert the final URL</td><td>Refresh before the session; store storage state encrypted</td></tr>
+<tr><td>State</td><td>Test data pollution</td><td>Second run fails</td><td>Cases share a database / account</td><td>Run the same case repeatedly</td><td>Independent data per case; unique IDs</td></tr>
+<tr><td>State</td><td>Async not finished</td><td>Still loading at assertion time</td><td>Network / rendering not finished</td><td>Wait for target text / response</td><td><code>expect(...).toHaveText</code> auto-waits; don&#39;t use sleep</td></tr>
+<tr><td>Network</td><td>Third-party resource timeout</td><td>Page structure incomplete</td><td>External scripts / APIs unstable</td><td>Check network</td><td>Block irrelevant resources; mock third parties</td></tr>
+<tr><td>Network</td><td>Rate limiting / risk control</td><td>403 / captcha</td><td>Frequency or fingerprint triggered</td><td>Status code and page features</td><td>Stop and report; only test authorized environments; don&#39;t bypass risk control</td></tr>
+<tr><td>Evidence</td><td>Fake pass</td><td>Conversation says &quot;passed&quot;, no report</td><td>No exit code / JSON / artifact</td><td>Require test file + command + exit code</td><td>No evidence = not done</td></tr>
+<tr><td>Evidence</td><td>Only happy path tested</td><td>All green but the bug remains</td><td>No negative / boundary cases</td><td>Check case coverage</td><td>Pair each key assertion with a negative case that should fail</td></tr>
+<tr><td>Orchestration</td><td>Parallel conflict</td><td>Second worker fails to start</td><td>Same profile / account / data</td><td>Check parallel logs</td><td>Isolate context; account pool; serialize</td></tr>
+<tr><td>Orchestration</td><td>Flaky masked by retries</td><td>Turns green on rerun</td><td>Race condition / insufficient wait / unstable environment</td><td>Measure the flaky rate</td><td>Isolate and fix; don&#39;t retry infinitely</td></tr>
+</tbody></table></div>
+<h3>Minimum evidence checklist</h3>
+<p>Every test must satisfy all six:</p>
+<ol>
+<li>Test file path;</li>
+<li>The command actually executed;</li>
+<li>Exit code;</li>
+<li>JSON / JUnit report (including <code>expected</code> / <code>unexpected</code>);</li>
+<li>Engine and version (Chromium / Firefox / WebKit + version);</li>
+<li>Paths to trace / screenshot / video on failure.</li>
+</ol>
+<p>If any item is missing, &quot;the test passed&quot; is just a narrative, not evidence. A report is a trigger, not a conclusion.</p>
+<h2>Applicability boundaries and &quot;not recommended&quot;</h2>
+<h3>Technical boundaries</h3>
+<ul>
+<li><strong>Login wall</strong>: MCP won&#39;t log in for you; you need to establish a session manually or provide a storage state. Sites without a test account are excluded by default.</li>
+<li><strong>Anti-scraping / captcha</strong>: don&#39;t bypass, don&#39;t guess, don&#39;t retry until banned; only test authorized test environments.</li>
+<li><strong>File upload / download</strong>: need explicit handling of file paths, sizes, types, and hashes; the browser sandbox restricts access.</li>
+<li><strong>Cross-origin iframe / shadow DOM / native dialogs</strong>: support varies by site and must be verified site by site.</li>
+<li><strong>Canvas / WebGL / maps / video</strong>: no readable text in the DOM, selectors fail; can only screenshot or use the official API.</li>
+<li><strong>Multiple tabs / popups</strong>: need explicit context switching, can&#39;t assume a single page.</li>
+<li><strong>Real devices</strong>: emulators are not real devices; iOS Safari / Android Chrome need a cloud device farm.</li>
+</ul>
+<h3>Legal and compliance boundaries</h3>
+<ul>
+<li><strong>Test data</strong>: prefer synthetic data; when using real data it must be redacted and must not be written into logs, reports, or pages.</li>
+<li><strong>Production environment</strong>: read-only by default; any write operation must be in a test environment with a rollback plan.</li>
+<li><strong>Credentials</strong>: test accounts, tokens, and storage state are equivalent to credentials; must not be committed to the repo or output to the conversation.</li>
+<li><strong>ToS / robots</strong>: only test within the authorized scope; don&#39;t treat &quot;can access&quot; as &quot;authorized&quot;.</li>
+<li><strong>Frequency</strong>: respect site rate limits; high-frequency automation is a dual risk of bans and legal liability.</li>
+</ul>
+<h3>Test layering boundaries</h3>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Suitable tool</th><th>Is browser automation applicable</th></tr></thead><tbody>
+<tr><td>Unit</td><td>Test framework</td><td>Not applicable</td></tr>
+<tr><td>API / integration</td><td>HTTP client, contract testing</td><td>Usually not applicable, unless it must go through the browser</td></tr>
+<tr><td>E2E</td><td>Playwright Test</td><td>Applicable, only covers key journeys</td></tr>
+<tr><td>Exploration / one-off verification</td><td>Playwright MCP</td><td>Applicable, output should be converted into test files</td></tr>
+</tbody></table></div>
+<p>Don&#39;t use E2E to replace unit / API tests: slow, brittle, high locating cost. MCP handles exploration, Test handles regression; don&#39;t mix the two.</p>
+<h3>Operational boundaries</h3>
+<ul>
+<li><strong>Headless vs headed</strong>: some sites behave differently under headless; use headed for debugging, headless for CI, and record the difference.</li>
+<li><strong>Viewport / fonts / OS</strong>: screenshot diffs are sensitive to these; pin viewport, fonts, and OS, otherwise the diff is all noise.</li>
+<li><strong>Browser version</strong>: pin and record it; upgrading the browser is equivalent to changing the environment under test.</li>
+<li><strong>Parallelism</strong>: constrained by three things—profile locks, account pools, test data conflicts; parallelism isn&#39;t necessarily faster.</li>
+<li><strong>Flaky</strong>: retries mask real bugs; flaky cases should be isolated rather than retried infinitely.</li>
+</ul>
+<h3>When to switch routes</h3>
+<div class="table-wrap"><table><thead><tr><th>Scenario</th><th>More suitable route</th></tr></thead><tbody>
+<tr><td>Site has an official API</td><td>API testing / HTTP client, preferred over the browser</td></tr>
+<tr><td>Only need to read static HTML</td><td>Direct HTTP fetch, no need to launch a browser</td></tr>
+<tr><td>Only need to verify rendering results</td><td>Component testing / visual regression, no need to run full E2E</td></tr>
+<tr><td>Needs login and no test account</td><td>Manual export + controlled script, or explicitly unsupported</td></tr>
+<tr><td>Needs real-device compatibility</td><td>Cloud device farm (BrowserStack / Sauce)</td></tr>
+<tr><td>Needs to bypass risk control</td><td>Don&#39;t do it; this is a boundary, not a requirement</td></tr>
+</tbody></table></div>
+<h2>7 non-obvious trade-offs</h2>
+<h3>MCP exploration is expensive; the test file is the asset</h3>
+<p>An MCP session requires a model decision at every step, with high token and time costs; Playwright Test is deterministic and cheap in CI. So the value of an MCP session is not &quot;it ran this time&quot; but <strong>producing a repeatably executable test file</strong>. Doing only one-off sessions without landing tests means paying repeatedly for the most expensive part.</p>
+<h3>Snapshot refs are not selectors, they&#39;re session state</h3>
+<p><code>ref=e4</code> is only valid in the current session / current DOM state; write it into test code and everything breaks the moment the page is redesigned. The right approach is: <strong>use refs to explore in the MCP session, convert to semantic locators (role + name / stable test-id) when exporting tests</strong>. Treating refs as selectors is the classic &quot;runs once, can&#39;t be maintained&quot; trap.</p>
+<h3>&quot;Test passes&quot; is not &quot;test is effective&quot;</h3>
+<p>A test that always passes is not evidence, it&#39;s noise. Pair each key assertion with at least one <strong>negative case that should fail</strong> (wrong input, not logged in, missing permission, empty result) to prove the test can actually catch problems. Looking only at green without checking whether the test can turn red is the most insidious false sense of security in automated testing.</p>
+<h3>Test data is a hidden dependency; isolation beats cleanup</h3>
+<p>Most &quot;passes locally, fails in CI&quot; cases aren&#39;t code problems but shared test data: the same account, the same order number, the same database row. Cleanup (teardown) only reduces pollution, it can&#39;t eliminate races; what&#39;s more reliable is <strong>independent data per case</strong> (unique IDs, separate accounts, transaction rollback, or a temporary database).</p>
+<h3>CI cost is mainly in flaky tests, not runtime</h3>
+<p>A stable case running 2 seconds isn&#39;t expensive; a flaky case rerun 3 times plus half an hour of manual investigation is. The optimization order should be: reduce flaky first (fixed environment, semantic locators, data isolation), then talk about parallelism and caching. Stuffing unstable cases into retries just hides the cost.</p>
+<h3>Multi-engine coverage is not linear</h3>
+<p>Adding a second and third engine to run the same case has a near-linear runtime cost; but once you introduce <strong>multi-engine orchestration + visual diff + baseline management</strong>, the cost rises in steps: baseline maintenance, font differences, threshold tuning, false-positive handling. So the strategy is: default to Chromium, enable multi-engine diff only for key pages known to be engine-sensitive.</p>
+<h3>&quot;Test passes&quot; and &quot;requirement is verified&quot; are two levels apart</h3>
+<p>A passing test only proves &quot;no failure under the current assertions&quot;; verifying a requirement also needs: assertions covering the requirement&#39;s key behavior, the test failing when the requirement is broken, and results traceable back to the requirement. When choosing, users should look at the test files and reports, not a single demo.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Source URL</th><th>Retrieval time</th><th>License</th><th>Confidence</th></tr></thead><tbody>
+<tr><td>MCP closed loop (navigate → snapshot → click → assert)</td><td>Skill Attest local test</td><td>—</td><td>2026-12-13</td><td>Own records</td><td>verified</td></tr>
+<tr><td>Playwright Test 1 case, 164 ms</td><td>Local test</td><td>—</td><td>2026-12-13</td><td>Own records</td><td>verified</td></tr>
+<tr><td>Excel results table and formula read-back</td><td><code>excel-mcp-server</code> 2.5.3 test</td><td>https://github.com/haris-musa/excel-mcp-server</td><td>2026-12-13</td><td>MIT (repo declaration)</td><td>verified (behavior) / claimed (license)</td></tr>
+<tr><td>SVG report (2,059 bytes)</td><td><code>@ryuk3nd0/echarts-mcp</code> 1.0.0 test</td><td>https://www.npmjs.com/package/@ryuk3nd0/echarts-mcp</td><td>2026-12-13</td><td>Apache-2.0 (package declaration)</td><td>verified (behavior) / claimed (license)</td></tr>
+<tr><td>Host configuration command</td><td>microsoft/playwright-mcp README</td><td>https://github.com/microsoft/playwright-mcp</td><td>2026-12-13</td><td>Apache-2.0</td><td>claimed</td></tr>
+<tr><td>Playwright Test usage</td><td>Playwright official docs</td><td>https://playwright.dev/docs/test-intro</td><td>2026-12-13</td><td>Apache-2.0</td><td>claimed</td></tr>
+<tr><td>Browser version (Chrome 158 / Playwright 1.66)</td><td>Local run observation</td><td>—</td><td>2026-12-13</td><td>Own records</td><td>verified</td></tr>
+</tbody></table></div>
+<p>Confidence labels: tested items = verified; README / documentation items = claimed. This page contains no &quot;verified production-ready&quot; claims; CI, login sites, and Firefox / WebKit test orchestration are explicitly marked as unverified.</p>
+<h2>Evidence coverage</h2>
+<ul>
+<li><strong>Done</strong>: local fixture completed the MCP closed loop (navigate → snapshot → click → <code>#result</code> returns <code>check passed</code>).</li>
+<li><strong>Done</strong>: wrote the same flow as 1 <code>@playwright/test</code> case, JSON report <code>expected 1 / unexpected 0</code>, case duration 164 ms; local list run wall clock about 1.3 s.</li>
+<li><strong>Done</strong>: wrote results into Excel and read back the formula <code>Total 1 / Passed 1 / Failed 0 / Pass rate 1 / Total duration 164</code>.</li>
+<li><strong>Done</strong>: generated a 2,059-byte local SVG with no remote data references.</li>
+<li><strong>Unverified</strong>: CI orchestration, login sites, multi-worker parallelism, Firefox / WebKit test orchestration, large-scale flaky governance. These need re-verification in your environment; this page does not present them as done.</li>
+</ul>
+<blockquote><p>This page is a scenario skill stack article and does not constitute a &quot;production-ready&quot; promise. If you re-verify it in your own project, keep the test file, execution command, exit code, JSON report, and engine version.</p></blockquote>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

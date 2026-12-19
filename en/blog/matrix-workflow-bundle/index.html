@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How to Compose Multi-Skill Workflows: 2–4 Skill Chains, Handoff Contracts, and Degradation Routes · Skill Attest Blog</title>
+    <meta name="description" content="Puts verified multi-skill workflows into one matrix: browser→test→report, SQL→chart, arXiv→PDF, ast-grep→test, API contract→flow, PPT/invoice/academic generate→read-back, prompt version→eval set, tax MCP/CLI cross-check, knowledge base and vector DB evaluation. Gives role split, entry/exit artifacts, handoff contracts, failure handling, and degradation routes, with 12 failure modes and evidence tiers." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/matrix-workflow-bundle/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="How to Compose Multi-Skill Workflows: 2–4 Skill Chains, Handoff Contracts, and Degradation Routes · Skill Attest Blog" />
+    <meta property="og:description" content="Puts verified multi-skill workflows into one matrix: browser→test→report, SQL→chart, arXiv→PDF, ast-grep→test, API contract→flow, PPT/invoice/academic generate→read-back, prompt version→eval set, tax MCP/CLI cross-check, knowledge base and vector DB evaluation. Gives role split, entry/exit artifacts, handoff contracts, failure handling, and degradation routes, with 12 failure modes and evidence tiers." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/matrix-workflow-bundle/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/matrix-workflow-bundle/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Content matrix</span><span class="tag">Workflow</span><span class="tag">Skill bundle</span><span class="tag">Handoff contract</span><span class="tag">MCP</span></p>
+    <h1>How to Compose Multi-Skill Workflows: 2–4 Skill Chains, Handoff Contracts, and Degradation Routes</h1>
+    <p class="blog-lede">Puts verified multi-skill workflows into one matrix: browser→test→report, SQL→chart, arXiv→PDF, ast-grep→test, API contract→flow, PPT/invoice/academic generate→read-back, prompt version→eval set, tax MCP/CLI cross-check, knowledge base and vector DB evaluation. Gives role split, entry/exit artifacts, handoff contracts, failure handling, and degradation routes, with 12 failure modes and evidence tiers.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>A single scenario page answers &quot;can one skill work&quot;; this matrix answers &quot;can several skills chained together deliver&quot;. What users actually want is not &quot;how many MCPs are installed&quot; but three things:</p>
+<ol>
+<li><strong>The chain runs end to end</strong>: the upstream artifact is correctly received downstream, instead of each step running alone and a human moving data in between;</li>
+<li><strong>The handoff is checkable</strong>: each step has a clear entry/exit artifact format, and when it fails you know which link broke;</li>
+<li><strong>There is a fallback</strong>: when one link is unavailable, you can switch to a narrower but safer route instead of scrapping the whole chain.</li>
+</ol>
+<blockquote><p>In one sentence: the value of a multi-skill workflow is not &quot;many skills&quot; but <strong>clear role split, explicit handoff contracts, locatable failures, and a degradation route</strong>. This page is a navigation and judgment layer; it does not replace the steps and evidence of single scenario pages. CP-A/B pages are document-level evidence (L2 · H · untested), and this page does not describe them as verified.</p></blockquote>
+<h2>Dimensions and how to read them</h2>
+<p>A workflow is made of 2–4 skills, each taking one role. Read the role first, then the evidence.</p>
+<div class="table-wrap"><table><thead><tr><th>Role</th><th>Meaning</th><th>Typical owner</th></tr></thead><tbody>
+<tr><td>Retrieve</td><td>Fetch raw data, documents, pages, or code</td><td>arxiv, mcp-sqlite, Playwright snapshot, knowledge-base retrieval</td></tr>
+<tr><td>Execute</td><td>Generate, rewrite, render, compute</td><td>ECharts, python-pptx, Tectonic, ast-grep, tax engine</td></tr>
+<tr><td>Verify</td><td>Read back, assert, recompute, cross-check</td><td>pypdf, python-pptx read-back, independent sum, second tool</td></tr>
+<tr><td>Report</td><td>Preserve evidence, summarize, visualize</td><td>Excel result table, SVG report, audit log, trace</td></tr>
+</tbody></table></div>
+<p>How to read it:</p>
+<ul>
+<li><strong>Entry/exit artifacts</strong>: each chain must state &quot;what goes in, what comes out&quot;. For example, the SQL→chart chain takes a database file and outputs an SVG; the invoice chain takes structured JSON and outputs a PDF plus read-back text.</li>
+<li><strong>Verified vs document-level</strong>: chains marked &quot;Verified L3.5/L4 · T&quot; have local or host-side tests and read-back evidence from 2026-12-15/16; chains marked &quot;Document-level CP-A/B&quot; come from public README/config snapshots, the bundle is a hypothesis, and a minimum verification is required before adoption.</li>
+<li><strong>Failure handoff</strong>: when upstream fails, downstream must not &quot;pretend it got data and keep running&quot;. The handoff point must distinguish &quot;empty result&quot;, &quot;format error&quot;, and &quot;permission error&quot;, or the error is amplified to the last link.</li>
+<li><strong>Degradation route</strong>: every link should have a narrower fallback. For example, switch to local rendering when remote rendering is unavailable, fall back to read-only smoke when writes are unavailable, and switch to a local model when the cloud model is unavailable.</li>
+</ul>
+<h2>Workflow × scenario matrix</h2>
+<p>Each row is a workflow. Evidence basis follows the published pages; CP pages are document-level and are not written as verified.</p>
+<div class="table-wrap"><table><thead><tr><th>Workflow</th><th>Steps/skill chain</th><th>Input→output</th><th>Verify/read-back</th><th>Page</th><th>Evidence basis</th></tr></thead><tbody>
+<tr><td>Browser task→test→report</td><td>Playwright MCP explore → <code>@playwright/test</code> run → Excel result table → ECharts SVG</td><td>Test target→test file+report+SVG</td><td>JSON report <code>unexpected=0</code>, Excel formula read-back, SVG with no remote refs</td><td><a href="../automated-testing/">automated-testing</a></td><td>Verified L4 · T</td></tr>
+<tr><td>Browser structured extraction</td><td>Playwright MCP navigate → snapshot → <code>evaluate</code> read fields</td><td>Target URL→structured JSON</td><td>Read-back matches page, engine version recorded</td><td><a href="../browser-automation/">browser-automation</a></td><td>Verified L4 · T</td></tr>
+<tr><td>SQL aggregate→chart</td><td><code>mcp-sqlite</code> create/aggregate → ECharts validate → render SVG</td><td>DB file→aggregate JSON→SVG</td><td>Independent sum check, <code>validate_echart_option</code>, SVG with no remote refs</td><td><a href="../sql-analysis/">sql-analysis</a></td><td>Verified L3.5 · T</td></tr>
+<tr><td>arXiv search→PDF full text</td><td><code>arxiv-mcp-server</code> search/abstract → <code>curl</code> download → PyMuPDF extract</td><td>Query→paper list→PDF text</td><td>Metadata matches PDF first-page title/authors</td><td><a href="../research-literature-review/">research-literature-review</a></td><td>Verified L3.5 · T (arXiv-only)</td></tr>
+<tr><td>Structured rewrite→behavior test</td><td><code>ast-grep-mcp</code> search/preview/apply → add import → Node test</td><td>Source→rewritten source→test output</td><td><code>apply=false</code> preview, run tests after rewrite, <code>node --check</code></td><td><a href="../code-refactoring/">code-refactoring</a></td><td>Verified L3.5 · T</td></tr>
+<tr><td>API contract→request flow</td><td><code>api-testing-mcp</code> import OpenAPI → activate env → assert → <code>flow_run</code></td><td>Spec→assertion results→write-then-read</td><td>401/200 negative/positive, GET read-back after write</td><td><a href="../api-testing/">api-testing</a></td><td>Verified L3.5 · T</td></tr>
+<tr><td>PPT generate→read-back</td><td><code>powerpoint-mcp</code> create/add slides → save → python-pptx read-back</td><td>Outline→pptx→page/table/chart</td><td>Page count, table rows/cols, chart series/categories</td><td><a href="../ppt-creation/">ppt-creation</a></td><td>Verified L3.5 · T</td></tr>
+<tr><td>System design→dual view</td><td><code>draw-uml-mcp</code> sequence + AWS architecture validate/generate HTML</td><td>Model→SVG/PNG+HTML+spec</td><td>Validation findings, label read-back, cross-check</td><td><a href="../system-design/">system-design</a></td><td>Verified L3.5 · T</td></tr>
+<tr><td>Invoice JSON→PDF→read-back</td><td><code>invoice-mcp</code> generate → pypdf extract text</td><td>Structured JSON→single-page PDF→text</td><td>Decimal recompute, key-field read-back, negative cases</td><td><a href="../invoice-management/">invoice-management</a></td><td>Verified L3.5 · T</td></tr>
+<tr><td>Prompt version→eval set</td><td><code>claude-prompts</code> create/update → render → 20-case eval regression</td><td>Prompt→version+metrics</td><td>Parseable/enum-compliant/exact-match metrics</td><td><a href="../prompt-optimization/">prompt-optimization</a></td><td>Verified L3.5 · T</td></tr>
+<tr><td>Academic writing→compile→read-back</td><td><code>arxiv-latex-mcp</code> extract → Tectonic compile → pypdf read-back</td><td>arXiv ID→source→PDF→fields</td><td>Compile log, PDF field read-back, report missing template honestly</td><td><a href="../academic-writing/">academic-writing</a></td><td>Verified L3.5 · T</td></tr>
+<tr><td>Tax calc→cross-check</td><td><code>irs-taxpayer-mcp</code> compute → local CLI <code>plan --json</code> compare</td><td>Synthetic facts→tax+trace</td><td>Second tool/independent recompute, fail closed, privacy boundary</td><td><a href="../tax-planning/">tax-planning</a></td><td>Verified L3.5 · T</td></tr>
+<tr><td>Knowledge base build→add/delete→audit</td><td><code>knowledge-base-mcp</code> build → retrieve → add/delete → audit log</td><td>Corpus→index→hits+log</td><td>Fixed query set, re-retrieve after add/delete, hash audit</td><td><a href="../knowledge-base/">knowledge-base</a></td><td>Verified L3.5 · T</td></tr>
+<tr><td>Vector DB evaluation</td><td>Qdrant + Ollama embedding + <code>qdrant-mcp</code> write/query</td><td>Docs→collection→dense/hybrid hits</td><td>Dimension match, hits/ranking, filter results</td><td><a href="../vector-db-selection/">vector-db-selection</a></td><td>Verified L3.5 · T</td></tr>
+<tr><td>Design→code</td><td>Figma bridge read → component mapping → code → screenshot diff</td><td>Design→Token/components→code</td><td>Token consistency, screenshot diff</td><td><a href="../design-to-code/">design-to-code</a></td><td>Document-level CP-A (L2)</td></tr>
+</tbody></table></div>
+<h2>Verified workflow breakdowns</h2>
+<p>The chains below have local or host-side test records from 2026-12-15/16; details are in M9.20 and the matching scenario pages. Only what the pages can prove is written here.</p>
+<h3>Browser task → test → report</h3>
+<p>Playwright MCP navigates, takes a snapshot, clicks, and reads back <code>#result</code> returning <code>check passed</code>; the same flow is written as one <code>@playwright/test</code> case with a JSON report of <code>expected 1 / unexpected 0</code> and a 164 ms case time; results are written to Excel and the formula reads back <code>Total 1 / Passed 1 / Failed 0</code>; ECharts then produces a 2,059-byte local SVG. Role split: MCP explores, Test executes, Excel/ECharts reports. The handoff point is &quot;snapshot refs must become semantic locators&quot;, or the test breaks on the next redesign.</p>
+<h3>SQL aggregate → chart</h3>
+<p><code>mcp-sqlite</code> creates a <code>sales</code> table, writes 12 rows, and aggregates by region into 3 rows; an independent sum confirms paid 7000 / refunded 850 / pending 900; ECharts <code>validate_echart_option</code> returns <code>valid: true</code> and renders a 7,509-byte SVG containing only W3C namespaces. The handoff point is &quot;the query returns text JSON that must be parsed before feeding the chart&quot;, and column names must map one-to-one to series.</p>
+<h3>arXiv search → abstract → PDF full text</h3>
+<p><code>arxiv-mcp-server</code> 0.8.2 search returns 8 papers; <code>get_abstract</code> returns title/authors/abstract/PDF URL; the built-in <code>download_paper</code> fails for lack of the <code>[pdf]</code> extra, so <code>curl</code> downloads a 288,261-byte PDF and PyMuPDF extracts 7 pages, 24,046 characters, with the first-page title and authors matching the abstract. The handoff point is &quot;abstract snippets are truncated, so conclusions must be checked against the full text&quot;.</p>
+<h3>Structured rewrite → behavior test</h3>
+<p><code>ast-grep-mcp</code> (bundled ast-grep 0.43.0) searches with <code>console.log($$$ARGS)</code>; <code>apply=false</code> returns 2 matches and a preview, <code>apply=true</code> replaces 2 occurrences; the rewritten file lacks a <code>logger</code> definition, so after adding the import the Node test returns <code>150</code> and <code>node --check</code> passes. The handoff point is &quot;structural rewrite only changes syntax matches and does not add imports, so tests must run&quot;.</p>
+<h3>API contract → request flow</h3>
+<p><code>@cocaxcode/api-testing-mcp</code> imports a 5-endpoint OpenAPI; relative URLs only work after <code>env_switch</code>; <code>GET /health</code> 3/3, <code>GET /items/1</code> 3/3, no-token <code>GET /secure</code> 401, Bearer 200; <code>flow_run</code> 4/4 (list→detail→create→read-back). The handoff point is &quot;creating an env without activating it yields <code>Invalid URL</code>; variable extraction paths are shorthand, and a wrong path yields empty values&quot;.</p>
+<h3>System design → dual view</h3>
+<p><code>draw-uml-mcp</code> 0.2.0 generates a 6-participant/8-message sequence SVG of 12,530 bytes and PNG of 15,507 bytes; the AWS architecture tool 2.5.0 validates 5 services/4 connections with 0 findings, a bad model triggers 1 error + 5 warnings plus auto-repair, and it generates a 2,519,830-byte self-contained HTML with sidecars. The handoff point is &quot;UML and architecture diagrams do not auto-sync, so participants/services and messages/connections must be cross-checked item by item&quot;.</p>
+<h3>Invoice JSON → PDF → read-back</h3>
+<p><code>markslorach/invoice-mcp</code> 0.1.0 generates a 3,927-byte single-page PDF; pypdf reads back invoice number, dates, parties, line items, tax rate, total, and currency; the tool silently recomputes and overrides the passed total (1300 → PDF 1200), relative paths fail, and errors carry no <code>isError</code> flag. The handoff point is &quot;recompute with Decimal before and after the call and compare against the read-back&quot;.</p>
+<h3>Prompt version → eval-set regression</h3>
+<p><code>claude-prompts</code> 5.1.1 creates v1; on a 20-case synthetic ticket eval set it is parseable 19/20, enum-compliant 0/20, exact-match 0/20; <code>update</code> saves v2 (enum definitions + strict JSON contract), and the same eval set and model parameters yield 20/20, 20/20, 20/20. The handoff point is &quot;an insufficient output budget masquerades as a worse model; empty output, parse failure, and label error must be counted separately&quot;.</p>
+<h3>Academic writing → compile → read-back</h3>
+<p><code>arxiv-latex-mcp</code> 0.4.0 extracts arXiv:1706.03762 abstract 1,142 chars, 8 sections, Introduction 5,579 chars, source 74,162 chars; Tectonic 0.17.0 compiles a synthetic fixture to 25,004 bytes and a 33,206-byte 2-page PDF; pypdf 7.3.1 reads back title, sections, formula, table, and citation. The original paper fails to compile for lack of <code>nips_2017.sty</code>. The handoff point is &quot;source availability is not original-paper compilability; a synthetic fixture cannot stand in for paper verification&quot;.</p>
+<h3>Tax deterministic engine → CLI/MCP cross-check</h3>
+<p><code>irs-taxpayer-mcp</code> 1.3.1 (45 tools) computes MFJ $197,000 federal tax $24,840 and a 2-child plan $20,440; the local CLI <code>plan --json</code> outputs privacy (<code>modelInvoked:false</code>), a 9-step trace, and sources; single $85,000 bracket detail sums to $9,870 versus a $9,876 total, a $6 gap that needs independent recompute. The handoff point is &quot;input field completeness changes results, and unsupported state-years fail closed&quot;.</p>
+<h3>Knowledge base build → add/delete → audit</h3>
+<p><code>@jeanibarz/knowledge-base-mcp-server</code> 0.4.0 (FAISS + Ollama qwen3-embedding 4096-dim) builds 3 documents; dense/hybrid both hit the target docs; <code>add_document</code> is immediately retrievable and <code>delete_document</code> removes results; the audit log records paths and before/after SHA-256 with no body. The handoff point is &quot;the first <code>kb_stats</code> may lag at 0, and orphan vectors after delete are cleaned on the next refresh&quot;.</p>
+<h3>Vector DB evaluation</h3>
+<p>Qdrant 1.20.3 + Ollama qwen3-embedding (4096-dim) + <code>@mhalder/qdrant-mcp-server</code> 3.3.5 writes 8 documents; 4 Chinese queries hit top-1 4/4 for both dense and hybrid, and a <code>category=billing</code> filter returns 2. The handoff point is &quot;the MCP creates a 768-dim collection by default, so a custom 4096-dim model needs an externally created collection; dense and hybrid scores are not comparable, only hits/ranking&quot;.</p>
+<h2>Key handoffs and failure handling</h2>
+<p>Most multi-skill failures happen at handoff points, not inside a single tool. A handoff contract must state four things:</p>
+<div class="table-wrap"><table><thead><tr><th>Handoff</th><th>Contract</th><th>Failure symptom</th><th>Handling</th></tr></thead><tbody>
+<tr><td>Retrieve→execute</td><td>Structured fields and types explicit</td><td>Text JSON fed straight into a chart, column mismatch</td><td>Parse and validate schema, map fields one-to-one</td></tr>
+<tr><td>Execute→verify</td><td>Artifact path, size, page/row count</td><td>Trusting &quot;success&quot; text, missing artifact</td><td>Read back file and key fields, judge on two signals</td></tr>
+<tr><td>Verify→report</td><td>Fixed metric definitions</td><td>Incomparable metrics, empty output mixed in</td><td>Count empty output/parse failure/label error separately</td></tr>
+<tr><td>Write→read-back</td><td>Must GET/read back after write</td><td>Only checking 201/success text</td><td>Read after write, independent recompute, clean test data</td></tr>
+<tr><td>Remote→local</td><td>Confirm data flow</td><td>Sensitive content sent to remote render/model</td><td>Disable remote for sensitive data, switch to local</td></tr>
+</tbody></table></div>
+<p>Failure-handling principle: <strong>stop when upstream fails; never treat an empty result as valid input</strong>. For example, when SQL returns empty, PDF read-back misses fields, or API variable extraction is empty, downstream should error explicitly rather than produce a &quot;looks right&quot; chart or report.</p>
+<h2>Failure modes and verification</h2>
+<p>Multi-skill chain misuse is more common than single-tool misuse. The table lists 12 typical failure modes.</p>
+<div class="table-wrap"><table><thead><tr><th>Failure mode</th><th>Symptom</th><th>How to verify or mitigate</th></tr></thead><tbody>
+<tr><td>Treating CP document-level chains as verified</td><td>Shipping directly without sandbox or read-back</td><td>Check the evidence-basis column first; add minimum verification to CP chains</td></tr>
+<tr><td>Handoff format mismatch</td><td>Upstream text JSON fed straight downstream</td><td>Parse and validate fields/types, map explicitly</td></tr>
+<tr><td>Trusting success text only</td><td>Missing or blank artifact goes unnoticed</td><td>Read back file, size, page count, key fields</td></tr>
+<tr><td>No read-back after write</td><td>Not knowing whether the write took effect</td><td>GET/read back after write, independent recompute</td></tr>
+<tr><td>Empty result treated as valid input</td><td>Downstream produces empty chart/report</td><td>Upstream empty result errors explicitly and stops</td></tr>
+<tr><td>Relative path writes to the wrong place</td><td>Artifact not in the expected directory</td><td>Always use absolute paths, check the real landing path</td></tr>
+<tr><td>Remote render/model data egress</td><td>Sensitive content sent outside</td><td>Confirm data flow, switch to local for sensitive data</td></tr>
+<tr><td>Version/dimension mismatch</td><td>Write fails on dimension, API breaks</td><td>Pin version and dimension, test both tools</td></tr>
+<tr><td>Auto-repair silently changes the model</td><td>Connections/nodes removed</td><td>Read the repair receipt, re-review after repair</td></tr>
+<tr><td>Insufficient output budget</td><td>Empty responses, misjudged as a worse model</td><td>Raise the budget, count empty output separately</td></tr>
+<tr><td>Unclear metric definitions</td><td>&quot;Accuracy&quot; is incomparable</td><td>Fix metric definitions, keep per-case raw output</td></tr>
+<tr><td>Treating synthetic fixture as real result</td><td>Page/report misleads</td><td>Label synthetic explicitly, verify the real object separately</td></tr>
+</tbody></table></div>
+<h2>When not to use / switch routes</h2>
+<p>This matrix <strong>cannot prove</strong> the following:</p>
+<ul>
+<li>It cannot prove CP-A/B chains work on a real host; they are document-level candidates only.</li>
+<li>It cannot prove a chain holds under your data scale, permissions, and network; versions change after the snapshot.</li>
+<li>It cannot replace the prerequisites, failure modes, and evidence checklists of single scenario pages; the matrix only navigates.</li>
+<li>It cannot turn &quot;verified&quot; into &quot;production-ready&quot;; verified only means the bundle runs on this machine.</li>
+</ul>
+<p>When to switch routes:</p>
+<div class="table-wrap"><table><thead><tr><th>Scenario</th><th>Better route</th></tr></thead><tbody>
+<tr><td>You only need a single-step capability</td><td>Use the single scenario page directly; no need to chain</td></tr>
+<tr><td>The chain includes writes and has no test environment</td><td>Fall back to read-only smoke, or build an isolated environment first</td></tr>
+<tr><td>Remote render/model is unacceptable</td><td>Switch to local render/local model, trading coverage for privacy</td></tr>
+<tr><td>Handoff formats drift frequently</td><td>Fix the schema and contract tests before chaining</td></tr>
+<tr><td>Scale/concurrency exceeds what was tested</td><td>Verify capacity and concurrency first; do not extrapolate</td></tr>
+</tbody></table></div>
+<h2>Non-obvious trade-offs</h2>
+<ol>
+<li><strong>Longer chains cost more at handoffs</strong>: each extra skill adds a format-conversion point; 2–4 skills are usually enough, and beyond that ask &quot;can we merge or drop a link&quot;.</li>
+<li><strong>Verified means &quot;runs on this machine&quot;, not &quot;production-ready&quot;</strong>: the M9.20 upgrade only proves the bundle runs locally; D4 host end-to-end and D7 compliance audit still need separate work.</li>
+<li><strong>The verify step is the easiest to skip and the most valuable</strong>: read-back, recompute, and cross-check are where trust comes from; skip them and the chain degrades to &quot;looks like it finished&quot;.</li>
+<li><strong>Degradation is design, not failure</strong>: remote→local, write→read-only, cloud model→local model all turn &quot;unavailable&quot; into &quot;available but narrower&quot;.</li>
+<li><strong>The same anchor is reused across chains, but evidence counts once</strong>: Playwright, arxiv, and ECharts appear in several chains; reuse lowers collection cost, but content and evidence must be split by scenario.</li>
+<li><strong>A synthetic fixture verifies the engine, not the real object</strong>: Tectonic compiling a synthetic draft, synthetic invoice data, and synthetic tax facts only prove the chain, not your real input.</li>
+</ol>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Source</th><th>Content</th><th>Snapshot/date</th><th>Confidence and basis</th></tr></thead><tbody>
+<tr><td>M9.20</td><td>Local test records for 13 bundles (SQLite→ECharts, arXiv→PDF, ast-grep→test, API, PPT, compliance, Qdrant, knowledge base, system design, invoice, prompt, academic writing, tax)</td><td>2026-12-16</td><td>Local tests, verified; untested items labeled</td></tr>
+<tr><td>M9.9 / M9.10</td><td>A/B-class scenario evidence packs</td><td>2026-12-12</td><td>Document-level + partial tests; labeled per scenario</td></tr>
+<tr><td>M9.24</td><td>Scenario admission audit (21 published / 23 blocked / 15 C)</td><td>2026-12-16</td><td>Audit record; publication gate basis</td></tr>
+<tr><td>M9.35</td><td>Full scenario coverage and CP classes</td><td>2026-12-16</td><td>Coverage-publication exception; CP-A/B/C definitions</td></tr>
+<tr><td>Published scenario pages</td><td>Tests and read-back for 21 scenarios / 20 posts</td><td>2026-12-15/16</td><td>Verified L3.5/L4 · T</td></tr>
+</tbody></table></div>
+<blockquote><p>Basis note: this page limits &quot;verified&quot; to bundles that M9.20 and the scenario pages can prove; CP-A/B chains are document-level candidates and are not written as verified. A report is a trigger, not a conclusion.</p></blockquote>
+<h2>Further reading</h2>
+<ul>
+<li><a href="../matrix-scenario-skill-stacks/">Scenario × skill stack overview</a>: evidence tiers and selection entry for 59 scenarios.</li>
+<li><a href="../matrix-failure-mode/">Failure mode × troubleshooting matrix</a>: symptom to verification and mitigation.</li>
+<li><a href="../matrix-skill-alternatives/">Skill alternatives and bundles matrix</a>: alternative routes and switching costs per scenario.</li>
+<li><a href="../browser-automation/">How to choose browser automation</a>: the tested Playwright MCP route.</li>
+<li><a href="../sql-analysis/">How to compose SQL query and data analysis</a>: full evidence for SQLite→ECharts.</li>
+<li><a href="../api-testing/">How to make API testing safe</a>: OpenAPI, auth, and write-then-read.</li>
+<li><a href="../invoice-management/">How to make invoice management checkable</a>: JSON→PDF→pypdf read-back.</li>
+<li><a href="../academic-writing/">How to go from source to a verifiable PDF in academic writing</a>: arXiv extraction, Tectonic compile, and read-back.</li>
+<li><a href="../tax-planning/">How to make tax planning deterministic and reviewable</a>: local tax engine and fail-closed boundaries.</li>
+<li><a href="../knowledge-base/">How to make knowledge base building maintainable</a>: local index, retrieval, add, and delete.</li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

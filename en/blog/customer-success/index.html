@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Making customer success actionable: CRM field mapping, health scores, and follow-up drafts · Skill Attest Blog</title>
+    <meta name="description" content="Use Twenty, Pipedrive, Kylas, or SuiteCRM MCPs to read customers and opportunities, merge ticket/usage data into a health score, and generate actionable follow-up drafts. Compares CRM coverage, read/write scope, auth, data freshness, and lock-in risk, with 12 failure modes and a document-level evidence checklist. This is document-level evidence and needs local and host verification." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/customer-success/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Making customer success actionable: CRM field mapping, health scores, and follow-up drafts · Skill Attest Blog" />
+    <meta property="og:description" content="Use Twenty, Pipedrive, Kylas, or SuiteCRM MCPs to read customers and opportunities, merge ticket/usage data into a health score, and generate actionable follow-up drafts. Compares CRM coverage, read/write scope, auth, data freshness, and lock-in risk, with 12 failure modes and a document-level evidence checklist. This is document-level evidence and needs local and host verification." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/customer-success/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/customer-success/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">customer success</span><span class="tag">CRM</span><span class="tag">MCP</span></p>
+    <h1>Making customer success actionable: CRM field mapping, health scores, and follow-up drafts</h1>
+    <p class="blog-lede">Use Twenty, Pipedrive, Kylas, or SuiteCRM MCPs to read customers and opportunities, merge ticket/usage data into a health score, and generate actionable follow-up drafts. Compares CRM coverage, read/write scope, auth, data freshness, and lock-in risk, with 12 failure modes and a document-level evidence checklist. This is document-level evidence and needs local and host verification.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>What users actually want is not &quot;let the AI read the CRM&quot; but four things:</p>
+<ol>
+<li><strong>Mergeable signals</strong>: combine CRM customers/opportunities with tickets and usage data, not CRM alone.</li>
+<li><strong>Explainable health scores</strong>: scores based on explicit rules and source data, spot-checkable and recomputable.</li>
+<li><strong>Actionable follow-ups</strong>: generate contextual follow-up drafts and tasks, with human confirmation before write-back.</li>
+<li><strong>Clear boundaries</strong>: no auto-sending outreach, no cross-border PII transfer, and CRM is never the sole signal source.</li>
+</ol>
+<blockquote><p>In one sentence: the core of customer success is not &quot;connecting to the CRM&quot;, but <strong>CRM + external-signal health scoring + actionable follow-up</strong>: identify and act before renewal/churn risk appears.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>What happens when missing</th></tr></thead><tbody>
+<tr><td>CRM sandbox</td><td>One of Twenty/Pipedrive/Kylas/SuiteCRM</td><td>You touch production data</td></tr>
+<tr><td>Customer ID/email</td><td>A unified identifier for merging</td><td>Duplicate records, merge failures</td></tr>
+<tr><td>Usage/support data</td><td>Tickets, Excel, BI, and other external signals</td><td>Health score sees only CRM</td></tr>
+<tr><td>Health rules</td><td>Scoring dimensions and weights</td><td>Score not explainable</td></tr>
+<tr><td>Follow-up template</td><td>Draft structure and tone</td><td>Inconsistent follow-up style</td></tr>
+<tr><td>Field mapping</td><td>CRM fields mapped to external fields</td><td>Wrong mapping, misaligned data</td></tr>
+<tr><td>Write-back permission</td><td>Scope for task/note write-back</td><td>Overwrites manual notes</td></tr>
+</tbody></table></div>
+<h2>Recommended flow and verification order</h2>
+<p>Items marked <code>[documented]</code> come from public repo README/config snapshots (L2); items marked <code>[verify locally]</code> must be revalidated in your CRM sandbox. This page does not claim they were executed.</p>
+<ol>
+<li><code>[documented]</code> Choose a CRM: <code>mhenry3164/twenty-crm-mcp-server</code> (CRUD, npx/Docker), <code>nubiia-dev/mcp-pipedrive</code> (300+ tools), <code>kylastech/kylas-crm-mcp-server</code> (stdio/Docker), <code>lrtherond/SuiteCRM_MCP</code> (OAuth 2.0, Docker).</li>
+<li><code>[documented]</code> Configure auth: each CRM&#39;s API key/OAuth.</li>
+<li><code>[verify locally]</code> Unify customer ID/email and deduplicate.</li>
+<li><code>[verify locally]</code> Merge usage/support signals (tickets, Excel, BI).</li>
+<li><code>[verify locally]</code> Compute the health score by rule, recording source data per dimension.</li>
+<li><code>[verify locally]</code> Generate follow-up drafts and tasks.</li>
+<li><code>[verify locally]</code> Write back to the CRM after human confirmation.</li>
+<li><code>[verify locally]</code> Spot-check scores against source data and check for duplicates.</li>
+</ol>
+<h2>5 comparison dimensions</h2>
+<h3>CRM coverage</h3>
+<div class="table-wrap"><table><thead><tr><th>CRM</th><th>Repo</th><th>Traits</th><th>Auth</th></tr></thead><tbody>
+<tr><td>Twenty</td><td><code>mhenry3164/twenty-crm-mcp-server</code></td><td>CRUD, npx/Docker</td><td>API key</td></tr>
+<tr><td>Pipedrive</td><td><code>nubiia-dev/mcp-pipedrive</code></td><td>300+ tools</td><td>API token</td></tr>
+<tr><td>Kylas</td><td><code>kylastech/kylas-crm-mcp-server</code></td><td>stdio/Docker</td><td>API key</td></tr>
+<tr><td>SuiteCRM</td><td><code>lrtherond/SuiteCRM_MCP</code></td><td>OAuth 2.0, Docker</td><td>OAuth</td></tr>
+</tbody></table></div>
+<p>Judgment: Twenty is open source and light to set up; Pipedrive has the most tools; SuiteCRM fits enterprises with an existing OAuth setup. Choose by your current CRM, not by star count.</p>
+<h3>Read/write scope</h3>
+<div class="table-wrap"><table><thead><tr><th>Capability</th><th>Risk</th><th>Recommendation</th></tr></thead><tbody>
+<tr><td>Read customers/opportunities</td><td>Low</td><td>On by default</td></tr>
+<tr><td>Read usage/support data</td><td>Low</td><td>On by default</td></tr>
+<tr><td>Health scoring</td><td>Low</td><td>Explainable</td></tr>
+<tr><td>Write back tasks/notes</td><td>Medium-high</td><td>After human confirmation</td></tr>
+<tr><td>Auto outreach</td><td>High</td><td>Not recommended</td></tr>
+</tbody></table></div>
+<p>Judgment: reads and scoring are low risk, write-back is high risk; write-back needs human confirmation, and auto outreach is not recommended.</p>
+<h3>Auth method</h3>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Complexity</th><th>Best for</th></tr></thead><tbody>
+<tr><td>API key</td><td>Low</td><td>Twenty/Kylas/Pipedrive</td></tr>
+<tr><td>OAuth 2.0</td><td>Medium</td><td>SuiteCRM</td></tr>
+</tbody></table></div>
+<p>Judgment: API keys are quick but rotation and least privilege are on you; OAuth is more standard but heavier to configure.</p>
+<h3>Data freshness</h3>
+<p>CRM data can be stale and usage data can be missing. A health score that only looks at the CRM misses real signals. Judgment: merge external signals and record each signal&#39;s fetch time; when data is stale, downgrade or flag the score.</p>
+<h3>Lock-in risk</h3>
+<div class="table-wrap"><table><thead><tr><th>Risk</th><th>Symptom</th><th>Mitigation</th></tr></thead><tbody>
+<tr><td>Single-CRM binding</td><td>High cost to switch CRM</td><td>Abstract the field-mapping layer</td></tr>
+<tr><td>Hard-coded field mapping</td><td>Hard to migrate</td><td>Configurable mapping</td></tr>
+<tr><td>Scoring tied to a tool</td><td>Rewrite on tool change</td><td>Decouple rules from tools</td></tr>
+</tbody></table></div>
+<p>Judgment: field mapping and scoring rules should be decoupled from the specific CRM as much as possible to reduce lock-in.</p>
+<h2>Failure modes and validation</h2>
+<div class="table-wrap"><table><thead><tr><th>Failure mode</th><th>Symptom</th><th>Verification or mitigation</th></tr></thead><tbody>
+<tr><td>Stale CRM data</td><td>Score does not match reality</td><td>Record fetch time, downgrade when stale</td></tr>
+<tr><td>Missing usage data</td><td>Health score sees only CRM</td><td>Flag missing signals</td></tr>
+<tr><td>Wrong field mapping</td><td>Misaligned data</td><td>Configurable mapping + spot checks</td></tr>
+<tr><td>Write-back overwrites notes</td><td>Notes lost</td><td>Human confirmation before write-back</td></tr>
+<tr><td>Duplicate records</td><td>Multiple rows per customer</td><td>Unify ID/email and deduplicate</td></tr>
+<tr><td>Conflicting stage definitions</td><td>Inconsistent opportunity stages</td><td>Unify stage definitions</td></tr>
+<tr><td>Unexplainable score</td><td>Cannot spot-check</td><td>Record source data per dimension</td></tr>
+<tr><td>Auto outreach</td><td>Complaint risk</td><td>Do not auto-send</td></tr>
+<tr><td>Cross-border PII transfer</td><td>Compliance risk</td><td>Restrict data boundaries</td></tr>
+<tr><td>CRM-only view</td><td>Misses churn signals</td><td>Merge external signals</td></tr>
+<tr><td>Expired auth</td><td>Requests rejected</td><td>Refresh key/OAuth</td></tr>
+<tr><td>Trusting success text</td><td>Write-back not applied unnoticed</td><td>Read back the CRM record</td></tr>
+</tbody></table></div>
+<h2>Evidence checklist and boundaries</h2>
+<div class="table-wrap"><table><thead><tr><th>Fact</th><th>Label</th><th>Note</th></tr></thead><tbody>
+<tr><td>Four CRM repos exist, with stars and licenses</td><td>claimed</td><td>README/repo snapshot, 2026-08/11</td></tr>
+<tr><td>Documented hosts and config</td><td>claimed</td><td>README gives config</td></tr>
+<tr><td>Pipedrive 300+ tools</td><td>claimed</td><td>README states this</td></tr>
+<tr><td>SuiteCRM OAuth 2.0</td><td>claimed</td><td>README states this</td></tr>
+<tr><td>CRM sandbox run</td><td>unverified</td><td>Needs a Twenty/Pipedrive sandbox</td></tr>
+<tr><td>Cross-CRM field mapping</td><td>unverified</td><td>Must run in your CRM</td></tr>
+<tr><td>Health scoring and write-back</td><td>unverified</td><td>Must run in your tenant</td></tr>
+</tbody></table></div>
+<p>This page has no <code>verified</code> items: all capabilities are document-level (L2) evidence and must be revalidated locally and in the host before production use.</p>
+<h2>When not to use it, and alternative routes</h2>
+<ul>
+<li><strong>Not recommended</strong> to auto-send outreach; write-back must be human-confirmed.</li>
+<li><strong>Not recommended</strong> to transfer PII across borders or treat the CRM as the sole signal source.</li>
+<li><strong>Not recommended</strong> to hard-code field mapping to a specific CRM, which raises lock-in risk.</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>Situation</th><th>More suitable route</th></tr></thead><tbody>
+<tr><td>Already on Twenty</td><td>Twenty MCP + external signals</td></tr>
+<tr><td>Already on Pipedrive</td><td>Pipedrive MCP (most tools)</td></tr>
+<tr><td>Already on SuiteCRM/OAuth</td><td>SuiteCRM MCP</td></tr>
+<tr><td>Manual health judgment only</td><td>Single CRM MCP + human</td></tr>
+</tbody></table></div>
+<h2>Non-obvious trade-offs</h2>
+<ol>
+<li><strong>A CRM-only page is thin</strong>: the real health signals live in tickets/usage data, so the page emphasizes &quot;CRM + external signals&quot;.</li>
+<li><strong>Field mapping is migration cost</strong>: hard-coded mapping makes switching CRMs expensive; configurable mapping is more sustainable.</li>
+<li><strong>Scores must be explainable</strong>: an unexplainable score cannot be spot-checked or trusted by the customer success team.</li>
+<li><strong>Write-back risk exceeds reads</strong>: reading customers and scoring are low risk; writing back tasks/notes needs human confirmation.</li>
+<li><strong>Data freshness decides score validity</strong>: a health score from stale data misleads follow-up prioritization.</li>
+</ol>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Source document</th><th>Snapshot date</th><th>Confidence</th></tr></thead><tbody>
+<tr><td>M9.9 §A6 customer success (repo README/config)</td><td>2026-12-12</td><td>claimed (document-level)</td></tr>
+<tr><td>M9.8 §10 supply sampling (customer success, class A)</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>M9.24 §3 blocked class A (A6 L2/H/O)</td><td>2026-12-16</td><td>claimed</td></tr>
+<tr><td>M9.35 coverage-publish policy (CP-A)</td><td>2026-12-16</td><td>policy</td></tr>
+</tbody></table></div>
+<h2>Further reading</h2>
+<ul>
+<li><a href="../customer-service/">Customer service: ticket lookup, cited drafts, and a human gate</a></li>
+<li><a href="../data-modeling/">Data modeling: dbt tests, docs, and lineage</a></li>
+<li><a href="../data-visualization/">Data visualization: local SVG vs remote charts</a></li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

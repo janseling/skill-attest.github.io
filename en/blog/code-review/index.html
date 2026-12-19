@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How to make code review actionable: diff context, rule sets, and false-positive handling · Skill Attest Blog</title>
+    <meta name="description" content="A document-level look at the code-review skill stack: code-review-mcp&#39;s multi-model review, go-ultimate and yunqu rule/skill packs, WordPress vertical conventions, and the &quot;fetch diff before retrieving context&quot; order. This is L2 document evidence and a combination hypothesis, with 12 failure modes and a local verification checklist." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/code-review/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="How to make code review actionable: diff context, rule sets, and false-positive handling · Skill Attest Blog" />
+    <meta property="og:description" content="A document-level look at the code-review skill stack: code-review-mcp&#39;s multi-model review, go-ultimate and yunqu rule/skill packs, WordPress vertical conventions, and the &quot;fetch diff before retrieving context&quot; order. This is L2 document evidence and a combination hypothesis, with 12 failure modes and a local verification checklist." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/code-review/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/code-review/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">code review</span><span class="tag">static analysis</span><span class="tag">rule sets</span><span class="tag">MCP</span></p>
+    <h1>How to make code review actionable: diff context, rule sets, and false-positive handling</h1>
+    <p class="blog-lede">A document-level look at the code-review skill stack: code-review-mcp&#39;s multi-model review, go-ultimate and yunqu rule/skill packs, WordPress vertical conventions, and the &quot;fetch diff before retrieving context&quot; order. This is L2 document evidence and a combination hypothesis, with 12 failure modes and a local verification checklist.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>What users really want is not &quot;the agent says this code has a problem&quot; but four things:</p>
+<ol>
+<li><strong>Review has context</strong>: the model sees not only the diff but also callees, types, conventions, and history;</li>
+<li><strong>Rules are configurable</strong>: team conventions, language idioms, and security baselines are declared explicitly, not left to model memory;</li>
+<li><strong>False positives are controllable</strong>: high-risk items get human review, low-confidence items can be downgraded instead of drowning in noise;</li>
+<li><strong>Suggestions are actionable</strong>: each issue gives a location, reason, and fix direction that can go straight into an edit.</li>
+</ol>
+<blockquote><p>In one sentence: the core of code review is not &quot;a stronger model&quot; but <strong>context, rules, and false-positive handling</strong>.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>What happens when missing</th></tr></thead><tbody>
+<tr><td>Repository and diff</td><td>Branch, change scope, base commit</td><td>Review target unclear, conclusions drift</td></tr>
+<tr><td>Context retrieval</td><td>Callees, type definitions, related tests</td><td>Only the diff is seen, contracts misjudged</td></tr>
+<tr><td>Rule set</td><td>Team conventions, language idioms, security baseline</td><td>Review criteria shift with the model</td></tr>
+<tr><td>Model and key</td><td>Chosen LLM and API key</td><td>Cannot call or cost runs away</td></tr>
+<tr><td>Severity standard</td><td>High/medium/suggestion criteria</td><td>All issues treated equally</td></tr>
+<tr><td>Human review process</td><td>Who reviews high-risk items, how it is recorded</td><td>False positives merge directly</td></tr>
+<tr><td>Cost budget</td><td>Token cap, concurrency, frequency</td><td>Large repos exceed limits or cost</td></tr>
+</tbody></table></div>
+<h2>Recommended flow and verification order</h2>
+<p>The flow below is a <strong>combination hypothesis (H)</strong> assembled from public README/config snapshots dated 2026-12-12. Steps marked &quot;document-level&quot; are supported only by repository docs; steps marked &quot;needs local verification&quot; must be rerun in your environment.</p>
+<ol>
+<li><strong>Fetch the diff</strong>: fix the base commit and change scope, review only this change (needs local verification).</li>
+<li><strong>Retrieve context</strong>: use ast-grep or repository search to find callees, types, and related tests (document-level: no repo-level context index).</li>
+<li><strong>Load the rule set</strong>: feed team conventions, language idioms, and security baseline as explicit input (document-level: go-ultimate/yunqu provide skill/rule references).</li>
+<li><strong>Multi-model review</strong>: code-review-mcp&#39;s README claims multi-LLM review (document-level, not locally verified).</li>
+<li><strong>Classify</strong>: group by high/medium/suggestion and tag confidence (needs local verification).</li>
+<li><strong>Human-review high-risk items</strong>: confirm each, record false positives and misses (needs local verification).</li>
+<li><strong>Generate fix suggestions</strong>: give location, reason, and direction, then feed the next diff (needs local verification).</li>
+<li><strong>Keep evidence</strong>: save diff, rule version, model and version, issue list, and review conclusions.</li>
+</ol>
+<blockquote><p>Order matters: <strong>diff, then context, then review</strong>. Review without context mistakes &quot;interface change&quot; for &quot;call error&quot;.</p></blockquote>
+<h2>5 comparison dimensions</h2>
+<h3>Context scope: diff only vs diff + repository search</h3>
+<div class="table-wrap"><table><thead><tr><th>Scope</th><th>Upside</th><th>Risk</th><th>Fits</th></tr></thead><tbody>
+<tr><td>Diff only</td><td>Fast, few tokens</td><td>Misjudges contracts, misses callers</td><td>Small changes, docs</td></tr>
+<tr><td>Diff + search</td><td>More accurate</td><td>More tokens, retrieval quality dependent</td><td>Interface/cross-module changes</td></tr>
+<tr><td>Diff + tests</td><td>Can verify behavior</td><td>Needs runnable tests</td><td>Logic changes</td></tr>
+</tbody></table></div>
+<p>Judgment: context is the key to code review; a diff-only review easily reports an intentional change as an error.</p>
+<h3>Configurable rules vs model defaults</h3>
+<div class="table-wrap"><table><thead><tr><th>Mode</th><th>Consistency</th><th>Maintenance</th><th>Risk</th></tr></thead><tbody>
+<tr><td>Explicit rule set</td><td>High</td><td>Needs versioning</td><td>Outdated rules cause false positives</td></tr>
+<tr><td>Model defaults</td><td>Low</td><td>Low</td><td>Criteria drift with the model</td></tr>
+<tr><td>Rules + model explanation</td><td>Medium-high</td><td>Medium</td><td>Must handle rule conflicts</td></tr>
+</tbody></table></div>
+<p>Judgment: a rule set makes review reproducible; go-ultimate and yunqu provide skill/rule references, not turnkey team conventions, so they need localization.</p>
+<h3>Multi-model vs single model</h3>
+<div class="table-wrap"><table><thead><tr><th>Mode</th><th>Coverage</th><th>Cost</th><th>Consistency</th></tr></thead><tbody>
+<tr><td>Multi-model (code-review-mcp docs)</td><td>More angles, cross-check</td><td>High</td><td>Conclusions may conflict</td></tr>
+<tr><td>Single model</td><td>Simple</td><td>Low</td><td>Single criterion</td></tr>
+<tr><td>Single model + static analysis</td><td>Stable rules</td><td>Medium</td><td>Must merge two signal types</td></tr>
+</tbody></table></div>
+<p>Judgment: multi-model reduces single-model blind spots but brings conflicting conclusions and cost; decide first &quot;who makes the final call&quot;.</p>
+<h3>False positives vs false negatives</h3>
+<div class="table-wrap"><table><thead><tr><th>Tendency</th><th>Symptom</th><th>Cost</th><th>Mitigation</th></tr></thead><tbody>
+<tr><td>High false positives</td><td>Many low-value hints</td><td>Team ignores review</td><td>Severity + confidence</td></tr>
+<tr><td>High false negatives</td><td>High-risk issues missed</td><td>Defects merge</td><td>Rules + human review</td></tr>
+<tr><td>Balanced</td><td>High-risk accurate, low-risk downgradable</td><td>Needs tuning</td><td>Record FP/FN samples</td></tr>
+</tbody></table></div>
+<p>Judgment: code-review tools usually skew toward false positives; human-reviewing high-risk items and downgrading low-confidence ones is more realistic than chasing &quot;fully automatic&quot;.</p>
+<h3>Cost vs coverage</h3>
+<p>Full-repo review is token-expensive; diff-incremental review is cheap but may miss cross-module impact. The combination hypothesis suggests incremental review as the default, with context enhancement for critical modules (auth, payments, data access). The cost is process complexity; the benefit is controlled cost.</p>
+<h2>Failure modes and validation</h2>
+<p>Code-review failures split into six layers: <strong>environment, context, rules, model, output, process</strong>. This page is CP-B, so every item needs revalidation in the target environment; &quot;document-level&quot; only means the repository README describes it.</p>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Failure mode</th><th>Typical symptom</th><th>Root cause</th><th>Detection method</th><th>Mitigation / verification</th></tr></thead><tbody>
+<tr><td>Environment</td><td>Model key missing/expired</td><td>Calls fail</td><td>Key unset or expired</td><td>Read error response</td><td>Validate key and quota</td></tr>
+<tr><td>Environment</td><td>Dependency/version mismatch</td><td>Tool will not start</td><td>Package version conflict</td><td>Read startup log</td><td>Pin versions</td></tr>
+<tr><td>Context</td><td>Diff only</td><td>Contract misjudged</td><td>No caller context</td><td>Spot-check high-risk conclusions</td><td>Retrieve callees and types</td></tr>
+<tr><td>Context</td><td>Repo too large for tokens</td><td>Truncation or failure</td><td>Context over limit</td><td>Check input length</td><td>Incremental + critical-module boost</td></tr>
+<tr><td>Rules</td><td>Outdated rules</td><td>Reports deprecated style</td><td>Conventions not updated</td><td>Compare with latest spec</td><td>Version the rules</td></tr>
+<tr><td>Rules</td><td>Conflicting rules</td><td>Two conclusions for one spot</td><td>Multiple rule sets stacked</td><td>Check rule source</td><td>Define priority</td></tr>
+<tr><td>Model</td><td>False positives</td><td>Many low-value hints</td><td>Model over-infers</td><td>Human review statistics</td><td>Severity + confidence</td></tr>
+<tr><td>Model</td><td>False negatives</td><td>High-risk missed</td><td>Insufficient context/blind spot</td><td>Inject known defects</td><td>Rules + multi-model cross-check</td></tr>
+<tr><td>Model</td><td>Inconsistent conclusions</td><td>Models contradict</td><td>Different criteria</td><td>Compare outputs</td><td>Assign a final arbiter</td></tr>
+<tr><td>Output</td><td>Unactionable suggestions</td><td>Only &quot;there is a problem&quot;</td><td>No location/reason</td><td>Check suggestion fields</td><td>Require location+reason+direction</td></tr>
+<tr><td>Output</td><td>No severity</td><td>High-risk buried in suggestions</td><td>Not classified</td><td>Check list structure</td><td>Enforce severity</td></tr>
+<tr><td>Process</td><td>Auto-merge</td><td>False positives reach main</td><td>No human review</td><td>Review merge records</td><td>High-risk needs human confirmation</td></tr>
+</tbody></table></div>
+<h3>Minimal evidence checklist</h3>
+<p>Every &quot;agent code review&quot; run should keep: base commit and diff, context retrieval scope, rule set and version, model and version, issue list (with severity and confidence), human review conclusions, and FP/FN samples. If any item is missing, &quot;review passed&quot; is only this run&#39;s output.</p>
+<h2>Evidence checklist and boundaries</h2>
+<p>Status values: verified / claimed / unverified. This page is CP-B and has <strong>no verified items</strong>; claimed means public README/config snapshot (2026-12-12), and unverified means it needs a local rerun.</p>
+<div class="table-wrap"><table><thead><tr><th>Item</th><th>Evidence level</th><th>Status</th><th>Notes</th></tr></thead><tbody>
+<tr><td>code-review-mcp supports multi-LLM review</td><td>L2 docs</td><td>claimed</td><td>README description, not executed locally</td></tr>
+<tr><td>go-ultimate includes code-review reference</td><td>L2 docs</td><td>claimed</td><td>Skill-pack description, not executed locally</td></tr>
+<tr><td>yunqu-ai-skills includes a code-review skill</td><td>L2 docs</td><td>claimed</td><td>Chinese skill pack, not executed locally</td></tr>
+<tr><td>WordPress convention review tool</td><td>L2 docs</td><td>claimed</td><td>Vertical tool, not executed locally</td></tr>
+<tr><td>Host lists</td><td>L2 docs</td><td>claimed</td><td>Config examples, not host end-to-end</td></tr>
+<tr><td>Chain &quot;diff→context→review→fix&quot; works</td><td>H hypothesis</td><td>unverified</td><td>Needs local integration</td></tr>
+<tr><td>Review accuracy</td><td>—</td><td>unverified</td><td>Needs injected defects and human labels</td></tr>
+<tr><td>Multi-model cross-check reduces misses</td><td>—</td><td>unverified</td><td>Needs a comparison experiment</td></tr>
+</tbody></table></div>
+<p>Boundary: this page does not claim any tool is &quot;verified&quot;, &quot;production-ready&quot;, or &quot;host end-to-end ready&quot;; every behavioral conclusion must be rerun in your own repository.</p>
+<h2>When not to use it and alternative routes</h2>
+<ul>
+<li><strong>Do not treat code review as a security audit</strong>: it does not replace SAST/penetration testing.</li>
+<li><strong>Do not auto-merge</strong>: high-risk items need human review.</li>
+<li><strong>Do not run without a rule set</strong>: criteria drift with the model and cannot be reproduced.</li>
+<li><strong>Do not feed only the diff</strong>: interface and cross-module changes get misjudged.</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>Situation</th><th>More suitable route</th></tr></thead><tbody>
+<tr><td>Stable rule checks needed</td><td>Static analysis (lint/SAST) + LLM explanation</td></tr>
+<tr><td>Security audit needed</td><td>Dedicated SAST/penetration testing</td></tr>
+<tr><td>Cross-repo conventions needed</td><td>Versioned rule set + CI gate</td></tr>
+<tr><td>Low-cost incremental review needed</td><td>Diff review + critical-module context boost</td></tr>
+<tr><td>Multiple perspectives needed</td><td>Multi-model cross-check + human arbiter</td></tr>
+</tbody></table></div>
+<h2>Non-obvious trade-offs</h2>
+<h3>Context matters more than the model</h3>
+<p>A stronger model is worth less than adding callees and type definitions. Review without context mistakes &quot;interface change&quot; for &quot;call error&quot;, and no model can save that.</p>
+<h3>A rule set makes review reproducible</h3>
+<p>Model defaults drift with versions; an explicit rule set gives similar conclusions for the same diff over time. The cost is maintaining and versioning the rules.</p>
+<h3>False positives are the default state</h3>
+<p>Code-review tools usually skew toward false positives; human-reviewing high-risk items and downgrading low-confidence ones is more realistic than chasing &quot;fully automatic&quot;. Recording FP samples is how you keep tuning.</p>
+<h3>Multi-model brings conflicts</h3>
+<p>Multi-model reduces blind spots but conclusions may contradict; decide &quot;who makes the final call&quot; first, or the team spins on conflicting conclusions.</p>
+<h3>Incremental review is a cost compromise</h3>
+<p>Full review covers more but costs more; incremental review is cheap but may miss cross-module impact. Context enhancement for critical modules is the trade-off between cost and coverage.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Fetched</th><th>Confidence</th></tr></thead><tbody>
+<tr><td>code-review-mcp / go-ultimate / yunqu / WordPress tool descriptions and hosts</td><td>M9.10 §2 B11 (GitHub README snapshot)</td><td>2026-12-12</td><td>claimed (L2 docs)</td></tr>
+<tr><td>Chain and order</td><td>M9.10 §2 B11 D5 (H)</td><td>2026-12-12</td><td>unverified (hypothesis)</td></tr>
+<tr><td>Failure-mode layers</td><td>General code-review engineering experience + M9.10</td><td>2026-12-12</td><td>unverified (needs local rerun)</td></tr>
+</tbody></table></div>
+<h2>Further reading</h2>
+<ul>
+<li><a href="../unit-testing/">How to make unit testing verifiable</a>: bringing test evidence into review.</li>
+<li><a href="../code-refactoring/">How to make code refactoring rollback-safe</a>: validating post-review edits in small steps.</li>
+<li><a href="../system-design/">How to make system design reviewable</a>: splitting architecture-level review from code-level review.</li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>财务分析怎么做得可追溯：行情/财报取数、确定性计算与来源标注 · Skill Attest 博客</title>
+    <meta name="description" content="用 Yahoo Finance、LLMQuant、pipe-stock-analysis 等 MCP 取行情与财报，再用本地脚本做确定性计算并生成可复核报告。对比数据覆盖、新鲜度、认证成本、计算可控性与来源可追溯，附 12 类失败模式与文档级证据清单。本文为文档级证据，需在本机与宿主端复验。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/financial-analysis/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="财务分析怎么做得可追溯：行情/财报取数、确定性计算与来源标注 · Skill Attest 博客" />
+    <meta property="og:description" content="用 Yahoo Finance、LLMQuant、pipe-stock-analysis 等 MCP 取行情与财报，再用本地脚本做确定性计算并生成可复核报告。对比数据覆盖、新鲜度、认证成本、计算可控性与来源可追溯，附 12 类失败模式与文档级证据清单。本文为文档级证据，需在本机与宿主端复验。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/financial-analysis/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/financial-analysis/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">场景技能组合</span><span class="tag">财务分析</span><span class="tag">行情数据</span><span class="tag">MCP</span></p>
+    <h1>财务分析怎么做得可追溯：行情/财报取数、确定性计算与来源标注</h1>
+    <p class="blog-lede">用 Yahoo Finance、LLMQuant、pipe-stock-analysis 等 MCP 取行情与财报，再用本地脚本做确定性计算并生成可复核报告。对比数据覆盖、新鲜度、认证成本、计算可控性与来源可追溯，附 12 类失败模式与文档级证据清单。本文为文档级证据，需在本机与宿主端复验。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>用户真正要的不是“让模型算个市盈率”，而是四件事：</p>
+<ol>
+<li><strong>取数可追溯</strong>：行情、财报、估值输入来自哪个源、什么时间抓的，能写进报告。</li>
+<li><strong>计算可复核</strong>：比率、增长率、估值用确定性脚本算，而不是让模型心算。</li>
+<li><strong>口径一致</strong>：ticker、币种、财年、复权口径统一，避免同一指标在不同源之间打架。</li>
+<li><strong>边界清楚</strong>：不做投资建议、不做实时交易、不把免费非官方数据当唯一依据。</li>
+</ol>
+<blockquote><p>一句话：财务分析的核心不是“让 AI 算数”，而是<strong>把取数、计算、来源标注拆开，让每个数字都能回溯到源与时间</strong>。</p></blockquote>
+<h2>前置条件</h2>
+<div class="table-wrap"><table><thead><tr><th>前置</th><th>说明</th><th>缺失时的表现</th></tr></thead><tbody>
+<tr><td>标的清单</td><td>明确的 ticker 列表与市场</td><td>取错标的或空结果</td></tr>
+<tr><td>数据源选择</td><td>Yahoo（免费）/ LLMQuant / Alpha Vantage / FMP</td><td>无数据或配额耗尽</td></tr>
+<tr><td>API Key（可选）</td><td>LLMQuant、FMP、Alpha Vantage 需要</td><td>付费源不可用</td></tr>
+<tr><td>计算口径</td><td>币种、财年、复权、单位</td><td>比率算错或不可比</td></tr>
+<tr><td>报告模板</td><td>输出结构与字段</td><td>报告缺项</td></tr>
+<tr><td>交叉校验源</td><td>第二个数据源抽查</td><td>单一源错误无法发现</td></tr>
+<tr><td>来源标注</td><td>source_url 与 fetched_at</td><td>数字无法回溯</td></tr>
+</tbody></table></div>
+<h2>推荐流程与验证顺序</h2>
+<p>标注 <code>[文档级]</code> 的来自公开仓库 README/配置快照（L2），标注 <code>[需本地验证]</code> 的必须在你的环境复验，本页不声称已执行。</p>
+<ol>
+<li><code>[文档级]</code> 确认标的与口径：ticker、市场、币种、财年、复权方式。</li>
+<li><code>[文档级]</code> 选数据源：Yahoo（无 Key、覆盖广）、LLMQuant（需 Key、含知识图谱）、pipe-stock-analysis（台湾/自托管）、Alpha Vantage/FMP（需 Key）。</li>
+<li><code>[需本地验证]</code> 拉取行情与历史价格，记录 <code>fetched_at</code>。</li>
+<li><code>[需本地验证]</code> 拉取财报与估值字段，核对字段完整性。</li>
+<li><code>[需本地验证]</code> 用本地脚本做确定性计算（比率、增长、估值），不让模型心算。</li>
+<li><code>[需本地验证]</code> 用第二个数据源抽查关键字段，发现不一致就停下排查。</li>
+<li><code>[需本地验证]</code> 生成图表/报告，标注 <code>source_url</code> 与 <code>fetched_at</code>。</li>
+<li><code>[需本地验证]</code> 对价格/比率做单位与复权校验。</li>
+</ol>
+<h2>5 个对比维度</h2>
+<h3>数据覆盖</h3>
+<div class="table-wrap"><table><thead><tr><th>数据源</th><th>覆盖</th><th>认证</th><th>备注</th></tr></thead><tbody>
+<tr><td><code>danishashko/yahoo-finance-mcp</code></td><td>美股为主，18 个只读工具</td><td>无 Key</td><td>宿主覆盖最广</td></tr>
+<tr><td><code>LLMQuant/data-mcp</code></td><td>金融数据 + 语义检索 + 知识图谱</td><td>需 <code>LLMQUANT_API_KEY</code></td><td>一体化数据</td></tr>
+<tr><td><code>Gratia2533/pipe-stock-analysis</code></td><td>台湾/全球股票</td><td>匿名低配额</td><td>Docker/HTTP</td></tr>
+<tr><td><code>kablewy/financial-analysis-mcp-server</code></td><td>Alpha Vantage / FMP</td><td>需两个 Key</td><td>付费源</td></tr>
+</tbody></table></div>
+<p>判断：美股快速分析用 Yahoo 起步；需要台湾股票或自托管用 pipe；需要知识图谱与语义检索用 LLMQuant；需要稳定付费字段用 Alpha Vantage/FMP。</p>
+<h3>新鲜度与延迟</h3>
+<p>免费源（Yahoo、pipe 匿名）快但可能延迟或限流；付费源稳定但有配额与成本。文档未给出具体延迟数字，本页不虚构。判断：对时效敏感的分析必须记录 <code>fetched_at</code>，并在报告里说明数据截止时间。</p>
+<h3>认证与成本</h3>
+<div class="table-wrap"><table><thead><tr><th>路线</th><th>Key 管理</th><th>成本</th><th>适用</th></tr></thead><tbody>
+<tr><td>Yahoo</td><td>无</td><td>免费</td><td>快速起步</td></tr>
+<tr><td>pipe 匿名</td><td>无</td><td>低配额</td><td>台湾/自托管</td></tr>
+<tr><td>LLMQuant</td><td>一个 Key</td><td>中</td><td>一体化数据</td></tr>
+<tr><td>Alpha Vantage/FMP</td><td>两个 Key</td><td>付费</td><td>稳定字段</td></tr>
+</tbody></table></div>
+<p>判断：Key 越多，密钥管理与轮换成本越高；免费源省成本但稳定性与字段完整性需自行校验。</p>
+<h3>计算可控性</h3>
+<div class="table-wrap"><table><thead><tr><th>方式</th><th>可复核</th><th>风险</th><th>建议</th></tr></thead><tbody>
+<tr><td>模型心算</td><td>否</td><td>算错、幻觉</td><td>不用</td></tr>
+<tr><td>本地脚本/Excel</td><td>是</td><td>需自己写对公式</td><td>推荐</td></tr>
+<tr><td>工具内置计算</td><td>部分</td><td>口径不透明</td><td>交叉校验</td></tr>
+</tbody></table></div>
+<p>判断：财务比率必须用确定性工具算，模型只负责解释与组织报告；工具内置计算要核对口径。</p>
+<h3>来源可追溯</h3>
+<p>报告里每个关键数字都应带 <code>source_url</code> 与 <code>fetched_at</code>。单一源无法自证正确，至少用第二个源抽查关键字段。判断：可追溯性比“数字看起来对”更重要，尤其在对外报告里。</p>
+<h2>失败模式与验证</h2>
+<div class="table-wrap"><table><thead><tr><th>失败模式</th><th>表现</th><th>验证或缓解</th></tr></thead><tbody>
+<tr><td>行情延迟</td><td>价格与实时不符</td><td>记录 fetched_at，标注截止时间</td></tr>
+<tr><td>API 配额耗尽</td><td>请求被拒</td><td>降级到备用源或缓存</td></tr>
+<tr><td>财报字段缺失</td><td>比率算不出</td><td>校验字段完整性，缺项标注</td></tr>
+<tr><td>币种/单位错误</td><td>数值差几个数量级</td><td>统一币种与单位并断言</td></tr>
+<tr><td>拆股未复权</td><td>历史价格跳变</td><td>使用复权口径并核对</td></tr>
+<tr><td>多源不一致</td><td>同一指标不同值</td><td>交叉校验，记录差异</td></tr>
+<tr><td>模型心算</td><td>比率算错</td><td>改用确定性脚本</td></tr>
+<tr><td>ticker 错误</td><td>取到别的公司</td><td>校验 ticker 与公司名</td></tr>
+<tr><td>财年口径不一致</td><td>同比不可比</td><td>统一财年定义</td></tr>
+<tr><td>把免费源当唯一依据</td><td>错误无法发现</td><td>第二源抽查</td></tr>
+<tr><td>报告缺来源</td><td>数字无法回溯</td><td>强制 source_url + fetched_at</td></tr>
+<tr><td>越界给投资建议</td><td>合规风险</td><td>明确不做投资建议</td></tr>
+</tbody></table></div>
+<h2>证据清单与边界</h2>
+<div class="table-wrap"><table><thead><tr><th>事实</th><th>标签</th><th>说明</th></tr></thead><tbody>
+<tr><td>四个财务数据仓库存在、星数与许可证</td><td>claimed</td><td>README/仓库快照，2026-12-07/08</td></tr>
+<tr><td>文档化宿主与配置</td><td>claimed</td><td>README 给出逐客户端配置</td></tr>
+<tr><td>Yahoo 18 个只读工具、无 Key</td><td>claimed</td><td>README 声明</td></tr>
+<tr><td>LLMQuant 需 API Key</td><td>claimed</td><td>README 声明</td></tr>
+<tr><td>行情新鲜度与限流</td><td>未验证</td><td>需本地复验</td></tr>
+<tr><td>财报字段完整性</td><td>未验证</td><td>需本地复验</td></tr>
+<tr><td>交叉校验流程</td><td>未验证</td><td>需在你的标的上执行</td></tr>
+</tbody></table></div>
+<p>本页无 <code>verified</code> 项：所有能力均为文档级（L2）证据，行为需在本机与宿主端复验后才能用于生产。</p>
+<h2>不建议使用与换路线</h2>
+<ul>
+<li><strong>不建议</strong>把免费非官方数据当作唯一依据，尤其对外报告。</li>
+<li><strong>不建议</strong>让模型直接心算财务比率。</li>
+<li><strong>不建议</strong>把本流程用于实时交易或投资建议。</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>场景</th><th>更合适的路线</th></tr></thead><tbody>
+<tr><td>台湾股票/自托管</td><td><code>pipe-stock-analysis</code></td></tr>
+<tr><td>需要知识图谱/语义检索</td><td><code>LLMQuant/data-mcp</code></td></tr>
+<tr><td>需要稳定付费字段</td><td>Alpha Vantage / FMP</td></tr>
+<tr><td>只需快速行情</td><td>Yahoo + 本地计算 + 第二源抽查</td></tr>
+</tbody></table></div>
+<h2>非显而易见取舍</h2>
+<ol>
+<li><strong>免费源快但非官方</strong>：Yahoo 覆盖广、无 Key，但可能限流且非官方；付费源稳定但增加 Key 管理成本，页面应把“数据源组合”作为核心维度。</li>
+<li><strong>模型不该算数</strong>：让模型解释财务比率可以，让它心算不行；确定性计算必须放在脚本里。</li>
+<li><strong>多源不一致是常态</strong>：不同源对同一指标可能不同，交叉校验不是可选项而是必需项。</li>
+<li><strong>复权口径决定历史可比性</strong>：拆股未复权会让历史价格跳变，同比分析前必须统一口径。</li>
+<li><strong>来源标注是报告的一部分</strong>：没有 <code>source_url</code> 与 <code>fetched_at</code> 的数字，在对外场景里等于不可信。</li>
+</ol>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>来源文档</th><th>快照时间</th><th>置信度</th></tr></thead><tbody>
+<tr><td>M9.9 §A2 财务分析（仓库 README/配置）</td><td>2026-12-12</td><td>claimed（文档级）</td></tr>
+<tr><td>M9.8 §10 供给抽样（财务分析 A 类）</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>M9.24 §3 阻塞 A 类（A2 L2/H/O）</td><td>2026-12-16</td><td>claimed</td></tr>
+<tr><td>M9.35 覆盖发布口径（CP-A）</td><td>2026-12-16</td><td>口径</td></tr>
+</tbody></table></div>
+<h2>延伸阅读</h2>
+<ul>
+<li><a href="../tax-planning/">税务筹划：确定性引擎与 fail-closed 边界</a></li>
+<li><a href="../data-modeling/">数据建模：dbt 测试、文档与血缘</a></li>
+<li><a href="../data-visualization/">数据可视化：本地 SVG 与远程图表</a></li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

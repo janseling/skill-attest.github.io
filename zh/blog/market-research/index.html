@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>市场调研怎么做得可追溯：市场格局、规模与趋势的来源矩阵 · Skill Attest 博客</title>
+    <meta name="description" content="用竞品/宏观/金融类 MCP 与公开数据采集，形成有来源的市场格局、规模与趋势初步判断。本文按文档级证据（L2）与组合假设（H）说明这条链路，强调供给分散、来源可追溯与“AI 可见度不等于市场份额”，并说明它与竞品调研的重叠与合并边界。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/market-research/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="市场调研怎么做得可追溯：市场格局、规模与趋势的来源矩阵 · Skill Attest 博客" />
+    <meta property="og:description" content="用竞品/宏观/金融类 MCP 与公开数据采集，形成有来源的市场格局、规模与趋势初步判断。本文按文档级证据（L2）与组合假设（H）说明这条链路，强调供给分散、来源可追溯与“AI 可见度不等于市场份额”，并说明它与竞品调研的重叠与合并边界。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/market-research/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/market-research/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">场景技能组合</span><span class="tag">市场调研</span><span class="tag">市场情报</span><span class="tag">MCP</span></p>
+    <h1>市场调研怎么做得可追溯：市场格局、规模与趋势的来源矩阵</h1>
+    <p class="blog-lede">用竞品/宏观/金融类 MCP 与公开数据采集，形成有来源的市场格局、规模与趋势初步判断。本文按文档级证据（L2）与组合假设（H）说明这条链路，强调供给分散、来源可追溯与“AI 可见度不等于市场份额”，并说明它与竞品调研的重叠与合并边界。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>市场调研要回答的是“这个市场长什么样、有多大、往哪走”，而不是“某个竞品做了什么”。这条页面解决四件事：</p>
+<ol>
+<li><strong>市场格局能描述</strong>：行业结构、主要玩家、供需分布有来源可查；</li>
+<li><strong>市场规模有口径</strong>：TAM/SAM/SOM 或行业规模有明确假设与来源，而不是拍脑袋；</li>
+<li><strong>趋势可追溯</strong>：增长/衰退判断能对应到具体数据与时间窗；</li>
+<li><strong>来源可交叉验证</strong>：不同来源的口径差异被显式标注，而不是混成一个数。</li>
+</ol>
+<blockquote><p>一句话：市场调研的核心不是“找到一个数据源”，而是<strong>用来源矩阵把格局、规模与趋势拼成可追溯、可交叉验证的判断</strong>。</p></blockquote>
+<p>本页属于覆盖发布（CP-B）口径：证据来自公开仓库 README 与配置文档快照（L2）、组合假设（H）与编辑成稿（A）。<strong>没有在本机或宿主端到端实测</strong>，下文会明确哪些是文档级能力、哪些必须由你先验证。</p>
+<h2>前置条件</h2>
+<div class="table-wrap"><table><thead><tr><th>前置</th><th>说明</th><th>缺失时的表现</th></tr></thead><tbody>
+<tr><td>研究问题</td><td>要回答的市场问题与决策目标</td><td>采集发散，结论无焦点</td></tr>
+<tr><td>市场边界</td><td>行业定义、地区、时间窗</td><td>规模口径混乱</td></tr>
+<tr><td>竞品/玩家清单</td><td>主要参与者与分类</td><td>格局描述不完整</td></tr>
+<tr><td>数据源清单</td><td>行业报告、公开数据、监测工具</td><td>来源单一、不可交叉</td></tr>
+<tr><td>规模口径</td><td>TAM/SAM/SOM 定义与假设</td><td>规模数字不可比</td></tr>
+<tr><td>时间窗</td><td>数据截止时间与趋势区间</td><td>趋势判断失真</td></tr>
+<tr><td>认证与权限</td><td>监测工具 API Key、数据订阅</td><td>无法获取付费/受限数据</td></tr>
+<tr><td>合规边界</td><td>是否可绕过付费墙、是否含 PII</td><td>合规风险</td></tr>
+</tbody></table></div>
+<h2>推荐流程与验证顺序</h2>
+<p>文档层面的链路是“定边界 → 采集 → 清洗 → 分析 → 交叉验证 → 报告”。<strong>文档级能力</strong>指仓库 README/配置示例声称支持的动作；<strong>需要本地验证</strong>指你必须在自己环境里跑通并留证的步骤。</p>
+<ol>
+<li><strong>定义市场边界</strong>：写清行业定义、地区、时间窗与要回答的问题；边界不清，规模与趋势都不可比。</li>
+<li><strong>建立来源矩阵</strong>：列出行业报告、公开数据、监测工具与竞品信息，标注每个来源的口径与时效。</li>
+<li><strong>采集</strong>：用竞品/宏观/金融类 MCP 与公开数据采集拉取数据；记录查询、来源与抓取时间。</li>
+<li><strong>清洗与对齐口径</strong>：统一地区、币种、时间窗与统计口径；不同来源的差异要显式标注。</li>
+<li><strong>分析格局、规模与趋势</strong>：描述行业结构、估算规模、判断趋势；每个结论对应到来源。</li>
+<li><strong>交叉验证</strong>：用多源对比、时间序列一致性检查结论；区分事实与推断。</li>
+<li><strong>出报告并留证</strong>：保存来源矩阵、查询记录、口径说明与结论依据。</li>
+</ol>
+<blockquote><p>验证顺序建议：先验证“来源能拿到且口径清楚”，再验证“规模估算假设合理”，最后才验证“趋势判断”。来源不可追溯，后面全是空中楼阁。</p></blockquote>
+<h2>5 个对比维度</h2>
+<h3>市场调研 vs 竞品调研：重叠与边界</h3>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th>市场调研</th><th>竞品调研</th></tr></thead><tbody>
+<tr><td>核心问题</td><td>市场多大、格局如何、往哪走</td><td>某个竞品做了什么、强弱在哪</td></tr>
+<tr><td>数据重心</td><td>行业规模、趋势、供需结构</td><td>竞品功能、定价、定位</td></tr>
+<tr><td>共享供给</td><td>竞品/监测/宏观工具</td><td>同左</td></tr>
+<tr><td>合并边界</td><td>两者共享供给，但问题不同</td><td>竞品细节下沉到竞品页</td></tr>
+</tbody></table></div>
+<p>判断：市场调研与竞品调研共享同一批供给（竞品监测、宏观数据），但回答的问题不同。市场调研看“盘子”，竞品调研看“对手”；本页聚焦格局/规模/趋势，竞品细节请走竞品调研页，避免两页内容重复。</p>
+<h3>数据源：监测工具 vs 公开数据 vs 行业报告</h3>
+<div class="table-wrap"><table><thead><tr><th>来源类型</th><th>优势</th><th>局限</th><th>典型工具（文档级）</th></tr></thead><tbody>
+<tr><td>竞品/监测 MCP</td><td>结构化、可查询</td><td>覆盖有限、口径自定</td><td>competlab（3★）</td></tr>
+<tr><td>宏观/金融 MCP</td><td>宏观指标、行业轮动</td><td>偏金融、非行业细节</td><td>Bullrun（1★）、financekit（10★）</td></tr>
+<tr><td>公开数据采集</td><td>灵活、可补缺</td><td>需清洗、合规约束</td><td>爬虫 MCP</td></tr>
+</tbody></table></div>
+<p>判断：没有单一来源能覆盖市场调研。监测工具结构化但覆盖窄，宏观工具偏金融，公开采集灵活但需清洗。正确做法是建来源矩阵，多源交叉，而不是迷信“最强单工具”。</p>
+<h3>地区与行业覆盖</h3>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th>覆盖广</th><th>覆盖窄</th></tr></thead><tbody>
+<tr><td>适用</td><td>跨地区宏观判断</td><td>单一行业深度</td></tr>
+<tr><td>风险</td><td>口径粗、细节少</td><td>外推易错</td></tr>
+<tr><td>验证</td><td>多地区对比</td><td>行业报告核对</td></tr>
+</tbody></table></div>
+<p>判断：覆盖广的工具适合宏观格局，覆盖窄的工具适合行业深度。跨地区外推是最常见的错误——某地区的规模与趋势不能直接套到另一地区。</p>
+<h3>时效与可追溯</h3>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th>高时效</th><th>高可追溯</th></tr></thead><tbody>
+<tr><td>优势</td><td>反映最新变化</td><td>结论可复核</td></tr>
+<tr><td>代价</td><td>来源可能不稳</td><td>更新慢</td></tr>
+<tr><td>适用</td><td>趋势监测</td><td>规模估算</td></tr>
+</tbody></table></div>
+<p>判断：时效与可追溯常冲突。趋势监测要新数据，规模估算要稳定来源；两者要分开处理，不要把“最新”当成“最准”。</p>
+<h3>分析深度与成本</h3>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th>浅层快查</th><th>深度研究</th></tr></thead><tbody>
+<tr><td>产出</td><td>初步判断</td><td>可决策结论</td></tr>
+<tr><td>成本</td><td>低</td><td>高（时间/数据订阅）</td></tr>
+<tr><td>风险</td><td>结论粗糙</td><td>过度投入</td></tr>
+</tbody></table></div>
+<p>判断：这条链路适合“快速形成有来源的初步判断”，不替代完整咨询研究。把浅层快查当决策依据，或把深度研究塞进快查流程，都是错配。</p>
+<h2>失败模式与验证</h2>
+<p>下表按“来源、口径、分析、合规”四层拆分。所有条目均为文档级推断或通用市场研究经验，<strong>需在目标环境复验</strong>，不是实测结论。</p>
+<div class="table-wrap"><table><thead><tr><th>层次</th><th>失败模式</th><th>典型现象</th><th>根因</th><th>检测方法</th><th>缓解 / 验证</th></tr></thead><tbody>
+<tr><td>来源</td><td>来源单一</td><td>结论只靠一个源</td><td>未建来源矩阵</td><td>检查来源数</td><td>多源交叉</td></tr>
+<tr><td>来源</td><td>来源不可追溯</td><td>无法回溯数据出处</td><td>未记录查询</td><td>检查留证</td><td>保存查询与来源</td></tr>
+<tr><td>来源</td><td>数据时效过期</td><td>用旧数据判断趋势</td><td>未标注时间窗</td><td>检查数据日期</td><td>标注时间窗</td></tr>
+<tr><td>口径</td><td>地区口径混用</td><td>规模不可比</td><td>跨地区直接外推</td><td>对比地区定义</td><td>分地区处理</td></tr>
+<tr><td>口径</td><td>币种/单位不一致</td><td>数字对不上</td><td>未统一币种</td><td>核对单位</td><td>统一币种与单位</td></tr>
+<tr><td>口径</td><td>规模假设不清</td><td>TAM 拍脑袋</td><td>无假设说明</td><td>检查假设</td><td>写明假设与来源</td></tr>
+<tr><td>分析</td><td>AI 可见度当市场份额</td><td>结论失真</td><td>混淆指标</td><td>核对指标定义</td><td>区分可见度与份额</td></tr>
+<tr><td>分析</td><td>相关当因果</td><td>趋势误判</td><td>未做因果设计</td><td>检查推断</td><td>只描述相关</td></tr>
+<tr><td>分析</td><td>样本偏差</td><td>格局描述偏</td><td>来源偏向某类玩家</td><td>对比多源</td><td>平衡来源</td></tr>
+<tr><td>合规</td><td>绕过付费墙</td><td>法律/条款风险</td><td>抓取受限内容</td><td>检查来源条款</td><td>只用授权数据</td></tr>
+<tr><td>合规</td><td>抓取 PII</td><td>隐私风险</td><td>未脱敏</td><td>检查字段</td><td>脱敏与最小化</td></tr>
+<tr><td>合规</td><td>来源版权问题</td><td>引用侵权</td><td>未确认授权</td><td>检查许可</td><td>合规引用</td></tr>
+</tbody></table></div>
+<h2>证据清单与边界</h2>
+<div class="table-wrap"><table><thead><tr><th>项目</th><th>状态</th><th>说明</th></tr></thead><tbody>
+<tr><td>competlab 支持竞品/AI 可见度监测</td><td>claimed</td><td>来自 README，未实测</td></tr>
+<tr><td>Bullrun 支持宏观/行业轮动</td><td>claimed</td><td>来自仓库说明，未实测</td></tr>
+<tr><td>financekit 支持金融市场数据</td><td>claimed</td><td>来自仓库说明，未实测</td></tr>
+<tr><td>组合链“采集 → 清洗 → 分析 → 报告”可行</td><td>未验证</td><td>组合假设（H），未联调</td></tr>
+<tr><td>规模估算可自动化</td><td>未验证</td><td>需假设与来源</td></tr>
+<tr><td>趋势判断可自动可信</td><td>未验证</td><td>需多源交叉</td></tr>
+<tr><td>覆盖完整行业报告数据</td><td>不覆盖</td><td>供给偏竞品/金融/宏观</td></tr>
+<tr><td>宿主端到端（L4）</td><td>未验证</td><td>本页不声称</td></tr>
+<tr><td>真实工具执行（L3.5）</td><td>未验证</td><td>本页不声称</td></tr>
+</tbody></table></div>
+<blockquote><p>边界：本页所有工具能力均为文档级（L2）证据，组合为假设（H），成稿为编辑稿（A）。<strong>没有 L3.5/L4 实测，也没有宿主端到端验证</strong>；本页明确供给分散，不把“能采集”写成“能替代咨询研究”。</p></blockquote>
+<h2>不建议使用与换路线</h2>
+<ul>
+<li><strong>不建议把 AI 可见度当市场份额</strong>：可见度是曝光指标，不是营收份额；混用会得出错误结论。</li>
+<li><strong>不建议用单一来源下规模结论</strong>：规模估算必须多源交叉并写明假设。</li>
+<li><strong>不建议绕过付费墙抓取</strong>：合规风险高，只用授权数据。</li>
+<li><strong>不建议把浅层快查当决策依据</strong>：需要可决策结论时走深度研究或咨询。</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>场景</th><th>更合适的路线</th></tr></thead><tbody>
+<tr><td>需要竞品功能/定价细节</td><td>竞品调研页 + 人工核对</td></tr>
+<tr><td>需要权威行业规模</td><td>行业报告 + 人工解读</td></tr>
+<tr><td>需要实时趋势监测</td><td>监测工具 + 时间序列</td></tr>
+<tr><td>需要可决策战略结论</td><td>完整咨询研究</td></tr>
+</tbody></table></div>
+<h2>非显而易见取舍</h2>
+<h3>市场调研的核心是研究设计，不是工具</h3>
+<p>工具能采集、能监测，但“问什么问题、用什么口径、如何交叉验证”才是市场调研的核心。把工具当答案，会得到一堆数据却没有结论；本页强调来源矩阵与问题清单。</p>
+<h3>供给分散是常态，不是缺陷</h3>
+<p>竞品监测、宏观、金融、公开采集各管一段，没有通用市场调研数据源。这不是工具不好，而是市场调研本身跨多个数据域；接受分散、用矩阵组合，比寻找“全能工具”更现实。</p>
+<h3>AI 可见度不等于市场份额</h3>
+<p>监测工具常给“AI 可见度/提及度”，看起来像份额，其实是曝光指标。把可见度当份额是这条链路最危险的误读；结论必须区分指标定义。</p>
+<h3>与竞品调研共享供给，但问题不同</h3>
+<p>市场调研与竞品调研用同一批工具，但一个看盘子、一个看对手。两页若内容重复就失去意义；本页聚焦格局/规模/趋势，竞品细节下沉到竞品页。</p>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>来源</th><th>来源 URL</th><th>抓取时间</th><th>许可证</th><th>置信度</th></tr></thead><tbody>
+<tr><td>competlab（3★）</td><td>M9.10 桌面研究</td><td>https://github.com/competlab/competlab-mcp-server</td><td>2026-12-12</td><td>MIT（仓库声明）</td><td>claimed</td></tr>
+<tr><td>Bullrun market-intelligence（1★）</td><td>M9.10 桌面研究</td><td>https://github.com/BullrunData/market-intelligence-mcp</td><td>2026-12-12</td><td>Other（仓库声明）</td><td>claimed</td></tr>
+<tr><td>financekit（10★）</td><td>M9.10 桌面研究</td><td>https://github.com/vdalhambra/financekit-mcp</td><td>2026-12-12</td><td>MIT（仓库声明）</td><td>claimed</td></tr>
+<tr><td>组合假设与失败模式</td><td>M9.10 §2 B5</td><td>见 M9.10</td><td>2026-12-12</td><td>—</td><td>未验证（H）</td></tr>
+</tbody></table></div>
+<p>置信度标注：README/文档与桌面研究项 = claimed；组合与流程 = 未验证（H）。本页不含“已验证/生产可用/企业级”类表述。</p>
+<h2>延伸阅读</h2>
+<ul>
+<li><a href="../user-research/">用户研究怎么用问卷做得可核对</a>：问卷常是市场调研的数据来源之一，可对照其样本与分析口径。</li>
+<li><a href="../web-scraping/">网页数据采集怎么做得可核查</a>：公开数据采集是市场调研的补缺手段，可参考其合规与结构化边界。</li>
+<li><a href="../knowledge-base/">知识库建设怎么做得可维护</a>：市场情报需沉淀为可检索知识，可参考其引用与更新做法。</li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

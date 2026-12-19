@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How to make enterprise knowledge management governable: permissions, SSO, retention, and update strategy · Skill Attest Blog</title>
+    <meta name="description" content="The hard part of enterprise knowledge management is not vector retrieval but permissions, governance, and updates. Compares local single-user tools against enterprise permission/multi-tenant/audit gaps, explains SSO, retention, citation traceability, and the merge boundary, plus 11 failure modes and an evidence checklist. Document-level evidence (L2); enterprise permissions unverified." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/enterprise-knowledge-management/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="How to make enterprise knowledge management governable: permissions, SSO, retention, and update strategy · Skill Attest Blog" />
+    <meta property="og:description" content="The hard part of enterprise knowledge management is not vector retrieval but permissions, governance, and updates. Compares local single-user tools against enterprise permission/multi-tenant/audit gaps, explains SSO, retention, citation traceability, and the merge boundary, plus 11 failure modes and an evidence checklist. Document-level evidence (L2); enterprise permissions unverified." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/enterprise-knowledge-management/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/enterprise-knowledge-management/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">enterprise knowledge management</span><span class="tag">permission governance</span><span class="tag">MCP</span></p>
+    <h1>How to make enterprise knowledge management governable: permissions, SSO, retention, and update strategy</h1>
+    <p class="blog-lede">The hard part of enterprise knowledge management is not vector retrieval but permissions, governance, and updates. Compares local single-user tools against enterprise permission/multi-tenant/audit gaps, explains SSO, retention, citation traceability, and the merge boundary, plus 11 failure modes and an evidence checklist. Document-level evidence (L2); enterprise permissions unverified.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>What users really want is not &quot;yet another searchable knowledge base&quot; but four things:</p>
+<ol>
+<li><strong>Permissions are clear</strong>: who can see which documents, and retrieval results do not leak across permissions, instead of everyone sharing one index;</li>
+<li><strong>Governance is actionable</strong>: documents have ownership, version, retention, and update strategy, instead of rotting after creation;</li>
+<li><strong>Traceable</strong>: answers trace back to source documents and versions, and permission changes and access leave records;</li>
+<li><strong>Boundary is explicit</strong>: distinguish &quot;knowledge-base construction&quot; from &quot;enterprise knowledge management&quot;, and know when to merge and when to switch to an enterprise platform.</li>
+</ol>
+<blockquote><p>In one sentence: the core of enterprise knowledge management is not &quot;stuffing documents into a vector store&quot;, but <strong>keeping retrieval results non-leaking, traceable, and maintainable under permission, governance, and update constraints</strong>.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>What happens when missing</th></tr></thead><tbody>
+<tr><td>Document source and ownership</td><td>Each document has owner, department, classification</td><td>Cannot tell who should see it</td></tr>
+<tr><td>Permission model</td><td>RBAC/ABAC, multi-tenant, row/document-level permissions</td><td>Retrieval over-privileged or fully open</td></tr>
+<tr><td>Identity and SSO</td><td>Unified login, group mapping, session</td><td>Cannot filter by identity</td></tr>
+<tr><td>Retention and compliance</td><td>Retention period, deletion policy, audit requirements</td><td>Expired data lingers or violates policy</td></tr>
+<tr><td>Index and update</td><td>Chunking, embedding, incremental update</td><td>Stale index, distorted results</td></tr>
+<tr><td>Audit</td><td>Access and change logs</td><td>Cannot attribute or retrospect</td></tr>
+</tbody></table></div>
+<h2>Recommended flow and verification order</h2>
+<p>The following flow is a <strong>combination hypothesis (H)</strong> derived from public repo READMEs and config docs (snapshot 2026-12-12), <strong>not executed in an enterprise environment</strong>. Document-level capability and steps that need local verification are marked separately.</p>
+<ol>
+<li><strong>Define the permission model first</strong> (document-level: local tools are mostly single-user; enterprise permissions must be built): specify RBAC/multi-tenant, document-level permissions, and SSO group mapping.</li>
+<li><strong>Then define document source and ownership</strong> (document-level: can import Markdown/notes): each document has owner, classification, and retention.</li>
+<li><strong>Build the index and pin the model</strong> (document-level: RAG/graph/hybrid retrieval): record chunking, embedding, and index type.</li>
+<li><strong>Filter by identity at retrieval time</strong> (needs local verification): results must be constrained by the caller&#39;s permissions, not retrieved first and filtered later.</li>
+<li><strong>Cite back to source</strong> (document-level: results carry source): answers trace to document and version.</li>
+<li><strong>Update and retain</strong> (needs local verification): after add/delete/expiry, index and permissions stay in sync.</li>
+<li><strong>Audit and review</strong> (needs local verification): access, changes, and permission adjustments leave traces.</li>
+</ol>
+<p><strong>Steps that need local verification</strong> (not executed here): enterprise permissions/multi-tenant, SSO integration, row-level permission filtering, automatic retention deletion, audit completeness, and large-scale concurrency.</p>
+<h2>5 comparison dimensions</h2>
+<h3>Knowledge-base construction vs enterprise knowledge management</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Knowledge-base construction (B21)</th><th>Enterprise knowledge management (B20)</th></tr></thead><tbody>
+<tr><td>Focus</td><td>Build, retrieve, add/delete, audit</td><td>Permissions, governance, SSO, retention</td></tr>
+<tr><td>Permissions</td><td>Local single-user</td><td>RBAC/ABAC, row-level</td></tr>
+<tr><td>Evidence</td><td>Local FAISS tested (L3.5)</td><td>Document-level (L2), enterprise permissions unverified</td></tr>
+</tbody></table></div>
+<p>The two overlap heavily: knowledge-base construction solves &quot;retrievable, mutable&quot;, enterprise knowledge management solves &quot;who can see, how to govern&quot;. Without permission and governance needs, use the knowledge-base route first; with enterprise permission/compliance needs, this page&#39;s governance dimensions are the focus.</p>
+<h3>Local single-user tools vs enterprise platforms</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Local single-user MCP</th><th>Enterprise platform</th></tr></thead><tbody>
+<tr><td>Permissions</td><td>None/filesystem</td><td>RBAC/multi-tenant/SSO</td></tr>
+<tr><td>Audit</td><td>Limited</td><td>Full access audit</td></tr>
+<tr><td>Fit</td><td>Validation, personal</td><td>Compliance, multi-department</td></tr>
+</tbody></table></div>
+<p>Local tools fit validating retrieval and citation chains; enterprise permissions, SSO, and audit usually need a platform or self-built layer. Do not assume a local MCP directly satisfies enterprise governance.</p>
+<h3>Post-retrieval filtering vs pre-retrieval authorization</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Post-retrieval filtering</th><th>Pre-retrieval authorization</th></tr></thead><tbody>
+<tr><td>Security</td><td>Leak-prone (recall then filter)</td><td>Scope limited by identity</td></tr>
+<tr><td>Risk</td><td>Over-privilege, side channels</td><td>Complex to implement</td></tr>
+<tr><td>Fit</td><td>Low sensitivity</td><td>Enterprise/compliance</td></tr>
+</tbody></table></div>
+<p>Enterprise scenarios must authorize before retrieval: limit the searchable scope by caller identity, not recall everything and filter later, which carries over-privilege and side-channel risk.</p>
+<h3>Static index vs continuous update and retention</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Static index</th><th>Continuous update + retention</th></tr></thead><tbody>
+<tr><td>Consistency</td><td>Fixed after build</td><td>Follows document changes</td></tr>
+<tr><td>Expired data</td><td>Easily lingers</td><td>Cleaned by retention</td></tr>
+<tr><td>Fit</td><td>Stable corpus</td><td>Active enterprise knowledge</td></tr>
+</tbody></table></div>
+<p>Enterprise knowledge changes continuously; the index must update incrementally and clean expired data by retention, otherwise retrieval hits deleted or expired content.</p>
+<h3>Document-level evidence vs enterprise-level verification</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Document-level (this page)</th><th>Enterprise-level (self-verify)</th></tr></thead><tbody>
+<tr><td>Permissions</td><td>Unverified</td><td>Needs RBAC/SSO testing</td></tr>
+<tr><td>Multi-tenant</td><td>Unverified</td><td>Needs isolation testing</td></tr>
+<tr><td>Conclusion</td><td>Combination hypothesis</td><td>Auditable governance</td></tr>
+</tbody></table></div>
+<p>This page only reaches document level (L2); enterprise permissions, multi-tenant, and audit must be revalidated in your environment. Do not treat a README as verified.</p>
+<h2>Failure modes and validation</h2>
+<p>Enterprise knowledge management failures split into six layers: <strong>identity, permissions, index, update, citation, audit</strong>. This page is document-level evidence; items marked <code>[doc]</code> come from README/config, the rest are general enterprise knowledge-governance experience and need revalidation in an enterprise environment.</p>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Failure mode</th><th>Typical symptom</th><th>Root cause</th><th>Detection method</th><th>Mitigation / verification</th></tr></thead><tbody>
+<tr><td>Identity</td><td>SSO not integrated</td><td>Cannot filter by identity</td><td>No unified login/group mapping</td><td>Check login and groups</td><td>Integrate SSO and map groups</td></tr>
+<tr><td>Identity</td><td>Wrong group mapping</td><td>Cannot see what should be seen / sees what should not</td><td>Group-permission mapping wrong</td><td>Sample and compare</td><td>Maintain a group-permission map</td></tr>
+<tr><td>Permissions</td><td>Retrieval over-privilege</td><td>Returns unauthorized documents</td><td>Recall then filter</td><td>Test with a low-privilege account</td><td>Authorize before retrieval</td></tr>
+<tr><td>Permissions</td><td>Multi-tenant data bleed</td><td>Cross-tenant hits</td><td>Index not isolated</td><td>Cross-tenant query test</td><td>Isolate index per tenant</td></tr>
+<tr><td>Permissions</td><td>Permission change not synced</td><td>Departed/transferred user still has access</td><td>Permissions not updated with identity</td><td>Audit access</td><td>Sync permissions with SSO in real time</td></tr>
+<tr><td>Index</td><td>Stale index</td><td>Hits old version</td><td>No incremental update</td><td>Compare with source</td><td>Incremental update + versioning</td></tr>
+<tr><td>Update</td><td>Leftover after delete</td><td>Deleted document still retrievable</td><td>Orphan vectors not cleaned</td><td>Re-query</td><td>Refresh after delete and recheck</td></tr>
+<tr><td>Update</td><td>Retention not enforced</td><td>Expired data lingers</td><td>No automatic deletion</td><td>Check retention policy</td><td>Clean by retention</td></tr>
+<tr><td>Citation</td><td>Missing citation</td><td>Answer cannot trace back</td><td>Results lack source</td><td>Check citation fields</td><td>Results carry source and version</td></tr>
+<tr><td>Audit</td><td>Incomplete audit</td><td>Cannot attribute</td><td>Only partial operations logged</td><td>Check log fields</td><td>Log access/change/permission</td></tr>
+<tr><td>Orchestration</td><td>No governance process</td><td>Documents unmaintained</td><td>No owner/process</td><td>Check ownership</td><td>Every document has an owner</td></tr>
+</tbody></table></div>
+<h3>Minimal evidence checklist</h3>
+<p>Every enterprise knowledge management launch or change must have all six items:</p>
+<ol>
+<li>Permission model (RBAC/multi-tenant/document-level) and SSO mapping;</li>
+<li>Document source, ownership, classification, and retention;</li>
+<li>Index configuration (chunking, embedding, index type);</li>
+<li>Identity-based retrieval test results (low-privilege/cross-tenant);</li>
+<li>Citation traceability results (source, version, location);</li>
+<li>Audit logs (access, change, permission adjustment).</li>
+</ol>
+<p>If any item is missing, &quot;it can retrieve&quot; is just a local index existing, not governable enterprise knowledge management.</p>
+<h2>Evidence list and boundaries</h2>
+<div class="table-wrap"><table><thead><tr><th>Item</th><th>Source</th><th>Status</th></tr></thead><tbody>
+<tr><td><code>sandraschi/advanced-memory-mcp</code> (22★, MIT, 2026-12-04, 79 tools)</td><td>M9.10 B20 README snapshot</td><td>claimed</td></tr>
+<tr><td><code>gyeo-ri/know-ops-mcp</code> (3★, MIT, 2026-06-10)</td><td>M9.10 B20 README snapshot</td><td>claimed</td></tr>
+<tr><td><code>ceaksan/dnomia-knowledge</code> (2★, MIT, 2026-09-08, FTS5+sqlite-vec)</td><td>M9.10 B20 README snapshot</td><td>claimed</td></tr>
+<tr><td>Documented hosts (Claude Desktop/Code, Cursor, Continue)</td><td>M9.10 B20 config docs</td><td>claimed</td></tr>
+<tr><td>Combination order (import→chunk→index→retrieve→cite→update)</td><td>M9.10 B20 D5</td><td>unverified (H)</td></tr>
+<tr><td>Enterprise permissions/multi-tenant/SSO/audit</td><td>Not executed here</td><td>unverified</td></tr>
+<tr><td>Host end-to-end (L4) and real tool execution (L3.5)</td><td>Not executed here</td><td>unverified</td></tr>
+</tbody></table></div>
+<p>This page contains no &quot;verified/production-ready/enterprise-grade&quot; phrasing; all tool capability is document-level (L2), the combination is a hypothesis (H), and the draft is editorial (A).</p>
+<h2>Not recommended and when to switch routes</h2>
+<ul>
+<li><strong>Need enterprise permissions/multi-tenant/SSO</strong>: local single-user MCPs do not satisfy this; switch to an enterprise knowledge platform or build a permission layer.</li>
+<li><strong>Strong compliance/audit requirements</strong>: need full access audit and retention management; local tools are usually insufficient.</li>
+<li><strong>Small team without permission needs</strong>: use the knowledge-base construction route first; no need for enterprise governance.</li>
+<li><strong>Treating RAG as knowledge governance</strong>: retrieval is not governance; permissions, ownership, and retention must be designed separately.</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>Situation</th><th>More suitable route</th></tr></thead><tbody>
+<tr><td>Personal/small-team corpus</td><td>Knowledge-base construction (local FAISS route)</td></tr>
+<tr><td>Enterprise permissions/multi-tenant</td><td>Enterprise knowledge platform / system with RBAC</td></tr>
+<tr><td>Strong compliance audit</td><td>Enterprise platform + full audit and retention</td></tr>
+</tbody></table></div>
+<h2>Non-obvious trade-offs</h2>
+<h3>The hard part is permissions and updates, not vector retrieval</h3>
+<p>The real difficulty of enterprise knowledge management is &quot;who can see, how to update, how to govern&quot;, not &quot;can it retrieve&quot;. Spending effort on vector retrieval while ignoring permissions and updates fails directly in enterprise scenarios.</p>
+<h3>Post-retrieval filtering is a common source of over-privilege</h3>
+<p>Recalling everything and then filtering by permission looks simple but carries over-privilege and side-channel risk; enterprise scenarios must authorize before retrieval, limiting the searchable scope by identity.</p>
+<h3>Heavy overlap with knowledge-base construction requires a clear merge boundary</h3>
+<p>This page overlaps heavily with knowledge-base construction (B21): B21 solves &quot;retrievable, mutable&quot;, this page solves &quot;who can see, how to govern&quot;. Without permission needs, merge into B21; with enterprise permission/compliance needs, this page&#39;s governance dimensions are the differentiated value.</p>
+<h3>Retention and deletion are part of governance</h3>
+<p>Expired data lingering is both a compliance risk and retrieval noise; retention and deletion policy must be coupled with index updates, not left unmanaged after creation.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Source URL</th><th>Fetched</th><th>License</th><th>Confidence</th></tr></thead><tbody>
+<tr><td><code>sandraschi/advanced-memory-mcp</code> 22★ / 79 tools</td><td>M9.10 B20</td><td>See M9.10 §2 B20</td><td>2026-12-12</td><td>MIT (per repo)</td><td>claimed</td></tr>
+<tr><td><code>gyeo-ri/know-ops-mcp</code> 3★ / cross-session knowledge</td><td>M9.10 B20</td><td>See M9.10 §2 B20</td><td>2026-12-12</td><td>MIT (per repo)</td><td>claimed</td></tr>
+<tr><td><code>ceaksan/dnomia-knowledge</code> 2★ / FTS5+sqlite-vec</td><td>M9.10 B20</td><td>See M9.10 §2 B20</td><td>2026-12-12</td><td>MIT (per repo)</td><td>claimed</td></tr>
+<tr><td>Combination order and governance dimensions</td><td>M9.10 B20 D5/D6</td><td>See M9.10 §2 B20</td><td>2026-12-12</td><td>—</td><td>unverified (H)</td></tr>
+</tbody></table></div>
+<p>Confidence annotations: README/config items = claimed; combination and draft = unverified (H)/editorial (A). This page contains no tested items.</p>
+<h2>Further reading</h2>
+<ul>
+<li><a href="../knowledge-base/">How to make a knowledge base maintainable</a>: the locally tested route for building, retrieving, add/delete, and audit; the merge-boundary counterpart of this page.</li>
+<li><a href="../vector-db-selection/">How to make vector database selection verifiable</a>: index and retrieval selection, comparable to permission-aware indexing.</li>
+<li><a href="../compliance-privacy-audit/">How to make compliance and privacy audit checkable</a>: the compliance view of audit and retention.</li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

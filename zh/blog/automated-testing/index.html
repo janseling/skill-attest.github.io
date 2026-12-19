@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>自动化测试怎么落地：Playwright MCP 与 Test 的分工 · Skill Attest 博客</title>
+    <meta name="description" content="让 AI 助手把一段浏览器操作变成可重复、可核查的测试。对比 MCP 探索与 Playwright Test 执行、快照与语义定位、单用例与套件、本地与 CI、单引擎与多引擎，附 14 类失败模式与六项证据清单。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/automated-testing/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="自动化测试怎么落地：Playwright MCP 与 Test 的分工 · Skill Attest 博客" />
+    <meta property="og:description" content="让 AI 助手把一段浏览器操作变成可重复、可核查的测试。对比 MCP 探索与 Playwright Test 执行、快照与语义定位、单用例与套件、本地与 CI、单引擎与多引擎，附 14 类失败模式与六项证据清单。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/automated-testing/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/automated-testing/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-14">2026-12-14</time><span class="tag">场景技能组合</span><span class="tag">自动化测试</span><span class="tag">Playwright</span><span class="tag">MCP</span></p>
+    <h1>自动化测试怎么落地：Playwright MCP 与 Test 的分工</h1>
+    <p class="blog-lede">让 AI 助手把一段浏览器操作变成可重复、可核查的测试。对比 MCP 探索与 Playwright Test 执行、快照与语义定位、单用例与套件、本地与 CI、单引擎与多引擎，附 14 类失败模式与六项证据清单。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>用户真正要的不是“让 AI 点一次按钮”，而是三件事：</p>
+<ol>
+<li><strong>可重复</strong>：今天能跑，明天改版后还能跑，而不是一次性演示；</li>
+<li><strong>可核查</strong>：有测试文件、有退出码、有报告，而不是模型说“测试通过了”；</li>
+<li><strong>可维护</strong>：选择器、测试数据、等待策略不会在两周后集体失效。</li>
+</ol>
+<blockquote><p>一句话：MCP 负责探索与生成，测试运行器负责确定性执行，报告层负责留证。三者不要混。</p></blockquote>
+<h2>前置条件</h2>
+<div class="table-wrap"><table><thead><tr><th>前置</th><th>说明</th><th>缺失时的表现</th></tr></thead><tbody>
+<tr><td>宿主已接入 MCP</td><td><code>claude mcp add playwright npx @playwright/mcp@latest</code> 或 VS Code 一键安装</td><td>工具列表为空</td></tr>
+<tr><td>可访问的测试环境</td><td>本地 fixture、staging 或受控测试站点；不要直接指向生产写操作</td><td>测试污染真实数据</td></tr>
+<tr><td>测试账号 / storage state</td><td>登录站点需要人工先登录或提供 storage state</td><td>中途跳登录页，用例失败</td></tr>
+<tr><td>断言目标</td><td>“点击后出现 X”而不是“帮我看看页面”</td><td>无法判定通过或失败</td></tr>
+<tr><td>测试运行器</td><td><code>@playwright/test</code> 与对应浏览器 channel</td><td>只能手工点，不能进 CI</td></tr>
+<tr><td>报告出口</td><td>JSON reporter、JUnit 或 HTML 报告</td><td>结果只留在对话里，无法回查</td></tr>
+</tbody></table></div>
+<h2>推荐流程（已实测）</h2>
+<p>以下流程在 2026-12-13 实测通过：本地 fixture（<code>http://127.0.0.1:8770/index.html</code>）→ MCP 探索 → 写成 1 条 <code>@playwright/test</code> 用例 → JSON reporter → Excel 结果表 → 本地 SVG 报告。</p>
+<ol>
+<li><strong>MCP 探索</strong>：在宿主里导航、取快照、点击、读回目标值。目的不是“这次跑通”，而是确认步骤、选择器和断言点。</li>
+<li><strong>写测试文件</strong>：把探索结果转成语义定位（role + name / 稳定 test-id），写成 <code>tests/check.spec.js</code>；不要照抄快照里的 <code>ref=e4</code>。</li>
+<li><strong>本地执行</strong>：<code>npx playwright test --reporter=json</code>，确认退出码为 0，JSON 中 <code>unexpected = 0</code>。</li>
+<li><strong>结果留档</strong>：把用例名、状态、耗时、引擎写入 Excel；用公式算通过率，读回校验。</li>
+<li><strong>报告可视化</strong>：用本地 ECharts SVG 生成 Passed/Failed 图，作为页面或周报的静态图。</li>
+<li><strong>失败即停</strong>：任何一步失败就保留现场（截图、trace、JSON），不要自动重试到“看起来通过”。</li>
+</ol>
+<p>实测记录：</p>
+<ul>
+<li>MCP 闭环：快照识别 <code>Run check</code> 按钮 → 点击 → <code>#result</code> 返回 <code>check passed</code>。</li>
+<li>Playwright Test：<code>expected 1 / unexpected 0</code>，用例耗时 164 ms；本地 list 运行墙钟约 1.3 s（含启动）。</li>
+<li>Excel：写入 8 + 10 个单元格，公式回读 <code>Total 1 / Passed 1 / Failed 0 / Pass rate 1 / Total duration 164</code>。</li>
+<li>ECharts：2,059 字节本地 SVG，仅含 W3C 命名空间，无远程数据引用。</li>
+</ul>
+<h2>5 个对比维度</h2>
+<h3>MCP 会话 vs Playwright Test：两个工具，不是二选一</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Playwright MCP</th><th><code>@playwright/test</code></th></tr></thead><tbody>
+<tr><td>主要用途</td><td>探索、生成、一次性验证</td><td>确定性执行、回归、CI</td></tr>
+<tr><td>成本</td><td>每步模型决策，Token / 时间高</td><td>运行便宜、可并行、可缓存</td></tr>
+<tr><td>稳定性</td><td>受会话与页面状态影响</td><td>固定代码、固定环境，可重复</td></tr>
+<tr><td>交付物</td><td>步骤与选择器知识</td><td>测试文件、退出码、报告</td></tr>
+<tr><td>正确关系</td><td>上游</td><td>下游</td></tr>
+</tbody></table></div>
+<p>结论：<strong>MCP 用来“学会怎么测”，Test 用来“每次都这样测”。</strong> 只做 MCP 会话不落地测试文件，等于把最贵的探索重复付费。</p>
+<h3>可访问性快照 vs CSS / XPath 选择器</h3>
+<p>快照带 role、name 和稳定 ref，适合探索与语义定位；CSS / XPath 紧凑但绑定 DOM 结构，改版即断。推荐顺序：</p>
+<ol>
+<li><code>getByRole</code> + accessible name；</li>
+<li>稳定的 <code>data-testid</code>；</li>
+<li>文本定位（限定 scope）；</li>
+<li>CSS / XPath 仅作为最后手段。</li>
+</ol>
+<p>快照里的 <code>ref=e4</code> 是<strong>会话资产</strong>，不是测试资产；导出时必须替换成语义定位。</p>
+<h3>单用例验证 vs 测试套件：成本曲线不同</h3>
+<p>单用例跑通只证明“这条路可行”；套件才暴露测试数据冲突、执行顺序、并行锁、全局状态污染。成本跳跃点不在用例数量，而在<strong>共享状态</strong>：</p>
+<ul>
+<li>单用例：几秒；</li>
+<li>10 条独立用例：仍接近线性；</li>
+<li>10 条共享登录态 / 数据库的用例：开始出现顺序依赖与并行冲突；</li>
+<li>进入 CI 并行：需要测试数据隔离、账号池、清理策略。</li>
+</ul>
+<p>所以先串行验证稳定性，再逐步加并行度。</p>
+<h3>本地运行 vs CI：确定性来自环境固定</h3>
+<p>本地通过不代表 CI 通过。差异通常来自：浏览器版本、屏幕 / 视口、时区、字体、网络出口、环境变量与密钥、并行度。CI 化的最低要求：</p>
+<ul>
+<li>固定 Playwright 与浏览器版本；</li>
+<li>固定 viewport / locale / timezone；</li>
+<li>测试账号与 base URL 从环境变量注入，不写进仓库；</li>
+<li>失败保留 trace / screenshot / video，并设置保留期。</li>
+</ul>
+<h3>Chromium-only vs 多引擎：覆盖不是线性的</h3>
+<p>Chromium 覆盖大多数场景，成本最低；加 Firefox / WebKit 的边际运行成本不高，但一旦引入<strong>多引擎编排 + 视觉 diff + 基线管理</strong>，成本阶跃上升。策略：</p>
+<ul>
+<li>默认 Chromium；</li>
+<li>只对已知引擎敏感的关键旅程启用多引擎；</li>
+<li>多引擎结果按引擎分开记录，不合并成“全绿”。</li>
+</ul>
+<p>本页实测只覆盖 Chromium（宿主 Chrome 158 channel），Firefox / WebKit 的测试编排仍未验证。</p>
+<h2>失败模式与验证方法</h2>
+<p>自动化测试的失败分六层：<strong>环境、定位、状态、网络、证据、编排</strong>。标 <code>[实测]</code> 的来自 2026-12-13 的本地验证，其余为 Playwright 通用工程经验，需在目标环境复验。</p>
+<div class="table-wrap"><table><thead><tr><th>层次</th><th>失败模式</th><th>典型现象</th><th>根因</th><th>检测方法</th><th>缓解 / 验证</th></tr></thead><tbody>
+<tr><td>环境</td><td>浏览器 channel 缺失</td><td>启动报 executable not found</td><td>未安装对应浏览器，或 channel 名错误</td><td>跑一次空白页导航</td><td><code>npx playwright install</code>；或固定 <code>channel: chrome</code> 并记录版本 <code>[实测]</code></td></tr>
+<tr><td>环境</td><td>依赖 / 版本漂移</td><td>本地过、CI 挂</td><td>Playwright 与浏览器版本不一致</td><td>比较两端版本</td><td>锁版本；CI 缓存浏览器 <code>[实测]</code></td></tr>
+<tr><td>定位</td><td>快照 ref 被写进测试</td><td>改版后 element not found</td><td>ref 只在当前会话有效</td><td>搜索测试文件中的 <code>ref=</code></td><td>导出时改成语义定位</td></tr>
+<tr><td>定位</td><td>选择器歧义</td><td>点错同名按钮</td><td>多元素匹配，默认取第一个</td><td>断言点击后的目标文本</td><td>用 role + name / <code>data-testid</code> 缩小 scope</td></tr>
+<tr><td>定位</td><td>iframe / shadow DOM</td><td>document 里找不到元素</td><td>元素在 frame / shadow root 内</td><td>检查 frame 树</td><td>frameLocator / 穿透 shadow root</td></tr>
+<tr><td>状态</td><td>登录态过期</td><td>中途跳登录页</td><td>storage state 过期</td><td>断言最终 URL</td><td>会话前刷新；storage state 加密保存</td></tr>
+<tr><td>状态</td><td>测试数据污染</td><td>第二次运行失败</td><td>用例共享数据库 / 账号</td><td>重复运行同一用例</td><td>每用例独立数据；唯一 ID</td></tr>
+<tr><td>状态</td><td>异步未完成</td><td>断言时还在 loading</td><td>网络 / 渲染未完成</td><td>等待目标文本 / 响应</td><td><code>expect(...).toHaveText</code> 自动等待；不用 sleep</td></tr>
+<tr><td>网络</td><td>第三方资源超时</td><td>页面结构残缺</td><td>外部脚本 / 接口不稳定</td><td>查看 network</td><td>屏蔽无关资源；mock 第三方</td></tr>
+<tr><td>网络</td><td>限速 / 风控</td><td>403 / 验证码</td><td>频率或指纹触发</td><td>状态码与页面特征</td><td>停止并报告；只测授权环境；不绕风控</td></tr>
+<tr><td>证据</td><td>假通过</td><td>对话说“通过”，无报告</td><td>没有退出码 / JSON / 产物</td><td>要求 test file + command + exit code</td><td>无证据 = 未完成</td></tr>
+<tr><td>证据</td><td>只测 happy path</td><td>全绿但 bug 仍在</td><td>没有负向 / 边界用例</td><td>检查用例覆盖</td><td>每个关键断言配一条应失败的负向用例</td></tr>
+<tr><td>编排</td><td>并行冲突</td><td>第二个 worker 启动失败</td><td>同一 profile / 账号 / 数据</td><td>看并行日志</td><td>隔离 context；账号池；串行化</td></tr>
+<tr><td>编排</td><td>Flaky 被重试掩盖</td><td>重跑就绿</td><td>竞态 / 等待不足 / 环境不稳</td><td>统计 flaky 率</td><td>隔离并修复；不无限重试</td></tr>
+</tbody></table></div>
+<h3>最小证据清单</h3>
+<p>每条测试必须六选六：</p>
+<ol>
+<li>测试文件路径；</li>
+<li>实际执行的命令；</li>
+<li>退出码；</li>
+<li>JSON / JUnit 报告（含 <code>expected</code> / <code>unexpected</code>）；</li>
+<li>引擎与版本（Chromium / Firefox / WebKit + 版本）；</li>
+<li>失败时的 trace / screenshot / video 路径。</li>
+</ol>
+<p>缺任意一项，“测试通过”就只是叙述，不是证据。报告是触发，不是结论。</p>
+<h2>适用边界与“不建议”</h2>
+<h3>技术边界</h3>
+<ul>
+<li><strong>登录墙</strong>：MCP 不会替你登录；需要人工建立会话或提供 storage state。无测试账号的站点，默认不纳入。</li>
+<li><strong>反爬 / 验证码</strong>：不绕、不猜、不重试到被封；只测被授权的测试环境。</li>
+<li><strong>文件上传 / 下载</strong>：需要显式处理文件路径、大小、类型与哈希；浏览器沙箱会限制访问。</li>
+<li><strong>跨域 iframe / shadow DOM / 原生对话框</strong>：支持程度因站点而异，必须逐站验证。</li>
+<li><strong>Canvas / WebGL / 地图 / 视频</strong>：DOM 无可读文本，选择器失效；只能截图或走官方 API。</li>
+<li><strong>多标签页 / 弹窗</strong>：需要显式切换上下文，不能用单一 page 假设。</li>
+<li><strong>真实设备</strong>：模拟器不是真机；iOS Safari / Android Chrome 需要云设备农场。</li>
+</ul>
+<h3>法律与合规边界</h3>
+<ul>
+<li><strong>测试数据</strong>：优先合成数据；使用真实数据时必须脱敏，且不得写入日志、报告或页面。</li>
+<li><strong>生产环境</strong>：默认只读；任何写操作必须在测试环境，并有回滚方案。</li>
+<li><strong>凭证</strong>：测试账号、token、storage state 等同凭证；不得提交到仓库或输出到对话。</li>
+<li><strong>ToS / robots</strong>：只测被授权范围；不把“能访问”当成“被授权”。</li>
+<li><strong>频率</strong>：遵守站点限速；高频自动化是封禁与法律责任的双重风险。</li>
+</ul>
+<h3>测试分层边界</h3>
+<div class="table-wrap"><table><thead><tr><th>层</th><th>适合工具</th><th>浏览器自动化是否适用</th></tr></thead><tbody>
+<tr><td>单元</td><td>测试框架</td><td>不适用</td></tr>
+<tr><td>接口 / 集成</td><td>HTTP 客户端、契约测试</td><td>通常不适用，除非必须经过浏览器</td></tr>
+<tr><td>E2E</td><td>Playwright Test</td><td>适用，只覆盖关键旅程</td></tr>
+<tr><td>探索 / 一次性验证</td><td>Playwright MCP</td><td>适用，产出应转成测试文件</td></tr>
+</tbody></table></div>
+<p>不要用 E2E 替代单元 / 接口测试：慢、脆、定位成本高。MCP 负责探索，Test 负责回归，两者不要混。</p>
+<h3>运行边界</h3>
+<ul>
+<li><strong>Headless vs headed</strong>：部分站点对 headless 有不同行为；调试用 headed，CI 用 headless，并记录差异。</li>
+<li><strong>视口 / 字体 / OS</strong>：截图 diff 对这些敏感；固定 viewport、字体与 OS，否则 diff 全是噪声。</li>
+<li><strong>浏览器版本</strong>：固定并记录；升级浏览器等于改变被测环境。</li>
+<li><strong>并行度</strong>：受 profile 锁、账号池、测试数据冲突三重约束；并行不一定更快。</li>
+<li><strong>Flaky</strong>：重试会掩盖真实 bug；flaky 用例应隔离而不是无限重试。</li>
+</ul>
+<h3>何时换路线</h3>
+<div class="table-wrap"><table><thead><tr><th>场景</th><th>更合适的路线</th></tr></thead><tbody>
+<tr><td>站点有官方 API</td><td>接口测试 / HTTP 客户端，优先于浏览器</td></tr>
+<tr><td>只需读取静态 HTML</td><td>直接 HTTP 抓取，不必启动浏览器</td></tr>
+<tr><td>只需验证渲染结果</td><td>组件测试 / 视觉回归，不必跑完整 E2E</td></tr>
+<tr><td>需要登录且无测试账号</td><td>人工导出 + 受控脚本，或明确不支持</td></tr>
+<tr><td>需要真实设备兼容</td><td>云设备农场（BrowserStack / Sauce）</td></tr>
+<tr><td>需要绕过风控</td><td>不做；这是边界不是需求</td></tr>
+</tbody></table></div>
+<h2>7 条非显而易见的取舍</h2>
+<h3>MCP 探索贵，测试文件才是资产</h3>
+<p>MCP 会话每步都要模型决策，Token 和时间成本高；Playwright Test 在 CI 里是确定性的、便宜的。所以 MCP 会话的价值不在“这次跑通了”，而在<strong>产出一份可重复执行的测试文件</strong>。只做一次性会话、不落地测试，等于把最贵的部分重复付费。</p>
+<h3>快照 ref 不是选择器，是会话状态</h3>
+<p><code>ref=e4</code> 只在当前会话 / 当前 DOM 状态下有效；写进测试代码，页面一改版就全断。正确做法是：<strong>MCP 会话里用 ref 探索，导出测试时转成语义定位（role + name / 稳定 test-id）</strong>。把 ref 当选择器用，是“能跑一次、不能维护”的典型陷阱。</p>
+<h3>“测试通过”不等于“测试有效”</h3>
+<p>一条永远通过的测试不是证据，是噪音。每个关键断言至少配一条<strong>应该失败的负向用例</strong>（错误输入、未登录、缺权限、空结果），证明测试真的能捕捉问题。只看绿色，不看测试是否能变红，是自动化测试里最隐蔽的假安全感。</p>
+<h3>测试数据是隐藏依赖，隔离优于清理</h3>
+<p>多数“本地过、CI 挂”不是代码问题，而是测试数据共享：同一账号、同一订单号、同一数据库行。清理（teardown）只能减少污染，不能消除竞态；更可靠的是<strong>每用例独立数据</strong>（唯一 ID、独立账号、事务回滚或临时库）。</p>
+<h3>CI 成本主要在 flaky，不在运行时间</h3>
+<p>一条稳定用例跑 2 秒不贵；一条 flaky 用例重跑 3 次、再人工排查半小时才贵。优化顺序应是：先降 flaky（固定环境、语义定位、数据隔离），再谈并行和缓存。把不稳定用例塞进重试，只是把成本藏起来。</p>
+<h3>多引擎覆盖不是线性的</h3>
+<p>加第二个、第三个引擎跑同一用例，运行成本接近线性；但一旦引入<strong>多引擎编排 + 视觉 diff + 基线管理</strong>，成本是阶跃式上升：基线维护、字体差异、阈值调参、误报处理。所以策略是：默认 Chromium，只对已知引擎敏感的关键页启用多引擎 diff。</p>
+<h3>“测试通过”与“需求被验证”差两级</h3>
+<p>测试通过只证明“在当前断言下没有失败”；需求被验证还需要：断言覆盖了需求的关键行为、测试能在需求被破坏时失败、结果可回溯到需求。用户选型时应看测试文件与报告，不是看一次演示。</p>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>来源</th><th>来源 URL</th><th>抓取时间</th><th>许可证</th><th>置信度</th></tr></thead><tbody>
+<tr><td>MCP 闭环（导航 → 快照 → 点击 → 断言）</td><td>Skill Attest 本地实测</td><td>—</td><td>2026-12-13</td><td>自有记录</td><td>verified</td></tr>
+<tr><td>Playwright Test 1 条用例、164 ms</td><td>本地实测</td><td>—</td><td>2026-12-13</td><td>自有记录</td><td>verified</td></tr>
+<tr><td>Excel 结果表与公式回读</td><td><code>excel-mcp-server</code> 2.5.3 实测</td><td>https://github.com/haris-musa/excel-mcp-server</td><td>2026-12-13</td><td>MIT（仓库声明）</td><td>verified（行为）/ claimed（许可证）</td></tr>
+<tr><td>SVG 报告（2,059 字节）</td><td><code>@ryuk3nd0/echarts-mcp</code> 1.0.0 实测</td><td>https://www.npmjs.com/package/@ryuk3nd0/echarts-mcp</td><td>2026-12-13</td><td>Apache-2.0（包声明）</td><td>verified（行为）/ claimed（许可证）</td></tr>
+<tr><td>宿主配置命令</td><td>microsoft/playwright-mcp README</td><td>https://github.com/microsoft/playwright-mcp</td><td>2026-12-13</td><td>Apache-2.0</td><td>claimed</td></tr>
+<tr><td>Playwright Test 用法</td><td>Playwright 官方文档</td><td>https://playwright.dev/docs/test-intro</td><td>2026-12-13</td><td>Apache-2.0</td><td>claimed</td></tr>
+<tr><td>浏览器版本（Chrome 158 / Playwright 1.66）</td><td>本地运行观测</td><td>—</td><td>2026-12-13</td><td>自有记录</td><td>verified</td></tr>
+</tbody></table></div>
+<p>置信度标注：实测项 = verified；README / 文档项 = claimed。本页不含“已验证生产可用”类表述；CI、登录站点、Firefox / WebKit 测试编排明确标注为未验证。</p>
+<h2>证据覆盖范围</h2>
+<ul>
+<li><strong>已完成</strong>：本地 fixture 走通 MCP 闭环（导航 → 快照 → 点击 → <code>#result</code> 返回 <code>check passed</code>）。</li>
+<li><strong>已完成</strong>：把同一流程写成 1 条 <code>@playwright/test</code> 用例，JSON 报告 <code>expected 1 / unexpected 0</code>，用例耗时 164 ms；本地 list 运行墙钟约 1.3 s。</li>
+<li><strong>已完成</strong>：结果写入 Excel 并回读公式 <code>Total 1 / Passed 1 / Failed 0 / Pass rate 1 / Total duration 164</code>。</li>
+<li><strong>已完成</strong>：生成 2,059 字节本地 SVG，无远程数据引用。</li>
+<li><strong>未验证</strong>：CI 编排、登录站点、多 worker 并行、Firefox / WebKit 测试编排、大规模 flaky 治理。这些需要在你的环境复验，本页不把它们写成已完成。</li>
+</ul>
+<blockquote><p>本页是场景技能组合文章，不构成“生产可用”承诺。若你在自己的项目复验，请保留测试文件、执行命令、退出码、JSON 报告与引擎版本。</p></blockquote>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

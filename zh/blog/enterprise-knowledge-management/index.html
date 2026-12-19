@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>企业知识管理怎么做得可治理：权限、SSO、保留期与更新策略 · Skill Attest 博客</title>
+    <meta name="description" content="企业知识管理的难点不是向量检索，而是权限、治理与更新。对比本地单用户工具与企业级权限/多租户/审计缺口，说明 SSO、保留期、引用回源与合并边界，附 11 类失败模式与证据清单。文档级证据（L2），企业级权限未验证。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/enterprise-knowledge-management/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="企业知识管理怎么做得可治理：权限、SSO、保留期与更新策略 · Skill Attest 博客" />
+    <meta property="og:description" content="企业知识管理的难点不是向量检索，而是权限、治理与更新。对比本地单用户工具与企业级权限/多租户/审计缺口，说明 SSO、保留期、引用回源与合并边界，附 11 类失败模式与证据清单。文档级证据（L2），企业级权限未验证。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/enterprise-knowledge-management/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/enterprise-knowledge-management/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">场景技能组合</span><span class="tag">企业知识管理</span><span class="tag">权限治理</span><span class="tag">MCP</span></p>
+    <h1>企业知识管理怎么做得可治理：权限、SSO、保留期与更新策略</h1>
+    <p class="blog-lede">企业知识管理的难点不是向量检索，而是权限、治理与更新。对比本地单用户工具与企业级权限/多租户/审计缺口，说明 SSO、保留期、引用回源与合并边界，附 11 类失败模式与证据清单。文档级证据（L2），企业级权限未验证。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>用户真正要的不是“又一个能检索的知识库”，而是四件事：</p>
+<ol>
+<li><strong>权限说得清</strong>：谁能看哪些文档、检索结果不会越权泄漏，而不是所有人共享一个索引；</li>
+<li><strong>治理可落地</strong>：文档有归属、版本、保留期与更新策略，而不是建完就烂；</li>
+<li><strong>可追溯</strong>：答案能回到来源文档与版本，权限变更与访问留下记录；</li>
+<li><strong>边界明确</strong>：分清“知识库建设”与“企业知识管理”，知道何时该合并、何时该换企业平台。</li>
+</ol>
+<blockquote><p>一句话：企业知识管理的核心不是“把文档塞进向量库”，而是<strong>在权限、治理与更新约束下，让检索结果不越权、可追溯、可维护</strong>。</p></blockquote>
+<h2>前置条件</h2>
+<div class="table-wrap"><table><thead><tr><th>前置</th><th>说明</th><th>缺失时的表现</th></tr></thead><tbody>
+<tr><td>文档源与归属</td><td>每份文档有 owner、部门、密级</td><td>无法判断谁该看</td></tr>
+<tr><td>权限模型</td><td>RBAC/ABAC、多租户、行级/文档级权限</td><td>检索越权或全开放</td></tr>
+<tr><td>身份与 SSO</td><td>统一登录、组映射、会话</td><td>无法按身份过滤</td></tr>
+<tr><td>保留期与合规</td><td>保留时长、删除策略、审计要求</td><td>过期数据残留或违规</td></tr>
+<tr><td>索引与更新</td><td>分块、embedding、增量更新</td><td>索引过期、结果失真</td></tr>
+<tr><td>审计</td><td>访问与变更日志</td><td>无法追责或复盘</td></tr>
+</tbody></table></div>
+<h2>推荐流程与验证顺序</h2>
+<p>以下流程是<strong>组合假设（H）</strong>，来自公开仓库 README 与配置文档（快照 2026-12-12），<strong>未在企业环境执行</strong>。文档级能力与需要本地验证的步骤分开标注。</p>
+<ol>
+<li><strong>先定权限模型</strong>（文档级：本地工具多为单用户，企业权限需自建）：明确 RBAC/多租户、文档级权限与 SSO 组映射。</li>
+<li><strong>再定文档源与归属</strong>（文档级：可导入 Markdown/笔记）：每份文档有 owner、密级与保留期。</li>
+<li><strong>建索引并固定模型</strong>（文档级：RAG/图谱/混合检索）：记录分块、embedding 与索引类型。</li>
+<li><strong>检索时按身份过滤</strong>（需本地验证）：结果必须受调用者权限约束，不能先检索后过滤。</li>
+<li><strong>引用回源</strong>（文档级：结果带来源）：答案能回到文档与版本。</li>
+<li><strong>更新与保留</strong>（需本地验证）：新增/删除/过期后索引与权限同步。</li>
+<li><strong>审计与复核</strong>（需本地验证）：访问、变更、权限调整留痕。</li>
+</ol>
+<p><strong>需要本地验证的步骤</strong>（本页未执行）：企业级权限/多租户、SSO 集成、行级权限过滤、保留期自动删除、审计完整性、大规模并发。</p>
+<h2>5 个对比维度</h2>
+<h3>知识库建设 vs 企业知识管理</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>知识库建设（B21）</th><th>企业知识管理（B20）</th></tr></thead><tbody>
+<tr><td>重心</td><td>建库、检索、增删、审计</td><td>权限、治理、SSO、保留期</td></tr>
+<tr><td>权限</td><td>本地单用户</td><td>RBAC/ABAC、行级</td></tr>
+<tr><td>证据</td><td>本地 FAISS 已实测（L3.5）</td><td>文档级（L2），企业权限未验证</td></tr>
+</tbody></table></div>
+<p>两者高度重叠：知识库建设解决“查得到、改得动”，企业知识管理解决“谁能看、怎么治理”。无权限需求时先用知识库建设路线；有企业权限/合规要求时，本页治理维度才是重点。</p>
+<h3>本地单用户工具 vs 企业级平台</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>本地单用户 MCP</th><th>企业级平台</th></tr></thead><tbody>
+<tr><td>权限</td><td>无/文件系统</td><td>RBAC/多租户/SSO</td></tr>
+<tr><td>审计</td><td>有限</td><td>完整访问审计</td></tr>
+<tr><td>适合</td><td>验证、个人</td><td>合规、多部门</td></tr>
+</tbody></table></div>
+<p>本地工具适合验证检索与引用链路；企业级权限、SSO 与审计通常需要平台或自建，不能假设本地 MCP 直接满足企业治理。</p>
+<h3>检索后过滤 vs 检索前鉴权</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>检索后过滤</th><th>检索前鉴权</th></tr></thead><tbody>
+<tr><td>安全</td><td>易泄漏（先召回再过滤）</td><td>按身份限定范围</td></tr>
+<tr><td>风险</td><td>越权、侧信道</td><td>实现复杂</td></tr>
+<tr><td>适合</td><td>低敏</td><td>企业/合规</td></tr>
+</tbody></table></div>
+<p>企业场景必须“检索前鉴权”：按调用者身份限定可检索范围，而不是先召回全部再过滤，否则存在越权与侧信道风险。</p>
+<h3>静态索引 vs 持续更新与保留</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>静态索引</th><th>持续更新 + 保留期</th></tr></thead><tbody>
+<tr><td>一致性</td><td>建完即固定</td><td>随文档变化</td></tr>
+<tr><td>过期数据</td><td>易残留</td><td>按保留期清理</td></tr>
+<tr><td>适合</td><td>稳定语料</td><td>活跃企业知识</td></tr>
+</tbody></table></div>
+<p>企业知识持续变化，索引必须增量更新，并按保留期清理过期数据；否则检索会命中已删除或过期内容。</p>
+<h3>文档级证据 vs 企业级验证</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>文档级（本页）</th><th>企业级（需自验）</th></tr></thead><tbody>
+<tr><td>权限</td><td>未验证</td><td>需 RBAC/SSO 实测</td></tr>
+<tr><td>多租户</td><td>未验证</td><td>需隔离验证</td></tr>
+<tr><td>结论</td><td>组合假设</td><td>可审计治理</td></tr>
+</tbody></table></div>
+<p>本页只到文档级（L2）；企业级权限、多租户与审计必须在你的环境复验，不能把 README 当已验证。</p>
+<h2>失败模式与验证</h2>
+<p>企业知识管理失败按六层拆：<strong>身份、权限、索引、更新、引用、审计</strong>。本页为文档级证据，标 <code>[文档]</code> 的来自 README/配置，其余为企业知识治理通用经验，需在企业环境复验。</p>
+<div class="table-wrap"><table><thead><tr><th>层次</th><th>失败模式</th><th>典型现象</th><th>根因</th><th>检测方法</th><th>缓解 / 验证</th></tr></thead><tbody>
+<tr><td>身份</td><td>SSO 未接入</td><td>无法按身份过滤</td><td>缺统一登录/组映射</td><td>检查登录与组</td><td>接入 SSO 并映射组</td></tr>
+<tr><td>身份</td><td>组映射错误</td><td>该看的看不到/不该看的看到</td><td>组与权限映射错</td><td>抽样核对</td><td>维护组-权限映射表</td></tr>
+<tr><td>权限</td><td>检索越权</td><td>返回无权文档</td><td>先召回后过滤</td><td>用低权账号测试</td><td>检索前鉴权</td></tr>
+<tr><td>权限</td><td>多租户串数据</td><td>跨租户命中</td><td>索引未隔离</td><td>跨租户查询测试</td><td>按租户隔离索引</td></tr>
+<tr><td>权限</td><td>权限变更不同步</td><td>离职/转岗仍可访问</td><td>权限未随身份更新</td><td>审计访问</td><td>权限随 SSO 实时同步</td></tr>
+<tr><td>索引</td><td>索引过期</td><td>命中旧版本</td><td>未增量更新</td><td>对照源文档</td><td>增量更新 + 版本</td></tr>
+<tr><td>更新</td><td>删除后残留</td><td>已删文档仍可检索</td><td>孤儿向量未清理</td><td>再检索</td><td>删除后刷新并复查</td></tr>
+<tr><td>更新</td><td>保留期未执行</td><td>过期数据残留</td><td>无自动删除</td><td>检查保留策略</td><td>按保留期清理</td></tr>
+<tr><td>引用</td><td>引用缺失</td><td>答案无法回源</td><td>结果不带来源</td><td>检查引用字段</td><td>结果带来源与版本</td></tr>
+<tr><td>审计</td><td>审计不完整</td><td>无法追责</td><td>只记部分操作</td><td>检查日志字段</td><td>记录访问/变更/权限</td></tr>
+<tr><td>编排</td><td>无治理流程</td><td>文档无人维护</td><td>缺 owner/流程</td><td>检查归属</td><td>每份文档有 owner</td></tr>
+</tbody></table></div>
+<h3>最小证据清单</h3>
+<p>每次企业知识管理上线或变更必须六项齐备：</p>
+<ol>
+<li>权限模型（RBAC/多租户/文档级）与 SSO 映射；</li>
+<li>文档源、归属、密级与保留期；</li>
+<li>索引配置（分块、embedding、索引类型）；</li>
+<li>按身份检索的测试结果（低权/跨租户）；</li>
+<li>引用回源结果（来源、版本、位置）；</li>
+<li>审计日志（访问、变更、权限调整）。</li>
+</ol>
+<p>缺任意一项，“能检索”就只是本地索引存在，不是可治理的企业知识管理。</p>
+<h2>证据清单与边界</h2>
+<div class="table-wrap"><table><thead><tr><th>项目</th><th>来源</th><th>状态</th></tr></thead><tbody>
+<tr><td><code>sandraschi/advanced-memory-mcp</code>（22★，MIT，2026-12-04，79 工具）</td><td>M9.10 B20 README 快照</td><td>claimed</td></tr>
+<tr><td><code>gyeo-ri/know-ops-mcp</code>（3★，MIT，2026-06-10）</td><td>M9.10 B20 README 快照</td><td>claimed</td></tr>
+<tr><td><code>ceaksan/dnomia-knowledge</code>（2★，MIT，2026-09-08，FTS5+sqlite-vec）</td><td>M9.10 B20 README 快照</td><td>claimed</td></tr>
+<tr><td>文档化宿主（Claude Desktop/Code、Cursor、Continue）</td><td>M9.10 B20 配置文档</td><td>claimed</td></tr>
+<tr><td>组合顺序（导入→分块→索引→检索→引用→更新）</td><td>M9.10 B20 D5</td><td>未验证（H）</td></tr>
+<tr><td>企业级权限/多租户/SSO/审计</td><td>本页未执行</td><td>未验证</td></tr>
+<tr><td>宿主端到端（L4）与真实工具执行（L3.5）</td><td>本页未执行</td><td>未验证</td></tr>
+</tbody></table></div>
+<p>本页不含“已验证/生产可用/企业级”表述；所有工具能力为文档级（L2），组合为假设（H），成稿为编辑稿（A）。</p>
+<h2>不建议使用与换路线</h2>
+<ul>
+<li><strong>需要企业级权限/多租户/SSO</strong>：本地单用户 MCP 不满足，应换企业知识平台或自建权限层。</li>
+<li><strong>强合规/审计要求</strong>：需完整访问审计与保留期管理，本地工具通常不足。</li>
+<li><strong>无权限需求的小团队</strong>：先用知识库建设路线，不必上企业治理。</li>
+<li><strong>把 RAG 当知识治理</strong>：检索不等于治理；权限、归属、保留期需单独设计。</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>场景</th><th>更合适的路线</th></tr></thead><tbody>
+<tr><td>个人/小团队语料</td><td>知识库建设（本地 FAISS 路线）</td></tr>
+<tr><td>企业权限/多租户</td><td>企业知识平台 / 带 RBAC 的系统</td></tr>
+<tr><td>强合规审计</td><td>企业平台 + 完整审计与保留期</td></tr>
+</tbody></table></div>
+<h2>非显而易见的取舍</h2>
+<h3>难点是权限与更新，不是向量检索</h3>
+<p>企业知识管理的真正难点是“谁能看、怎么更新、怎么治理”，而不是“能不能检索”。把精力放在向量检索上、忽略权限与更新，会在企业场景直接失败。</p>
+<h3>检索后过滤是常见越权来源</h3>
+<p>先召回全部再按权限过滤，看似简单，但存在越权与侧信道风险；企业场景必须检索前鉴权，按身份限定可检索范围。</p>
+<h3>与知识库建设高度重叠，需明确合并边界</h3>
+<p>本页与知识库建设（B21）高度重叠：B21 解决“查得到、改得动”，本页解决“谁能看、怎么治理”。没有权限需求时合并到 B21；有企业权限/合规需求时，本页的治理维度才是差异化价值。</p>
+<h3>保留期与删除是治理的一部分</h3>
+<p>过期数据残留既是合规风险也是检索噪声；保留期与删除策略必须与索引更新联动，而不是建完就不管。</p>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>来源</th><th>来源 URL</th><th>抓取时间</th><th>许可证</th><th>置信度</th></tr></thead><tbody>
+<tr><td><code>sandraschi/advanced-memory-mcp</code> 22★ / 79 工具</td><td>M9.10 B20</td><td>见 M9.10 §2 B20</td><td>2026-12-12</td><td>MIT（仓库声明）</td><td>claimed</td></tr>
+<tr><td><code>gyeo-ri/know-ops-mcp</code> 3★ / 跨会话知识</td><td>M9.10 B20</td><td>见 M9.10 §2 B20</td><td>2026-12-12</td><td>MIT（仓库声明）</td><td>claimed</td></tr>
+<tr><td><code>ceaksan/dnomia-knowledge</code> 2★ / FTS5+sqlite-vec</td><td>M9.10 B20</td><td>见 M9.10 §2 B20</td><td>2026-12-12</td><td>MIT（仓库声明）</td><td>claimed</td></tr>
+<tr><td>组合顺序与治理维度</td><td>M9.10 B20 D5/D6</td><td>见 M9.10 §2 B20</td><td>2026-12-12</td><td>—</td><td>未验证（H）</td></tr>
+</tbody></table></div>
+<p>置信度标注：README/配置项 = claimed；组合与成稿 = 未验证（H）/编辑稿（A）。本页不含实测项。</p>
+<h2>延伸阅读</h2>
+<ul>
+<li><a href="../knowledge-base/">知识库建设怎么做得可维护</a>：建库、检索、增删与审计的本地实测路线，本页的合并边界对象。</li>
+<li><a href="../vector-db-selection/">向量数据库选型怎么做得可验证</a>：索引与检索选型，可与权限感知索引对照。</li>
+<li><a href="../compliance-privacy-audit/">合规与隐私审计怎么做才可复核</a>：审计与保留期的合规视角。</li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

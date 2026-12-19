@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>竞品调研为什么暂时没有可推荐的技能组合：供给审计、替代流程与自建条件 · Skill Attest 博客</title>
+    <meta name="description" content="基于 M9.8 §10（2026-12-11）供给审计，竞品调研只有 2 个可信候选（financekit 10★、competlab 3★），低于场景页 ≥3 的门槛，且与市场调研共享供给。本页不推荐直接采用任何工具，而是给出人工研究矩阵、来源核验、验收检查与自建/补测条件。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/competitor-research/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="竞品调研为什么暂时没有可推荐的技能组合：供给审计、替代流程与自建条件 · Skill Attest 博客" />
+    <meta property="og:description" content="基于 M9.8 §10（2026-12-11）供给审计，竞品调研只有 2 个可信候选（financekit 10★、competlab 3★），低于场景页 ≥3 的门槛，且与市场调研共享供给。本页不推荐直接采用任何工具，而是给出人工研究矩阵、来源核验、验收检查与自建/补测条件。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/competitor-research/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/competitor-research/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">场景技能组合</span><span class="tag">竞品调研</span><span class="tag">约束型方案</span><span class="tag">市场研究</span><span class="tag">MCP</span></p>
+    <h1>竞品调研为什么暂时没有可推荐的技能组合：供给审计、替代流程与自建条件</h1>
+    <p class="blog-lede">基于 M9.8 §10（2026-12-11）供给审计，竞品调研只有 2 个可信候选（financekit 10★、competlab 3★），低于场景页 ≥3 的门槛，且与市场调研共享供给。本页不推荐直接采用任何工具，而是给出人工研究矩阵、来源核验、验收检查与自建/补测条件。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>竞品调研的搜索需求真实存在，但“有没有现成技能可以直接装”是另一个问题。这条页面回答四件事：</p>
+<ol>
+<li><strong>需求与供给是否匹配</strong>：用户想比较竞品的定价、功能、定位与动向，但当前可信技能供给只有 2 个低星候选，达不到场景页的最低门槛；</li>
+<li><strong>为什么不能直接推荐</strong>：M9.8 §10 的供给审计（2026-12-11）判定该场景为 C 类，D2/D3 不通过，本页因此是约束/供给审计页，不是工具指南；</li>
+<li><strong>没有工具时怎么做</strong>：给出一套可执行的人工研究矩阵、来源核验与验收检查，让调研结论可回溯；</li>
+<li><strong>什么时候值得自建或补测</strong>：明确触发条件，避免为了“有工具”而硬凑一个不可信的组合。</li>
+</ol>
+<blockquote><p>一句话：竞品调研当前的问题不是“缺一个抓取脚本”，而是<strong>可信供给不足、且与市场调研高度重叠</strong>；在供给补齐前，诚实的路线是人工研究矩阵 + 来源核验，而不是包装一个低星工具当推荐。</p></blockquote>
+<h2>前置条件</h2>
+<div class="table-wrap"><table><thead><tr><th>前置</th><th>说明</th><th>缺失时的表现</th></tr></thead><tbody>
+<tr><td>调研目标</td><td>要回答的具体问题（定价、功能、定位、渠道、动向）</td><td>收集一堆资料却无法回答决策问题</td></tr>
+<tr><td>竞品清单</td><td>明确的竞品集合与纳入/排除标准</td><td>范围漂移，越查越多</td></tr>
+<tr><td>对比维度</td><td>每个竞品用同一组字段比较</td><td>各说各话，无法横向对比</td></tr>
+<tr><td>来源要求</td><td>每个结论至少一个可点击的一手来源</td><td>结论无法回溯，易被二手转述带偏</td></tr>
+<tr><td>时间戳</td><td>每条事实的记录日期</td><td>把过期定价当现状</td></tr>
+<tr><td>地区/币种</td><td>定价与功能按地区区分</td><td>跨区价格混用</td></tr>
+<tr><td>复核人</td><td>谁对结论负责、何时复核</td><td>无人对错误负责</td></tr>
+<tr><td>存储与脱敏</td><td>笔记存放位置、是否含客户/个人信息</td><td>敏感信息进入公开页或仓库</td></tr>
+</tbody></table></div>
+<h2>为什么当前不建议直接采用（供给审计事实）</h2>
+<p>M9.8 §10 在 2026-12-11 对 59 个场景做了供给抽样，方法是 <code>gh search repos</code> 多查询检索，过滤条件为许可证已知、最近 12 个月更新、未归档、至少 2 星、描述或名称命中场景关键词，再人工复核“核心适配”。竞品调研的结果是：</p>
+<ul>
+<li><strong>热度</strong>：118 万（D1 需求侧通过）；</li>
+<li><strong>可信候选</strong>：2 个（标注“4 共享”），示例为 <code>financekit</code>（10★）与 <code>competlab</code>（3★）；</li>
+<li><strong>供给层</strong>：C，复核说明为“与市场调研共享供给，合并”；</li>
+<li><strong>门槛对照</strong>：场景页要求 D2 ≥3 个可信技能、D3 ≥2 个核心适配且 ≥1 个可核验能力证据。2 个候选既不够数量，也缺少可核验的核心能力证据。</li>
+</ul>
+<p>M9.24 §5 进一步确认：C 类 15 个场景 D1/D2/D3/D7 失败，不生成页面；如需复核，应按替换建议重新取数，而不是直接写稿。因此本页<strong>不声称任何本地或宿主端到端验证</strong>，也不把 <code>financekit</code>/<code>competlab</code> 写成“推荐工具”。它们是桌面研究里出现的候选名，星级与描述来自审计快照，属于 claimed，未在本机运行。</p>
+<h2>可行的替代流程</h2>
+<p>在没有可信技能组合的情况下，用人工研究矩阵把“调研”变成可复核的流程：</p>
+<ol>
+<li><strong>定义决策问题</strong>：先写清楚这次调研要支持什么决策（例如“是否进入某细分市场”“定价区间怎么定”），避免无边界收集。</li>
+<li><strong>固定竞品清单与维度</strong>：列出竞品集合，并确定统一字段（定位、目标客户、核心功能、定价、渠道、近期动向、来源链接、记录日期）。</li>
+<li><strong>建立研究矩阵</strong>：用表格或电子表格，一行一个竞品、一列一个维度；每个单元格附一手来源链接与抓取日期。</li>
+<li><strong>区分一手与二手</strong>：官网定价页、官方文档、公开财报为一手；媒体报道、评测、社区帖子为二手，二手只能作为线索，结论回到一手核验。</li>
+<li><strong>标注置信度并交叉复核</strong>：每条事实标 verified（已对照一手来源）/ claimed（仅二手或未核验）/ unknown（查不到）；由第二人抽查关键结论并记录。</li>
+<li><strong>定期刷新并留证归档</strong>：给每条事实设复核周期（如定价 30 天、功能 90 天），过期即标 stale；保存矩阵、来源链接、抓取日期与复核记录。</li>
+</ol>
+<h2>5 个对比维度</h2>
+<h3>供给数量 vs 场景门槛</h3>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th>竞品调研（M9.8 §10）</th><th>场景页门槛</th><th>判断</th></tr></thead><tbody>
+<tr><td>可信候选数</td><td>2</td><td>≥3</td><td>不达标</td></tr>
+<tr><td>核心适配</td><td>未给出 ≥2 个核心证据</td><td>≥2 核心</td><td>不达标</td></tr>
+<tr><td>可核验能力证据</td><td>审计未记录</td><td>≥1</td><td>不达标</td></tr>
+<tr><td>供给层</td><td>C</td><td>—</td><td>不投入采集</td></tr>
+</tbody></table></div>
+<p>判断：数量与质量同时不足，不能靠“再加一个擦边仓库”凑够门槛；凑数会把薄页伪装成推荐。</p>
+<h3>竞品调研 vs 市场调研（重叠边界）</h3>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th>竞品调研</th><th>市场调研</th></tr></thead><tbody>
+<tr><td>核心问题</td><td>具体对手怎么打</td><td>市场整体规模、趋势、细分</td></tr>
+<tr><td>分析单位</td><td>单个竞品</td><td>市场/细分/人群</td></tr>
+<tr><td>共享供给</td><td>financekit、competlab 等</td><td>同一批候选（4 个）</td></tr>
+<tr><td>审计结论</td><td>C，与市场调研共享供给</td><td>B，与竞品调研重叠，合并评估</td></tr>
+</tbody></table></div>
+<p>判断：两者共享同一批低星候选，说明供给本身薄弱；即便未来补测，也应先决定“合并成一个研究页”还是“保留两个搜索意图但内容差异化”，而不是各写一份同质内容。</p>
+<h3>桌面研究候选 vs 可核验能力证据</h3>
+<div class="table-wrap"><table><thead><tr><th>证据类型</th><th>含义</th><th>本场景现状</th></tr></thead><tbody>
+<tr><td>仓库存在 + 星级</td><td>桌面快照，claimed</td><td>有（financekit 10★、competlab 3★）</td></tr>
+<tr><td>README 描述能力</td><td>文档级，claimed</td><td>审计未逐项记录</td></tr>
+<tr><td>可运行工具/接口</td><td>需本地或宿主验证</td><td>未验证</td></tr>
+<tr><td>真实调研输出质量</td><td>需对照基准</td><td>未验证</td></tr>
+</tbody></table></div>
+<p>判断：目前只有“仓库存在 + 星级”这一层，连文档级能力证据都未逐项记录，离“可推荐”差得远。</p>
+<h3>人工研究矩阵 vs 自动化抓取</h3>
+<p>人工矩阵上手成本低、结论逐条可回溯，但覆盖广度受人力限制；自动化抓取覆盖广，却依赖解析与反爬维护，且易抓错、抓旧，合规风险（robots/ToS/频率）也更高。判断：在供给不足阶段，人工矩阵的“慢但可回溯”优于“快但不可信”的抓取；等结论稳定、需要高频刷新时再考虑自动化。</p>
+<h3>一次性调研 vs 持续监测</h3>
+<p>一次性调研支持单次决策、成本一次性，但结论会过期；持续监测能跟踪竞品动向，却需要持续维护并承受噪声与误报。判断：先把一次性调研做扎实，再谈监测；没有稳定维度与来源规范，监测只会放大噪声。</p>
+<h2>失败模式与验证</h2>
+<div class="table-wrap"><table><thead><tr><th>失败模式</th><th>表现</th><th>根因</th><th>检测方法</th><th>缓解 / 验证</th></tr></thead><tbody>
+<tr><td>定价过期</td><td>引用旧价格当现状</td><td>未记录抓取日期</td><td>核对来源页日期</td><td>每条定价带日期与链接，设刷新周期</td></tr>
+<tr><td>功能臆测</td><td>把宣传语当已实现功能</td><td>只读营销页</td><td>对照文档/演示</td><td>功能结论需一手文档或演示佐证</td></tr>
+<tr><td>二手转述失真</td><td>媒体说法与官网不一致</td><td>只用二手来源</td><td>回查一手来源</td><td>二手仅作线索，结论回一手</td></tr>
+<tr><td>地区/币种混用</td><td>跨区价格直接比较</td><td>未区分地区</td><td>检查币种与地区字段</td><td>按地区分列，标注币种</td></tr>
+<tr><td>竞品范围漂移</td><td>越查越多，无法收敛</td><td>无纳入/排除标准</td><td>对照清单</td><td>先定清单与标准再收集</td></tr>
+<tr><td>来源失效</td><td>链接 404 或改版</td><td>未归档</td><td>定期点检</td><td>保存快照/摘要与访问日期</td></tr>
+<tr><td>结论无置信度</td><td>分不清已核验与猜测</td><td>未标注</td><td>抽查矩阵</td><td>每条标 verified/claimed/unknown</td></tr>
+<tr><td>过度概括</td><td>用个别案例推整体</td><td>样本偏差</td><td>复核样本量</td><td>明确样本与适用范围</td></tr>
+<tr><td>敏感信息入档</td><td>客户名/联系方式进笔记</td><td>未脱敏</td><td>检查笔记</td><td>只用公开信息，敏感项脱敏</td></tr>
+<tr><td>把候选当推荐</td><td>直接照搬低星工具</td><td>混淆供给审计与推荐</td><td>对照本页口径</td><td>明确 C 类不推荐，先补测</td></tr>
+</tbody></table></div>
+<h2>证据清单与边界</h2>
+<div class="table-wrap"><table><thead><tr><th>证据项</th><th>状态</th><th>说明</th></tr></thead><tbody>
+<tr><td>热度 118 万</td><td>claimed</td><td>M9.8 §10 快照，Bing 结果数代理</td></tr>
+<tr><td>可信候选 2 个（4 共享）</td><td>claimed</td><td>桌面研究计数，非穷尽 Smithery/Glama/npm</td></tr>
+<tr><td>financekit 10★、competlab 3★</td><td>claimed</td><td>审计快照星级，未在本机运行</td></tr>
+<tr><td>供给层 C、与市场调研重叠</td><td>claimed</td><td>M9.8 §10 分层与复核说明</td></tr>
+<tr><td>本地/宿主端到端验证</td><td>未验证</td><td>本页不做任何工具实测</td></tr>
+<tr><td>真实调研输出质量</td><td>未验证</td><td>无基准对照</td></tr>
+</tbody></table></div>
+<p>边界：本页是约束/供给审计页，不是“竞品调研工具推荐”。它不能证明任何候选工具好用，也不能替代你自己的来源核验。</p>
+<h2>什么条件下值得自建/补测</h2>
+<p>满足以下任一条件，才值得投入补测或自建：</p>
+<ol>
+<li><strong>供给补齐</strong>：出现 ≥3 个可信候选，且其中 ≥2 个是核心适配、≥1 个有可核验能力证据（文档示例、Tool Schema、演示或测试）；</li>
+<li><strong>需求升级</strong>：调研需要高频刷新或覆盖大量竞品，人工矩阵成本超过自动化；</li>
+<li><strong>合规可控</strong>：抓取/调用符合来源 ToS 与 robots，且不采集 PII；</li>
+<li><strong>可验证输出</strong>：能定义“调研结论正确”的验收标准（来源可回溯、字段齐全、置信度标注）；</li>
+<li><strong>差异化明确</strong>：与市场调研页的边界清楚，不产生同质内容。</li>
+</ol>
+<p>补测顺序建议：先补 D2/D3（找齐可信候选与核心证据），再补 D4/D5（宿主兼容与组合），最后才写 D6 成稿；没有证据就不生成推荐页。</p>
+<h2>非显而易见的取舍</h2>
+<h3>低星不等于不能用，但不足以支撑推荐</h3>
+<p><code>financekit</code>（10★）与 <code>competlab</code>（3★）可能对某些团队够用，但星级低、证据薄意味着维护与行为不确定性高。把它们写成“推荐”会把风险转嫁给读者；正确做法是标为候选、说明未验证，让读者自行评估。</p>
+<h3>竞品调研和市场调研共享供给，合并还是分页是产品决策</h3>
+<p>共享同一批候选意味着内容容易同质化。保留两个搜索意图页需要真正的差异化（一个聚焦对手、一个聚焦市场），否则合并成一个研究页更诚实。</p>
+<h3>人工矩阵的“慢”是可回溯性的代价</h3>
+<p>自动化抓取看起来高效，但在供给与来源规范都不稳定时，抓错、抓旧、抓漏的代价更高。人工矩阵慢，但每条结论都能回到一手来源，适合结论质量优先的阶段。</p>
+<h3>没有工具时，流程本身就是交付物</h3>
+<p>很多团队以为“没工具就做不了调研”。实际上，统一的维度、来源要求与置信度标注，比一个低星脚本更能保证结论质量；流程可以先于工具落地。</p>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>来源</th><th>快照时间</th><th>置信度</th></tr></thead><tbody>
+<tr><td>热度 118 万</td><td>M9.8 §10 第 55 行</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>可信候选 2（4 共享）、financekit 10★、competlab 3★</td><td>M9.8 §10 第 55 行</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>供给层 C、与市场调研共享供给</td><td>M9.8 §10 第 55 行</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>市场调研 4 候选与重叠说明</td><td>M9.8 §10 第 9 行</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>C 类不生成页面、需重新取数</td><td>M9.24 §5</td><td>2026-12-16</td><td>claimed</td></tr>
+</tbody></table></div>
+<p>置信度标注：本页所有工具与计数均为桌面研究 claimed，未做本地或宿主验证；不虚构版本、运行结果或基准。</p>
+<h2>延伸阅读</h2>
+<ul>
+<li><a href="../market-research/">市场调研：供给分散与竞品调研的边界</a></li>
+<li><a href="../matrix-constraint-solution/">约束 × 方案矩阵：供给不足时怎么选路线</a></li>
+<li><a href="../customer-service/">智能客服：工单检索与草稿回复的文档级证据</a></li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

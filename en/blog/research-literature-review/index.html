@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How to do research reading and literature review without fabricating citations · Skill Attest Blog</title>
+    <meta name="description" content="Use arXiv MCP to search, screen, read full text, and verify citations. Compare single-source vs multi-source, abstract vs full text, relevance vs date sorting, auto-summary vs manual screening, local vs cloud notes, with 15 failure modes and a six-item evidence checklist." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/research-literature-review/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="How to do research reading and literature review without fabricating citations · Skill Attest Blog" />
+    <meta property="og:description" content="Use arXiv MCP to search, screen, read full text, and verify citations. Compare single-source vs multi-source, abstract vs full text, relevance vs date sorting, auto-summary vs manual screening, local vs cloud notes, with 15 failure modes and a six-item evidence checklist." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/research-literature-review/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/research-literature-review/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-14">2026-12-14</time><span class="tag">Scenario skill stack</span><span class="tag">research assistant</span><span class="tag">literature review</span><span class="tag">arXiv</span></p>
+    <h1>How to do research reading and literature review without fabricating citations</h1>
+    <p class="blog-lede">Use arXiv MCP to search, screen, read full text, and verify citations. Compare single-source vs multi-source, abstract vs full text, relevance vs date sorting, auto-summary vs manual screening, local vs cloud notes, with 15 failure modes and a six-item evidence checklist.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>What users really want is not &quot;have AI write a literature review&quot; but three things:</p>
+<ol>
+<li><strong>Findable</strong>: the query and screening criteria are reproducible, not a few papers picked by feel;</li>
+<li><strong>Understandable</strong>: conclusions trace back to the original text, not just the abstract or a model paraphrase;</li>
+<li><strong>Correctly cited</strong>: authors, years, titles, and links are verifiable, with no fabricated citations.</li>
+</ol>
+<blockquote><p>In one sentence: the core of research reading and review is not &quot;generate a paragraph&quot;, but <strong>using a reproducible search-and-screening protocol to produce notes and citations that trace back to the source</strong>.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>What happens when missing</th></tr></thead><tbody>
+<tr><td>Research question</td><td>One sentence stating what to answer</td><td>Query diverges, review has no throughline</td></tr>
+<tr><td>Data source</td><td>arXiv / multi-source databases / local Zotero</td><td>Insufficient coverage or duplication</td></tr>
+<tr><td>Inclusion/exclusion criteria</td><td>Time, category, language, method, population</td><td>Selection bias</td></tr>
+<tr><td>Citation format</td><td>BibTeX / APA / GB/T 7714</td><td>Messy citations</td></tr>
+<tr><td>PDF storage</td><td>Local directory, naming rules, hash</td><td>Cannot trace back to source</td></tr>
+<tr><td>Rate limits and quotas</td><td>arXiv request interval, LLM/translation quota</td><td>429 / interruption</td></tr>
+<tr><td>Manual review</td><td>Who screens, who verifies citations</td><td>Treating automated results as conclusions</td></tr>
+</tbody></table></div>
+<h2>Recommended flow (tested arXiv single-source)</h2>
+<p>The following flow passed local testing on 2026-12-14: arXiv MCP search → abstract → built-in download failure → <code>curl</code> + PyMuPDF extraction → metadata cross-check. Multi-source search and auto-compression were not verified.</p>
+<ol>
+<li><strong>Write the research question and protocol</strong>: set inclusion/exclusion criteria first, then write the query.</li>
+<li><strong>Search</strong>: use field prefixes (<code>ti:</code> / <code>abs:</code> / <code>cat:</code>) and date ranges; record query, category, date, sorting.</li>
+<li><strong>Deduplicate and pre-screen</strong>: screen by title/abstract, recording the inclusion/exclusion reason for each paper.</li>
+<li><strong>Read full text</strong>: read the full text of at least the key papers; abstract snippets cannot support conclusions.</li>
+<li><strong>Extract evidence</strong>: record page/section, original sentence, sample, method, limitations.</li>
+<li><strong>Verify citations</strong>: cross-check title, authors, year, version, URL against the original first page.</li>
+<li><strong>Keep evidence</strong>: save the search log, screening table, PDF hash, and citation-verification results.</li>
+</ol>
+<p>Tested records:</p>
+<ul>
+<li><code>arxiv-mcp-server</code> 0.8.2 (<code>uvx arxiv-mcp-server</code>) 19 tools.</li>
+<li><code>search_papers</code>: query <code>&quot;retrieval augmented generation&quot;</code>, categories <code>[&quot;cs.CL&quot;]</code>, date_from <code>2024-01-01</code>, max_results 8, sort_by date, abstract_mode snippet → returned 8 papers (2026-12-09/10).</li>
+<li><code>get_abstract</code> (2612.17109): title, 2 authors, full abstract, <code>cs.CL</code>, publication date, PDF URL.</li>
+<li><code>download_paper</code> returned an error: <code>HTML version not available and PDF conversion requires the pdf extra: pip install arxiv-mcp-server[pdf]</code>.</li>
+<li>Alternative: <code>curl</code> downloaded the PDF (288,261 bytes) → PyMuPDF extracted 7 pages, 24,046 characters; first-page title/authors match the MCP metadata.</li>
+<li>Limitations: only arXiv single-source verified; multi-source dedup, quality assessment, auto-compression, Zotero/Notion, non-English PDFs, and paywalled journals not verified.</li>
+</ul>
+<h3>Pre-screening table example (8 papers)</h3>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>arXiv ID</th><th>Title gist</th><th>Type</th><th>Pre-screen</th></tr></thead><tbody>
+<tr><td>1</td><td>2612.17109</td><td>RAG for German YouTube positive-expression recognition</td><td>Domain application</td><td>Include (method transferable)</td></tr>
+<tr><td>2</td><td>2612.16984</td><td>Benchmark for coding agents building search engines</td><td>Adjacent</td><td>Exclude (not on the RAG review throughline)</td></tr>
+<tr><td>3</td><td>2612.16054</td><td>Four-layer neuro-symbolic architecture for local RAG</td><td>Method/architecture</td><td>Include (architecture comparison)</td></tr>
+<tr><td>4</td><td>2612.15075</td><td>Graph evidence retrieval for insurance QA</td><td>Domain application</td><td>Include (evidence retrieval)</td></tr>
+<tr><td>5</td><td>2612.14996</td><td>Dynamic evidence memory for multi-turn GraphRAG</td><td>Method/architecture</td><td>Include (multi-turn retrieval)</td></tr>
+<tr><td>6</td><td>2612.14920</td><td>Arabic employment-contract compliance review + RAG</td><td>Domain application</td><td>Include (compliance application)</td></tr>
+<tr><td>7</td><td>2612.14857</td><td>Information-extraction-enhanced RAG for surgical risk tools</td><td>Domain application</td><td>Include (IE + RAG)</td></tr>
+<tr><td>8</td><td>2612.14597</td><td>Request reuse for RAG regression testing</td><td>Evaluation/regression</td><td>Include (evaluation)</td></tr>
+</tbody></table></div>
+<p>Pre-screening only means &quot;worth reading the full text by title/abstract&quot;, not final inclusion; final inclusion must read the full text and record the reason.</p>
+<h2>5 comparison dimensions</h2>
+<h3>Single source (arXiv) vs multi-source databases</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>arXiv single source</th><th>Multi-source (Semantic Scholar / PubMed / journal databases)</th></tr></thead><tbody>
+<tr><td>Coverage</td><td>Mostly preprints</td><td>Preprints + peer review + domain databases</td></tr>
+<tr><td>Access</td><td>Open PDF/HTML</td><td>May require subscription / API key</td></tr>
+<tr><td>Quality</td><td>Not peer-reviewed</td><td>Mixed quality levels</td></tr>
+<tr><td>Duplication</td><td>Few versions</td><td>Cross-database duplication and version conflicts</td></tr>
+<tr><td>Best for</td><td>Quick scanning, method preprints</td><td>Systematic reviews, clinical/policy conclusions</td></tr>
+</tbody></table></div>
+<p>arXiv is good for &quot;see the latest methods first&quot;, not for &quot;replacing peer review&quot;. For clinical, legal, or policy conclusions, you must supplement domain databases and label the evidence level.</p>
+<h3>Abstract / snippet vs full text</h3>
+<p>Abstracts are for pre-screening, full text for conclusions. Abstract snippets get truncated (<code>… [truncated]</code>), and authors do not put all limitations in the abstract. Any conclusion entering the review should point to a section or page in the full text.</p>
+<h3>Relevance sorting vs date sorting</h3>
+<p>Relevance sorting suits &quot;find the core papers&quot;; date sorting suits &quot;see the latest progress&quot;. Tested date sorting returned 8 latest papers, but 1 of them was an adjacent topic. A review must first set the sorting strategy and record why it was chosen.</p>
+<h3>Auto-summary / compression vs manual screening</h3>
+<p>Auto-summary saves tokens but loses nuance, sample size, limitations, and counterexamples. The core of a systematic review is the inclusion/exclusion protocol and manual review, not summary speed. Compression is only suitable as a pre-screening aid, not a replacement for full-text judgment.</p>
+<h3>Local PDF / notes vs cloud Zotero / Notion</h3>
+<p>The local route keeps data off the machine, suitable for sensitive research; cloud collaboration is convenient but requires confirming data residency and permissions. Either way, citation verification must trace back to the source.</p>
+<h2>Failure modes and validation methods</h2>
+<p>Research reading and review failures split into six layers: <strong>search, screening, full text, citation, tool, orchestration</strong>. Items marked <code>[tested]</code> come from the 2026-12-14 local verification; the rest are general research-information-engineering experience and need revalidation in the target domain.</p>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Failure mode</th><th>Typical symptom</th><th>Root cause</th><th>Detection method</th><th>Mitigation / verification</th></tr></thead><tbody>
+<tr><td>Search</td><td>Query too broad</td><td>Many irrelevant results</td><td>Fields/category/date not constrained</td><td>Spot-check title relevance rate</td><td>Add <code>ti:</code>/<code>abs:</code>/<code>cat:</code>; record query <code>[tested]</code></td></tr>
+<tr><td>Search</td><td>Only one source</td><td>Insufficient coverage</td><td>Only looking at arXiv</td><td>Compare with domain databases</td><td>Multi-source search; label coverage</td></tr>
+<tr><td>Search</td><td>Treating date sort as relevance</td><td>Core papers missed</td><td>Wrong sorting strategy</td><td>Compare with relevance sort</td><td>Relevance first, then date <code>[tested]</code></td></tr>
+<tr><td>Search</td><td>Rate limit / 429</td><td>Request interrupted</td><td>Requests too dense</td><td>Check status code</td><td>Interval/backoff; cache <code>[tested]</code></td></tr>
+<tr><td>Screening</td><td>No inclusion criteria</td><td>Selection bias</td><td>Picking by feel</td><td>Check screening table</td><td>Write protocol first; two-person review</td></tr>
+<tr><td>Screening</td><td>Abstract only</td><td>Overstated conclusions</td><td>Abstract lacks limitations</td><td>Sample-read full text</td><td>Read full text of key papers <code>[tested]</code></td></tr>
+<tr><td>Screening</td><td>Versions/duplicates unhandled</td><td>Same paper counted twice</td><td>arXiv versions / cross-database duplicates</td><td>Dedup by ID/DOI</td><td>Version number + dedup table</td></tr>
+<tr><td>Full text</td><td>Built-in download fails</td><td>Abstract only</td><td>Missing PDF extra / no HTML</td><td>Check error message</td><td>Install extra or <code>curl</code> + parse <code>[tested]</code></td></tr>
+<tr><td>Full text</td><td>PDF layout garbled</td><td>Tables/formulas lost</td><td>Two-column, scans, fonts</td><td>Compare with page/original</td><td>Switch to HTML version; manual check</td></tr>
+<tr><td>Full text</td><td>Non-English paper</td><td>Translation distortion</td><td>Machine translation</td><td>Compare key sentences with original</td><td>Label translation; manual review</td></tr>
+<tr><td>Citation</td><td>Fabricated citation</td><td>Paper does not exist</td><td>Model hallucination</td><td>Search title/DOI one by one</td><td>Trace to source; reject unverifiable entries</td></tr>
+<tr><td>Citation</td><td>Metadata wrong</td><td>Author/year/venue wrong</td><td>Preprint vs formal version differences</td><td>Compare with first page/DBLP</td><td>Record version; verify DOI <code>[tested]</code></td></tr>
+<tr><td>Citation</td><td>Out of context</td><td>Conclusion contradicts original</td><td>Only abstract/secondhand paraphrase</td><td>Return to original context</td><td>Quote original sentence + page</td></tr>
+<tr><td>Tool</td><td>Abstract snippet treated as full text</td><td>Conclusion lacks limitations</td><td><code>abstract_mode=snippet</code></td><td>Check <code>is_truncated</code></td><td>Read full text; label truncation <code>[tested]</code></td></tr>
+<tr><td>Orchestration</td><td>No search/screening log</td><td>Cannot reproduce</td><td>Process not recorded</td><td>Check logs</td><td>Save query/date/screening reason</td></tr>
+</tbody></table></div>
+<h3>Minimal evidence checklist</h3>
+<p>Every paper entering the review must have all six:</p>
+<ol>
+<li>arXiv ID / DOI and version;</li>
+<li>Title, authors, year, source;</li>
+<li>Query and hit date;</li>
+<li>Inclusion/exclusion reason;</li>
+<li>Full-text evidence location (section/page/original sentence);</li>
+<li>Citation-verification result (title/authors/year/URL).</li>
+</ol>
+<p>If any item is missing, &quot;this paper supports this conclusion&quot; is just a paraphrase, not traceable evidence.</p>
+<h2>Applicability boundaries and &quot;not recommended&quot;</h2>
+<h3>Technical boundaries</h3>
+<ul>
+<li><strong>Single-source coverage</strong>: arXiv cannot replace domain databases like PubMed, IEEE, ACM, Web of Science.</li>
+<li><strong>PDF parsing</strong>: two-column, scans, formulas, and tables may be distorted; trace key conclusions to the original.</li>
+<li><strong>Non-English</strong>: machine translation may change terminology; label translation and verify against the original when citing.</li>
+<li><strong>Auto-compression</strong>: loses sample size, limitations, counterexamples; use only for pre-screening.</li>
+<li><strong>Large-scale downloads</strong>: respect arXiv rate limits and terms of use; do not bulk-scrape.</li>
+<li><strong>Paywalls</strong>: do not bypass; obtain via institutional subscription or author version.</li>
+</ul>
+<h3>Academic and compliance boundaries</h3>
+<ul>
+<li><strong>Preprints are not peer review</strong>: label the evidence level of conclusions.</li>
+<li><strong>Do not fabricate citations</strong>: delete unverifiable entries outright, do not &quot;add one that looks similar&quot;.</li>
+<li><strong>Do not treat an auto-review as a systematic review</strong>: systematic reviews need protocol registration, two-person screening, and quality assessment.</li>
+<li><strong>PII / ethics</strong>: when human-subject data is involved, follow ethics and privacy requirements.</li>
+<li><strong>Copyright</strong>: quote short sentences with attribution; do not copy entire copyrighted body text.</li>
+</ul>
+<h3>Validation boundaries</h3>
+<div class="table-wrap"><table><thead><tr><th>Validation layer</th><th>Method</th><th>Applies to</th></tr></thead><tbody>
+<tr><td>Reproducible search</td><td>query + date + category</td><td>Every search</td></tr>
+<tr><td>Explainable screening</td><td>Inclusion/exclusion reason</td><td>Every paper</td></tr>
+<tr><td>Traceable full text</td><td>Section/page/original sentence</td><td>Every conclusion</td></tr>
+<tr><td>Verifiable citation</td><td>Title/authors/year/DOI</td><td>Every citation</td></tr>
+<tr><td>Explainable coverage</td><td>Data source and time range</td><td>Every review</td></tr>
+</tbody></table></div>
+<p>Do not use only &quot;the model says this paper supports it&quot; as a success criterion.</p>
+<h3>Operational boundaries</h3>
+<ul>
+<li><strong>Rate limiting</strong>: arXiv about 3-second interval; back off on failure.</li>
+<li><strong>Caching</strong>: cache PDFs and metadata locally; record versions.</li>
+<li><strong>Versions</strong>: keep arXiv version numbers (v1/v2).</li>
+<li><strong>Storage</strong>: PDF names include ID/version; keep hashes.</li>
+<li><strong>Manual review</strong>: key conclusions and citations must be manually verified.</li>
+</ul>
+<h3>When to switch routes</h3>
+<div class="table-wrap"><table><thead><tr><th>Scenario</th><th>More suitable route</th></tr></thead><tbody>
+<tr><td>Systematic review / meta-analysis</td><td>PRISMA protocol + multi-source databases + two-person screening</td></tr>
+<tr><td>Clinical / policy conclusions</td><td>Domain databases + evidence grading</td></tr>
+<tr><td>Latest methods only</td><td>arXiv relevance/date sorting</td></tr>
+<tr><td>Need citation management</td><td>Zotero / BibTeX</td></tr>
+<tr><td>Paywalled literature</td><td>Institutional subscription / author version</td></tr>
+</tbody></table></div>
+<h2>7 non-obvious trade-offs</h2>
+<h3>The query is the &quot;methods&quot; section of the review</h3>
+<p>A review without a query, date range, category, and screening criteria cannot be reproduced, nor can its bias be judged. Write the protocol first, then let AI search; otherwise it is just &quot;letting the model find a few papers&quot;.</p>
+<h3>Abstracts are enough to screen, not enough to conclude</h3>
+<p>Abstract snippets get truncated, and authors do not write sample size, limitations, and counterexamples into them. Key papers must be read in full; every conclusion in the review must point to a section or page.</p>
+<h3>Date sorting rewards &quot;new&quot;, not necessarily &quot;relevant&quot;</h3>
+<p>Tested date sorting returned 8 latest papers, 1 of which was an adjacent topic. A review should first decide &quot;relevance-first or time-first&quot; and record the reason; do not assume the newest is the most important.</p>
+<h3>Built-in download failure is not a dead end</h3>
+<p><code>arxiv-mcp-server</code> fails <code>download_paper</code> when the <code>[pdf]</code> extra is not installed; this is not &quot;the paper is unreadable&quot; but a missing dependency. You can install the extra, or substitute <code>curl</code> + local PDF parsing, but record the route difference.</p>
+<h3>Citation hallucination is more dangerous than content error</h3>
+<p>Content errors can still be discussed, but a fabricated citation destroys the credibility of the whole review. Every citation must be searchable by title/authors/DOI; delete what cannot be verified, do not &quot;add one that looks similar&quot;.</p>
+<h3>Auto-compression saves tokens but loses &quot;counterexamples&quot;</h3>
+<p>Compressed summaries tend to keep the main conclusion and drop sample size, limitations, and failure conditions. The value of a systematic review is in inclusion/exclusion and quality assessment, not summary speed.</p>
+<h3>Preprints are not peer review</h3>
+<p>arXiv is good for quickly seeing methods, not for replacing domain databases. For clinical, legal, or policy conclusions, you must supplement peer-reviewed literature and label the evidence level.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Source URL</th><th>Fetched</th><th>License</th><th>Confidence</th></tr></thead><tbody>
+<tr><td>arXiv 8-paper search results</td><td>Skill Attest local testing</td><td>https://arxiv.org/</td><td>2026-12-14</td><td>arXiv terms</td><td>verified (behavior)</td></tr>
+<tr><td>2612.17109 abstract/metadata</td><td><code>arxiv-mcp-server</code> 0.8.2</td><td>https://arxiv.org/abs/2612.17109</td><td>2026-12-14</td><td>arXiv terms</td><td>verified (behavior)</td></tr>
+<tr><td><code>download_paper</code> fails without pdf extra</td><td>Local testing</td><td>https://www.npmjs.com/package/arxiv-mcp-server</td><td>2026-12-14</td><td>Apache-2.0 (per package)</td><td>verified (behavior)</td></tr>
+<tr><td>PDF 7 pages / 24,046 characters</td><td>Local testing (curl + PyMuPDF)</td><td>https://arxiv.org/pdf/2612.17109v1</td><td>2026-12-14</td><td>arXiv terms</td><td>verified</td></tr>
+<tr><td>PRISMA / systematic review method</td><td>PRISMA guidelines</td><td>http://www.prisma-statement.org/</td><td>2026-12-14</td><td>Public document</td><td>claimed</td></tr>
+<tr><td>arXiv API rate-limit policy</td><td>arXiv API docs</td><td>https://info.arxiv.org/help/api/tou.html</td><td>2026-12-14</td><td>Public document</td><td>claimed</td></tr>
+</tbody></table></div>
+<p>Confidence annotations: tested items = verified; doc items = claimed. This page contains no &quot;verified production-ready&quot; phrasing; multi-source search, quality assessment, auto-compression, Zotero/Notion, non-English PDFs, and paywalled journals are explicitly marked as unverified.</p>
+<h2>Evidence coverage</h2>
+<ul>
+<li><strong>Completed</strong>: arXiv MCP searched by <code>&quot;retrieval augmented generation&quot;</code> + <code>cs.CL</code> + from 2024, returned 8 papers (2026-12-09/10), generated a pre-screening table.</li>
+<li><strong>Completed</strong>: <code>get_abstract</code> returned 2612.17109&#39;s title, 2 authors, full abstract, category, date, and PDF URL.</li>
+<li><strong>Completed</strong>: reproduced the built-in <code>download_paper</code> failing due to the missing <code>[pdf]</code> extra; <code>curl</code> + PyMuPDF extracted 7 pages / 24,046 characters, first-page title/authors matching the metadata.</li>
+<li><strong>Unverified</strong>: multi-source dedup, quality assessment, auto-compression, Zotero/Notion integration, non-English PDFs, paywalled journals, two-person screening, and the full PRISMA flow. These need revalidation in your domain; this page does not write them as done.</li>
+</ul>
+<blockquote><p>This page is a scenario-skill-stack article and does not constitute a &quot;production-ready&quot; commitment. If you revalidate in your own project, keep the query, date, category, screening reasons, full-text evidence locations, PDF version, and citation-verification results.</p></blockquote>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

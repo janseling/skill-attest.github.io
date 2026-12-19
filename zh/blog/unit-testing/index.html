@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>单元测试怎么做得可验证：先跑后生成、沙箱执行与 flaky 隔离 · Skill Attest 博客</title>
+    <meta name="description" content="用文档级证据梳理单元测试场景的技能组合：court-jester 的静态分析与沙箱执行、ureport 的报告与 flaky 隔离、pytest 调试工具，以及“先跑现有测试再生成”的顺序。明确这是 L2 文档证据与组合假设，附 12 类失败模式与本地验证清单。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/unit-testing/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="单元测试怎么做得可验证：先跑后生成、沙箱执行与 flaky 隔离 · Skill Attest 博客" />
+    <meta property="og:description" content="用文档级证据梳理单元测试场景的技能组合：court-jester 的静态分析与沙箱执行、ureport 的报告与 flaky 隔离、pytest 调试工具，以及“先跑现有测试再生成”的顺序。明确这是 L2 文档证据与组合假设，附 12 类失败模式与本地验证清单。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/unit-testing/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/unit-testing/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">场景技能组合</span><span class="tag">单元测试</span><span class="tag">测试执行</span><span class="tag">flaky</span><span class="tag">MCP</span></p>
+    <h1>单元测试怎么做得可验证：先跑后生成、沙箱执行与 flaky 隔离</h1>
+    <p class="blog-lede">用文档级证据梳理单元测试场景的技能组合：court-jester 的静态分析与沙箱执行、ureport 的报告与 flaky 隔离、pytest 调试工具，以及“先跑现有测试再生成”的顺序。明确这是 L2 文档证据与组合假设，附 12 类失败模式与本地验证清单。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>用户真正要的不是“Agent 写了一个测试文件”，而是四件事：</p>
+<ol>
+<li><strong>变更没破坏现有测试</strong>：先跑基线，确认改动前后的通过/失败集合；</li>
+<li><strong>失败能被定位</strong>：从失败日志回到具体断言、输入与环境；</li>
+<li><strong>补的测试真的有效</strong>：新测试能捕获回归，而不是只提高行覆盖率；</li>
+<li><strong>证据可复现</strong>：命令、版本、报告与 flaky 记录能交给别人重跑。</li>
+</ol>
+<blockquote><p>一句话：单元测试的核心不是“生成测试”，而是<strong>先跑、再定位、再补、再验证断言质量</strong>。</p></blockquote>
+<h2>前置条件</h2>
+<div class="table-wrap"><table><thead><tr><th>前置</th><th>说明</th><th>缺失时的表现</th></tr></thead><tbody>
+<tr><td>测试命令与框架</td><td>pytest / Jest / Go test 等，含运行参数</td><td>Agent 不知道跑什么，生成测试无法执行</td></tr>
+<tr><td>依赖与环境</td><td>语言版本、包管理器、系统库</td><td>测试在本地过、在 CI 挂</td></tr>
+<tr><td>覆盖率工具</td><td>coverage.py / c8 / go cover 等</td><td>无法判断新增测试是否覆盖目标分支</td></tr>
+<tr><td>失败日志格式</td><td>标准输出、JUnit XML、报告文件</td><td>只能看到“失败”，无法定位断言</td></tr>
+<tr><td>沙箱/隔离策略</td><td>临时目录、容器、只读挂载</td><td>测试污染工作区或访问真实数据</td></tr>
+<tr><td>已知失败用例</td><td>一个确定会失败的 fixture</td><td>无法验证“工具确实能发现失败”</td></tr>
+<tr><td>CI 入口</td><td>与本地一致的命令</td><td>本地与 CI 结果不一致</td></tr>
+</tbody></table></div>
+<h2>推荐流程与验证顺序</h2>
+<p>以下流程是<strong>组合假设（H）</strong>，基于 2026-12-12 的公开 README/配置快照整理；标“文档级”的步骤只有仓库文档支持，标“需本地验证”的步骤必须在你的环境复跑后才能写进结论。</p>
+<ol>
+<li><strong>先跑现有测试（基线）</strong>：记录通过/失败/跳过数量与耗时；这是后续对比的锚点（需本地验证）。</li>
+<li><strong>读失败日志</strong>：把失败断言、输入、堆栈整理成结构化清单（需本地验证）。</li>
+<li><strong>定位变更</strong>：用 diff 与失败用例对应，判断是代码问题还是测试过时（需本地验证）。</li>
+<li><strong>生成/修复测试</strong>：由 LLM 基于失败与上下文补用例；生成物必须人工审阅断言（文档级：无专门“测试生成”核心工具）。</li>
+<li><strong>沙箱执行</strong>：court-jester 的 README 声称提供静态分析、沙箱执行、属性模糊测试与修复循环（文档级，未本地验证）。</li>
+<li><strong>报告与 flaky 隔离</strong>：ureport 的 README 声称提供测试报告与 flaky 用例隔离（文档级，未本地验证）。</li>
+<li><strong>再跑并对比覆盖率</strong>：确认新增测试覆盖目标分支，且没有引入新的 flaky（需本地验证）。</li>
+<li><strong>留证</strong>：保存命令、版本、基线/结果报告、flaky 记录与人工审阅结论。</li>
+</ol>
+<blockquote><p>顺序要点：<strong>先跑后生成</strong>。先生成再跑，容易把“测试通过”误当成“代码正确”，而忽略了原有失败。</p></blockquote>
+<h2>5 个对比维度</h2>
+<h3>测试框架：pytest vs Jest vs Go test</h3>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th>pytest 系工具</th><th>JS/TS 生态</th><th>Go 生态</th></tr></thead><tbody>
+<tr><td>文档中出现的工具</td><td>pytest-mcp-server、pytest-mcp</td><td>ureport（通用报告）</td><td>court-jester（CLI 验证）</td></tr>
+<tr><td>失败定位</td><td>8 个工具（README 声称）</td><td>依赖报告格式</td><td>依赖 CLI 输出</td></tr>
+<tr><td>生成能力</td><td>无专门生成工具</td><td>无专门生成工具</td><td>无专门生成工具</td></tr>
+<tr><td>适配风险</td><td>插件与 MCP 版本耦合</td><td>报告格式差异</td><td>沙箱与构建缓存</td></tr>
+</tbody></table></div>
+<p>判断：现有供给偏“执行/报告/调试”，没有“单元测试生成”的核心工具；跨框架时先确认报告格式能否被统一解析。</p>
+<h3>执行/沙箱 vs 直接跑</h3>
+<div class="table-wrap"><table><thead><tr><th>方式</th><th>优点</th><th>风险</th><th>适用</th></tr></thead><tbody>
+<tr><td>沙箱执行（court-jester 文档）</td><td>隔离工作区、可重复</td><td>沙箱配置与真实环境差异</td><td>不可信代码、CI 前置</td></tr>
+<tr><td>直接本地跑</td><td>简单、快</td><td>污染工作区、访问真实数据</td><td>可信仓库、快速迭代</td></tr>
+<tr><td>容器化</td><td>环境一致</td><td>启动成本、镜像维护</td><td>多语言、CI</td></tr>
+</tbody></table></div>
+<p>判断：沙箱的价值在“隔离与可重复”，不在“更快”；如果测试本身依赖真实数据库或网络，沙箱会改变结果，需要显式声明。</p>
+<h3>报告/flaky 隔离 vs 原始日志</h3>
+<div class="table-wrap"><table><thead><tr><th>能力</th><th>原始日志</th><th>报告工具（ureport 文档）</th></tr></thead><tbody>
+<tr><td>失败聚合</td><td>手工 grep</td><td>结构化报告</td></tr>
+<tr><td>flaky 识别</td><td>靠重跑观察</td><td>声称可隔离 flaky 用例</td></tr>
+<tr><td>历史对比</td><td>无</td><td>依赖存储（可能需 MongoDB/Token）</td></tr>
+<tr><td>接入成本</td><td>低</td><td>中（Docker Compose + endpoint）</td></tr>
+</tbody></table></div>
+<p>判断：flaky 隔离是单元测试最容易被低估的部分；没有历史对比，“这次通过”无法证明“稳定通过”。</p>
+<h3>生成能力 vs 断言质量</h3>
+<p>生成测试很容易提高行覆盖率，但断言可能只检查“不抛异常”。真正有效的新测试要能在一个已知回归上失败。文档级证据里没有工具能保证断言质量，这一步必须人工审阅：新测试是否在故意破坏代码后失败。</p>
+<h3>本地运行 vs CI</h3>
+<p>本地跑得快，但环境漂移会让“本地通过”失去意义；CI 是最终口径。组合假设建议把“基线—生成—沙箱—报告”放在 CI 可复现的容器里，本地只做快速反馈。代价是反馈变慢，收益是结论可交给别人重跑。</p>
+<h2>失败模式与验证</h2>
+<p>单元测试失败按六层拆：<strong>环境、执行、输入、断言、报告、流程</strong>。本页为 CP-B，全部条目需在目标环境复验；标“文档级”的仅表示仓库 README 有相关描述。</p>
+<div class="table-wrap"><table><thead><tr><th>层次</th><th>失败模式</th><th>典型现象</th><th>根因</th><th>检测方法</th><th>缓解 / 验证</th></tr></thead><tbody>
+<tr><td>环境</td><td>依赖缺失</td><td>测试收集阶段报错</td><td>包/系统库未装</td><td>看收集日志</td><td>固定环境与锁文件</td></tr>
+<tr><td>环境</td><td>版本漂移</td><td>本地过、CI 挂</td><td>语言/框架版本不一致</td><td>对比版本</td><td>容器化并锁定版本</td></tr>
+<tr><td>执行</td><td>沙箱与真实环境不一致</td><td>沙箱过、真实挂</td><td>网络/数据库被隔离</td><td>双环境对比</td><td>声明沙箱边界</td></tr>
+<tr><td>执行</td><td>测试污染工作区</td><td>文件残留、顺序相关失败</td><td>无临时目录隔离</td><td>重跑与清理检查</td><td>临时目录 + 只读挂载</td></tr>
+<tr><td>输入</td><td>生成测试无效</td><td>覆盖率升、回归不捕获</td><td>断言只检查不抛异常</td><td>注入已知缺陷</td><td>人工审阅断言</td></tr>
+<tr><td>输入</td><td>测试数据是隐藏依赖</td><td>换机器失败</td><td>依赖本地 fixture</td><td>检查 fixture 来源</td><td>合成数据入库</td></tr>
+<tr><td>断言</td><td>过度 mock</td><td>测试通过但集成失败</td><td>mock 掩盖真实契约</td><td>契约测试补充</td><td>减少 mock、加集成层</td></tr>
+<tr><td>断言</td><td>断言过宽</td><td>任何输出都通过</td><td>只断言状态码/非空</td><td>变异测试</td><td>收紧断言</td></tr>
+<tr><td>报告</td><td>flaky 未隔离</td><td>间歇失败被忽略</td><td>无重跑/隔离机制</td><td>多次重跑统计</td><td>隔离并记录 flaky</td></tr>
+<tr><td>报告</td><td>覆盖率误导</td><td>行覆盖高、分支未测</td><td>只看行覆盖率</td><td>分支覆盖对比</td><td>以分支/变异为准</td></tr>
+<tr><td>流程</td><td>先生成后跑</td><td>原有失败被掩盖</td><td>顺序错误</td><td>基线对比</td><td>先跑后生成</td></tr>
+<tr><td>流程</td><td>在生产环境跑</td><td>数据/副作用风险</td><td>无环境隔离</td><td>检查连接串</td><td>禁止生产执行</td></tr>
+</tbody></table></div>
+<h3>最小证据清单</h3>
+<p>每次“Agent 验证单元测试”至少保留：测试命令与版本、基线通过/失败数、失败日志摘要、新增/修改测试的 diff、沙箱或容器配置、覆盖率前后对比、flaky 重跑记录、人工审阅结论。缺任意一项，“测试通过”只是这一次的输出。</p>
+<h2>证据清单与边界</h2>
+<p>状态列取值：verified / claimed / 未验证。本页为 CP-B，<strong>没有 verified 项</strong>；claimed 指公开 README/配置快照（2026-12-12），未验证指需要本地复跑。</p>
+<div class="table-wrap"><table><thead><tr><th>项目</th><th>证据等级</th><th>状态</th><th>说明</th></tr></thead><tbody>
+<tr><td>court-jester 提供静态分析/沙箱/模糊测试/修复循环</td><td>L2 文档</td><td>claimed</td><td>README 描述，未本地执行</td></tr>
+<tr><td>ureport 提供报告与 flaky 隔离</td><td>L2 文档</td><td>claimed</td><td>README 描述，未本地执行</td></tr>
+<tr><td>pytest-mcp-server 提供 8 个调试工具</td><td>L2 文档</td><td>claimed</td><td>README 描述，未本地执行</td></tr>
+<tr><td>各工具宿主列表（Claude/Cursor/Windsurf 等）</td><td>L2 文档</td><td>claimed</td><td>配置示例，未在宿主端到端</td></tr>
+<tr><td>组合链“跑→生成→沙箱→报告→修复”可行</td><td>H 组合假设</td><td>未验证</td><td>需本地联调</td></tr>
+<tr><td>生成测试能捕获回归</td><td>—</td><td>未验证</td><td>依赖断言质量，需注入缺陷验证</td></tr>
+<tr><td>沙箱与真实环境结果一致</td><td>—</td><td>未验证</td><td>需双环境对比</td></tr>
+<tr><td>覆盖率提升等于质量提升</td><td>—</td><td>未验证</td><td>反例常见，需分支/变异验证</td></tr>
+</tbody></table></div>
+<p>边界：本页不声称任何工具“已验证”“生产可用”或“宿主端到端可用”；所有行为结论都需要你在自己的仓库复跑。</p>
+<h2>不建议使用与换路线</h2>
+<ul>
+<li><strong>不建议把生成测试当覆盖率提升手段</strong>：没有断言质量验证，覆盖率是数字游戏。</li>
+<li><strong>不建议在无沙箱的共享环境跑不可信代码</strong>：测试可能读写真实数据。</li>
+<li><strong>不建议只依赖单一报告工具</strong>：flaky 与历史对比需要存储与重跑策略。</li>
+<li><strong>不建议跳过基线直接生成</strong>：会掩盖原有失败。</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>场景</th><th>更合适的路线</th></tr></thead><tbody>
+<tr><td>只需要稳定执行与报告</td><td>pytest/Jest/Go test 原生 + CI</td></tr>
+<tr><td>需要 flaky 历史分析</td><td>测试报告平台或 ureport 类工具（需本地验证）</td></tr>
+<tr><td>需要不可信代码隔离</td><td>容器/沙箱执行，而非本地直跑</td></tr>
+<tr><td>需要断言质量保证</td><td>变异测试 + 人工审阅</td></tr>
+<tr><td>需要跨语言统一</td><td>统一报告格式（JUnit XML）再聚合</td></tr>
+</tbody></table></div>
+<h2>非显而易见取舍</h2>
+<h3>先跑后生成，不是流程洁癖</h3>
+<p>先生成再跑，Agent 会围绕“让新测试通过”优化，原有失败可能被忽略。先跑基线，才能区分“变更引入的失败”和“本来就坏的测试”。</p>
+<h3>覆盖率是必要不充分</h3>
+<p>行覆盖率高不代表分支被验证；生成测试很容易覆盖到行却不断言行为。把分支覆盖与变异测试作为补充，而不是用行覆盖率结案。</p>
+<h3>flaky 是成本中心，不是噪音</h3>
+<p>间歇失败会被团队忽略，最后变成“重跑就好”。隔离并记录 flaky，比追求一次全绿更有价值。</p>
+<h3>沙箱会改变结果</h3>
+<p>隔离网络与数据库让测试可重复，但也可能让集成问题消失。沙箱适合单元层，集成层需要单独的真实环境。</p>
+<h3>工具多不等于组合通</h3>
+<p>court-jester、ureport、pytest 工具各自解决一段，但报告格式、沙箱边界与版本耦合需要联调；文档级证据不能替代一次端到端复跑。</p>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>来源</th><th>抓取时间</th><th>置信度</th></tr></thead><tbody>
+<tr><td>court-jester / ureport / pytest 工具描述与宿主</td><td>M9.10 §2 B9（GitHub README 快照）</td><td>2026-12-12</td><td>claimed（L2 文档）</td></tr>
+<tr><td>组合链与顺序</td><td>M9.10 §2 B9 D5（H）</td><td>2026-12-12</td><td>未验证（组合假设）</td></tr>
+<tr><td>失败模式分层</td><td>测试工程通用经验 + M9.10</td><td>2026-12-12</td><td>未验证（需本地复验）</td></tr>
+</tbody></table></div>
+<h2>延伸阅读</h2>
+<ul>
+<li><a href="../automated-testing/">自动化测试怎么做得可复现</a>：测试分层、CI 与 flaky 成本。</li>
+<li><a href="../code-refactoring/">代码重构怎么做得可回滚</a>：变更后如何用测试与 diff 验证。</li>
+<li><a href="../code-review/">代码审查怎么做得可执行</a>：把测试证据带进合并前审查。</li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

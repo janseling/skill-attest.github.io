@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Skill Attest Blog</title>
+    <meta name="description" content="Occasional writing on agent skills, the MCP ecosystem and skill routing." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Skill Attest Blog" />
+    <meta property="og:description" content="Occasional writing on agent skills, the MCP ecosystem and skill routing." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../assets/site.css" />
+    <link rel="stylesheet" href="../../assets/blog.css" />
+    <script src="../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../#capabilities">Capabilities</a>
+          <a href="../#how">How it works</a>
+          <a href="../#quickstart">Get started</a>
+          <a href="../#pricing">Pricing</a>
+          <a href="../#boundaries">Design principles</a>
+          <a href="./" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../zh/blog/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<header class="blog-head">
+  <h1>Writing on agent skills</h1>
+  <p class="blog-lede">Occasional notes on skill routing, the MCP ecosystem and the AI agent toolchain.</p>
+</header>
+<ul class="post-list">
+  <li>
+    <a class="post-card" href="academic-writing/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">academic writing</span><span class="tag">LaTeX</span><span class="tag">arXiv</span><span class="tag">MCP</span></p>
+      <h2>How to go from source to a verifiable PDF in academic writing: arXiv extraction, Tectonic compilation, and pypdf read-back</h2>
+      <p>Use arxiv-latex-mcp to extract an arXiv paper&#39;s abstract, sections, and LaTeX source, compile a synthetic LaTeX fixture with the single-binary Tectonic 0.17.0, then read title, abstract, sections, equation, table, and reference back with pypdf 7.3.1. Covers search precision, argument validation, missing template packages, missing output directories, first-run font downloads, and source PII boundaries, plus 16 failure modes and a six-item evidence checklist.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="after-sales-support/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">after-sales support</span><span class="tag">RMA</span><span class="tag">refund</span><span class="tag">MCP</span></p>
+      <h2>How to make after-sales support checkable: returns, RMA, refunds, and warranty</h2>
+      <p>Use a helpdesk MCP to search tickets and knowledge, forming a checkable handling chain around returns, RMA, refunds, and warranty. This page explains the chain under document-level evidence (L2) and a combination hypothesis (H), stresses its overlap and boundary with customer service and ticket handling, and covers state-machine mismatches, insufficient permissions, attachments, and PII.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="ai-code-generation/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">AI code generation</span><span class="tag">constraint solution</span><span class="tag">MCP</span></p>
+      <h2>Why AI code generation has no trustworthy MCP: first-round misjudgment and post-generation validation</h2>
+      <p>The M9.8 supply audit (2026-12-11) records AI code generation at 1.46 million heat, with 8 first-round misjudgments and only one candidate, trae-mcp (4 stars), after review; core supply is insufficient. This page explains why direct adoption is not recommended and gives alternative flows (post-generation compile, typecheck, tests, human review), acceptance checks, and build criteria.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="architecture-review/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">architecture review</span><span class="tag">review checklist</span><span class="tag">AWS</span><span class="tag">MCP</span></p>
+      <h2>How to make architecture review governable: review checklists, AWS bias, and multi-view cross-checks</h2>
+      <p>A document-level look at the architecture-review skill stack: AWS network architecture review&#39;s resilience scoring, AWS architecture diagrams, MagicReview&#39;s local review, and the &quot;discover resources, then score, then diagram&quot; order. This is L2 document evidence and a combination hypothesis, focused on review checklists, AWS bias, and multi-view governance, with 12 failure modes and a local verification checklist.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="code-completion/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">code completion</span><span class="tag">constraint solution</span><span class="tag">MCP</span></p>
+      <h2>Why code completion has no trustworthy MCP: a supply audit after Tabby terminal control was misclassified</h2>
+      <p>The M9.8 supply audit (2026-12-11) found that the three first-round candidates for code completion were actually Tabby terminal-control MCPs (98/83/7 stars), not editor completion; after review the core candidate count was zero. This page explains why direct adoption is not recommended and gives alternative flows (IDE/LSP/typechecker/test suite), acceptance checks, and build criteria.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="code-review/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">code review</span><span class="tag">static analysis</span><span class="tag">rule sets</span><span class="tag">MCP</span></p>
+      <h2>How to make code review actionable: diff context, rule sets, and false-positive handling</h2>
+      <p>A document-level look at the code-review skill stack: code-review-mcp&#39;s multi-model review, go-ultimate and yunqu rule/skill packs, WordPress vertical conventions, and the &quot;fetch diff before retrieving context&quot; order. This is L2 document evidence and a combination hypothesis, with 12 failure modes and a local verification checklist.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="competitor-research/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">competitor research</span><span class="tag">constraint solution</span><span class="tag">market research</span><span class="tag">MCP</span></p>
+      <h2>Why competitor research has no recommended skill stack yet: supply audit, alternative flow, and build criteria</h2>
+      <p>Based on the M9.8 §10 supply audit (2026-12-11), competitor research has only 2 trusted candidates (financekit 10★, competlab 3★), below the ≥3 threshold for a scenario page, and shares supply with market research. This page does not recommend adopting any tool; it gives a manual research matrix, source verification, acceptance checks, and build/retest criteria.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="contract-review/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">contract clause review</span><span class="tag">legal-source lookup</span><span class="tag">human review</span><span class="tag">MCP</span></p>
+      <h2>Making contract clause review traceable: clause extraction, legal-source lookup, and human review</h2>
+      <p>Combine legal-mcp-family tools (Mahender22, agentic-ops, JamesANZ, ayunis) into a &quot;contract intake → clause extraction → legal-source lookup → risk list → summary/redline suggestions → human lawyer review&quot; chain. This page is document-level evidence (L2) plus a combination hypothesis (H), emphasizing jurisdiction, citation traceability, and privacy boundaries, with 12 failure modes and a local verification checklist.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="cross-border-ecommerce/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">cross-border e-commerce</span><span class="tag">Shopify</span><span class="tag">order fulfillment</span><span class="tag">MCP</span></p>
+      <h2>Running cross-border e-commerce with a skill stack: Shopify read-only analysis, scoped write-back, and fulfillment checks</h2>
+      <p>Combine Shopify-family MCP servers (GeLi2001, Ryze, antoineschaller, amir-bengherbi) into an &quot;order/inventory read → analysis → scoped write-back → fulfillment check&quot; cross-border operations chain. This page is document-level evidence (L2) plus a combination hypothesis (H); it states read/write boundaries, multi-store credential isolation, and currency/tax/logistics gaps, with 12 failure modes and a local verification checklist.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="customer-service/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">customer service</span><span class="tag">Zendesk</span><span class="tag">MCP</span></p>
+      <h2>Making customer service safe: Zendesk ticket lookup, cited drafts, and a human gate</h2>
+      <p>Use a Zendesk MCP to look up tickets and the knowledge base in ticket context, generate cited reply drafts, and update status/tags only after human confirmation. Compares per-user OAuth vs shared tokens, read/write scope, host coverage, attachments, and deployment, with 12 failure modes and a document-level evidence checklist. This is document-level evidence and needs local and host verification.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="customer-success/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">customer success</span><span class="tag">CRM</span><span class="tag">MCP</span></p>
+      <h2>Making customer success actionable: CRM field mapping, health scores, and follow-up drafts</h2>
+      <p>Use Twenty, Pipedrive, Kylas, or SuiteCRM MCPs to read customers and opportunities, merge ticket/usage data into a health score, and generate actionable follow-up drafts. Compares CRM coverage, read/write scope, auth, data freshness, and lock-in risk, with 12 failure modes and a document-level evidence checklist. This is document-level evidence and needs local and host verification.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="data-modeling/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">data modeling</span><span class="tag">dbt</span><span class="tag">MCP</span></p>
+      <h2>Making data modeling maintainable: dbt tests/docs/lineage vs graph modeling</h2>
+      <p>Use dbt-mcp to turn business questions into relational models with tests, docs, and lineage, or use a Neo4j modeling assistant for relationship-heavy cases. Compares relational vs graph, host support, auth complexity, lineage depth, and maintenance cost, with 12 failure modes and a document-level evidence checklist. This is document-level evidence and needs local and host verification.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="database-design/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">database design</span><span class="tag">constraint solution</span><span class="tag">supply audit</span><span class="tag">MCP</span></p>
+      <h2>Why database design is not recommended for direct adoption yet: supply audit, schema review route, and build criteria</h2>
+      <p>The M9.8 supply audit (2026-12-11) found database design has about 5.21M heat but only 1 trusted candidate (erdl 2★), failing D2/D3. This is a constraint/supply-audit page, not a tool recommendation: it explains why direct adoption is not advised, how to substitute with ER diagrams/schema diff/migration review/manual review, 5 comparison dimensions, 12 failure modes, and build/retest criteria.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="database-migration/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">database migration</span><span class="tag">constraint solution</span><span class="tag">MCP</span></p>
+      <h2>Why database migration has no trustworthy MCP: a migration-and-rollback audit with zero core candidates</h2>
+      <p>The M9.8 supply audit (2026-12-11) records database migration at 2.67 million heat with zero trusted candidates; a few low-activity repos such as Flyway/Liquibase MCP did not form a complete &quot;migration + schema diff + rollback&quot; combination. This page explains why direct adoption is not recommended and gives alternative flows (migration scripts, version control, backup, rehearsal), acceptance checks, and build criteria.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="database-performance/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">database performance optimization</span><span class="tag">constraint solution</span><span class="tag">supply audit</span><span class="tag">MCP</span></p>
+      <h2>Why database performance optimization is not recommended for direct adoption yet: measure first, supply audit, and build criteria</h2>
+      <p>The M9.8 supply audit (2026-12-11) found database performance optimization has about 3.64M heat but only 1 trusted candidate (dbatools 6★), failing D2/D3. This is a constraint/supply-audit page, not a tool recommendation: it explains why direct adoption is not advised, how to substitute with EXPLAIN/query plans/slow-query logs/index review, 5 comparison dimensions, 12 failure modes, and build/retest criteria.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="dependency-upgrade/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">dependency upgrade</span><span class="tag">constraint solution</span><span class="tag">supply-chain security</span><span class="tag">MCP</span></p>
+      <h2>Why dependency upgrade and vulnerability remediation has no recommended skill stack: bots are not MCP, supply audit, and alternative flow</h2>
+      <p>Based on the M9.8 §10 supply audit (2026-12-11), dependency upgrade and vulnerability remediation has only 2 trusted candidates (renovate 14★, dependabot 2★), and they are dependency-update bots rather than MCP skills, so supply is insufficient. This page does not recommend direct adoption; it distinguishes bots from MCP, gives a config/CI-check alternative flow, acceptance checks, and build criteria.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="design-to-code/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">design-to-code</span><span class="tag">Figma</span><span class="tag">design tokens</span><span class="tag">MCP</span></p>
+      <h2>Keeping design-to-code token-consistent: Figma context, component mapping, and screenshot diff</h2>
+      <p>Combine Figma-family MCP servers (gethopp/figma-mcp-bridge, grab/cursor-talk-to-figma-mcp, arinspunk/claude-talk-to-figma-mcp) into a &quot;select node → get context/tokens → map components → generate code → screenshot diff → fix → review&quot; chain. This page is document-level evidence (L2) plus a combination hypothesis (H), emphasizing token consistency, component mapping, and visual diff, with 12 failure modes and a local verification checklist.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="document-generation/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">document generation</span><span class="tag">constraint solution</span><span class="tag">content automation</span><span class="tag">MCP</span></p>
+      <h2>Why document generation is still not recommended for direct skill adoption after review: misjudgment correction, supply audit, and a fallback flow</h2>
+      <p>This is a constraint/supply-audit page, not a tool recommendation. The M9.8 supply audit (2026-12-11 snapshot) first rated document generation A, then corrected it to C on review: of 8 candidates only docgen-mcp (4★) is core, while DevDocs (2110★) and touchdesigner (82★) are not core fits. It covers why the misjudgment happened, the demand-supply mismatch, a template/structured-output fallback flow, five comparison dimensions, failure modes, and build/retest criteria, without claiming any local or host verification.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="ecommerce-operations/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">e-commerce operations</span><span class="tag">cohort analysis</span><span class="tag">metric definitions</span><span class="tag">MCP</span></p>
+      <h2>Getting e-commerce operations metrics right: offline CSV, cohort analysis, and small operational actions</h2>
+      <p>Combine Ryze&#39;s order/refund/cohort/product analysis skills with Shopify-family MCP servers into an &quot;export/pull → clean → cohort/product analysis → action recommendations → scoped execution → review&quot; operations chain. This page is document-level evidence (L2) plus a combination hypothesis (H), focused on metric definitions, refund lag, currency conversion, and multi-store, with 12 failure modes and a local verification checklist.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="enterprise-knowledge-management/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">enterprise knowledge management</span><span class="tag">permission governance</span><span class="tag">MCP</span></p>
+      <h2>How to make enterprise knowledge management governable: permissions, SSO, retention, and update strategy</h2>
+      <p>The hard part of enterprise knowledge management is not vector retrieval but permissions, governance, and updates. Compares local single-user tools against enterprise permission/multi-tenant/audit gaps, explains SSO, retention, citation traceability, and the merge boundary, plus 11 failure modes and an evidence checklist. Document-level evidence (L2); enterprise permissions unverified.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="financial-analysis/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">financial analysis</span><span class="tag">market data</span><span class="tag">MCP</span></p>
+      <h2>Making financial analysis traceable: market/fundamental data, deterministic math, and source labels</h2>
+      <p>Use Yahoo Finance, LLMQuant, and pipe-stock-analysis MCPs to pull market and fundamental data, then run deterministic calculations in local scripts and produce a reviewable report. Compares data coverage, freshness, auth cost, calculation control, and source traceability, with 12 failure modes and a document-level evidence checklist. This is document-level evidence and needs local and host verification.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="growth-analytics/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">growth analytics</span><span class="tag">constraint solution</span><span class="tag">data analysis</span><span class="tag">MCP</span></p>
+      <h2>Why growth analytics is not recommended for direct skill adoption yet: supply audit, metric definitions, and a fallback flow</h2>
+      <p>This is a constraint/supply-audit page, not a tool recommendation. The M9.8 supply audit (2026-12-11 snapshot) found only one trusted candidate for growth analytics, posthog (2★), below the D2/D3 thresholds. It covers the demand-supply mismatch, metric definitions and tool boundaries, a SQL/spreadsheet/browser fallback flow, five comparison dimensions, failure modes, and build/retest criteria, without claiming any local or host verification.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="inventory-management/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">inventory management</span><span class="tag">constraint solution</span><span class="tag">supply chain</span><span class="tag">MCP</span></p>
+      <h2>Why inventory management is not recommended for direct skill adoption yet: supply audit, fallback flow, and build criteria</h2>
+      <p>This is a constraint/supply-audit page, not a tool recommendation. The M9.8 supply audit (2026-12-11 snapshot) found only one trusted candidate for inventory management, test-inventory (3★), below the D2/D3 thresholds. It covers the demand-supply mismatch, a CSV/Excel/SQL fallback flow, five comparison dimensions, failure modes, and build/retest criteria, without claiming any local or host verification.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="invoice-management/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">invoice management</span><span class="tag">PDF</span><span class="tag">finance automation</span><span class="tag">MCP</span></p>
+      <h2>How to make invoice management checkable: local PDF generation, amount recomputation, and read-back validation</h2>
+      <p>Use a local invoice MCP to generate a one-page PDF from structured invoice JSON, then use text read-back to verify invoice number, dates, buyer/seller, line items, tax rate, and total. Covers silent amount recomputation, relative-path failure, default Desktop path, and missing input/currency errors lacking an isError flag, plus 15 failure modes and a six-item evidence checklist.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="log-analysis/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">log analysis</span><span class="tag">observability</span><span class="tag">MCP</span></p>
+      <h2>How to make log analysis and troubleshooting checkable: cross-signal correlation, time windows, and root-cause hypotheses</h2>
+      <p>Use observability MCPs to chain alerts, metrics, logs, and traces into a reviewable troubleshooting path. Covers multi-backend field conflicts, time-window misalignment, cardinality explosions, permissions and credentials, and the fact that a benchmark is not a server, plus 11 failure modes and an evidence checklist. Document-level evidence (L2); revalidate against a real backend.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="logistics-optimization/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">logistics optimization</span><span class="tag">freight comparison</span><span class="tag">ocean freight</span><span class="tag">MCP</span></p>
+      <h2>How to narrow logistics optimization to something checkable: freight comparison, carrier choice, and ocean intelligence</h2>
+      <p>Use a shipping-rate MCP to compare UPS/FedEx/USPS/DHL and ocean costs before shipping, forming a checkable carrier choice. This page explains the chain under document-level evidence (L2) and a combination hypothesis (H), makes clear current supply covers only &quot;quotes/ocean intelligence&quot; and not route optimization or warehouse planning, and covers stale quotes, surcharges, and address validation.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="market-research/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">market research</span><span class="tag">market intelligence</span><span class="tag">MCP</span></p>
+      <h2>How to make market research traceable: a source matrix for landscape, sizing, and trends</h2>
+      <p>Use competitor/macro/finance MCPs and public data collection to form a sourced preliminary view of market landscape, sizing, and trends. This page explains the chain under document-level evidence (L2) and a combination hypothesis (H), stresses fragmented supply, source traceability, and &quot;AI visibility is not market share&quot;, and clarifies its overlap and merge boundary with competitor research.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="matrix-constraint-solution/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Content matrix</span><span class="tag">Constraint × solution</span><span class="tag">Local deployment</span><span class="tag">Read-only</span><span class="tag">No API key</span><span class="tag">MCP</span></p>
+      <h2>Constraint × Solution Matrix: Choosing a Route Under Local-Only, Read-Only, No-Key, and Low-Budget Limits</h2>
+      <p>Maps 11 constraint classes (local/no-cloud, read-only, no API key, offline/deterministic, PII/compliance, low budget, single-user, no code execution, multi-host, small context, audit) to usable routes, anchor pages, costs, verification methods, and fallbacks. Separates verified pages from CP document-level pages, with 12 failure modes and evidence boundaries.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="matrix-data-boundary/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Content matrix</span><span class="tag">Data boundary</span><span class="tag">Privacy</span><span class="tag">MCP</span></p>
+      <h2>Data Boundary × Scenario Matrix: 7 Data Boundary Classes, 16 Scenarios, and Receipts That Store Only Digests</h2>
+      <p>Map local CLI/file, local stdio + host model, remote MCP/HTTP, OAuth/API-key SaaS, database/warehouse read, mail/CRM/ERP production write, and browser login state against 16 scenarios by where data goes, where credentials live, whether to go local or remote, what to avoid, and how to verify. Separates tool execution location from model context, with 12 failure modes, product red lines, and audit framing.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="matrix-evidence-level/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Content matrix</span><span class="tag">Evidence level</span><span class="tag">Admission audit</span><span class="tag">Scenario tiering</span><span class="tag">MCP</span></p>
+      <h2>Evidence Level × Scenario Matrix: How Far Each of the 59 Scenarios Is Actually Verified</h2>
+      <p>Puts all 59 qualified scenarios into one evidence matrix: 21 verified scenarios (D4 L3.5/L4, D5 T, D6 A), 23 CP-A/B document-level pages (L2, H, untested), and 15 CP-C supply-audit pages. Explains L1–L4, H/T/G, O/A/G, D7, D8/D10, and Tier A/B/C, plus upgrade and re-verification checklists, 12 evidence-misuse failure modes, and boundaries.</p>
+    </a>
+  </li>
+</ul>
+<nav class="blog-pagination" aria-label="Pagination">
+  <ol class="pagination-list">
+    <li class="page-prev"><span class="page-disabled">← Previous</span></li>
+    <li class="page-summary">Page 1 of 3</li>
+    <li class="page-next"><a href="page/2/">Next →</a></li>
+  </ol>
+</nav>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

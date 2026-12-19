@@ -1,0 +1,251 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>技能替代与组合矩阵：同场景换路线、降级与角色分工 · Skill Attest 博客</title>
+    <meta name="description" content="把 19 个场景的锚点技能、替代/降级路线、角色分工、切换成本与证据口径放进同一张矩阵。对比 Playwright MCP 与 Puppeteer/openchrome/测试运行器、Figma 桥接与官方只读、arxiv 与 arxiv-latex、本地发票 PDF 与地区电子发票、本地 Qdrant 与托管、确定性税务引擎与 LLM 估算、本地知识库与企业权限，附 10 类失败模式与换路线规则。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/matrix-skill-alternatives/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="技能替代与组合矩阵：同场景换路线、降级与角色分工 · Skill Attest 博客" />
+    <meta property="og:description" content="把 19 个场景的锚点技能、替代/降级路线、角色分工、切换成本与证据口径放进同一张矩阵。对比 Playwright MCP 与 Puppeteer/openchrome/测试运行器、Figma 桥接与官方只读、arxiv 与 arxiv-latex、本地发票 PDF 与地区电子发票、本地 Qdrant 与托管、确定性税务引擎与 LLM 估算、本地知识库与企业权限，附 10 类失败模式与换路线规则。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/matrix-skill-alternatives/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/matrix-skill-alternatives/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">内容矩阵</span><span class="tag">技能替代</span><span class="tag">技能组合</span><span class="tag">切换成本</span><span class="tag">MCP</span></p>
+    <h1>技能替代与组合矩阵：同场景换路线、降级与角色分工</h1>
+    <p class="blog-lede">把 19 个场景的锚点技能、替代/降级路线、角色分工、切换成本与证据口径放进同一张矩阵。对比 Playwright MCP 与 Puppeteer/openchrome/测试运行器、Figma 桥接与官方只读、arxiv 与 arxiv-latex、本地发票 PDF 与地区电子发票、本地 Qdrant 与托管、确定性税务引擎与 LLM 估算、本地知识库与企业权限，附 10 类失败模式与换路线规则。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>用户真正要回答的不是“哪个技能最强”，而是三个更具体的问题：</p>
+<ol>
+<li><strong>同场景还有哪条路</strong>：锚点技能之外，有没有替代路线或更窄的降级路线；</li>
+<li><strong>换过去要付什么</strong>：切换成本、权限/数据边界、验证缺口，而不是只看功能表；</li>
+<li><strong>组合里谁干什么</strong>：检索、执行、校验、留证分别由谁承担，避免功能重复堆叠。</li>
+</ol>
+<blockquote><p>一句话：技能替代与组合矩阵不是“工具排行榜”，而是<strong>把锚点、替代、降级、角色分工和切换成本放在一起，让你判断“现在这条路线值不值得换”</strong>。本页是导航与判断层，不替代单场景页的步骤与证据；CP-A/B 页面是文档级证据（L2 · H · 未实测），本页不会把它们写成已验证。</p></blockquote>
+<h2>维度与读法</h2>
+<div class="table-wrap"><table><thead><tr><th>角色</th><th>含义</th><th>读法</th></tr></thead><tbody>
+<tr><td>锚点技能</td><td>该场景证据最强、页面主推的技能</td><td>先看它，再看替代</td></tr>
+<tr><td>替代路线</td><td>同场景、不同取舍的另一条路线</td><td>换的是能力边界或数据位置，不是“更好”</td></tr>
+<tr><td>降级路线</td><td>能力更窄但更安全/更省成本的退路</td><td>约束无法满足时的兜底</td></tr>
+</tbody></table></div>
+<p>替代不等于升级。很多替代是“用能力换边界”：本地换隐私、只读换安全、确定性换覆盖范围。本地 stdio/CLI 让数据不出机，但吃本机算力、覆盖范围窄；远程 MCP/托管服务省运维、覆盖广，但数据会出境、依赖网络与配额。切换前先确认数据能不能离开本机，而不是先比功能。</p>
+<p>证据口径分两档：<strong>已验证（L3.5/L4 · T）</strong> 页面内有本地或宿主端实测与读回证据（如浏览器自动化、税务筹划、向量数据库选型、知识库建设、发票管理、学术写作）；<strong>文档级（CP-A/B，L2 · H · 未实测）</strong> 能力来自公开 README/配置快照，组合是假设（如 UI 设计、智能客服、跨境电商、合同条款审查）。同一场景的锚点和替代可能证据等级不同；换路线前先看证据口径，不要拿文档级替代去替换已验证锚点。</p>
+<p>切换成本不只是“换个包”，还包含配置迁移、凭证/权限重建、验证缺口，以及组合里其他技能是否要跟着换。成本高的切换，通常是因为它同时改了数据边界和验证方式。</p>
+<h2>技能替代与组合矩阵</h2>
+<p>下表每行是一个场景。锚点技能来自已发布页面或证据包；替代/降级路线标注证据口径，CP 页面为文档级。</p>
+<div class="table-wrap"><table><thead><tr><th>场景</th><th>锚点技能</th><th>替代/降级路线</th><th>角色分工</th><th>切换成本/风险</th><th>证据口径</th></tr></thead><tbody>
+<tr><td><a href="../browser-automation/">浏览器自动化</a></td><td>Playwright MCP</td><td>openchrome（真实 Chrome）、Puppeteer、Playwright Test（CI）</td><td>MCP 探索 → Test 确定性执行 → Excel/ECharts 留证</td><td>profile 锁、ToS 边界、登录态</td><td>已验证 L4（Chromium）</td></tr>
+<tr><td><a href="../automated-testing/">自动化测试</a></td><td>Playwright MCP + @playwright/test</td><td>SeleniumBase MCP（未探测）、fast-playwright（Token 优化）</td><td>MCP 生成 → Test 执行 → 报告</td><td>选择器脆弱、CI 集成</td><td>已验证 L4 · T</td></tr>
+<tr><td><a href="../cross-browser-testing/">跨浏览器兼容测试</a></td><td>Playwright 多引擎</td><td>云设备农场（BrowserStack/Sauce，未纳入）</td><td>引擎矩阵 → 结果表 → 对比图</td><td>视觉 diff、基线维护</td><td>已验证 L4+L3.5 · T</td></tr>
+<tr><td><a href="../ui-design/">UI 设计</a></td><td>Figma 桥接（gethopp/grab/arinspunk）</td><td>官方 Dev Mode MCP（只读）+ 人工修改</td><td>读取/Token → 受控修改 → 截图对比</td><td>误改、<code>run_script</code>、多进程锁</td><td>文档级 CP-A（L2）</td></tr>
+<tr><td><a href="../design-to-code/">设计稿转代码</a></td><td>Figma 桥接</td><td>官方只读 + 人工编码；截图 + 视觉模型</td><td>上下文/Token → 组件映射 → 代码 → diff</td><td>Token 漂移、组件映射缺失</td><td>文档级 CP-A（L2）</td></tr>
+<tr><td><a href="../research-literature-review/">科研助手/文献综述</a></td><td>arxiv-mcp-server</td><td>arxiv-latex-mcp（LaTeX 源码）、ZotPilot（Zotero）、yzfly（中文翻译）</td><td>检索 → PDF/LaTeX → 笔记 → 引用核对</td><td>单源覆盖、限流、引用幻觉</td><td>已验证 L3.5 · T（arXiv-only）</td></tr>
+<tr><td><a href="../academic-writing/">学术写作</a></td><td>arxiv-latex-mcp + Tectonic</td><td>完整 TeX Live/Overleaf、Pandoc</td><td>抽取 → 写作 → 编译 → 读回</td><td>模板缺失、BibTeX 未验证</td><td>已验证 L3.5 · T</td></tr>
+<tr><td><a href="../invoice-management/">发票管理</a></td><td>本地发票 PDF（markslorach）</td><td>地区电子发票（Factur-X/ZUGFeRD/Peppol、台湾、Green Invoice）</td><td>JSON → Decimal 重算 → PDF → 读回</td><td>不是法定电子发票、币种枚举窄</td><td>已验证 L3.5 · T</td></tr>
+<tr><td><a href="../vector-db-selection/">向量数据库选型</a></td><td>本地 Qdrant</td><td>Pinecone 托管、SQLite FTS（小数据量）</td><td>embedding → 写入 → 查询 → 对比</td><td>维度/依赖陷阱、规模未验证</td><td>已验证 L3.5 · T</td></tr>
+<tr><td><a href="../tax-planning/">税务筹划</a></td><td>确定性引擎（irs-taxpayer-mcp）</td><td>通用 LLM 估算、官方报税软件/CPA</td><td>事实 → 引擎 → 交叉核对 → 人工复核</td><td>覆盖范围窄、fail closed</td><td>已验证 L3.5 · T</td></tr>
+<tr><td><a href="../knowledge-base/">知识库建设</a></td><td>本地 FAISS 知识库 MCP</td><td>企业平台（Outline/Confluence）、向量库</td><td>导入 → 索引 → 检索 → 审计</td><td>权限/多租户、规模未验证</td><td>已验证 L3.5 · T</td></tr>
+<tr><td><a href="../data-visualization/">数据可视化</a></td><td>本地 ECharts SVG</td><td>AntV 远程（数据出境）、Chart.js（原生依赖）</td><td>数据 → option → 渲染 → 读回</td><td>CDN 依赖、原生模块构建</td><td>已验证 L3.5 · T</td></tr>
+<tr><td><a href="../api-testing/">接口测试</a></td><td>cocax api-testing-mcp</td><td>Postman 官方远程 OAuth、curl + 脚本</td><td>导入 spec → 环境 → 断言 → 流程</td><td>生态较新、CI 未验证</td><td>已验证 L3.5 · T</td></tr>
+<tr><td><a href="../compliance-privacy-audit/">合规与隐私审计</a></td><td>PrivacyScrubber + GDPR Shift-Left</td><td>企业 DLP/CASB、人工审计</td><td>脱敏 → 扫描 → 法规对照 → 修复留证</td><td>多辖区、正式审计未验证</td><td>已验证 L3.5 · T</td></tr>
+<tr><td><a href="../code-refactoring/">代码重构</a></td><td>ast-grep</td><td>编译器/IDE 重构 + 人工、codemod</td><td>搜索 → 计划 → 重写 → 测试</td><td>跨文件符号、类型检查</td><td>已验证 L3.5 · T</td></tr>
+<tr><td><a href="../system-design/">系统设计</a></td><td>draw-uml-mcp + AWS 架构图</td><td>fast-asdlc（spec-driven）、纯文本 ADR + Mermaid</td><td>模型 → 校验 → 出图 → 交叉核对</td><td>远程 PlantUML 数据出境</td><td>已验证 L3.5 · T</td></tr>
+<tr><td><a href="../prompt-optimization/">提示词工程优化</a></td><td>claude-prompts</td><td>Markdown + Git、PromptHouse</td><td>提示词库 → 渲染 → 评估集 → 回归</td><td>宿主锁定、评估集成本</td><td>已验证 L3.5 · T</td></tr>
+<tr><td><a href="../customer-service/">智能客服</a></td><td>Zendesk MCP</td><td>只读知识库 + 人工回复、Intercom/Jitbit</td><td>工单 → 知识库 → 草稿 → 人工门禁</td><td>OAuth 配置、scope 边界</td><td>文档级 CP-A（L2）</td></tr>
+<tr><td><a href="../cross-border-ecommerce/">跨境电商</a></td><td>Shopify MCP</td><td>Ryze 离线 CSV、官方 Shopify MCP（未探测）</td><td>只读分析 → 小范围写回 → 核对</td><td>币种/税、多店隔离</td><td>文档级 CP-A（L2）</td></tr>
+</tbody></table></div>
+<blockquote><p>读法提醒：同一行里锚点和替代的证据口径可能不同。已验证锚点换成文档级替代，等于主动降低证据等级，必须补最小验证。</p></blockquote>
+<h2>关键替代对比</h2>
+<h3>Playwright MCP vs Puppeteer/openchrome vs 测试运行器</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Playwright MCP</th><th>openchrome/Puppeteer</th><th>Playwright Test（CI）</th></tr></thead><tbody>
+<tr><td>定位</td><td>探索与生成</td><td>控真实 Chrome / 轻量自动化</td><td>确定性回归</td></tr>
+<tr><td>登录态</td><td>需 storage state 或人工登录</td><td>复用真实 profile</td><td>用 storage state</td></tr>
+<tr><td>风控暴露</td><td>新 profile，易被挑战</td><td>真实指纹，ToS 风险更高</td><td>同 MCP 路线</td></tr>
+<tr><td>成本</td><td>每步模型决策，贵</td><td>中</td><td>CI 内便宜、稳定</td></tr>
+<tr><td>证据</td><td>已验证 L4（Chromium）</td><td>核心候选未验证</td><td>已验证 L4 · T</td></tr>
+</tbody></table></div>
+<p>判断：探索用 MCP，回归用 Test，真实登录站点才考虑 openchrome 类路线。三者不是替代关系，而是分工关系；把 MCP 会话当回归跑，是最贵的误用。</p>
+<h3>Figma 桥接 vs 官方只读</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>桥接（可读写）</th><th>官方 Dev Mode MCP（只读）</th></tr></thead><tbody>
+<tr><td>能力</td><td>读取 + 修改自动布局/组件</td><td>只读设计上下文</td></tr>
+<tr><td>风险</td><td>误改、覆盖人工改动</td><td>不能改，需人工动手</td></tr>
+<tr><td>默认保护</td><td><code>run_script</code> 默认关闭</td><td>无写能力</td></tr>
+<tr><td>适用</td><td>受控的小步修改</td><td>评审、生成代码前读取</td></tr>
+<tr><td>证据</td><td>文档级 CP-A</td><td>未纳入本批候选</td></tr>
+</tbody></table></div>
+<p>判断：只做读取/评审/生成代码时，只读路线更稳；只有确实需要批量调整布局才引入可写桥接，并强制备份。可写能力是双刃剑，不是默认选项。</p>
+<h3>arxiv-mcp-server vs arxiv-latex-mcp</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>arxiv-mcp-server</th><th>arxiv-latex-mcp</th></tr></thead><tbody>
+<tr><td>强项</td><td>检索、摘要、下载、BibTeX、主题监控</td><td>LaTeX 源码、章节抽取</td></tr>
+<tr><td>工具数</td><td>19（0.8.2）</td><td>5（0.4.0）</td></tr>
+<tr><td>下载</td><td>内置 <code>download_paper</code> 缺 <code>[pdf]</code> extra 会失败</td><td>不负责 PDF 下载</td></tr>
+<tr><td>适用</td><td>快速扫描、初筛</td><td>学术写作、源码级抽取</td></tr>
+<tr><td>证据</td><td>已验证 L3.5（arXiv-only）</td><td>已验证 L3.5 · T</td></tr>
+</tbody></table></div>
+<p>判断：做综述初筛用 arxiv-mcp-server；要读源码、写论文用 arxiv-latex-mcp。两者可组合：前者检索，后者抽章节。单源都不覆盖付费期刊与多源查重。</p>
+<h3>本地发票 PDF vs 地区电子发票</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>本地通用 PDF</th><th>地区电子发票标准</th></tr></thead><tbody>
+<tr><td>产物</td><td>人类可读 PDF</td><td>结构化 XML/UUID/签名</td></tr>
+<tr><td>合规</td><td>不是法定凭证</td><td>可被对方系统校验</td></tr>
+<tr><td>覆盖</td><td>单页、币种枚举窄</td><td>按辖区标准</td></tr>
+<tr><td>适用</td><td>草稿、演示、内部附件</td><td>正式开具、机器对接</td></tr>
+<tr><td>证据</td><td>已验证 L3.5 · T</td><td>桌面研究，未实测</td></tr>
+</tbody></table></div>
+<p>判断：普通 PDF 适合人类阅读与内部附件；受监管辖区要的是特定 XML 结构、唯一标识与验证器。两者不能互相替代，PDF 最多作为标准发票的人类可读副本。</p>
+<h3>本地 Qdrant vs 托管向量库</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>本地 Qdrant</th><th>Pinecone 托管</th></tr></thead><tbody>
+<tr><td>运行</td><td>Docker/本地进程</td><td>厂商云服务</td></tr>
+<tr><td>数据位置</td><td>本机/自管服务器</td><td>第三方</td></tr>
+<tr><td>运维</td><td>自己管版本、卷、备份</td><td>厂商负责</td></tr>
+<tr><td>验证状态</td><td>本地 1.20.3 实测</td><td>文档级，未实测</td></tr>
+<tr><td>适用</td><td>数据不出域、可控成本</td><td>无运维团队、快速上线</td></tr>
+</tbody></table></div>
+<p>判断：数据不能出域时选本地；无运维团队时选托管。切换成本主要在维度/依赖与运维，而不是功能；本地跑通不等于选型完成。</p>
+<h3>确定性税务引擎 vs LLM 估算</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>确定性引擎</th><th>通用 LLM 估算</th></tr></thead><tbody>
+<tr><td>算术</td><td>同输入同输出，带 trace</td><td>靠猜，难复现</td></tr>
+<tr><td>覆盖</td><td>明确建模的年度/州，超界拒绝</td><td>看似灵活，易编造</td></tr>
+<tr><td>隐私</td><td>本地 CLI 可离线、0600</td><td>事实可能经模型</td></tr>
+<tr><td>适用</td><td>测算、筹划草案</td><td>解释规则、整理问题</td></tr>
+<tr><td>证据</td><td>已验证 L3.5 · T</td><td>不适用</td></tr>
+</tbody></table></div>
+<p>判断：先用确定性引擎出数，再让模型解释与整理，而不是让模型做算术。确定性工具解决算术与复现，不替代税务判断。</p>
+<h3>本地知识库 vs 企业权限平台</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>本地 FAISS 知识库</th><th>企业平台（RBAC）</th></tr></thead><tbody>
+<tr><td>权限</td><td>单用户，无多租户</td><td>行级/角色权限</td></tr>
+<tr><td>数据位置</td><td>本机</td><td>平台/云</td></tr>
+<tr><td>维护</td><td>自己管索引与刷新</td><td>平台托管</td></tr>
+<tr><td>适用</td><td>个人/小团队、敏感语料</td><td>组织级、强权限</td></tr>
+<tr><td>证据</td><td>已验证 L3.5 · T</td><td>文档级，未实测</td></tr>
+</tbody></table></div>
+<p>判断：个人或小团队、语料敏感时用本地；需要组织级权限与治理时用企业平台。本地建库容易，维护与权限难，切换成本主要在治理而不是检索。</p>
+<h2>何时换路线/降级</h2>
+<div class="table-wrap"><table><thead><tr><th>触发条件</th><th>换到哪条路线</th><th>理由</th></tr></thead><tbody>
+<tr><td>数据不能出机</td><td>本地 stdio/CLI、本地模型</td><td>远程 MCP 直接出局</td></tr>
+<tr><td>只能只读</td><td>只读 token/scope、dry-run</td><td>写回留测试环境或人工</td></tr>
+<tr><td>没有 API Key</td><td>本地模型、fixture、无 Key 工具</td><td>需 Key 的云端工具出局</td></tr>
+<tr><td>需要确定性/离线</td><td>确定性引擎、本地编译</td><td>同输入同输出、fail closed</td></tr>
+<tr><td>需要组织级权限</td><td>企业平台/带 RBAC 系统</td><td>本地单用户工具不覆盖</td></tr>
+<tr><td>需要大规模/高并发</td><td>托管服务或专用基准</td><td>单机小样本不可外推</td></tr>
+<tr><td>需要法定电子发票</td><td>地区标准平台 + 校验器</td><td>普通 PDF 不是合规凭证</td></tr>
+</tbody></table></div>
+<p>降级原则：先降能力，不降证据。宁可退到更窄但可验证的路线，也不要用“看起来能跑”的文档级替代去顶已验证锚点。</p>
+<h2>失败模式与验证</h2>
+<p>替代与组合的失败，多半是“换了路线但没换验证方式”。下表列出 10 类典型失败模式。</p>
+<div class="table-wrap"><table><thead><tr><th>失败模式</th><th>表现</th><th>如何验证或缓解</th></tr></thead><tbody>
+<tr><td>把替代当升级</td><td>换了工具，能力边界反而更窄</td><td>先写清替代换的是什么（隐私/成本/覆盖）</td></tr>
+<tr><td>用文档级替代顶已验证锚点</td><td>上线即失败</td><td>先做沙箱/只读 token/demo 最小验证</td></tr>
+<tr><td>组合内功能重复</td><td>两个技能做同一件事</td><td>明确检索/执行/校验/留证分工</td></tr>
+<tr><td>把 MCP 会话当回归</td><td>慢、贵、不稳定</td><td>探索用 MCP，回归用测试运行器</td></tr>
+<tr><td>换路线没换凭证</td><td>权限过宽或 401</td><td>重建 scope，跑负例</td></tr>
+<tr><td>本地替代偷偷联网</td><td>数据出境</td><td>断网复跑、审查端点与依赖</td></tr>
+<tr><td>确定性替代超界仍给数</td><td>未覆盖年度/辖区返回近似值</td><td>检查 fail closed，未覆盖就拒绝</td></tr>
+<tr><td>只读替代实际带写 scope</td><td>越权写目标系统</td><td>检查 scope，跑无权限负例</td></tr>
+<tr><td>依赖版本漂移</td><td>一半工具失效</td><td>钉版本并复跑全部工具</td></tr>
+<tr><td>把矩阵排名当背书</td><td>把“替代”读成“推荐”</td><td>矩阵是判断层，不是产品背书</td></tr>
+</tbody></table></div>
+<h3>最小验证清单</h3>
+<p>每次换路线或降级至少要有：换的是什么（能力、数据位置、成本、覆盖范围）；新路线的证据口径（已验证 / 文档级 / 未验证）；验证动作与结果（断网、scope、fail closed、读回值）；组合内角色分工是否仍然成立；回退路径（新路线不行时退回哪条）；未验证项（明确写出没做什么）。缺任意一项，“换好了”就只是口头声明。</p>
+<h2>不建议使用</h2>
+<p>这张矩阵<strong>不能证明</strong>以下事情：替代路线比锚点更好（它只说明取舍不同）；CP-A/B 替代在真实宿主里可用（它们只是文档级候选）；组合里每个技能都被端到端验证（多数只验证了单段链路）；也不能替代单场景页的前置条件、步骤与失败模式（矩阵只做导航）。</p>
+<p>不建议使用的情形：需要端到端生产验证时，不要只看矩阵；涉及敏感数据、合规或财务口径时，先读对应场景页的数据边界；不要为了“凑齐组合”而把文档级替代硬拼进已验证链路。</p>
+<h2>非显而易见取舍</h2>
+<ol>
+<li><strong>替代常常是“用能力换边界”</strong>：本地换隐私、只读换安全、确定性换覆盖范围；没有免费的替代，只有转移的成本。</li>
+<li><strong>组合的价值在分工，不在堆叠</strong>：MCP 探索、Test 执行、Excel/ECharts 留证，三者混用会同时失去速度与证据。</li>
+<li><strong>可写能力是双刃剑</strong>：Figma 桥接能改布局很省事，但一次误改可能覆盖人工调整；默认关闭 <code>run_script</code> 是保护而非限制。</li>
+<li><strong>单源替代不解决覆盖问题</strong>：arxiv 换 arxiv-latex 只是换抽取方式，多源查重与付费期刊仍需另补。</li>
+<li><strong>本地跑通不等于选型完成</strong>：本地 Qdrant/知识库只证明链路可执行，权限、规模、备份、成本仍要单独比较。</li>
+<li><strong>降级要降能力，不降证据</strong>：退到更窄但可验证的路线，好过用文档级替代顶已验证锚点。</li>
+</ol>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>来源</th><th>内容</th><th>快照/日期</th><th>置信度与口径</th></tr></thead><tbody>
+<tr><td>M9.9</td><td>A 类 19 场景证据包（锚点、替代组合、失败模式）</td><td>2026-12-12</td><td>文档级 + 部分实测，逐场景标注</td></tr>
+<tr><td>M9.10</td><td>B 类 25 场景证据包（锚点、替代、合并/降级判定）</td><td>2026-12-12</td><td>文档级，D4–D6 待验</td></tr>
+<tr><td>M9.20</td><td>D5 组合联调日志（本地实测）</td><td>2026-12-15/16</td><td>本地实测，verified（行为）</td></tr>
+<tr><td>M9.24</td><td>场景准入审计（发布/阻塞/C 类）</td><td>2026-12-16</td><td>审计记录，发布门禁口径</td></tr>
+<tr><td>M9.35</td><td>全场景覆盖与 CP 类别定义</td><td>2026-12-16</td><td>覆盖发布例外，CP-A/B/C</td></tr>
+<tr><td>已发布场景页</td><td>21 场景 / 20 篇的实测与读回</td><td>2026-12-15/16</td><td>已验证 L3.5/L4 · T</td></tr>
+</tbody></table></div>
+<p>置信度标注：本地实测项 = verified；README/文档与桌面研究项 = claimed。本页不把 CP 文档级写成已验证，也不把“替代”写成“推荐”。</p>
+<h2>延伸阅读</h2>
+<ul>
+<li><a href="../matrix-scenario-skill-stacks/">场景 × 技能栈总览</a>：59 个场景的证据分层与选型入口。</li>
+<li><a href="../matrix-host-scenario/">宿主 × 场景矩阵</a>：8 类宿主与场景的兼容差异。</li>
+<li><a href="../matrix-role-host/">角色 × 宿主矩阵</a>：7 类角色的推荐组合与权限冲突。</li>
+<li><a href="../matrix-constraint-solution/">约束 × 方案矩阵</a>：本地、只读、无 Key、低预算下的路线。</li>
+<li><a href="../matrix-failure-mode/">失败模式 × 排查矩阵</a>：症状到验证与缓解。</li>
+<li><a href="../matrix-data-boundary/">数据边界 × 场景矩阵</a>：本地/模型/远程 MCP/OAuth/敏感数据。</li>
+<li><a href="../matrix-evidence-level/">证据等级 × 场景矩阵</a>：L1–L4 与 H-T-G 的诚实分级。</li>
+<li><a href="../matrix-workflow-bundle/">多技能工作流矩阵</a>：2–4 技能链与断点降级。</li>
+<li><a href="../matrix-industry-scenario/">行业 × 场景矩阵</a>：行业优先级与合规差异。</li>
+<li><a href="../browser-automation/">浏览器自动化怎么选</a>：Playwright MCP 与真实浏览器路线。</li>
+<li><a href="../vector-db-selection/">向量数据库选型怎么做得可复现</a>：本地 Qdrant 评测与维度陷阱。</li>
+<li><a href="../invoice-management/">发票管理怎么做得可核对</a>：本地 PDF 生成与读回校验。</li>
+<li><a href="../ui-design/">UI 设计怎么做得可控</a>：Figma 读取、Token 提取与受控修改。</li>
+<li><a href="../research-literature-review/">科研阅读与文献综述怎么做才不编造引用</a>：arXiv 单源与引用核对。</li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

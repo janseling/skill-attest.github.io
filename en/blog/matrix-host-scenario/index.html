@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Host × Scenario Matrix: How 8 Host Types Connect and How Far They Get · Skill Attest Blog</title>
+    <meta name="description" content="Map Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Cline, Codex/CLI, and generic MCP/HTTP against 12 scenarios by connection method, support level, auth, and data boundary. Separates document-level L2 from locally tested L4, with 14 failure modes, selection judgments, and route-switch conditions." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/matrix-host-scenario/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Host × Scenario Matrix: How 8 Host Types Connect and How Far They Get · Skill Attest Blog" />
+    <meta property="og:description" content="Map Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Cline, Codex/CLI, and generic MCP/HTTP against 12 scenarios by connection method, support level, auth, and data boundary. Separates document-level L2 from locally tested L4, with 14 failure modes, selection judgments, and route-switch conditions." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/matrix-host-scenario/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/matrix-host-scenario/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Content matrix</span><span class="tag">Host × scenario</span><span class="tag">MCP</span><span class="tag">Host compatibility</span></p>
+    <h1>Host × Scenario Matrix: How 8 Host Types Connect and How Far They Get</h1>
+    <p class="blog-lede">Map Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Cline, Codex/CLI, and generic MCP/HTTP against 12 scenarios by connection method, support level, auth, and data boundary. Separates document-level L2 from locally tested L4, with 14 failure modes, selection judgments, and route-switch conditions.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>What users actually need to answer is not &quot;which host is best&quot; but three more concrete questions:</p>
+<ol>
+<li><strong>Can this scenario connect in my host</strong>: native MCP, a plugin, or only generic HTTP;</li>
+<li><strong>How far does it get once connected</strong>: documented support (L2), locally run (L3.5), or a real task completed in the host (L4);</li>
+<li><strong>Where are the data and permission boundaries</strong>: where credentials live, whether data leaves the machine, whether writes have a human gate.</li>
+</ol>
+<blockquote><p>In one sentence: the host × scenario matrix is not a &quot;host leaderboard&quot; but <strong>a way to separate &quot;the docs say it supports&quot; from &quot;it ran on this machine&quot;, then give connection and boundary judgments per scenario</strong>.</p></blockquote>
+<h2>Dimensions and how to read them</h2>
+<h3>Eight host types</h3>
+<div class="table-wrap"><table><thead><tr><th>Host</th><th>Connection method</th><th>Typical config location</th></tr></thead><tbody>
+<tr><td>Claude Code</td><td>CLI <code>claude mcp add</code>, project/user scope</td><td>Project or user MCP config</td></tr>
+<tr><td>Claude Desktop</td><td><code>mcpServers</code> JSON, extension/MCPB</td><td>Desktop app config</td></tr>
+<tr><td>Cursor</td><td><code>~/.cursor/mcp.json</code>, deeplink</td><td>User-level JSON</td></tr>
+<tr><td>VS Code</td><td>One-click install / <code>mcp.json</code>, Copilot</td><td>Workspace or user config</td></tr>
+<tr><td>Windsurf</td><td>Config JSON</td><td>User-level config</td></tr>
+<tr><td>Cline</td><td>Config JSON, multi-model</td><td>Extension config</td></tr>
+<tr><td>Codex/CLI</td><td>CLI recipe / config</td><td>Terminal config</td></tr>
+<tr><td>Generic MCP/HTTP</td><td>Any MCP client, stdio/http/sse</td><td>Client-defined</td></tr>
+</tbody></table></div>
+<h3>Support levels (following M9.9/M9.11)</h3>
+<div class="table-wrap"><table><thead><tr><th>Level</th><th>Meaning</th><th>What it proves</th></tr></thead><tbody>
+<tr><td>L2 documented</td><td>README/config docs list the host, not run locally</td><td>Only that &quot;the author claims support&quot;</td></tr>
+<tr><td>L3.5 local stdio</td><td>A local MCP client calls real tools over stdio, not in a host session</td><td>That &quot;tools execute&quot;, not that &quot;the host orchestrates&quot;</td></tr>
+<tr><td>L4 host end-to-end</td><td>A real task completed in a real host</td><td>That &quot;this host + this scenario ran once&quot;</td></tr>
+<tr><td>— undocumented</td><td>Source docs don&#39;t list the host</td><td>Not that it can&#39;t work, only that there&#39;s no doc evidence</td></tr>
+</tbody></table></div>
+<p><strong>Honest framing</strong>: only Playwright (browser automation/automated testing/E2E/cross-browser/scraping substitute route), Excel, arXiv, SQLite, ECharts, and ast-grep have local tests; the rest of D4 is L2 document-level. CP-A/B pages are coverage-published, not verified, and not production-ready.</p>
+<h2>Host × scenario matrix</h2>
+<p>Each row is a scenario, each column a host type&#39;s support level. <code>L4</code> means a local test exists for that host, <code>L3.5</code> means local stdio ran but not in a host, <code>L2</code> means document-level only, <code>—</code> means the source doesn&#39;t document it.</p>
+<div class="table-wrap"><table><thead><tr><th>Scenario</th><th>Claude Code</th><th>Claude Desktop</th><th>Cursor</th><th>VS Code</th><th>Windsurf</th><th>Cline</th><th>Codex/CLI</th><th>Generic MCP/HTTP</th><th>Auth / data boundary</th><th>Notes</th></tr></thead><tbody>
+<tr><td><a href="../browser-automation/">Browser automation</a></td><td>L4</td><td>L2</td><td>L2</td><td>L2</td><td>L2</td><td>—</td><td>L2</td><td>L2</td><td>Browser profile/cookie; openchrome HTTP needs token; no local key</td><td>Playwright substitute route L4; openchrome/glance unverified</td></tr>
+<tr><td><a href="../automated-testing/">Automated testing</a></td><td>L4</td><td>L2</td><td>L2</td><td>L2</td><td>L2</td><td>—</td><td>—</td><td>L2</td><td>No local key; system under test needs a test account</td><td>Playwright official; Chromium L4, Firefox/WebKit L3.5</td></tr>
+<tr><td><a href="../e2e-testing/">E2E testing</a></td><td>L4</td><td>L2</td><td>L2</td><td>L2</td><td>L2</td><td>—</td><td>—</td><td>L2</td><td>Test account/storage state; no local key</td><td>Single journey Chromium L4; multi-page/CI unverified</td></tr>
+<tr><td><a href="../cross-browser-testing/">Cross-browser testing</a></td><td>L4+L3.5</td><td>L2</td><td>L2</td><td>L2</td><td>L2</td><td>—</td><td>—</td><td>L2</td><td>No local key; cloud device farm not included</td><td>Three-engine screenshots L3.5; visual diff/CI unverified</td></tr>
+<tr><td><a href="../web-scraping/">Web scraping</a></td><td>L4</td><td>L2</td><td>L2</td><td>L2</td><td>L2</td><td>L2</td><td>—</td><td>L2</td><td>svipall local; agent-scraper remote; CleanedWeb/XRay need keys</td><td>Playwright extraction side L4; svipall unverified</td></tr>
+<tr><td><a href="../excel-automation/">Excel automation</a></td><td>L3.5</td><td>L2</td><td>L2</td><td>L2</td><td>—</td><td>—</td><td>—</td><td>L2</td><td>Local file; <code>--allow-dir</code> boundary; no cloud key</td><td>Local stdio L3.5; host-level L4 unverified</td></tr>
+<tr><td><a href="../api-testing/">API testing</a></td><td>L3.5</td><td>L2</td><td>L2</td><td>L2</td><td>L2</td><td>L2</td><td>—</td><td>L2</td><td>Postman key/OAuth; target API auth; remote/EU region differences</td><td>cocax local L3.5; Postman official/remote OAuth unverified</td></tr>
+<tr><td><a href="../system-design/">System design</a></td><td>L3.5</td><td>L2</td><td>L2</td><td>L2</td><td>L2</td><td>L2</td><td>—</td><td>L2</td><td>No local key; UML remote PlantUML data egress</td><td>Local stdio L3.5; host undocumented; AWS shapes only</td></tr>
+<tr><td><a href="../data-visualization/">Data visualization</a></td><td>L3.5</td><td>L2</td><td>L2</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L2</td><td>No local key; AntV remote data egress; ECharts local</td><td>ECharts SVG local L3.5; interactive HTML needs CDN</td></tr>
+<tr><td><a href="../sql-analysis/">SQL analysis</a></td><td>L3.5</td><td>L2</td><td>L2</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L2</td><td>Local database file; no key</td><td>SQLite only L3.5; Postgres/MySQL unverified</td></tr>
+<tr><td><a href="../ui-design/">UI design</a></td><td>L2</td><td>L2</td><td>L2</td><td>L2</td><td>L2</td><td>L2</td><td>—</td><td>L2</td><td>Figma account + local plugin; no server key; <code>run_script</code> off by default</td><td>Document-level L2; Figma read/write untested</td></tr>
+<tr><td><a href="../design-to-code/">Design-to-code</a></td><td>L2</td><td>L2</td><td>L2</td><td>L2</td><td>L2</td><td>L2</td><td>—</td><td>L2</td><td>Figma plugin/account; repo access from host</td><td>Document-level L2; token consistency unverified</td></tr>
+</tbody></table></div>
+<h3>Host profiles: strengths and risks</h3>
+<div class="table-wrap"><table><thead><tr><th>Host</th><th>Connection method</th><th>Strengths</th><th>Risks / boundaries</th><th>Verified evidence</th></tr></thead><tbody>
+<tr><td>Claude Code</td><td>CLI <code>claude mcp add</code></td><td>Local stdio and CLI orchestration, scriptable</td><td>Terminal environment, explicit permissions</td><td>Playwright L4 (M9.11)</td></tr>
+<tr><td>Claude Desktop</td><td><code>mcpServers</code> JSON, extensions</td><td>Desktop app, plugin ecosystem</td><td>Config needs restart, file paths</td><td>Document-level L2</td></tr>
+<tr><td>Cursor</td><td><code>~/.cursor/mcp.json</code>, deeplink</td><td>Inline in IDE, code context</td><td>Config drift, multi-project</td><td>Document-level L2</td></tr>
+<tr><td>VS Code</td><td>One-click install / <code>mcp.json</code></td><td>Editor integration, debugging</td><td>Extension version differences</td><td>Document-level L2</td></tr>
+<tr><td>Windsurf</td><td>Config JSON</td><td>IDE integration</td><td>Narrower doc coverage</td><td>Document-level L2</td></tr>
+<tr><td>Cline</td><td>Config JSON, multi-model</td><td>Open-source extension, multi-model</td><td>Config/model differences</td><td>Document-level L2</td></tr>
+<tr><td>Codex/CLI</td><td>CLI recipe</td><td>Terminal, scripting</td><td>Narrow doc coverage, host differences</td><td>Document-level L2</td></tr>
+<tr><td>Generic MCP/HTTP</td><td>stdio/http/sse</td><td>Any client, remote OAuth</td><td>Data egress, complex auth</td><td>Document-level L2</td></tr>
+</tbody></table></div>
+<h2>Scenario selection rules and judgments</h2>
+<h3>Judgment 1: verified L4 and documented L2 are not the same</h3>
+<p>Mixing <code>L4</code> and <code>L2</code> in one matrix is the easiest thing to misread. <code>L4</code> only means &quot;this host + this scenario ran once on this machine&quot;, not production-ready; <code>L2</code> only means &quot;the author&#39;s docs claim support&quot;, not that it runs. Read the level first, then the gaps in the notes; don&#39;t assume a row of <code>L2</code> means &quot;all work&quot;.</p>
+<h3>Judgment 2: remote HTTP/OAuth hosts vs local stdio</h3>
+<p>Remote MCP (Postman official, Zendesk OAuth, Lara translation) saves config and shares naturally, but requests/responses pass through a third party; local stdio (Excel, SQLite, ECharts, ast-grep) keeps data on the machine but you manage paths, permissions, and versions. For internal APIs, customer data, or unpublished designs, default to local; use remote only for shareable public/test data and disclose the data flow.</p>
+<h3>Judgment 3: multi-host config portability vs single-host depth</h3>
+<p><code>mcpServers</code> JSON copies across hosts—that&#39;s &quot;config-layer portability&quot;; but plugins, hooks, permission models, file paths, and model choices don&#39;t port. Small teams that want quick results should go deep in one host first (e.g., Claude Code + local stdio); cross-team consistency comes later, and accepts that &quot;each host still needs its own smoke test&quot;.</p>
+<h3>Judgment 4: read-only scenarios prefer no-key; write scenarios need a human gate</h3>
+<p>Read-only scenarios like finance, research, and system design should prefer no-key, read-only, local routes; write scenarios like support, e-commerce, and Excel write-back need least privilege + human confirmation + write-then-read. No host convenience replaces &quot;a human nods before a write&quot;.</p>
+<h3>Judgment 5: host capability differences drive scenario fit</h3>
+<p>Claude Code is strong in CLI orchestration and local stdio; Cursor/VS Code in code context and inline editing; Claude Desktop in plugins and desktop files; generic HTTP in remote sharing. The same scenario may have a different &quot;best route&quot; per host; the matrix gives support levels, the scenario page gives the route.</p>
+<h2>Host connection / data boundary</h2>
+<h3>Host-level MCP config</h3>
+<ul>
+<li><strong>Claude Code</strong>: register with <code>claude mcp add</code>, distinguishing project vs user scope; changing directories changes scope and can &quot;break&quot; it.</li>
+<li><strong>Claude Desktop / Cursor / VS Code / Windsurf / Cline</strong>: mostly <code>mcpServers</code> JSON or one-click install; usually needs a restart or reload.</li>
+<li><strong>Codex/CLI</strong>: configure per recipe; doc coverage is narrower, verify item by item.</li>
+<li><strong>Generic MCP/HTTP</strong>: stdio local process, or http/sse remote endpoint; remote endpoints need auth and data-residency checks.</li>
+</ul>
+<h3>Local plugins</h3>
+<p>Figma bridges and PPT extensions depend on a local plugin/desktop app: if the plugin isn&#39;t running, the tool can&#39;t connect; usually only one bridge process at a time. Plugin-route &quot;support&quot; is document-level, not a local run.</p>
+<h3>Remote OAuth</h3>
+<p>Remote MCP trades convenience for OAuth: minimal scope, per-user token, refresh on expiry. A shared admin token is fast but violates least privilege; per-user OAuth is safer but heavier to configure. Treat &quot;auth model&quot; as a first-class dimension, not a config detail.</p>
+<h3>Model data boundary</h3>
+<p>The host feeds tool results into the model context—an often-ignored step: even local tools may send file contents, query results, or design tokens into the model. Sensitive data should be masked, routed to a local model, or explicitly not accepted. Receipts store summaries, not raw sensitive content.</p>
+<h2>Failure modes and verification</h2>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Failure mode</th><th>Typical symptom</th><th>Detection</th><th>Mitigation / verification</th></tr></thead><tbody>
+<tr><td>Config</td><td>Host didn&#39;t load MCP</td><td>Tool list empty</td><td><code>tools/list</code></td><td>Reload/restart host; check logs</td></tr>
+<tr><td>Config</td><td>Wrong scope (project vs user)</td><td>Breaks after changing directory</td><td>Check config file location</td><td>Pin scope; record path</td></tr>
+<tr><td>Config</td><td>Multi-host config drift</td><td>One host works, another doesn&#39;t</td><td>Compare host JSON</td><td>Generate config from one source</td></tr>
+<tr><td>Auth</td><td>OAuth scope insufficient</td><td>403</td><td>Check scope and error</td><td>Re-authorize with least privilege</td></tr>
+<tr><td>Auth</td><td>Token expired</td><td>401</td><td>Record issue/expiry time</td><td>Refresh mechanism; test account</td></tr>
+<tr><td>Auth</td><td>Shared admin token</td><td>Over-privileged action</td><td>Review scope</td><td>Per-user token; read/write split</td></tr>
+<tr><td>Data boundary</td><td>Remote MCP data egress</td><td>Sensitive data to third party</td><td>Review call chain and network</td><td>Switch to local stdio or self-host</td></tr>
+<tr><td>Data boundary</td><td>PII in model context</td><td>Leak in logs/conversation</td><td>Search logs and conversation</td><td>Mask; local model; no echo-back</td></tr>
+<tr><td>Host</td><td>Plugin not running (Figma bridge)</td><td>Connection fails</td><td>Check plugin state</td><td>Start plugin; single process</td></tr>
+<tr><td>Host</td><td>File path/permission</td><td>permission denied</td><td>Read error message</td><td>Move into allowed dir; absolute path</td></tr>
+<tr><td>Host</td><td>Version/binary mismatch</td><td>executable not found</td><td>Launch a blank page</td><td>Install matching version; record it</td></tr>
+<tr><td>Orchestration</td><td>Concurrent profile lock</td><td>Second browser fails</td><td>Startup error</td><td>Isolated context; serialize</td></tr>
+<tr><td>Evidence</td><td>Model claims done, no artifact</td><td>Conversation says &quot;done&quot;</td><td>Require read-back</td><td>No evidence = not done</td></tr>
+<tr><td>Evidence</td><td>Treating L2 as L4</td><td>Page says &quot;supported&quot; but never ran</td><td>Compare evidence level</td><td>Label claimed/verified</td></tr>
+</tbody></table></div>
+<h3>Minimum evidence checklist</h3>
+<p>Every &quot;host X supports scenario Y&quot; conclusion needs at least all four:</p>
+<ol>
+<li>Host and version;</li>
+<li>Connection method (config snippet/command, no credentials);</li>
+<li>A real call&#39;s read-back value or assertion result;</li>
+<li>Evidence level (L2 / L3.5 / L4) and gaps.</li>
+</ol>
+<p>If any is missing, write &quot;document-level support&quot;, not &quot;verified&quot;.</p>
+<h2>Not recommended / switch routes</h2>
+<div class="table-wrap"><table><thead><tr><th>Situation</th><th>Not recommended</th><th>More suitable route</th></tr></thead><tbody>
+<tr><td>Only L2 docs, going to production</td><td>Treat as &quot;verified&quot;</td><td>Do a minimal smoke test first</td></tr>
+<tr><td>Sensitive data + remote OAuth MCP</td><td>Default to remote</td><td>Local stdio or self-host</td></tr>
+<tr><td>Multi-host team wanting consistent behavior</td><td>Assume config portability</td><td>Go deep in one host first</td></tr>
+<tr><td>Write with no human gate</td><td>Auto write-back</td><td>Draft + human confirm + write-then-read</td></tr>
+<tr><td>Real device/browser compatibility</td><td>Use MCP emulation</td><td>Cloud device farm</td></tr>
+<tr><td>Offline/intranet</td><td>Depend on remote render/API</td><td>Local render, local model</td></tr>
+</tbody></table></div>
+<h2>Non-obvious trade-offs</h2>
+<ol>
+<li><strong>Documented host ≠ verified host</strong>: a README listing 6 hosts doesn&#39;t mean all 6 ran; each host still needs its own smoke test.</li>
+<li><strong>Multi-host portability is a config-layer illusion</strong>: <code>mcpServers</code> JSON copies, but plugins, hooks, permissions, and file paths don&#39;t.</li>
+<li><strong>Remote MCP convenience is bought with data</strong>: OAuth remote services save config, but requests/responses pass through a third party.</li>
+<li><strong>The &quot;smarter&quot; the host, the easier it hides failure</strong>: auto-retry/auto-tool-selection makes &quot;didn&#39;t run&quot; look like &quot;ran&quot;; evidence must be a read-back value.</li>
+<li><strong>Local stdio is not a synonym for &quot;safer&quot;</strong>: local tools can still read files and run scripts; <code>--allow-dir</code>, read-only, and least privilege are the real boundary.</li>
+<li><strong>Single-host depth vs multi-host breadth is a resource trade-off</strong>: small teams go deep in one host; cross-team consistency comes later.</li>
+<li><strong>L2 pages still have value</strong>: document-level evidence helps readers rule out clearly incompatible hosts, but doesn&#39;t replace local verification.</li>
+</ol>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Source document</th><th>Snapshot date</th><th>Confidence</th></tr></thead><tbody>
+<tr><td>M9.9 class A D4 host sections</td><td>2026-12-12</td><td>claimed (document-level)</td></tr>
+<tr><td>M9.10 class B D4 host sections</td><td>2026-12-12</td><td>claimed (document-level)</td></tr>
+<tr><td>M9.11 L4/L3.5 verification log</td><td>2026-12-13</td><td>verified (local test)</td></tr>
+<tr><td>M9.24 scenario admission audit</td><td>2026-12-16</td><td>claimed (audit)</td></tr>
+<tr><td>M9.35 coverage-publish policy</td><td>2026-12-16</td><td>policy</td></tr>
+<tr><td>Published scenario pages (browser-automation, etc.)</td><td>2026-12-13~16</td><td>verified/claimed mixed</td></tr>
+</tbody></table></div>
+<p>Confidence labels: local test = verified; README/docs = claimed. This page contains no &quot;production-ready/enterprise-grade&quot; claims; except for locally tested items (Playwright/Excel/arXiv/SQLite/ECharts/ast-grep), host support is document-level and needs re-verification in your environment.</p>
+<h2>Further reading</h2>
+<ul>
+<li><a href="../matrix-scenario-skill-stacks/">Scenario × skill stack overview matrix</a></li>
+<li><a href="../matrix-role-host/">Role × host matrix</a></li>
+<li><a href="../matrix-constraint-solution/">Constraint × solution matrix</a></li>
+<li><a href="../matrix-skill-alternatives/">Skill alternatives and combinations matrix</a></li>
+<li><a href="../matrix-failure-mode/">Failure mode × troubleshooting matrix</a></li>
+<li><a href="../matrix-data-boundary/">Data boundary × scenario matrix</a></li>
+<li><a href="../matrix-evidence-level/">Evidence level × scenario matrix</a></li>
+<li><a href="../matrix-workflow-bundle/">Multi-skill workflow matrix</a></li>
+<li><a href="../matrix-industry-scenario/">Industry × scenario matrix</a></li>
+<li><a href="../browser-automation/">Browser automation: Playwright and the real-browser route</a></li>
+<li><a href="../api-testing/">API testing: OpenAPI, auth, and write-then-read</a></li>
+<li><a href="../system-design/">System design: UML sequence and architecture validation</a></li>
+<li><a href="../excel-automation/">Excel automation: read-back, formulas, and single writer</a></li>
+<li><a href="../ui-design/">UI design: Figma reads and bounded edits</a></li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

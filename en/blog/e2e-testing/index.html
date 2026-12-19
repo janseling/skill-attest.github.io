@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How to Design E2E Tests: One Critical Journey, Not a Hundred Clicks · Skill Attest Blog</title>
+    <meta name="description" content="Use a real browser to verify the complete path from entry to goal completion. Compares journey coverage vs. test-case count, single-page vs. cross-page, data reuse vs. isolation, local vs. CI, E2E vs. the test pyramid, with 14 failure modes and a seven-item evidence checklist." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/e2e-testing/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="How to Design E2E Tests: One Critical Journey, Not a Hundred Clicks · Skill Attest Blog" />
+    <meta property="og:description" content="Use a real browser to verify the complete path from entry to goal completion. Compares journey coverage vs. test-case count, single-page vs. cross-page, data reuse vs. isolation, local vs. CI, E2E vs. the test pyramid, with 14 failure modes and a seven-item evidence checklist." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/e2e-testing/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/e2e-testing/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-14">2026-12-14</time><span class="tag">Scenario skill stack</span><span class="tag">E2E testing</span><span class="tag">Playwright</span><span class="tag">Test strategy</span></p>
+    <h1>How to Design E2E Tests: One Critical Journey, Not a Hundred Clicks</h1>
+    <p class="blog-lede">Use a real browser to verify the complete path from entry to goal completion. Compares journey coverage vs. test-case count, single-page vs. cross-page, data reuse vs. isolation, local vs. CI, E2E vs. the test pyramid, with 14 failure modes and a seven-item evidence checklist.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>The value of E2E is not &quot;test count&quot; but three things:</p>
+<ol>
+<li><strong>Critical journeys actually complete</strong>: across pages, states, and async boundaries, not single-page button clicks;</li>
+<li><strong>Failures can be located to a step</strong>: not just &quot;the final assertion failed&quot; but retaining the trace / screenshot / step logs from before the failure;</li>
+<li><strong>Coverage matches cost</strong>: test only the critical paths worth verifying with a real browser, and do not replace unit / API tests with E2E.</li>
+</ol>
+<blockquote><p>In one sentence: E2E is <strong>integration evidence</strong>, not the whole of a test strategy. Its unit is the user goal, not the number of pages, buttons, or assertions.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>Symptom when missing</th></tr></thead><tbody>
+<tr><td>Critical journey list</td><td>3–10 journeys ranked by business impact, not &quot;all pages&quot;</td><td>Test cases balloon, maintenance cost spirals</td></tr>
+<tr><td>Resettable test environment</td><td>staging / local full stack; data can be rolled back</td><td>Tests pollute real data, the second run fails</td></tr>
+<tr><td>Test accounts and roles</td><td>Cover at least the primary role; separate cases for permission differences</td><td>Login fails or permission paths are missing</td></tr>
+<tr><td>Journey-level test data</td><td>Unique order numbers / user IDs; pre-seeded via API or fixture</td><td>Cases pollute each other, order-dependent</td></tr>
+<tr><td>Stable locator strategy</td><td>role + name / <code>data-testid</code>; avoid snapshot refs</td><td>Breaks on every redesign</td></tr>
+<tr><td>Failure evidence output</td><td>trace, screenshot, video, step logs</td><td>You only see &quot;failed&quot; and cannot locate it</td></tr>
+<tr><td>Runtime environment</td><td>Local debugging + CI regression; fixed browser version</td><td>Passes locally, fails in CI</td></tr>
+</tbody></table></div>
+<h2>Recommended workflow (single step tested, multi-page pending re-verification)</h2>
+<p>The following workflow was completed on 2026-12-13 with a single-step journey using a local fixture (open → click → assert). A real multi-page journey has not yet been tested; the steps extend in the same pattern.</p>
+<ol>
+<li><strong>Choose the journey</strong>: start from business impact and choose the path that &quot;must complete to achieve the goal&quot;; do not start from a page list.</li>
+<li><strong>Break into steps</strong>: split the journey into observable steps (enter, log in, select, submit, confirm), defining a success signal for each.</li>
+<li><strong>MCP exploration</strong>: walk through it once in the host to confirm selectors, async points, and state changes; record failure points and do not write temporary refs into the test.</li>
+<li><strong>Write the E2E case</strong>: use semantic locators and step-level assertions; pre-seed test data via API / fixture and do not depend on the previous case.</li>
+<li><strong>Run locally</strong>: <code>npx playwright test --reporter=json</code>; on failure, retain trace / screenshot / video.</li>
+<li><strong>Archive results</strong>: write to Excel by journey / step; use formulas to compute pass rate and duration; generate an SVG report.</li>
+<li><strong>Move to CI</strong>: fix the environment, inject test accounts, shard by journey; failures block merges, and flaky tests are isolated rather than retried indefinitely.</li>
+</ol>
+<p>Test records:</p>
+<ul>
+<li>1 minimal journey (click → assert) passed on the Chromium channel: <code>expected 1 / unexpected 0</code>, 164 ms.</li>
+<li>Excel read-back: <code>Total 1 / Passed 1 / Failed 0 / Pass rate 1</code>.</li>
+<li>ECharts: 2,059-byte local SVG.</li>
+<li>Limitation: this is a single-step journey, not a cross-page multi-step E2E; multi-page state passing, login, and test data isolation remain unverified.</li>
+</ul>
+<h2>5 comparison dimensions</h2>
+<h3>Journey coverage vs. test-case count</h3>
+<p>100 single-page click cases do not equal 1 complete journey. The unit of E2E coverage is the <strong>user goal</strong>, not pages or buttons. Criteria:</p>
+<ul>
+<li>Does this case cross at least one real boundary (page, service, state)?</li>
+<li>On failure, does it say &quot;the user goal was not completed&quot; rather than &quot;some element did not appear&quot;?</li>
+<li>If you delete it, is there a real risk left uncovered?</li>
+</ul>
+<h3>Single-page tests vs. cross-page journeys</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Single-page test</th><th>Cross-page E2E</th></tr></thead><tbody>
+<tr><td>State</td><td>Within a page</td><td>Across pages / requests; must pass session, drafts, orders</td></tr>
+<tr><td>Failure localization</td><td>Relatively easy</td><td>Requires step-level evidence</td></tr>
+<tr><td>Cost</td><td>Low</td><td>High (environment, data, async)</td></tr>
+<tr><td>Suitable for</td><td>Component / page behavior</td><td>Critical business paths</td></tr>
+</tbody></table></div>
+<p>The core difficulty of a cross-page journey is not &quot;click next&quot; but <strong>passing and restoring state between pages</strong>: login state, cart, drafts, order numbers, async tasks. Tests must explicitly verify these states rather than assume they exist.</p>
+<h3>Test data reuse vs. isolation</h3>
+<p>Reusing data runs fast but creates order dependencies and parallel conflicts; isolated data is more stable but costs more to prepare. Recommended order:</p>
+<ol>
+<li>Use a unique ID per journey (user, order, draft);</li>
+<li>Pre-seed via API or fixture rather than building data step by step through the UI;</li>
+<li>Roll back via transactions when possible; otherwise clean up periodically;</li>
+<li>Do not depend on &quot;state left by the previous case&quot;.</li>
+</ol>
+<h3>Local debugging vs. CI regression</h3>
+<p>Local is good for exploration and localization; CI is good for deterministic regression. Differences usually come from browser version, viewport, timezone, network, secrets, and parallelism. Minimum requirements for CI:</p>
+<ul>
+<li>Pin the Playwright / browser version;</li>
+<li>Pin viewport / locale / timezone;</li>
+<li>Inject test accounts from environment variables;</li>
+<li>Retain trace / screenshot / video on failure;</li>
+<li>Shard by journey and avoid all cases sharing one account.</li>
+</ul>
+<h3>E2E vs. lower-level tests: the test pyramid</h3>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>What it tests</th><th>When to use</th></tr></thead><tbody>
+<tr><td>Unit</td><td>Business rules, boundaries</td><td>Most logic</td></tr>
+<tr><td>API / integration</td><td>Service contracts, data flow</td><td>Across service boundaries</td></tr>
+<tr><td>E2E</td><td>Critical user journeys</td><td>Few, high-value</td></tr>
+</tbody></table></div>
+<p>E2E is suitable for verifying &quot;whether the goal can still be completed after integration&quot;, not for verifying all business rules. Using E2E to cover logic that unit / API tests could cover makes the suite slower, more brittle, and harder to localize.</p>
+<h2>Failure modes and verification methods</h2>
+<p>E2E failures are broken down into six layers: <strong>environment, localization, state, network, evidence, orchestration</strong>. Items marked <code>[tested]</code> come from local verification on 2026-12-13; the rest are general Playwright engineering experience and must be re-verified on the target journey.</p>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Failure mode</th><th>Typical symptom</th><th>Root cause</th><th>Detection method</th><th>Mitigation / verification</th></tr></thead><tbody>
+<tr><td>Environment</td><td>Test environment data drift</td><td>Passes locally, fails in CI</td><td>staging data changed by other tests</td><td>Compare environment snapshots</td><td>Independent data per journey; environment reset</td></tr>
+<tr><td>Environment</td><td>Browser / version mismatch</td><td>Rendering or behavior differences</td><td>Local and CI versions differ</td><td>Record and compare versions</td><td>Pin versions; cache browsers in CI <code>[tested]</code></td></tr>
+<tr><td>Localization</td><td>Cross-page selector breaks</td><td>Element not found on the second step</td><td>Page redesign / component reuse</td><td>Failure screenshot + DOM snapshot</td><td>role / test-id; step-level assertions</td></tr>
+<tr><td>Localization</td><td>Snapshot ref written into the case</td><td>Breaks immediately after a redesign</td><td>ref is only valid within a session</td><td>Search for <code>ref=</code></td><td>Convert to semantic locators on export</td></tr>
+<tr><td>State</td><td>Login state expires</td><td>Redirected to login mid-way</td><td>storage state expired</td><td>Assert the final URL</td><td>Refresh before the session; encrypt credentials</td></tr>
+<tr><td>State</td><td>Cross-page state lost</td><td>Cart / draft is empty</td><td>Session, cookie, or async write failed</td><td>Read back key state at each step</td><td>Explicitly assert state; wait for writes to complete</td></tr>
+<tr><td>State</td><td>Test data conflict</td><td>Random failures under parallelism</td><td>Shared accounts / order numbers</td><td>Repeated runs + parallel logs</td><td>Unique IDs; account pool; isolated data</td></tr>
+<tr><td>Network</td><td>Third-party dependency timeout</td><td>Page stuck on loading</td><td>External service unstable</td><td>network logs</td><td>mock / block; wait for key responses</td></tr>
+<tr><td>Network</td><td>Async task not finished</td><td>State not updated after submit</td><td>Polling / queue delay</td><td>Wait for the target state</td><td>Explicit waits; timeout cap</td></tr>
+<tr><td>Evidence</td><td>Only know the last step failed</td><td>Cannot locate the break point</td><td>No step-level trace</td><td>Check trace / video</td><td>Retain trace on failure; step logs</td></tr>
+<tr><td>Evidence</td><td>False pass</td><td>The conversation says &quot;passed&quot;</td><td>No exit code / report</td><td>Require test file + command + exit code</td><td>No evidence = not done</td></tr>
+<tr><td>Orchestration</td><td>Case order dependency</td><td>Passes alone, fails in the suite</td><td>Shared state / data</td><td>Run in random order</td><td>Independent cases; no order assumptions</td></tr>
+<tr><td>Orchestration</td><td>Parallel resource contention</td><td>Fails with multiple workers</td><td>Account / database / port conflicts</td><td>Reduce parallelism to reproduce</td><td>Shard isolation; account pool</td></tr>
+<tr><td>Orchestration</td><td>Flaky masked by retries</td><td>Turns green on rerun</td><td>Race condition / insufficient waits</td><td>Track the flaky rate</td><td>Isolate and fix; do not retry indefinitely</td></tr>
+</tbody></table></div>
+<h3>Minimum evidence checklist</h3>
+<p>Every E2E must satisfy all seven of seven:</p>
+<ol>
+<li>Journey ID and goal;</li>
+<li>Test file path;</li>
+<li>The command actually executed;</li>
+<li>Exit code;</li>
+<li>JSON / JUnit report (including <code>expected</code> / <code>unexpected</code>);</li>
+<li>On failure, trace / screenshot / video + the failing step;</li>
+<li>Engine and version.</li>
+</ol>
+<p>If any item is missing, &quot;the journey passed&quot; is just a narrative, not evidence.</p>
+<h2>Applicable boundaries and &quot;not recommended&quot;</h2>
+<h3>Technical boundaries</h3>
+<ul>
+<li><strong>Login walls</strong>: require test accounts or storage state; if unavailable, explicitly unsupported.</li>
+<li><strong>Anti-bot / CAPTCHA</strong>: test only authorized environments; do not bypass, guess, or retry until banned.</li>
+<li><strong>File upload / download</strong>: explicitly handle path, size, and type; the browser sandbox has constraints.</li>
+<li><strong>Cross-origin iframe / shadow DOM / native dialogs</strong>: verify per site; do not assume snapshots cover them.</li>
+<li><strong>Canvas / WebGL / maps / video</strong>: no readable text in the DOM, selectors fail; only screenshots or official APIs work.</li>
+<li><strong>Multiple tabs / popups</strong>: explicitly switch context.</li>
+<li><strong>Real devices</strong>: emulators are not real devices; a cloud device farm is needed.</li>
+</ul>
+<h3>Legal and compliance boundaries</h3>
+<ul>
+<li><strong>Test data</strong>: prefer synthetic; real data must be anonymized and must not be written into reports.</li>
+<li><strong>Production environment</strong>: read-only by default; write operations must be in a test environment with rollback.</li>
+<li><strong>Credentials</strong>: test accounts, tokens, and storage state must not enter the repository or the conversation.</li>
+<li><strong>ToS / robots</strong>: test only within the authorized scope.</li>
+<li><strong>Frequency</strong>: respect rate limits; high-frequency automation carries ban and legal risks.</li>
+</ul>
+<h3>Test layering boundaries</h3>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Suitable tool</th><th>Whether E2E applies</th></tr></thead><tbody>
+<tr><td>Unit</td><td>Test framework</td><td>Not applicable</td></tr>
+<tr><td>API / integration</td><td>HTTP / contract testing</td><td>Usually not applicable</td></tr>
+<tr><td>E2E</td><td>Playwright Test</td><td>Applicable, covering only critical journeys</td></tr>
+<tr><td>Exploration</td><td>Playwright MCP</td><td>Applicable, output converted into E2E cases</td></tr>
+</tbody></table></div>
+<p>Do not replace unit / API tests with E2E; do not turn every path into E2E for the sake of a coverage number.</p>
+<h3>Operational boundaries</h3>
+<ul>
+<li><strong>Headless vs. headed</strong>: use headed for debugging and headless in CI, and record the differences.</li>
+<li><strong>Viewport / fonts / OS</strong>: fix them, otherwise screenshot diffs are all noise.</li>
+<li><strong>Browser version</strong>: pin and record.</li>
+<li><strong>Parallelism</strong>: constrained by accounts, data, and ports; verify stability serially first.</li>
+<li><strong>Flaky</strong>: isolate and fix; retries are only for temporary stopgaps.</li>
+</ul>
+<h3>When to switch routes</h3>
+<div class="table-wrap"><table><thead><tr><th>Scenario</th><th>More suitable route</th></tr></thead><tbody>
+<tr><td>Only verify business rules</td><td>Unit tests</td></tr>
+<tr><td>Only verify service contracts</td><td>API / integration tests</td></tr>
+<tr><td>Only verify component rendering</td><td>Component tests / visual regression</td></tr>
+<tr><td>Site has an official API</td><td>API tests over the browser</td></tr>
+<tr><td>Need real-device compatibility</td><td>Cloud device farm</td></tr>
+<tr><td>Need to bypass risk controls</td><td>Don&#39;t do it</td></tr>
+</tbody></table></div>
+<h2>7 non-obvious trade-offs</h2>
+<h3>Journey count is not coverage</h3>
+<p>10 E2E cases may cover only 2 user goals; 100 single-page cases may not complete a single full journey. The unit of E2E coverage is the <strong>user goal</strong>, not the number of pages or assertions. Choose the critical journeys first, then discuss the case count.</p>
+<h3>Failure evidence must be step-level, not final-assertion-level</h3>
+<p>&quot;The last-step assertion failed&quot; usually cannot localize the problem: it could be a lost login state, data not written, async not finished, or a wrong selector. E2E must retain the <strong>trace / screenshot / logs of the failing step</strong>; otherwise debugging cost eats up the benefit of E2E.</p>
+<h3>Test data preparation is part of the journey</h3>
+<p>Many teams build data step by step through the UI, making E2E both slow and brittle. The more reliable approach: pre-seed data via API / fixture and have E2E verify only the target journey. Test data preparation is not &quot;upfront chores&quot; but part of E2E design.</p>
+<h3>E2E tests integration, not business rules</h3>
+<p>Business rules (amount calculation, permission matrices, boundary values) should be pushed down to unit / API tests. E2E verifies only &quot;whether the user goal is completed after integration&quot;. Stuffing rules into E2E turns failure localization into a disaster.</p>
+<h3>Flaky is a product signal, not just test noise</h3>
+<p>Flaky often exposes real race conditions, timeouts, state leaks, or environment instability. Retrying it away as a &quot;test problem&quot; hides product defects. The right approach is to isolate, record the flaky rate, and locate the root cause; retries are only for temporary stopgaps.</p>
+<h3>The bottleneck of parallelism is shared state, not CPU</h3>
+<p>E2E parallel failures are usually not a lack of machines but shared accounts, databases, ports, and test data. Isolate data and accounts first, then increase parallelism; otherwise parallelism only makes failures more random.</p>
+<h3>&quot;Journey passed&quot; and &quot;user goal achieved&quot; are two levels apart</h3>
+<p>A passing journey only proves &quot;all steps succeeded under the current assertions&quot;; achieving the user goal also requires: steps covering key branches, failures being caught, and results being traceable to requirements. When choosing, users should look at the journey definition and failure evidence, not at a single green run.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Source URL</th><th>Retrieval time</th><th>License</th><th>Confidence</th></tr></thead><tbody>
+<tr><td>Single-step journey MCP loop</td><td>Skill Attest local test</td><td>—</td><td>2026-12-13</td><td>Own records</td><td>verified</td></tr>
+<tr><td>Playwright Test 1 case, 164 ms</td><td>Local test</td><td>—</td><td>2026-12-13</td><td>Own records</td><td>verified</td></tr>
+<tr><td>Three-engine run (175 / 587 / 308 ms)</td><td>Local test</td><td>—</td><td>2026-12-13</td><td>Own records</td><td>verified</td></tr>
+<tr><td>Excel result table and formula read-back</td><td><code>excel-mcp-server</code> 2.5.3 test</td><td>https://github.com/haris-musa/excel-mcp-server</td><td>2026-12-13</td><td>MIT (repository declaration)</td><td>verified (behavior) / claimed (license)</td></tr>
+<tr><td>SVG report (2,059 bytes)</td><td><code>@ryuk3nd0/echarts-mcp</code> 1.0.0 test</td><td>https://www.npmjs.com/package/@ryuk3nd0/echarts-mcp</td><td>2026-12-13</td><td>Apache-2.0 (package declaration)</td><td>verified (behavior) / claimed (license)</td></tr>
+<tr><td>Playwright Test usage</td><td>Playwright official documentation</td><td>https://playwright.dev/docs/test-intro</td><td>2026-12-13</td><td>Apache-2.0</td><td>claimed</td></tr>
+<tr><td>Host configuration commands</td><td>microsoft/playwright-mcp README</td><td>https://github.com/microsoft/playwright-mcp</td><td>2026-12-13</td><td>Apache-2.0</td><td>claimed</td></tr>
+<tr><td>Browser versions (Chrome 158 / Firefox 162 / WebKit 27.2 / Playwright 1.66)</td><td>Local run observation</td><td>—</td><td>2026-12-13</td><td>Own records</td><td>verified</td></tr>
+</tbody></table></div>
+<p>Confidence labels: tested items = verified; README / documentation items = claimed. This page contains no &quot;verified production-ready&quot; statements; cross-page multi-step journeys, CI, visual diff, and real devices are explicitly marked as unverified.</p>
+<h2>Evidence coverage</h2>
+<ul>
+<li><strong>Completed</strong>: the single-step journey with a local fixture (open → click → assert) passed on the Chromium channel, <code>expected 1 / unexpected 0</code>, case duration 164 ms.</li>
+<li><strong>Completed</strong>: results written to Excel and read back as <code>Total 1 / Passed 1 / Failed 0 / Pass rate 1</code>; generated a 2,059-byte local SVG.</li>
+<li><strong>Completed</strong>: the same minimal case ran once each on Chromium / Firefox / WebKit, recording about 175 / 587 / 308 ms.</li>
+<li><strong>Unverified</strong>: cross-page multi-step journeys, login-state passing, test data isolation, CI sharding, visual diff, and real devices. These need to be re-verified in your environment; this page does not write them as completed.</li>
+</ul>
+<blockquote><p>This page is a scenario skill stack article and does not constitute a &quot;production-ready&quot; promise. If you re-verify it in your own project, keep the journey definition, test file, execution command, exit code, report, and failing-step evidence.</p></blockquote>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,203 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How to make meeting notes actionable: transcription, speaker segmentation, and action-item templates · Skill Attest Blog</title>
+    <meta name="description" content="A document-level look at the meeting-notes skill stack: Parakeet local transcription, Whisper real-time transcription, Apple SpeechAnalyzer local transcription, and the &quot;transcribe, then segment, then summarize&quot; order. This is L2 document evidence and a combination hypothesis; transcription is not notes. Includes 12 failure modes and a local verification checklist." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/meeting-notes/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="How to make meeting notes actionable: transcription, speaker segmentation, and action-item templates · Skill Attest Blog" />
+    <meta property="og:description" content="A document-level look at the meeting-notes skill stack: Parakeet local transcription, Whisper real-time transcription, Apple SpeechAnalyzer local transcription, and the &quot;transcribe, then segment, then summarize&quot; order. This is L2 document evidence and a combination hypothesis; transcription is not notes. Includes 12 failure modes and a local verification checklist." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/meeting-notes/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/meeting-notes/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">meeting notes</span><span class="tag">speech transcription</span><span class="tag">action items</span><span class="tag">MCP</span></p>
+    <h1>How to make meeting notes actionable: transcription, speaker segmentation, and action-item templates</h1>
+    <p class="blog-lede">A document-level look at the meeting-notes skill stack: Parakeet local transcription, Whisper real-time transcription, Apple SpeechAnalyzer local transcription, and the &quot;transcribe, then segment, then summarize&quot; order. This is L2 document evidence and a combination hypothesis; transcription is not notes. Includes 12 failure modes and a local verification checklist.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>What users really want is not &quot;audio turned into text&quot; but four things:</p>
+<ol>
+<li><strong>Conclusions are searchable</strong>: key decisions, disagreements, and outcomes can be found in the notes;</li>
+<li><strong>Action items are executable</strong>: who, does what, by when, can go straight into a task system;</li>
+<li><strong>Speakers are distinguishable</strong>: in a multi-person meeting you can tell who said what instead of a blur;</li>
+<li><strong>Privacy is controllable</strong>: confidential meetings stay on-machine, and the boundary for transcription and summarization is clear.</li>
+</ol>
+<blockquote><p>In one sentence: the core of meeting notes is not &quot;transcription&quot; but <strong>turning audio into searchable, executable, traceable conclusions and action items</strong>.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>What happens when missing</th></tr></thead><tbody>
+<tr><td>Audio/video</td><td>Clear audio, mono or multi-track</td><td>High transcription error rate</td></tr>
+<tr><td>Language and accent</td><td>Meeting language, dialect, jargon</td><td>Proper nouns misrecognized</td></tr>
+<tr><td>Participant list</td><td>Names, roles, speaking habits</td><td>Speakers cannot be attributed</td></tr>
+<tr><td>Transcription tool</td><td>Local model or cloud service</td><td>Cannot transcribe or privacy leaks</td></tr>
+<tr><td>Summary/action template</td><td>Conclusions, disagreements, actions, owner, due date</td><td>Notes become a transcript dump</td></tr>
+<tr><td>Review process</td><td>Who checks key conclusions</td><td>Wrong conclusions reach execution</td></tr>
+<tr><td>Data boundary</td><td>Whether confidential, whether cloud is allowed</td><td>Sensitive content leaks</td></tr>
+</tbody></table></div>
+<h2>Recommended flow and verification order</h2>
+<p>The flow below is a <strong>combination hypothesis (H)</strong> assembled from public README/config snapshots dated 2026-12-12. Steps marked &quot;document-level&quot; are supported only by repository docs; steps marked &quot;needs local verification&quot; must be rerun in your environment.</p>
+<ol>
+<li><strong>Confirm the data boundary</strong>: first decide whether the meeting is confidential and whether cloud transcription is allowed (needs local verification).</li>
+<li><strong>Transcribe</strong>: Parakeet local transcription, Whisper real-time transcription, or Apple SpeechAnalyzer local transcription (document-level, not locally verified).</li>
+<li><strong>Segment and attribute speakers</strong>: split by timestamp and label speakers (document-level: speaker diarization not verified).</li>
+<li><strong>Summarize</strong>: use an LLM to extract conclusions, disagreements, and decisions (needs local verification).</li>
+<li><strong>Extract action items</strong>: who, does what, by when, mapped to a task system (needs local verification).</li>
+<li><strong>Human review</strong>: check key conclusions and numbers line by line (needs local verification).</li>
+<li><strong>Archive</strong>: save transcript, notes, action items, and review records (needs local verification).</li>
+</ol>
+<blockquote><p>Order matters: <strong>transcribe, then segment, then summarize</strong>. Skipping segmentation and summarizing directly mixes different people&#39;s views together.</p></blockquote>
+<h2>5 comparison dimensions</h2>
+<h3>Local transcription vs cloud transcription</h3>
+<div class="table-wrap"><table><thead><tr><th>Mode</th><th>Privacy</th><th>Quality</th><th>Cost</th></tr></thead><tbody>
+<tr><td>Local (Parakeet/Apple docs)</td><td>High, stays on-machine</td><td>Depends on model and hardware</td><td>One-time hardware/compute</td></tr>
+<tr><td>Cloud (Whisper API etc.)</td><td>Low, content leaves</td><td>Usually better</td><td>Pay per use</td></tr>
+<tr><td>Hybrid</td><td>Medium</td><td>Medium</td><td>Medium</td></tr>
+</tbody></table></div>
+<p>Judgment: confidential meetings favor local; public meetings can trade privacy for quality via cloud. Decide the data classification first, then the route.</p>
+<h3>Real-time vs offline</h3>
+<div class="table-wrap"><table><thead><tr><th>Mode</th><th>Upside</th><th>Risk</th><th>Fits</th></tr></thead><tbody>
+<tr><td>Real-time (Whisper docs)</td><td>Output while meeting</td><td>Latency, error accumulation</td><td>Remote meetings, live notes</td></tr>
+<tr><td>Offline</td><td>More stable quality, rerunnable</td><td>Results only after the meeting</td><td>Important meetings, needs review</td></tr>
+</tbody></table></div>
+<p>Judgment: real-time fits quick notes, offline fits formal minutes; they can stack (real-time draft + offline polish).</p>
+<h3>Speaker diarization vs single track</h3>
+<div class="table-wrap"><table><thead><tr><th>Mode</th><th>Readability</th><th>Dependency</th><th>Risk</th></tr></thead><tbody>
+<tr><td>Speaker diarization</td><td>High, attributes views</td><td>Multi-track or diarization model</td><td>Overlapping speech hard to split</td></tr>
+<tr><td>Single track</td><td>Low</td><td>None</td><td>Views get mixed</td></tr>
+</tbody></table></div>
+<p>Judgment: the value of a multi-person meeting is &quot;who said what&quot;; without diarization, notes easily turn a dissenting view into consensus.</p>
+<h3>Summary quality vs action-item quality</h3>
+<p>A good-looking summary does not mean executable action items. Action items need owner, action, due date, and acceptance criteria; a summary only needs conclusions. The combination hypothesis suggests treating the action-item template as a separate output rather than &quot;incidentally&quot; extracting it from the summary.</p>
+<h3>Privacy vs convenience</h3>
+<p>Cloud transcription and summarization are convenient, but meeting content may contain customer info, unreleased plans, or HR discussions. The local route trades some quality for staying on-machine; a hybrid route must specify which segments may go to the cloud.</p>
+<h2>Failure modes and validation</h2>
+<p>Meeting-notes failures split into six layers: <strong>environment, audio, transcription, speakers, summary, process</strong>. This page is CP-B, so every item needs revalidation in the target environment; &quot;document-level&quot; only means the repository README describes it.</p>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Failure mode</th><th>Typical symptom</th><th>Root cause</th><th>Detection method</th><th>Mitigation / verification</th></tr></thead><tbody>
+<tr><td>Environment</td><td>Model/dependency missing</td><td>Transcription will not start</td><td>Local model or FFmpeg not installed</td><td>Read startup log</td><td>Preinstall model and deps</td></tr>
+<tr><td>Environment</td><td>Insufficient hardware</td><td>Transcription very slow</td><td>Not enough CPU/RAM</td><td>Check duration</td><td>Change hardware or use cloud</td></tr>
+<tr><td>Audio</td><td>Poor audio quality</td><td>Many wrong words</td><td>Noise, echo, far-field</td><td>Sample comparison</td><td>External mic, denoise</td></tr>
+<tr><td>Audio</td><td>Overlapping speakers</td><td>Scrambled sentences</td><td>Simultaneous speech</td><td>Listen to original</td><td>Diarization + human</td></tr>
+<tr><td>Transcription</td><td>Proper nouns wrong</td><td>Names/product names wrong</td><td>Domain terms not adapted</td><td>Keyword spot-check</td><td>Glossary/hotwords</td></tr>
+<tr><td>Transcription</td><td>Timestamp drift</td><td>Inaccurate location</td><td>Cumulative error on long audio</td><td>Compare with original</td><td>Segment transcription</td></tr>
+<tr><td>Speakers</td><td>Speaker confusion</td><td>Views attributed wrong</td><td>No or poor diarization</td><td>Spot-check attribution</td><td>Multi-track or diarization model</td></tr>
+<tr><td>Speakers</td><td>Anonymous unmapped</td><td>&quot;Speaker 1&quot; unknown</td><td>No participant list</td><td>Compare with list</td><td>Pre-register + map</td></tr>
+<tr><td>Summary</td><td>Disagreement written as consensus</td><td>Distorted conclusion</td><td>Over-generalized summary</td><td>Compare with transcript</td><td>Keep disagreements and dissent</td></tr>
+<tr><td>Summary</td><td>Wrong numbers/dates</td><td>Wrong action due dates</td><td>Summary hallucination</td><td>Check line by line</td><td>Human review of key numbers</td></tr>
+<tr><td>Summary</td><td>Unexecutable action items</td><td>Only &quot;follow up&quot;</td><td>No owner/due date</td><td>Check action fields</td><td>Enforce template</td></tr>
+<tr><td>Process</td><td>Confidential content to cloud</td><td>Data leak</td><td>Data boundary not decided</td><td>Review call chain</td><td>Confidential goes local</td></tr>
+</tbody></table></div>
+<h3>Minimal evidence checklist</h3>
+<p>Every &quot;agent generates meeting notes&quot; run should keep: audio source and duration, transcription tool and version, language and model, speaker mapping, summary and action items, review records for key conclusions, and the data-boundary decision. If any item is missing, &quot;notes generated&quot; is only a file existing.</p>
+<h2>Evidence checklist and boundaries</h2>
+<p>Status values: verified / claimed / unverified. This page is CP-B and has <strong>no verified items</strong>; claimed means public README/config snapshot (2026-12-12), and unverified means it needs a local rerun.</p>
+<div class="table-wrap"><table><thead><tr><th>Item</th><th>Evidence level</th><th>Status</th><th>Notes</th></tr></thead><tbody>
+<tr><td>Parakeet local transcription</td><td>L2 docs</td><td>claimed</td><td>README description, not executed locally</td></tr>
+<tr><td>Whisper real-time transcription</td><td>L2 docs</td><td>claimed</td><td>README description, not executed locally</td></tr>
+<tr><td>Apple SpeechAnalyzer local transcription</td><td>L2 docs</td><td>claimed</td><td>README description, not executed locally</td></tr>
+<tr><td>Luna self-hosted meeting notes</td><td>L2 docs</td><td>claimed</td><td>README description, not executed locally</td></tr>
+<tr><td>Host lists</td><td>L2 docs</td><td>claimed</td><td>Config examples, not host end-to-end</td></tr>
+<tr><td>Chain &quot;transcribe→segment→summarize→actions&quot; works</td><td>H hypothesis</td><td>unverified</td><td>Needs local integration</td></tr>
+<tr><td>Speaker diarization quality</td><td>—</td><td>unverified</td><td>Needs multi-person samples</td></tr>
+<tr><td>Summary and action-item accuracy</td><td>—</td><td>unverified</td><td>Needs human-labeled comparison</td></tr>
+</tbody></table></div>
+<p>Boundary: this page does not claim any tool is &quot;verified&quot;, &quot;production-ready&quot;, or &quot;host end-to-end ready&quot;; transcription is not notes, and summary/action-item quality needs local revalidation.</p>
+<h2>When not to use it and alternative routes</h2>
+<ul>
+<li><strong>Do not treat a transcript as a verbatim legal record</strong>: ASR makes errors and cannot serve as legal evidence.</li>
+<li><strong>Do not use cloud transcription for confidential meetings</strong>: content may leave the machine.</li>
+<li><strong>Do not skip speaker diarization</strong>: multi-person views get mixed.</li>
+<li><strong>Do not output only a summary</strong>: without action-item fields, notes cannot be executed.</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>Situation</th><th>More suitable route</th></tr></thead><tbody>
+<tr><td>Confidential meeting</td><td>Local transcription + local summary</td></tr>
+<tr><td>Public meeting, quality first</td><td>Cloud transcription + human review</td></tr>
+<tr><td>Real-time quick notes needed</td><td>Real-time transcription + post-meeting polish</td></tr>
+<tr><td>Formal minutes needed</td><td>Offline transcription + diarization + template</td></tr>
+<tr><td>Legal-grade record needed</td><td>Professional stenography/human transcription</td></tr>
+</tbody></table></div>
+<h2>Non-obvious trade-offs</h2>
+<h3>Transcription is not notes</h3>
+<p>There are many transcription tools, but note quality depends on the summary and action-item template. Treating &quot;transcription done&quot; as &quot;notes done&quot; yields a transcript dump nobody wants to read.</p>
+<h3>Speaker diarization decides readability</h3>
+<p>Without diarization, notes easily turn a dissenting view into consensus. In a multi-person meeting, solve &quot;who said what&quot; before talking about summaries.</p>
+<h3>Real-time and offline are two products</h3>
+<p>Real-time fits quick notes, offline fits formal minutes; treating real-time output as formal minutes lets errors accumulate.</p>
+<h3>Privacy is a route choice, not a parameter</h3>
+<p>A confidential meeting is not solved by &quot;lowering cloud permissions&quot;; it simply should not go to the cloud. Decide the data classification first, then the tool.</p>
+<h3>Action items need their own template</h3>
+<p>&quot;Incidentally&quot; extracting action items from a summary easily drops owners and due dates. Make action items a separate output with enforced fields so they can enter a task system.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Fetched</th><th>Confidence</th></tr></thead><tbody>
+<tr><td>Parakeet / Whisper / Apple / Luna tool descriptions and hosts</td><td>M9.10 §2 B13 (GitHub README snapshot)</td><td>2026-12-12</td><td>claimed (L2 docs)</td></tr>
+<tr><td>Chain and order</td><td>M9.10 §2 B13 D5 (H)</td><td>2026-12-12</td><td>unverified (hypothesis)</td></tr>
+<tr><td>Failure-mode layers</td><td>General meeting/transcription engineering experience + M9.10</td><td>2026-12-12</td><td>unverified (needs local rerun)</td></tr>
+</tbody></table></div>
+<h2>Further reading</h2>
+<ul>
+<li><a href="../translation-localization/">How to make translation and localization reviewable</a>: terminology and review for multilingual content.</li>
+<li><a href="../knowledge-base/">How to make a knowledge base maintainable</a>: turning notes into searchable knowledge.</li>
+<li><a href="../automated-testing/">How to make automated testing reproducible</a>: validating tool output with reproducible flows.</li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

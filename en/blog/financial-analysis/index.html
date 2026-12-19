@@ -1,0 +1,198 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Making financial analysis traceable: market/fundamental data, deterministic math, and source labels · Skill Attest Blog</title>
+    <meta name="description" content="Use Yahoo Finance, LLMQuant, and pipe-stock-analysis MCPs to pull market and fundamental data, then run deterministic calculations in local scripts and produce a reviewable report. Compares data coverage, freshness, auth cost, calculation control, and source traceability, with 12 failure modes and a document-level evidence checklist. This is document-level evidence and needs local and host verification." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/financial-analysis/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Making financial analysis traceable: market/fundamental data, deterministic math, and source labels · Skill Attest Blog" />
+    <meta property="og:description" content="Use Yahoo Finance, LLMQuant, and pipe-stock-analysis MCPs to pull market and fundamental data, then run deterministic calculations in local scripts and produce a reviewable report. Compares data coverage, freshness, auth cost, calculation control, and source traceability, with 12 failure modes and a document-level evidence checklist. This is document-level evidence and needs local and host verification." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/financial-analysis/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/financial-analysis/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">financial analysis</span><span class="tag">market data</span><span class="tag">MCP</span></p>
+    <h1>Making financial analysis traceable: market/fundamental data, deterministic math, and source labels</h1>
+    <p class="blog-lede">Use Yahoo Finance, LLMQuant, and pipe-stock-analysis MCPs to pull market and fundamental data, then run deterministic calculations in local scripts and produce a reviewable report. Compares data coverage, freshness, auth cost, calculation control, and source traceability, with 12 failure modes and a document-level evidence checklist. This is document-level evidence and needs local and host verification.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>What users actually want is not &quot;let the model compute a P/E ratio&quot; but four things:</p>
+<ol>
+<li><strong>Traceable data</strong>: which source and fetch time each market price, fundamental, and valuation input came from, written into the report.</li>
+<li><strong>Reviewable math</strong>: ratios, growth, and valuation computed by deterministic scripts, not mental arithmetic by the model.</li>
+<li><strong>Consistent conventions</strong>: unified ticker, currency, fiscal year, and adjustment basis so the same metric does not disagree across sources.</li>
+<li><strong>Clear boundaries</strong>: no investment advice, no real-time trading, and free unofficial data is never the sole basis.</li>
+</ol>
+<blockquote><p>In one sentence: the core of financial analysis is not &quot;letting the AI do math&quot;, but <strong>separating data retrieval, calculation, and source labeling so every number traces back to a source and a time</strong>.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>What happens when missing</th></tr></thead><tbody>
+<tr><td>Ticker list</td><td>Explicit tickers and markets</td><td>Wrong ticker or empty result</td></tr>
+<tr><td>Data source choice</td><td>Yahoo (free) / LLMQuant / Alpha Vantage / FMP</td><td>No data or quota exhausted</td></tr>
+<tr><td>API key (optional)</td><td>Required by LLMQuant, FMP, Alpha Vantage</td><td>Paid sources unavailable</td></tr>
+<tr><td>Calculation conventions</td><td>Currency, fiscal year, adjustment, units</td><td>Ratios wrong or incomparable</td></tr>
+<tr><td>Report template</td><td>Output structure and fields</td><td>Report missing sections</td></tr>
+<tr><td>Cross-check source</td><td>A second source for spot checks</td><td>Single-source errors go unnoticed</td></tr>
+<tr><td>Source labels</td><td>source_url and fetched_at</td><td>Numbers cannot be traced</td></tr>
+</tbody></table></div>
+<h2>Recommended flow and verification order</h2>
+<p>Items marked <code>[documented]</code> come from public repo README/config snapshots (L2); items marked <code>[verify locally]</code> must be revalidated in your environment. This page does not claim they were executed.</p>
+<ol>
+<li><code>[documented]</code> Confirm tickers and conventions: ticker, market, currency, fiscal year, adjustment method.</li>
+<li><code>[documented]</code> Choose a data source: Yahoo (no key, broad), LLMQuant (key, knowledge graph), pipe-stock-analysis (Taiwan/self-hosted), Alpha Vantage/FMP (key).</li>
+<li><code>[verify locally]</code> Pull market and historical prices, record <code>fetched_at</code>.</li>
+<li><code>[verify locally]</code> Pull fundamentals and valuation fields, check field completeness.</li>
+<li><code>[verify locally]</code> Run deterministic calculations in local scripts (ratios, growth, valuation); do not let the model do mental math.</li>
+<li><code>[verify locally]</code> Spot-check key fields with a second source; stop and investigate on disagreement.</li>
+<li><code>[verify locally]</code> Generate charts/report, labeling <code>source_url</code> and <code>fetched_at</code>.</li>
+<li><code>[verify locally]</code> Validate units and adjustment basis for prices and ratios.</li>
+</ol>
+<h2>5 comparison dimensions</h2>
+<h3>Data coverage</h3>
+<div class="table-wrap"><table><thead><tr><th>Source</th><th>Coverage</th><th>Auth</th><th>Note</th></tr></thead><tbody>
+<tr><td><code>danishashko/yahoo-finance-mcp</code></td><td>Mostly US equities, 18 read-only tools</td><td>No key</td><td>Broadest host coverage</td></tr>
+<tr><td><code>LLMQuant/data-mcp</code></td><td>Financial data + semantic search + knowledge graph</td><td><code>LLMQUANT_API_KEY</code></td><td>Integrated data</td></tr>
+<tr><td><code>Gratia2533/pipe-stock-analysis</code></td><td>Taiwan/global equities</td><td>Anonymous low quota</td><td>Docker/HTTP</td></tr>
+<tr><td><code>kablewy/financial-analysis-mcp-server</code></td><td>Alpha Vantage / FMP</td><td>Two keys</td><td>Paid sources</td></tr>
+</tbody></table></div>
+<p>Judgment: start with Yahoo for quick US analysis; use pipe for Taiwan equities or self-hosting; use LLMQuant for knowledge graph and semantic search; use Alpha Vantage/FMP for stable paid fields.</p>
+<h3>Freshness and latency</h3>
+<p>Free sources (Yahoo, anonymous pipe) are fast but may be delayed or rate-limited; paid sources are stable but have quotas and cost. The docs give no specific latency numbers, so this page does not invent them. Judgment: time-sensitive analysis must record <code>fetched_at</code> and state the data cutoff in the report.</p>
+<h3>Auth and cost</h3>
+<div class="table-wrap"><table><thead><tr><th>Route</th><th>Key management</th><th>Cost</th><th>Best for</th></tr></thead><tbody>
+<tr><td>Yahoo</td><td>None</td><td>Free</td><td>Quick start</td></tr>
+<tr><td>Anonymous pipe</td><td>None</td><td>Low quota</td><td>Taiwan/self-hosted</td></tr>
+<tr><td>LLMQuant</td><td>One key</td><td>Medium</td><td>Integrated data</td></tr>
+<tr><td>Alpha Vantage/FMP</td><td>Two keys</td><td>Paid</td><td>Stable fields</td></tr>
+</tbody></table></div>
+<p>Judgment: more keys means more secret management and rotation cost; free sources save cost but stability and field completeness must be validated yourself.</p>
+<h3>Calculation control</h3>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Reviewable</th><th>Risk</th><th>Recommendation</th></tr></thead><tbody>
+<tr><td>Model mental math</td><td>No</td><td>Errors, hallucination</td><td>Avoid</td></tr>
+<tr><td>Local script/Excel</td><td>Yes</td><td>You must write correct formulas</td><td>Recommended</td></tr>
+<tr><td>Tool built-in calc</td><td>Partial</td><td>Opaque conventions</td><td>Cross-check</td></tr>
+</tbody></table></div>
+<p>Judgment: financial ratios must be computed with deterministic tools; the model only explains and organizes the report, and built-in calculations must be checked for conventions.</p>
+<h3>Source traceability</h3>
+<p>Every key number in the report should carry <code>source_url</code> and <code>fetched_at</code>. A single source cannot prove itself correct; spot-check key fields with at least a second source. Judgment: traceability matters more than &quot;the number looks right&quot;, especially in external reports.</p>
+<h2>Failure modes and validation</h2>
+<div class="table-wrap"><table><thead><tr><th>Failure mode</th><th>Symptom</th><th>Verification or mitigation</th></tr></thead><tbody>
+<tr><td>Delayed quotes</td><td>Price differs from real-time</td><td>Record fetched_at, state cutoff</td></tr>
+<tr><td>API quota exhausted</td><td>Requests rejected</td><td>Fall back to backup source or cache</td></tr>
+<tr><td>Missing fundamental fields</td><td>Ratio cannot be computed</td><td>Validate field completeness, flag gaps</td></tr>
+<tr><td>Currency/unit error</td><td>Values off by orders of magnitude</td><td>Normalize currency and units, assert</td></tr>
+<tr><td>Unadjusted splits</td><td>Historical price jumps</td><td>Use adjusted basis and verify</td></tr>
+<tr><td>Multi-source disagreement</td><td>Same metric, different values</td><td>Cross-check and record differences</td></tr>
+<tr><td>Model mental math</td><td>Wrong ratios</td><td>Switch to deterministic scripts</td></tr>
+<tr><td>Wrong ticker</td><td>Pulls another company</td><td>Validate ticker against company name</td></tr>
+<tr><td>Inconsistent fiscal year</td><td>YoY not comparable</td><td>Unify fiscal-year definition</td></tr>
+<tr><td>Free source as sole basis</td><td>Errors go unnoticed</td><td>Spot-check with a second source</td></tr>
+<tr><td>Report lacks sources</td><td>Numbers cannot be traced</td><td>Enforce source_url + fetched_at</td></tr>
+<tr><td>Crossing into advice</td><td>Compliance risk</td><td>Explicitly no investment advice</td></tr>
+</tbody></table></div>
+<h2>Evidence checklist and boundaries</h2>
+<div class="table-wrap"><table><thead><tr><th>Fact</th><th>Label</th><th>Note</th></tr></thead><tbody>
+<tr><td>Four financial data repos exist, with stars and licenses</td><td>claimed</td><td>README/repo snapshot, 2026-12-07/08</td></tr>
+<tr><td>Documented hosts and config</td><td>claimed</td><td>README gives per-client config</td></tr>
+<tr><td>Yahoo 18 read-only tools, no key</td><td>claimed</td><td>README states this</td></tr>
+<tr><td>LLMQuant requires an API key</td><td>claimed</td><td>README states this</td></tr>
+<tr><td>Quote freshness and rate limits</td><td>unverified</td><td>Needs local revalidation</td></tr>
+<tr><td>Fundamental field completeness</td><td>unverified</td><td>Needs local revalidation</td></tr>
+<tr><td>Cross-check flow</td><td>unverified</td><td>Must run on your tickers</td></tr>
+</tbody></table></div>
+<p>This page has no <code>verified</code> items: all capabilities are document-level (L2) evidence and must be revalidated locally and in the host before production use.</p>
+<h2>When not to use it, and alternative routes</h2>
+<ul>
+<li><strong>Not recommended</strong> to treat free unofficial data as the sole basis, especially in external reports.</li>
+<li><strong>Not recommended</strong> to let the model do financial ratios in its head.</li>
+<li><strong>Not recommended</strong> to use this flow for real-time trading or investment advice.</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>Situation</th><th>More suitable route</th></tr></thead><tbody>
+<tr><td>Taiwan equities/self-hosting</td><td><code>pipe-stock-analysis</code></td></tr>
+<tr><td>Knowledge graph/semantic search</td><td><code>LLMQuant/data-mcp</code></td></tr>
+<tr><td>Stable paid fields</td><td>Alpha Vantage / FMP</td></tr>
+<tr><td>Quick quotes only</td><td>Yahoo + local math + second-source spot check</td></tr>
+</tbody></table></div>
+<h2>Non-obvious trade-offs</h2>
+<ol>
+<li><strong>Free sources are fast but unofficial</strong>: Yahoo is broad and keyless but may be rate-limited and unofficial; paid sources are stable but add key management cost, so the page treats &quot;data source combination&quot; as a core dimension.</li>
+<li><strong>The model should not do math</strong>: letting it explain ratios is fine, letting it compute them is not; deterministic math belongs in scripts.</li>
+<li><strong>Multi-source disagreement is normal</strong>: different sources can disagree on the same metric, so cross-checking is mandatory, not optional.</li>
+<li><strong>Adjustment basis decides historical comparability</strong>: unadjusted splits make historical prices jump, so unify the basis before YoY analysis.</li>
+<li><strong>Source labels are part of the report</strong>: a number without <code>source_url</code> and <code>fetched_at</code> is effectively untrustworthy in external contexts.</li>
+</ol>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Source document</th><th>Snapshot date</th><th>Confidence</th></tr></thead><tbody>
+<tr><td>M9.9 §A2 financial analysis (repo README/config)</td><td>2026-12-12</td><td>claimed (document-level)</td></tr>
+<tr><td>M9.8 §10 supply sampling (financial analysis, class A)</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>M9.24 §3 blocked class A (A2 L2/H/O)</td><td>2026-12-16</td><td>claimed</td></tr>
+<tr><td>M9.35 coverage-publish policy (CP-A)</td><td>2026-12-16</td><td>policy</td></tr>
+</tbody></table></div>
+<h2>Further reading</h2>
+<ul>
+<li><a href="../tax-planning/">Tax planning: deterministic engine and fail-closed boundaries</a></li>
+<li><a href="../data-modeling/">Data modeling: dbt tests, docs, and lineage</a></li>
+<li><a href="../data-visualization/">Data visualization: local SVG vs remote charts</a></li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

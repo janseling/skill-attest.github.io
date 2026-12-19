@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>UI 设计怎么做得可控：Figma 读取、Token 提取与受控修改的边界 · Skill Attest 博客</title>
+    <meta name="description" content="用 Figma MCP 桥接把设计文件读成可评审的结构化信息（设计上下文、变量/Token、自动布局），并在受控范围内小步修改。对比只读与可写、npx 与插件、限流与稳定性、宿主覆盖与误改风险，附 12 类失败模式与文档级证据清单。本文为文档级证据，需在本机与宿主端复验。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/ui-design/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="UI 设计怎么做得可控：Figma 读取、Token 提取与受控修改的边界 · Skill Attest 博客" />
+    <meta property="og:description" content="用 Figma MCP 桥接把设计文件读成可评审的结构化信息（设计上下文、变量/Token、自动布局），并在受控范围内小步修改。对比只读与可写、npx 与插件、限流与稳定性、宿主覆盖与误改风险，附 12 类失败模式与文档级证据清单。本文为文档级证据，需在本机与宿主端复验。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/ui-design/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/ui-design/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">场景技能组合</span><span class="tag">UI 设计</span><span class="tag">Figma</span><span class="tag">MCP</span></p>
+    <h1>UI 设计怎么做得可控：Figma 读取、Token 提取与受控修改的边界</h1>
+    <p class="blog-lede">用 Figma MCP 桥接把设计文件读成可评审的结构化信息（设计上下文、变量/Token、自动布局），并在受控范围内小步修改。对比只读与可写、npx 与插件、限流与稳定性、宿主覆盖与误改风险，附 12 类失败模式与文档级证据清单。本文为文档级证据，需在本机与宿主端复验。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>用户真正要的不是“让 AI 画一张图”，而是四件事：</p>
+<ol>
+<li><strong>把设计读成结构</strong>：从 Figma 文件读取设计上下文、变量/Token、自动布局与组件结构，而不是靠截图猜。</li>
+<li><strong>在受控范围内修改</strong>：只做小步、可回滚的修改（自动布局、组件属性），修改前保留版本或复制文件。</li>
+<li><strong>让修改可验证</strong>：用节点属性与截图对比确认改动，而不是只看“工具返回成功”。</li>
+<li><strong>说清边界</strong>：这是文档级能力，未在真实 Figma 文件做读写冒烟；复杂原型、动画、超大文件与多人同时编辑不建议由 Agent 直接改。</li>
+</ol>
+<blockquote><p>一句话：UI 设计的核心不是“让 AI 画图”，而是<strong>把设计读成可复用的 Token 与结构，并在可回滚的范围内修改、用截图与属性双重验证</strong>。</p></blockquote>
+<h2>前置条件</h2>
+<div class="table-wrap"><table><thead><tr><th>前置</th><th>说明</th><th>缺失时的表现</th></tr></thead><tbody>
+<tr><td>Figma 文件编辑权限</td><td>目标文件可被当前账号编辑</td><td>只能读或直接失败</td></tr>
+<tr><td>Figma 插件安装</td><td>桥接依赖本地插件连接</td><td>插件未运行，工具连不上</td></tr>
+<tr><td>宿主 MCP 配置</td><td>Claude Desktop/Code、Cursor、Windsurf、VS Code、Cline 之一</td><td>宿主看不到工具</td></tr>
+<tr><td>节点/文件标识</td><td>明确的 file key 与 node ID</td><td>读取到错误节点或空结果</td></tr>
+<tr><td>修改前备份</td><td>保存版本或复制文件</td><td>误改无法回滚</td></tr>
+<tr><td>run_script 开关</td><td>gethopp 默认关闭，需显式开启</td><td>修改类调用被拒绝</td></tr>
+<tr><td>单一桥接进程</td><td>同一时间只允许一个 bridge 连接</td><td>多工具并发互相拒绝</td></tr>
+</tbody></table></div>
+<h2>推荐流程与验证顺序</h2>
+<p>标注 <code>[文档级]</code> 的来自公开仓库 README/配置快照（L2），标注 <code>[需本地验证]</code> 的必须在你的 Figma 文件与宿主里复验，本页不声称已执行。</p>
+<ol>
+<li><code>[文档级]</code> 选宿主与桥接：<code>gethopp/figma-mcp-bridge</code>（npx 通用）、<code>grab/cursor-talk-to-figma-mcp</code>（Cursor 专用）、<code>arinspunk/claude-talk-to-figma-mcp</code>（多宿主）。</li>
+<li><code>[文档级]</code> 安装 Figma 插件并导入，按 README 配置 <code>mcpServers</code>。</li>
+<li><code>[需本地验证]</code> 连接插件，确认 <code>tools/list</code> 返回读取与修改工具。</li>
+<li><code>[需本地验证]</code> 选取文件/节点，读取设计上下文（<code>get_design_context</code>）。</li>
+<li><code>[需本地验证]</code> 提取变量/Token（<code>get_variable_defs</code>），核对命名是否与设计系统一致。</li>
+<li><code>[需本地验证]</code> 生成修改计划，先复制文件或保存版本。</li>
+<li><code>[需本地验证]</code> 小步修改（如 <code>set_auto_layout</code>），每次只改一类属性。</li>
+<li><code>[需本地验证]</code> 截图或节点属性对比，确认改动符合预期。</li>
+<li><code>[需本地验证]</code> 记录修改前后差异与回滚点。</li>
+</ol>
+<h2>5 个对比维度</h2>
+<h3>只读 vs 可写</h3>
+<div class="table-wrap"><table><thead><tr><th>路线</th><th>能力</th><th>风险</th><th>适用</th></tr></thead><tbody>
+<tr><td>官方 Dev Mode MCP（只读）</td><td>读取设计上下文，稳定</td><td>不能改，需人工动手</td><td>评审、生成代码前的读取</td></tr>
+<tr><td>桥接（可读写）</td><td>读取 + 修改自动布局/组件</td><td>误改、覆盖人工改动</td><td>受控的小步修改</td></tr>
+</tbody></table></div>
+<p>判断：如果目标只是“把设计读出来做评审或生成代码”，只读路线更稳；只有确实需要批量调整布局时才引入可写桥接，并强制备份。</p>
+<h3>接入方式：npx vs 插件</h3>
+<div class="table-wrap"><table><thead><tr><th>仓库</th><th>接入</th><th>宿主</th><th>备注</th></tr></thead><tbody>
+<tr><td><code>gethopp/figma-mcp-bridge</code></td><td><code>npx @gethopp/figma-mcp-bridge</code></td><td>通用</td><td>默认关闭 <code>run_script</code></td></tr>
+<tr><td><code>grab/cursor-talk-to-figma-mcp</code></td><td>Cursor <code>~/.cursor/mcp.json</code></td><td>Cursor</td><td>读写设计</td></tr>
+<tr><td><code>arinspunk/claude-talk-to-figma-mcp</code></td><td>npx / Docker</td><td>多宿主</td><td>逐项列出宿主</td></tr>
+</tbody></table></div>
+<p>判断：npx 接入成本最低但依赖 Node 环境；插件式与宿主绑定更深，换宿主时迁移成本更高。</p>
+<h3>限流与稳定性</h3>
+<p>桥接通过本地插件连接，README 声称可绕过 Figma API 限流；官方 API 路线受配额约束。这一点属于文档声明，未在本机验证。稳定性还取决于插件是否常驻、节点 ID 是否失效，以及同一时间是否只有一个 bridge 进程。</p>
+<h3>宿主覆盖</h3>
+<div class="table-wrap"><table><thead><tr><th>宿主</th><th>gethopp</th><th>grab</th><th>arinspunk</th></tr></thead><tbody>
+<tr><td>Claude Desktop</td><td>文档级</td><td>—</td><td>文档级</td></tr>
+<tr><td>Claude Code</td><td>文档级</td><td>文档级</td><td>文档级</td></tr>
+<tr><td>Cursor</td><td>文档级</td><td>文档级</td><td>文档级</td></tr>
+<tr><td>Windsurf</td><td>—</td><td>—</td><td>文档级</td></tr>
+<tr><td>VS Code</td><td>—</td><td>—</td><td>文档级</td></tr>
+<tr><td>Cline</td><td>—</td><td>—</td><td>文档级</td></tr>
+</tbody></table></div>
+<p>判断：宿主覆盖越广，团队里不同编辑器的人越能复用同一套配置；但覆盖广不等于每个宿主都端到端跑通，仍需逐个冒烟。</p>
+<h3>权限与误改风险</h3>
+<p>可写桥接最大的成本不是接入，而是误改：一次 <code>run_script</code> 可能覆盖人工调整。<code>gethopp</code> 默认关闭 <code>run_script</code> 是合理默认；开启后应限定到具体文件、具体节点，并在修改前保存版本。多人同时编辑同一文件时，Agent 的修改会与人工改动冲突，不建议并发。</p>
+<h2>失败模式与验证</h2>
+<div class="table-wrap"><table><thead><tr><th>失败模式</th><th>表现</th><th>验证或缓解</th></tr></thead><tbody>
+<tr><td>插件未运行</td><td>工具连不上或超时</td><td>先确认 Figma 插件已打开并连接</td></tr>
+<tr><td>文件权限不足</td><td>读取为空或修改被拒</td><td>用有编辑权限的账号复验</td></tr>
+<tr><td>节点 ID 失效</td><td>读到错误节点或空结果</td><td>重新选取节点并记录 ID</td></tr>
+<tr><td>API 限流</td><td>请求被拒或变慢</td><td>改用桥接或降低调用频率</td></tr>
+<tr><td>多工具并发</td><td><code>run_script</code> 被互相拒绝</td><td>同一时间只保留一个 bridge 进程</td></tr>
+<tr><td>误改覆盖人工改动</td><td>设计被意外修改</td><td>修改前保存版本/复制文件</td></tr>
+<tr><td>Token 命名漂移</td><td>生成代码与设计系统脱节</td><td>先对齐命名再生成</td></tr>
+<tr><td>只信成功文本</td><td>改动未生效未发现</td><td>截图 + 节点属性双重对比</td></tr>
+<tr><td>超大文件</td><td>读取慢或上下文超限</td><td>分节点读取，避免整文件拉取</td></tr>
+<tr><td>复杂原型/动画</td><td>修改后交互异常</td><td>不由 Agent 直接改，人工处理</td></tr>
+<tr><td>多宿主配置不一致</td><td>换宿主后工具缺失</td><td>逐宿主按 README 复验</td></tr>
+<tr><td>凭证/权限过宽</td><td>越权修改其他文件</td><td>限定文件与节点范围</td></tr>
+</tbody></table></div>
+<h2>证据清单与边界</h2>
+<div class="table-wrap"><table><thead><tr><th>事实</th><th>标签</th><th>说明</th></tr></thead><tbody>
+<tr><td>三个 Figma 桥接仓库存在、星数与许可证</td><td>claimed</td><td>README/仓库快照，2026-12-11</td></tr>
+<tr><td>文档化宿主列表</td><td>claimed</td><td>README 逐项列出</td></tr>
+<tr><td>npx/插件配置方式</td><td>claimed</td><td>README 给出配置片段</td></tr>
+<tr><td><code>run_script</code> 默认关闭</td><td>claimed</td><td>gethopp README 声明</td></tr>
+<tr><td>真实 Figma 文件读写冒烟</td><td>未验证</td><td>需本地 Figma 沙箱复验</td></tr>
+<tr><td>限流规避效果</td><td>未验证</td><td>文档声明，未实测</td></tr>
+<tr><td>截图/属性对比流程</td><td>未验证</td><td>需在你的文件上执行</td></tr>
+</tbody></table></div>
+<p>本页无 <code>verified</code> 项：所有能力均为文档级（L2）证据，行为需在本机与宿主端复验后才能用于生产。</p>
+<h2>不建议使用与换路线</h2>
+<ul>
+<li><strong>不建议</strong>让 Agent 直接改复杂原型、动画、超大文件或多人同时编辑的文件。</li>
+<li><strong>不建议</strong>在未备份的情况下开启 <code>run_script</code> 做批量修改。</li>
+<li><strong>不建议</strong>把“读取成功”当成“修改正确”，必须截图与属性双重验证。</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>场景</th><th>更合适的路线</th></tr></thead><tbody>
+<tr><td>只需读取做评审/生成代码</td><td>官方 Dev Mode MCP（只读）+ 人工修改</td></tr>
+<tr><td>Cursor 团队</td><td><code>grab</code> 专用桥接</td></tr>
+<tr><td>多编辑器团队</td><td><code>arinspunk</code> 多宿主桥接</td></tr>
+<tr><td>复杂交互/动画</td><td>人工在 Figma 内完成</td></tr>
+</tbody></table></div>
+<h2>非显而易见取舍</h2>
+<ol>
+<li><strong>Token 提取比截图更有价值</strong>：截图只能看，Token 可复用；但 Token 命名漂移会让生成代码与设计系统脱节，必须先对齐命名再生成。</li>
+<li><strong>可写能力是双刃剑</strong>：能改自动布局很省事，但一次误改可能覆盖人工调整；默认关闭 <code>run_script</code> 是保护而非限制。</li>
+<li><strong>桥接绕过限流但引入进程约束</strong>：同一时间只能一个 bridge，多工具并发会互相拒绝，团队协作要约定谁在什么时候连。</li>
+<li><strong>宿主覆盖广不等于都跑通</strong>：README 列出的宿主是文档级支持，每个宿主仍需单独冒烟。</li>
+<li><strong>读取范围要收窄</strong>：整文件拉取会撑爆上下文，按节点读取更稳。</li>
+</ol>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>来源文档</th><th>快照时间</th><th>置信度</th></tr></thead><tbody>
+<tr><td>M9.9 §A1 UI 设计（仓库 README/配置）</td><td>2026-12-12</td><td>claimed（文档级）</td></tr>
+<tr><td>M9.8 §10 供给抽样（UI 设计 A 类）</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>M9.24 §3 阻塞 A 类（A1 L2/H/O）</td><td>2026-12-16</td><td>claimed</td></tr>
+<tr><td>M9.35 覆盖发布口径（CP-A）</td><td>2026-12-16</td><td>口径</td></tr>
+</tbody></table></div>
+<h2>延伸阅读</h2>
+<ul>
+<li><a href="../design-to-code/">设计稿转代码：Token 一致性与截图 diff</a></li>
+<li><a href="../prompt-optimization/">提示词工程优化：版本化与可回归</a></li>
+<li><a href="../system-design/">系统设计：多视图与评审清单</a></li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

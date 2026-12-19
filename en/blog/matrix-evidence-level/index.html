@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Evidence Level × Scenario Matrix: How Far Each of the 59 Scenarios Is Actually Verified · Skill Attest Blog</title>
+    <meta name="description" content="Puts all 59 qualified scenarios into one evidence matrix: 21 verified scenarios (D4 L3.5/L4, D5 T, D6 A), 23 CP-A/B document-level pages (L2, H, untested), and 15 CP-C supply-audit pages. Explains L1–L4, H/T/G, O/A/G, D7, D8/D10, and Tier A/B/C, plus upgrade and re-verification checklists, 12 evidence-misuse failure modes, and boundaries." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/matrix-evidence-level/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Evidence Level × Scenario Matrix: How Far Each of the 59 Scenarios Is Actually Verified · Skill Attest Blog" />
+    <meta property="og:description" content="Puts all 59 qualified scenarios into one evidence matrix: 21 verified scenarios (D4 L3.5/L4, D5 T, D6 A), 23 CP-A/B document-level pages (L2, H, untested), and 15 CP-C supply-audit pages. Explains L1–L4, H/T/G, O/A/G, D7, D8/D10, and Tier A/B/C, plus upgrade and re-verification checklists, 12 evidence-misuse failure modes, and boundaries." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/matrix-evidence-level/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/matrix-evidence-level/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Content matrix</span><span class="tag">Evidence level</span><span class="tag">Admission audit</span><span class="tag">Scenario tiering</span><span class="tag">MCP</span></p>
+    <h1>Evidence Level × Scenario Matrix: How Far Each of the 59 Scenarios Is Actually Verified</h1>
+    <p class="blog-lede">Puts all 59 qualified scenarios into one evidence matrix: 21 verified scenarios (D4 L3.5/L4, D5 T, D6 A), 23 CP-A/B document-level pages (L2, H, untested), and 15 CP-C supply-audit pages. Explains L1–L4, H/T/G, O/A/G, D7, D8/D10, and Tier A/B/C, plus upgrade and re-verification checklists, 12 evidence-misuse failure modes, and boundaries.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>Every scenario page says &quot;published,&quot; but &quot;published&quot; does not mean &quot;verified.&quot; This matrix answers four questions:</p>
+<ol>
+<li><strong>How far the evidence goes</strong>: is it L1 claimed, L2 documented, L3 local startup, L3.5 real tool execution, or L4 host end-to-end;</li>
+<li><strong>How far the bundle and draft go</strong>: is D5 a hypothesis (H) or tested (T), and is D6 an outline (O) or a draft (A);</li>
+<li><strong>How far each page can be trusted</strong>: 21 verified, 23 document-level, and 15 supply-audit pages are three different tiers and must not be read as one;</li>
+<li><strong>How to upgrade</strong>: which evidence to add to reach the next level, and which checklist to re-verify against.</li>
+</ol>
+<blockquote><p>In one sentence: an evidence level is not a ranking; it is a statement of &quot;how far this has been proven.&quot; It tells you which conclusions you can use directly, which you must verify first, and which should not be treated as a recommendation at all.</p></blockquote>
+<h2>Dimensions and how to read them</h2>
+<h3>D4 host compatibility: L1–L4</h3>
+<div class="table-wrap"><table><thead><tr><th>Level</th><th>Meaning</th><th>What it proves</th><th>What it does not prove</th></tr></thead><tbody>
+<tr><td>L1 claimed</td><td>Only claims host support, no config/command</td><td>The author claims support</td><td>Any executable path</td></tr>
+<tr><td>L2 documented</td><td>README gives host config, install command, or auth steps</td><td>It can be configured per docs</td><td>Whether it starts locally or runs in a host</td></tr>
+<tr><td>L3 local startup</td><td>Starts locally, <code>tools/list</code> returns tool schema</td><td>The process starts and tools list</td><td>Whether tools execute, whether a host can use them</td></tr>
+<tr><td>L3.5 real stdio</td><td>A local MCP client calls real tools over stdio, real input/output</td><td>The tool really executed on this machine</td><td>Host orchestration, permissions, end-to-end task</td></tr>
+<tr><td>L4 host end-to-end</td><td>One real task completed in a real host (with credentials/permissions)</td><td>That host + that task works</td><td>Other hosts, other tasks, production scale</td></tr>
+</tbody></table></div>
+<p>Key distinction: L3.5 is &quot;real local stdio execution,&quot; not &quot;host orchestration&quot;; L4 is &quot;one real task in a real host,&quot; not &quot;production-ready.&quot; Neither extrapolates to your own environment.</p>
+<h3>D5 bundle / D6 editorial depth</h3>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>Level</th><th>Meaning</th><th>How to read it</th></tr></thead><tbody>
+<tr><td>D5</td><td>H hypothesis</td><td>Bundle hypothesis from tool capabilities, not integrated</td><td>A direction only, not a &quot;usable bundle&quot;</td></tr>
+<tr><td>D5</td><td>T tested</td><td>Integrated; the chain ran locally</td><td>Proves the chain executes, not production-ready</td></tr>
+<tr><td>D5</td><td>G not viable</td><td>Bundle does not hold</td><td>Do not force it</td></tr>
+<tr><td>D6</td><td>O outline</td><td>Outline ready (JTBD, steps, ≥4 dimensions, failure modes, boundaries, trade-offs)</td><td>Framework exists, not drafted</td></tr>
+<tr><td>D6</td><td>A draft</td><td>Drafted</td><td>Page written, not tool-verified</td></tr>
+<tr><td>D6</td><td>G insufficient</td><td>Depth insufficient</td><td>Do not publish</td></tr>
+</tbody></table></div>
+<h3>D7 source and compliance</h3>
+<p>D7 is a hard gate: every fact field needs <code>source_url</code>, <code>fetched_at</code>, fetch method, license, and confidence; no user input/output, keys, or PII; no mirroring skill code; security/performance claims must have evidence or be explicitly marked unknown; pages show sources and fetch time. If D7 fails, the page is not generated.</p>
+<h3>D8 / D10 soft scores</h3>
+<p>D8 differentiation and D10 strategic fit are each scored 0–5. Tier A requires D8 ≥ 3 and D10 ≥ 3. This page records only known scores: <code>browser-automation</code> D8=4, D10=4 (M9.8/M9.12); all other scenarios are unscored, and no scores are invented.</p>
+<h3>Tier A / B / C</h3>
+<div class="table-wrap"><table><thead><tr><th>Tier</th><th>Condition</th><th>Handling</th></tr></thead><tbody>
+<tr><td>Tier A</td><td>D1–D7 all pass; D8 ≥ 3; D10 ≥ 3; freshness ≤ 90 days</td><td>Publishable</td></tr>
+<tr><td>Tier B</td><td>D1–D3 pass, but D4/D5/D6 unmet</td><td>Observe/backfill, no page</td></tr>
+<tr><td>Tier C</td><td>D1 or D2/D3 or D7 fails</td><td>Eliminate, stop collecting</td></tr>
+</tbody></table></div>
+<h3>CP-A / CP-B / CP-C coverage-publication classes</h3>
+<p>M9.35 adds coverage-publication classes alongside Tier A/B/C, for &quot;publish everything the user asked for, without writing unverified as verified&quot;:</p>
+<div class="table-wrap"><table><thead><tr><th>Class</th><th>Applies to</th><th>Evidence basis</th><th>Page must disclose</th></tr></thead><tbody>
+<tr><td>CP-A/B</td><td>9 blocked A + 14 blocked B</td><td>Public README/config snapshot (L2), bundle hypothesis (H), editorial draft (A); no L3.5/L4/T claim</td><td>Document-level evidence, untested, minimum verification needed</td></tr>
+<tr><td>CP-C</td><td>15 Tier C</td><td>Supply-audit desk research (M9.8 §10, 2026-12-11); D2/D3 below threshold</td><td>Supply insufficient / not recommended for direct adoption, alternative routes and build conditions</td></tr>
+</tbody></table></div>
+<h3>Evidence is not endorsement; reports are triggers</h3>
+<p>An evidence level says only &quot;how far this has been proven,&quot; not &quot;worth buying, worth using, officially recommended.&quot; Audit reports, scores, and receipts are triggers: they tell you what to look at and verify, not the conclusion itself. Any &quot;pass&quot; must go back to the specific evidence and be re-verified in your environment.</p>
+<h2>The evidence-level × scenario matrix</h2>
+<p>The table covers all 59 scenarios. A12 Research Assistant and A13 Literature Review share <code>research-literature-review</code>; they are listed as two rows so each search intent can be found. D8/D10 records only known values; the rest are &quot;unscored.&quot; CP-C D4/D5 are not assessed and shown as &quot;—&quot;.</p>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>Scenario</th><th>CP/Tier</th><th>D4</th><th>D5</th><th>D6</th><th>D8/D10</th><th>Page status</th></tr></thead><tbody>
+<tr><td>1</td><td><a href="../system-design/">System design</a></td><td>B (published)</td><td>L3.5</td><td>T</td><td>A</td><td>Unscored</td><td>Verified</td></tr>
+<tr><td>2</td><td><a href="../procurement/">Procurement</a></td><td>CP-B</td><td>L2</td><td>H</td><td>A</td><td>Unscored</td><td>Document-level</td></tr>
+<tr><td>3</td><td><a href="../ui-design/">UI design</a></td><td>CP-A</td><td>L2</td><td>H</td><td>A</td><td>Unscored</td><td>Document-level</td></tr>
+<tr><td>4</td><td><a href="../user-research/">User research</a></td><td>CP-B</td><td>L2</td><td>H</td><td>A</td><td>Unscored</td><td>Document-level</td></tr>
+<tr><td>5</td><td><a href="../financial-analysis/">Financial analysis</a></td><td>CP-A</td><td>L2</td><td>H</td><td>A</td><td>Unscored</td><td>Document-level</td></tr>
+<tr><td>6</td><td><a href="../inventory-management/">Inventory management</a></td><td>CP-C</td><td>—</td><td>—</td><td>A (constraint)</td><td>Not scored</td><td>Supply audit</td></tr>
+<tr><td>7</td><td><a href="../invoice-management/">Invoice management</a></td><td>B (published)</td><td>L3.5</td><td>T</td><td>A</td><td>Unscored</td><td>Verified</td></tr>
+<tr><td>8</td><td><a href="../growth-analytics/">Growth analytics</a></td><td>CP-C</td><td>—</td><td>—</td><td>A (constraint)</td><td>Not scored</td><td>Supply audit</td></tr>
+<tr><td>9</td><td><a href="../market-research/">Market research</a></td><td>CP-B</td><td>L2</td><td>H</td><td>A</td><td>Unscored</td><td>Document-level</td></tr>
+<tr><td>10</td><td><a href="../data-visualization/">Data visualization</a></td><td>B (published)</td><td>L3.5</td><td>T</td><td>A</td><td>Unscored</td><td>Verified</td></tr>
+<tr><td>11</td><td><a href="../data-modeling/">Data modeling</a></td><td>CP-A</td><td>L2</td><td>H</td><td>A</td><td>Unscored</td><td>Document-level</td></tr>
+<tr><td>12</td><td><a href="../customer-service/">Customer service</a></td><td>CP-A</td><td>L2</td><td>H</td><td>A</td><td>Unscored</td><td>Document-level</td></tr>
+<tr><td>13</td><td><a href="../ppt-creation/">PPT creation</a></td><td>A (published)</td><td>L3.5</td><td>T</td><td>A</td><td>Unscored</td><td>Verified</td></tr>
+<tr><td>14</td><td><a href="../customer-success/">Customer success</a></td><td>CP-A</td><td>L2</td><td>H</td><td>A</td><td>Unscored</td><td>Document-level</td></tr>
+<tr><td>15</td><td><a href="../document-generation/">Document generation</a></td><td>CP-C</td><td>—</td><td>—</td><td>A (constraint)</td><td>Not scored</td><td>Supply audit</td></tr>
+<tr><td>16</td><td><a href="../after-sales-support/">After-sales support</a></td><td>CP-B</td><td>L2</td><td>H</td><td>A</td><td>Unscored</td><td>Document-level</td></tr>
+<tr><td>17</td><td><a href="../logistics-optimization/">Logistics optimization</a></td><td>CP-B</td><td>L2</td><td>H</td><td>A</td><td>Unscored</td><td>Document-level</td></tr>
+<tr><td>18</td><td><a href="../sales-training/">Sales training</a></td><td>CP-C</td><td>—</td><td>—</td><td>A (constraint)</td><td>Not scored</td><td>Supply audit</td></tr>
+<tr><td>19</td><td><a href="../automated-testing/">Automated testing</a></td><td>A (published)</td><td>L4</td><td>T</td><td>A</td><td>Unscored</td><td>Verified</td></tr>
+<tr><td>20</td><td><a href="../unit-testing/">Unit testing</a></td><td>CP-B</td><td>L2</td><td>H</td><td>A</td><td>Unscored</td><td>Document-level</td></tr>
+<tr><td>21</td><td><a href="../cross-border-ecommerce/">Cross-border ecommerce</a></td><td>CP-A</td><td>L2</td><td>H</td><td>A</td><td>Unscored</td><td>Document-level</td></tr>
+<tr><td>22</td><td><a href="../sql-analysis/">SQL query and analysis</a></td><td>B (published)</td><td>L3.5</td><td>T</td><td>A</td><td>Unscored</td><td>Verified</td></tr>
+<tr><td>23</td><td><a href="../supply-chain-management/">Supply chain management</a></td><td>CP-C</td><td>—</td><td>—</td><td>A (constraint)</td><td>Not scored</td><td>Supply audit</td></tr>
+<tr><td>24</td><td><a href="../api-testing/">API testing</a></td><td>A (published)</td><td>L3.5</td><td>T</td><td>A</td><td>Unscored</td><td>Verified</td></tr>
+<tr><td>25</td><td><a href="../ecommerce-operations/">Ecommerce operations</a></td><td>CP-A</td><td>L2</td><td>H</td><td>A</td><td>Unscored</td><td>Document-level</td></tr>
+<tr><td>26</td><td><a href="../excel-automation/">Excel automation</a></td><td>A (published)</td><td>L3.5</td><td>T</td><td>A</td><td>Unscored</td><td>Verified</td></tr>
+<tr><td>27</td><td><a href="../research-literature-review/">Research assistant</a></td><td>A (published, merged)</td><td>L3.5</td><td>T (arXiv-only)</td><td>A</td><td>Unscored</td><td>Verified</td></tr>
+<tr><td>28</td><td><a href="../database-design/">Database design</a></td><td>CP-C</td><td>—</td><td>—</td><td>A (constraint)</td><td>Not scored</td><td>Supply audit</td></tr>
+<tr><td>29</td><td><a href="../code-review/">Code review</a></td><td>CP-B</td><td>L2</td><td>H</td><td>A</td><td>Unscored</td><td>Document-level</td></tr>
+<tr><td>30</td><td><a href="../academic-writing/">Academic writing</a></td><td>B (published)</td><td>L3.5</td><td>T</td><td>A</td><td>Unscored</td><td>Verified</td></tr>
+<tr><td>31</td><td><a href="../research-literature-review/">Literature review</a></td><td>A (published, merged)</td><td>L3.5</td><td>T (arXiv-only)</td><td>A</td><td>Unscored</td><td>Verified</td></tr>
+<tr><td>32</td><td><a href="../meeting-notes/">Meeting notes</a></td><td>CP-B</td><td>L2</td><td>H</td><td>A</td><td>Unscored</td><td>Document-level</td></tr>
+<tr><td>33</td><td><a href="../code-refactoring/">Code refactoring</a></td><td>B (published)</td><td>L3.5</td><td>T</td><td>A</td><td>Unscored</td><td>Verified</td></tr>
+<tr><td>34</td><td><a href="../database-performance/">Database performance</a></td><td>CP-C</td><td>—</td><td>—</td><td>A (constraint)</td><td>Not scored</td><td>Supply audit</td></tr>
+<tr><td>35</td><td><a href="../official-writing/">Official writing</a></td><td>CP-C</td><td>—</td><td>—</td><td>A (constraint)</td><td>Not scored</td><td>Supply audit</td></tr>
+<tr><td>36</td><td><a href="../code-completion/">Code completion</a></td><td>CP-C</td><td>—</td><td>—</td><td>A (constraint)</td><td>Not scored</td><td>Supply audit</td></tr>
+<tr><td>37</td><td><a href="../database-migration/">Database migration</a></td><td>CP-C</td><td>—</td><td>—</td><td>A (constraint)</td><td>Not scored</td><td>Supply audit</td></tr>
+<tr><td>38</td><td><a href="../translation-localization/">Translation and localization</a></td><td>CP-B</td><td>L2</td><td>H</td><td>A</td><td>Unscored</td><td>Document-level</td></tr>
+<tr><td>39</td><td><a href="../architecture-review/">Architecture review</a></td><td>CP-B</td><td>L2</td><td>H</td><td>A</td><td>Unscored</td><td>Document-level</td></tr>
+<tr><td>40</td><td><a href="../compliance-privacy-audit/">Compliance and privacy audit</a></td><td>B (published)</td><td>L3.5</td><td>T</td><td>A</td><td>Unscored</td><td>Verified</td></tr>
+<tr><td>41</td><td><a href="../e2e-testing/">E2E testing</a></td><td>A (published)</td><td>L4</td><td>T</td><td>A</td><td>Unscored</td><td>Verified</td></tr>
+<tr><td>42</td><td><a href="../web-scraping/">Web scraping</a></td><td>B (published)</td><td>L4</td><td>T (extraction side)</td><td>A</td><td>Unscored</td><td>Verified</td></tr>
+<tr><td>43</td><td><a href="../vector-db-selection/">Vector DB selection</a></td><td>B (published)</td><td>L3.5</td><td>T</td><td>A</td><td>Unscored</td><td>Verified</td></tr>
+<tr><td>44</td><td><a href="../log-analysis/">Log analysis</a></td><td>CP-B</td><td>L2</td><td>H</td><td>A</td><td>Unscored</td><td>Document-level</td></tr>
+<tr><td>45</td><td><a href="../enterprise-knowledge-management/">Enterprise knowledge management</a></td><td>CP-B</td><td>L2</td><td>H</td><td>A</td><td>Unscored</td><td>Document-level</td></tr>
+<tr><td>46</td><td><a href="../knowledge-base/">Knowledge base</a></td><td>B (published)</td><td>L3.5</td><td>T</td><td>A</td><td>Unscored</td><td>Verified</td></tr>
+<tr><td>47</td><td><a href="../browser-automation/">Browser automation</a></td><td>A (published)</td><td>L4</td><td>T</td><td>A</td><td>D8=4 / D10=4</td><td>Verified (Tier A candidate)</td></tr>
+<tr><td>48</td><td><a href="../paper-search-review/">Paper search and review</a></td><td>CP-B</td><td>L3</td><td>H</td><td>A</td><td>Unscored</td><td>Document-level</td></tr>
+<tr><td>49</td><td><a href="../spreadsheet-reporting/">Spreadsheet reporting</a></td><td>CP-B</td><td>L2</td><td>H</td><td>A</td><td>Unscored</td><td>Document-level</td></tr>
+<tr><td>50</td><td><a href="../tax-planning/">Tax planning</a></td><td>B (published)</td><td>L3.5</td><td>T</td><td>A</td><td>Unscored</td><td>Verified</td></tr>
+<tr><td>51</td><td><a href="../cross-browser-testing/">Cross-browser testing</a></td><td>A (published)</td><td>L4+L3.5</td><td>T</td><td>A</td><td>Unscored</td><td>Verified</td></tr>
+<tr><td>52</td><td><a href="../ai-code-generation/">AI code generation</a></td><td>CP-C</td><td>—</td><td>—</td><td>A (constraint)</td><td>Not scored</td><td>Supply audit</td></tr>
+<tr><td>53</td><td><a href="../contract-review/">Contract review</a></td><td>CP-A</td><td>L2</td><td>H</td><td>A</td><td>Unscored</td><td>Document-level</td></tr>
+<tr><td>54</td><td><a href="../ux-optimization/">UX optimization</a></td><td>CP-C</td><td>—</td><td>—</td><td>A (constraint)</td><td>Not scored</td><td>Supply audit</td></tr>
+<tr><td>55</td><td><a href="../competitor-research/">Competitor research</a></td><td>CP-C</td><td>—</td><td>—</td><td>A (constraint)</td><td>Not scored</td><td>Supply audit</td></tr>
+<tr><td>56</td><td><a href="../dependency-upgrade/">Dependency upgrade</a></td><td>CP-C</td><td>—</td><td>—</td><td>A (constraint)</td><td>Not scored</td><td>Supply audit</td></tr>
+<tr><td>57</td><td><a href="../design-to-code/">Design-to-code</a></td><td>CP-A</td><td>L2</td><td>H</td><td>A</td><td>Unscored</td><td>Document-level</td></tr>
+<tr><td>58</td><td><a href="../prompt-optimization/">Prompt optimization</a></td><td>A (published)</td><td>L3.5</td><td>T</td><td>A</td><td>Unscored</td><td>Verified</td></tr>
+<tr><td>59</td><td><a href="../ticket-handling/">Ticket handling</a></td><td>CP-C</td><td>—</td><td>—</td><td>A (constraint)</td><td>Not scored</td><td>Supply audit</td></tr>
+</tbody></table></div>
+<blockquote><p>Reading note: CP-A/B D6 A is an editorial draft, not a test; CP-C A is a constraint draft, and D4/D5 are not assessed. Only browser automation has known D8/D10 scores; the rest are unscored.</p></blockquote>
+<h2>How to read &quot;verified&quot; and &quot;unverified&quot;</h2>
+<ol>
+<li><strong>&quot;Verified&quot; = D4 L3.5/L4 + D5 T + D6 A, not Tier A.</strong> 21 scenarios (20 posts, A12/A13 merged) reach this bar; but only <code>browser-automation</code> records D8=4, D10=4 and is a Tier A candidate. The other 20 are unscored on D8/D10 and can only be called &quot;evidence verified,&quot; not &quot;Tier A.&quot;</li>
+<li><strong>L3.5 is not L4.</strong> L3.5 proves a tool really executed over local stdio; it does not prove host orchestration, permissions, or an end-to-end task. Writing L3.5 as L4 is the most common overreach.</li>
+<li><strong>D6 A is not tool availability.</strong> D6 A only means the page is drafted; CP-A/B A is an editorial draft, not a test. Writing a page and running a tool are two different things.</li>
+<li><strong>D5 T is not production-ready.</strong> T proves a 2–4 skill chain ran locally; it does not prove CI, concurrency, login state, or production data. After T, host-level and production-level verification are still needed.</li>
+<li><strong>CP-C &quot;not recommended&quot; is a supply conclusion, not a permanent verdict.</strong> It means the current sample is below D2/D3; supply changes, and re-sampling may upgrade it.</li>
+<li><strong>D8/D10 unscored is not &quot;passes by default.&quot;</strong> Without soft scores, Tier A cannot be judged; do not read &quot;unscored&quot; as &quot;probably fine.&quot;</li>
+</ol>
+<h2>Upgrade paths and re-verification checklist</h2>
+<h3>CP-A/B → L3.5 / L4 / T</h3>
+<p>CP-A/B pages are L2 · H · A. Upgrading adds evidence in order; do not skip levels:</p>
+<div class="table-wrap"><table><thead><tr><th>Step</th><th>What to do</th><th>Pass criterion</th><th>What to record</th></tr></thead><tbody>
+<tr><td>1. L2 → L3</td><td>Start the MCP locally, call <code>tools/list</code></td><td>Process starts, tool schema returns</td><td>Version, tool count, start command</td></tr>
+<tr><td>2. L3 → L3.5</td><td>Call at least one business tool with real input</td><td>Real input/output, readable back</td><td>Call params, output summary, read-back method</td></tr>
+<tr><td>3. L3.5 → L4</td><td>Complete one real task in a real host</td><td>Task done in host, with credentials/permissions</td><td>Host, task, credential boundary, evidence</td></tr>
+<tr><td>4. H → T</td><td>Run a 2–4 skill bundle chain</td><td>Chain executes, results checkable</td><td>Bundle, order, failure points, alternatives</td></tr>
+<tr><td>5. O → A</td><td>Draft and human-review</td><td>Complete structure, clear boundaries</td><td>Review record, D6 status</td></tr>
+<tr><td>6. D7 audit</td><td>Per-field source/license/compliance</td><td>All traceable, no PII/keys</td><td>Source table, fetch time</td></tr>
+<tr><td>7. D8/D10</td><td>Score</td><td>D8 ≥ 3, D10 ≥ 3</td><td>Scores and rationale</td></tr>
+</tbody></table></div>
+<h3>CP-C re-sampling</h3>
+<p>CP-C is not &quot;there will never be tools&quot;; it is &quot;the current sample is below D2/D3.&quot; When re-sampling:</p>
+<ol>
+<li>Re-test with queries closer to real tool names, not just scenario keywords;</li>
+<li>Check license, updates within 12 months, describable interface, and whether it is an alias of the same repo;</li>
+<li>Require at least 2 core fits + 1 capability evidence before considering C → B;</li>
+<li>After upgrading, still follow the CP-A/B → L3.5/L4 path; do not mark verified directly.</li>
+</ol>
+<h2>Failure modes and verification</h2>
+<p>Evidence misuse is more common than tool misuse. The table lists 12 types.</p>
+<div class="table-wrap"><table><thead><tr><th>Failure mode</th><th>Symptom</th><th>How to verify or mitigate</th></tr></thead><tbody>
+<tr><td>Treating CP document-level as verified</td><td>Shipping directly, no sandbox or read-back</td><td>Read the &quot;Page status&quot; column; CP pages need minimum verification</td></tr>
+<tr><td>Treating L3.5 as L4</td><td>Claiming host support after local stdio</td><td>Distinguish L3.5 from L4; L4 needs a real host task</td></tr>
+<tr><td>Treating D6 A as tool availability</td><td>Assuming the tool works because the page is written</td><td>D6 A is only a draft; tool availability is D4/D5</td></tr>
+<tr><td>Treating D5 T as production-ready</td><td>Going to production after a local chain</td><td>T only proves the chain executes; add CI/concurrency/login/production data</td></tr>
+<tr><td>Treating unscored D8/D10 as Tier A</td><td>Calling it Tier A without scores</td><td>Soft gates unscored cannot be Tier A; add D8/D10</td></tr>
+<tr><td>Using stars/heat instead of evidence</td><td>High stars means recommended</td><td>Stars are a clue; look at D4/D5/D6 and D7</td></tr>
+<tr><td>Treating merged scenarios as separate evidence</td><td>A12/A13 counted as two pieces of evidence</td><td>One anchor counts once; split by search intent</td></tr>
+<tr><td>Ignoring D7 source/compliance</td><td>Writing conclusions without source_url/fetched_at</td><td>Per-field source audit; no source, no claim</td></tr>
+<tr><td>Treating a report as the conclusion</td><td>Audit/score/receipt read as &quot;pass&quot;</td><td>Reports are triggers; human-review the specific evidence</td></tr>
+<tr><td>Treating CP-C &quot;not recommended&quot; as permanent</td><td>Rejecting a scenario after one sample</td><td>Supply changes; re-sample before judging</td></tr>
+<tr><td>Copying config across hosts</td><td>Works in host A, fails in host B</td><td>Re-verify per host; distinguish claimed/verified</td></tr>
+<tr><td>Ignoring snapshot dates</td><td>Using stale data for a &quot;latest&quot; judgment</td><td>Mark snapshot dates; Tier A freshness ≤ 90 days</td></tr>
+</tbody></table></div>
+<h2>Not recommended / misuse boundaries</h2>
+<p>This matrix <strong>cannot prove</strong>:</p>
+<ul>
+<li>It cannot prove CP-A/B scenarios work in a real host; they are document-level candidates only.</li>
+<li>It cannot prove CP-C scenarios &quot;have no tools&quot;; it only says the current supply sample is below D2/D3.</li>
+<li>It cannot prove D5 T is production-ready; T is only a local chain.</li>
+<li>It cannot prove unscored D8/D10 equals Tier A; the soft gates are unscored.</li>
+<li>It cannot guarantee the snapshot still holds; supply, versions, and hosts change.</li>
+</ul>
+<p>Not recommended: using the matrix as the sole basis to ship to production; reading &quot;published&quot; as &quot;verified&quot;; forcing low-star tools through CP-C pages; treating evidence levels as product endorsement; skipping the D7 source audit.</p>
+<h2>Non-obvious trade-offs</h2>
+<ol>
+<li><strong>Coverage publication ≠ verification.</strong> All 59 scenarios are published, but evidence has three tiers; &quot;published&quot; is the most misread word.</li>
+<li><strong>Merging A12/A13 saves duplication but sacrifices search intent.</strong> One page covers both &quot;research assistant&quot; and &quot;literature review,&quot; at the cost of two intents crowded together.</li>
+<li><strong>L3.5 is cheap and honest, but does not prove host orchestration.</strong> Local stdio calls are low-cost and block &quot;document-level posing as verified,&quot; but they cannot reach L4.</li>
+<li><strong>D6 A is an editorial state, not a technical one.</strong> Drafting is fast, but written does not mean running; this is especially true for CP pages.</li>
+<li><strong>Unscored D8/D10 is honest but leaves Tier A hanging.</strong> Without scores, it cannot be called Tier A; scoring is a separate gate that cannot be skipped.</li>
+<li><strong>CP-C constraint pages are more useful than forced tool pages, but do not satisfy a &quot;tool recommendation&quot; intent.</strong> They answer &quot;what to do without tools,&quot; not &quot;which tool to use.&quot;</li>
+<li><strong>Snapshot dates make evidence reproducible but expire.</strong> Tier A requires freshness ≤ 90 days; beyond that, re-fetch.</li>
+</ol>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Source</th><th>Content</th><th>Snapshot/date</th><th>Confidence and basis</th></tr></thead><tbody>
+<tr><td>M9.8 §10</td><td>59-scenario supply sampling, A/B/C tiers</td><td>2026-12-11</td><td>Desk research, claimed; not final D2 data</td></tr>
+<tr><td>M9.9</td><td>A-class 19-scenario D4–D6 evidence pack</td><td>2026-12-12</td><td>Document-level + partial tests; per-scenario labels</td></tr>
+<tr><td>M9.10</td><td>B-class 25-scenario D4–D6 evidence pack</td><td>2026-12-12</td><td>Document-level; D4–D6 to verify</td></tr>
+<tr><td>M9.11 / M9.20</td><td>L3.5/L4 tests and D5 integration logs</td><td>2026-12-13/16</td><td>Local tests; no PII/keys</td></tr>
+<tr><td>M9.24</td><td>Scenario admission audit (21 published / 23 blocked / 15 C)</td><td>2026-12-16</td><td>Audit record; publication gate basis</td></tr>
+<tr><td>M9.35</td><td>Full-scenario coverage and CP classes</td><td>2026-12-16</td><td>Coverage-publication exception; CP-A/B/C definitions</td></tr>
+<tr><td>Published scenario pages</td><td>Tests and read-backs for 21 scenarios / 20 posts</td><td>2026-12-15/16</td><td>Verified L3.5/L4 · T; D8/D10 unscored except browser automation</td></tr>
+</tbody></table></div>
+<blockquote><p>Basis note: M9.24 predates the 38 CP pages; per M9.35, all 59 scenarios are now published (21 verified + 23 CP-A/B + 15 CP-C). This page does not write CP pages as verified, and does not invent D8/D10 scores.</p></blockquote>
+<h2>Further reading</h2>
+<ul>
+<li><a href="../matrix-scenario-skill-stacks/">Scenario × Skill Stack Overview</a>: the overview entry for all 59 scenarios.</li>
+<li><a href="../matrix-host-scenario/">Host × Scenario Matrix</a>: access and support levels across 8 hosts.</li>
+<li><a href="../matrix-role-host/">Role × Host Matrix</a>: recommended bundles and permission conflicts for 7 roles.</li>
+<li><a href="../matrix-constraint-solution/">Constraint × Solution Matrix</a>: routes under local, read-only, no-key, low-budget constraints.</li>
+<li><a href="../matrix-skill-alternatives/">Skill Alternatives and Bundles</a>: alternative routes and switching costs.</li>
+<li><a href="../browser-automation/">How to choose browser automation</a>: the first Tier A candidate&#39;s tested route.</li>
+<li><a href="../tax-planning/">How to make tax planning deterministic and reviewable</a>: an L3.5 · T local deterministic engine.</li>
+<li><a href="../ui-design/">How to make UI design controllable</a>: the boundary of a CP-A document-level page.</li>
+<li><a href="../sales-training/">Why sales training has no recommendable skill</a>: a CP-C supply-audit page.</li>
+<li><a href="../automated-testing/">How to land automated testing</a>: the L4 · T Playwright route.</li>
+<li><a href="../compliance-privacy-audit/">How to do compliance and privacy audits</a>: L3.5 · T masking + regulation + scanning.</li>
+<li><a href="../research-literature-review/">Research assistant and literature review</a>: the merged A12/A13 page.</li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

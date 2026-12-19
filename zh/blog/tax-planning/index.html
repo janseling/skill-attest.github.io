@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>美国个税筹划怎么做到确定性可复核：本地税务引擎、45 个 MCP 工具与 fail-closed 边界 · Skill Attest 博客</title>
+    <meta name="description" content="用 irs-taxpayer-mcp 1.3.1 的 45 个本地工具做 TY2024–TY2026 美国个人税务测算：联邦税、标准/分项扣除、Roth 转换情景、季度预缴、资本利得、州税对比与本地 CLI；覆盖缺字段、错误年度、未覆盖州、旧年州税率表、明细与汇总差异、PII 字段拒绝与隐私边界，附 16 类失败模式与六项证据清单。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/tax-planning/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="美国个税筹划怎么做到确定性可复核：本地税务引擎、45 个 MCP 工具与 fail-closed 边界 · Skill Attest 博客" />
+    <meta property="og:description" content="用 irs-taxpayer-mcp 1.3.1 的 45 个本地工具做 TY2024–TY2026 美国个人税务测算：联邦税、标准/分项扣除、Roth 转换情景、季度预缴、资本利得、州税对比与本地 CLI；覆盖缺字段、错误年度、未覆盖州、旧年州税率表、明细与汇总差异、PII 字段拒绝与隐私边界，附 16 类失败模式与六项证据清单。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/tax-planning/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/tax-planning/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">场景技能组合</span><span class="tag">税务筹划</span><span class="tag">美国个税</span><span class="tag">MCP</span></p>
+    <h1>美国个税筹划怎么做到确定性可复核：本地税务引擎、45 个 MCP 工具与 fail-closed 边界</h1>
+    <p class="blog-lede">用 irs-taxpayer-mcp 1.3.1 的 45 个本地工具做 TY2024–TY2026 美国个人税务测算：联邦税、标准/分项扣除、Roth 转换情景、季度预缴、资本利得、州税对比与本地 CLI；覆盖缺字段、错误年度、未覆盖州、旧年州税率表、明细与汇总差异、PII 字段拒绝与隐私边界，附 16 类失败模式与六项证据清单。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>用户真正要的不是“让模型猜一个税数”，而是四件事：</p>
+<ol>
+<li><strong>算术可复现</strong>：同一组税务事实输入，同一纳税年度与申报身份，返回相同结果，并能看到计算轨迹与来源；</li>
+<li><strong>输入可追溯</strong>：收入类型、扣除项、家庭/抵免事实、州代码与年度都明确，缺少事实时不要“大概估一个”；</li>
+<li><strong>不支持就拒绝</strong>：不支持的年度、州或未建模表项直接 fail closed，而不是给一个看似合理的数字；</li>
+<li><strong>隐私边界清楚</strong>：本地 CLI 不调用模型、不联网、不落盘；MCP 客户端/模型是否处理事实必须显式确认。</li>
+</ol>
+<blockquote><p>一句话：税务筹划页面的核心不是“AI 报税”，而是<strong>确定性引擎 + 完整事实 + 年度/辖区限制 + 可复核来源 + 人工专业复核</strong>。</p></blockquote>
+<h2>前置条件</h2>
+<div class="table-wrap"><table><thead><tr><th>前置</th><th>说明</th><th>缺失时的表现</th></tr></thead><tbody>
+<tr><td>引擎与版本</td><td><code>irs-taxpayer-mcp</code> 1.3.1（npm，本地 stdio/CLI）</td><td>无法复现同口径结果</td></tr>
+<tr><td>纳税年度</td><td>明确 TY2024 / TY2025 / TY2026</td><td>规则、扣除与阈值不同，结果不可比</td></tr>
+<tr><td>申报身份</td><td>single / MFJ / MFS / head of household</td><td>税率档与标准扣除无法确定</td></tr>
+<tr><td>完整收入事实</td><td>W-2、自雇、资本利得、合格股息、退休分配等</td><td>只给总额会少算分类处理与 FICA</td></tr>
+<tr><td>扣除事实</td><td>SALT、房贷利息、慈善、医疗等及 AGI</td><td>无法比较标准扣除与分项扣除</td></tr>
+<tr><td>家庭/抵免事实</td><td>合格子女数、其他被抚养人等</td><td>CTC 等抵免不会被计入</td></tr>
+<tr><td>州与年度 profile</td><td>目标州的精确年度计算 profile</td><td>未覆盖州-年直接失败</td></tr>
+<tr><td>隐私与合规</td><td>合成/脱敏事实；确认 MCP 客户端与模型边界；非税务建议</td><td>真实 PII 外泄或把估算当申报</td></tr>
+</tbody></table></div>
+<h2>推荐流程（已实测本地确定性引擎 + MCP/CLI 双路径）</h2>
+<p>以下流程在 2026-12-16 本地实测：<code>irs-taxpayer-mcp</code> 1.3.1 经 stdio 启动，45 个工具；同一引擎也提供不启动 MCP 的本地 CLI。测试只使用合成数字，不含姓名、SSN、账号等身份字段；<strong>仅覆盖美国个人税 TY2024–TY2026 与工具明确支持的州-年 profile，不构成税务、法律或财务建议，也不替代税务师复核。</strong></p>
+<ol>
+<li><strong>先定年度、身份与辖区</strong>：明确 taxYear、filingStatus、stateCode；不要跨年度直接比较数字。</li>
+<li><strong>补齐收入分类事实</strong>：W-2、资本利得、合格股息、自雇、退休分配等分别填写，不要只给一个“总收入”。</li>
+<li><strong>补齐扣除与家庭事实</strong>：SALT、房贷利息、慈善、医疗、AGI、合格子女数等；否则 CTC 与分项扣除会缺失。</li>
+<li><strong>先看规则表</strong>：用 <code>get_tax_brackets</code> 核对标准扣除、税率档、资本利得阈值与社保工资基数。</li>
+<li><strong>跑确定性计算</strong>：<code>calculate_federal_tax</code>、<code>standard_vs_itemized</code>、<code>compare_filing_statuses</code>、<code>simulate_tax_scenario</code> 等工具输出数值与计算说明。</li>
+<li><strong>需要隐私优先时走本地 CLI</strong>：<code>template</code> → 编辑 facts → <code>validate</code> → <code>plan --json</code>；CLI 不启动 MCP、不调用模型、不联网。</li>
+<li><strong>交叉核对并记录边界</strong>：用第二个工具/结构化 trace/官方表格复核；保留年度、州 profile、假设、来源、警告与未验证项，再交给人工税务师判断。</li>
+</ol>
+<p>实测记录：</p>
+<ul>
+<li><strong>包与工具</strong>：<code>irs-taxpayer-mcp</code> 1.3.1（npm，MIT，TypeScript）本地安装；stdio 启动日志 <code>45 tools loaded</code>，serverInfo 名称 <code>irs-taxpayer-mcp</code> 版本 1.3.1。工具覆盖联邦计算、扣除、抵免、退休、筹划、州税、收入处理、报告、情景模拟、资本利得、多年度与表单指南等；本页只实测其中一部分。</li>
+<li><strong>2026 税率表</strong>：<code>get_tax_brackets</code> 返回 single 标准扣除 $16,100，税率档 10% 至 $12,400、12% 至 $50,400、22% 至 $105,700、24% 至 $201,775、32% 至 $256,225、35% 至 $640,600、37% 以上；长期资本利得 0% 上限 $49,450、15% 上限 $545,500、20% 以上；社保工资基数 $184,500。MFJ 标准扣除 $32,200，税率档 10% 至 $24,800、12% 至 $100,800、22% 至 $211,400、24% 至 $403,550、32% 至 $512,450、35% 至 $768,700、37% 以上；资本利得 0% 上限 $98,900、15% 上限 $613,700；社保工资基数同为 $184,500。</li>
+<li><strong>联邦税 MFJ</strong>：<code>calculate_federal_tax</code> 输入 TY2026 MFJ、grossIncome $197,000、w2Income $185,000、capitalGains $12,000，返回 AGI $197,000、标准扣除 -$32,200、应税收入 $164,800；普通收入税 $23,040（10% × $24,800 = $2,480；12% × $76,000 = $9,120；22% × $52,000 = $11,440）、资本利得税 $1,800、联邦税合计 $24,840；有效税率 12.61%、边际税率 22%、估算季度预缴 $6,210。</li>
+<li><strong>含两名子女的税务计划</strong>：<code>generate_tax_plan</code> 对同样收入（W-2 $185,000 + 长期资本利得 $12,000）并填 <code>qualifyingChildrenForCtc: 2</code>，返回联邦税（可退还抵免后）$20,440、员工 FICA $14,122、州税 $0、总模型税 $34,562、到手 $162,438；与工具年度变化表显示的每名子女 $2,200 CTC 对应（$24,840 − 2 × $2,200 = $20,440）。不填子女事实就得不到这 $4,400 抵免。</li>
+<li><strong>标准 vs 分项扣除</strong>：TY2026 MFJ、AGI $197,000，输入 SALT $15,000、房贷利息 $22,000、慈善 $3,000，工具先应用 SALT 上限，再对 TY2026 慈善扣减 0.5% AGI 地板（-$985），得到分项合计 $39,015；标准扣除 $32,200；结论为分项多省 $6,815。</li>
+<li><strong>情景模拟</strong>：<code>simulate_tax_scenario</code> 输入 TY2026 MFJ 当前收入 $150,000、Roth 转换 $30,000，显示联邦税从 $15,340 增至 $21,940（+$6,600），转换有效税率 22%，并说明未来税率高于 22% 才划算。</li>
+<li><strong>季度预缴与资本利得</strong>：<code>estimate_quarterly_tax</code> 对 TY2026 single 预期年收入 $80,000、自雇收入 $80,000 返回年度估算税 $18,826、季度 $4,707，并提示 90%/100%/110% 安全港规则。<code>optimize_capital_gains</code> 对 ordinaryIncome $60,000、VTI 长期收益 $3,000、AAPL 短期亏损 $1,000，计算 0% 资本利得档剩余空间 $5,550，建议最多实现 $3,000 长期收益免税，并警告 $1,000 亏损只会抵消 0% 税率收益。</li>
+<li><strong>州税与跨州对比</strong>：<code>estimate_state_tax</code> 对 California、TY2026、已婚、$185,000 收入返回州扣除 $11,800、应税 $173,200、州税 $8,427（4.55%）；输出注明使用 TY2024 FTB rate schedules。Texas 返回 $0；<code>compare_state_taxes</code> 对 CA/TX/WA 返回 TX $0、WA $0、CA $8,427。未覆盖州-年会 fail closed：NY TY2026 返回 <code>New York TY2026 calculation data are not available</code>；非法州代码 <code>ZZ</code> 返回 <code>Invalid State Code</code> 与修正提示。<code>get_state_tax_info</code> 对 CA 标明可用数值计算年度为 2024 与 2026，并提示参考元数据可能跨来源年份。</li>
+<li><strong>详细总税对比</strong>：<code>calculate_total_tax</code> 输入完整字段（grossIncome $197,000、w2Income $185,000、capitalGains $12,000）时，CA 为联邦 $24,840 + 州 $9,543 + FICA $14,122 = 总税 $48,505、到手 $148,496；TX 为总税 $38,962、到手 $158,039。若只传 grossIncome $197,000 而省略 W-2 与资本利得字段，同一工具曾返回联邦 $25,680、CA 总税 $35,223（且未计 FICA）；输入字段完整性直接改变结果。</li>
+<li><strong>年度变化</strong>：<code>what_changed_between_tax_years</code> 比较 TY2025→TY2026 MFJ，返回标准扣除 $31,500→$32,200（+$700）、12% 档起点 $23,850→$24,800、22% 档 $96,950→$100,800、24% 档 $206,700→$211,400、32% 档 $394,600→$403,550、35% 档 $501,050→$512,450、37% 档 $751,600→$768,700；子女抵免每名 $2,200 不变；SALT 基础上限 $10,000 不变，TY2026 新增 AGI ≤$505,000 的增强上限 $40,400；社保工资基数 $176,100→$184,500；AMT 免税额 single $88,100→$90,100、MFJ $137,000→$140,200。</li>
+<li><strong>本地 CLI 与隐私</strong>：<code>template --output</code> 创建 92 字节 facts 模板，POSIX 权限 <code>0600</code>；<code>validate</code> 返回 <code>TaxpayerFacts file is valid. No values were printed.</code>；加入未识别字段 <code>name</code> 被拒绝：<code>root: Unrecognized key: &quot;name&quot;</code>（退出码 1）。<code>validate</code> 对 taxYear 2023 会通过，但 <code>plan</code> 会 fail closed：<code>UNSUPPORTED_TAX_YEAR: Tax year 2023 is not supported. Use taxYear 2024, 2025, or 2026.</code>（退出码 1）。<code>plan --json</code> 的结构含 <code>privacy</code>（<code>execution: &quot;local&quot;</code>、<code>networkRequests: false</code>、<code>persisted: false</code>、<code>telemetry: false</code>、<code>modelInvoked: false</code>）、<code>results</code>、<code>assumptions</code>、<code>unsupportedBoundaries</code>、<code>sources</code>（如 IRS Revenue Procedure 2025-32 链接）与 9 步 <code>calculationTrace</code>。</li>
+<li><strong>单申报人差异</strong>：TY2026 single、W-2 $85,000 的 <code>calculate_federal_tax</code> 返回应税收入 $68,900，档位明细 10%×$12,400=$1,240、12%×$38,000=$4,560、22%×$18,500=$4,070（相加 $9,870），但汇总显示 <code>Ordinary Income Tax</code> 与联邦税均为 $9,876，差 $6；CLI <code>plan --json</code> 也返回 $9,876，FICA $6,503、总模型税 $16,379、到手 $68,621。必须独立复算或对照官方税表/结构化 trace，不能把档位展示行当作精确求和。</li>
+<li><strong>局限</strong>：未验证所有 45 个工具、其他年度/州 profile、复杂商业/跨境/多州/地方税、税表填写与申报、真实 PII 场景、宿主端到端与税务师复核；工具仍输出估算与“非税务建议”声明。</li>
+</ul>
+<h2>5 个对比维度</h2>
+<h3>本地确定性引擎 vs 通用 LLM/聊天估算</h3>
+<p>通用模型可以把税率规则讲得很流畅，但算术、阈值与抵免相减少不了靠猜；确定性引擎对同一输入给出同一数值，并附假设、来源与 trace。代价是它只覆盖明确建模的年度/情形，超出范围会拒绝而不是“灵活发挥”。税务场景应先用确定性引擎出数，再让模型解释与整理，而不是让模型做算术。</p>
+<h3>本地 CLI vs MCP Server</h3>
+<p>本地 CLI（<code>template</code>/<code>validate</code>/<code>plan</code>）不启动 MCP、不调用模型、不联网，facts 文件权限 0600，适合真实敏感事实；MCP 45 工具适合在助手内做交互式比较、情景模拟与报告。MCP server 本身不发网络请求、不存纳税人数据，但 MCP 客户端/模型可能处理工具参数——隐私取决于宿主与模型选择。两条路径共用同一引擎，适合“敏感事实走 CLI、解释与对比走 MCP”的组合。</p>
+<h3>单一工具结果 vs 多工具交叉核对</h3>
+<p><code>calculate_federal_tax</code>、<code>generate_tax_plan</code>、<code>standard_vs_itemized</code>、<code>compare_filing_statuses</code> 与 <code>get_tax_brackets</code> 各有侧重。本次通过交叉核对发现：填不填子女数会差 $4,400 CTC；<code>calculate_total_tax</code> 省略 W-2/资本利得字段会把联邦税从 $24,840 算成 $25,680 且不计 FICA；single $85,000 的档位展示相加与汇总差 $6。复杂数字至少用两个视图加独立复算核对。</p>
+<h3>完整分类事实 vs 只给 grossIncome</h3>
+<p><code>grossIncome</code> 是总口径，但引擎需要 W-2、资本利得、合格股息、退休分配、扣除与家庭事实来做分类处理、FICA、资本利得税率与抵免。只给总额会丢失 FICA、资本利得优惠税率、CTC 与扣除地板规则；页面与输入模板应强制分类字段，而不是一个“收入”输入框。</p>
+<h3>联邦 vs 州/地方税</h3>
+<p>联邦规则在工具内覆盖 TY2024–TY2026，但州税依赖精确年度 profile：CA 有数值 profile 且输出注明沿用 TY2024 FTB 税率表，TX/WA 为无州所得税，NY TY2026 直接 fail closed；地方税、房产税、销售税与跨州居住/收入分配未建模。跨州比较只能作为同口径估算，不能当成迁居税务结论。</p>
+<h2>失败模式与验证方法</h2>
+<p>税务筹划失败按八层拆：<strong>输入、计算、年度、扣除、辖区、投资、隐私、合规</strong>。标 <code>[实测]</code> 的来自 2026-12-16 本地验证，其余为工具声明或通用经验，需在目标环境复验。</p>
+<div class="table-wrap"><table><thead><tr><th>层次</th><th>失败模式</th><th>典型现象</th><th>根因</th><th>检测方法</th><th>缓解 / 验证</th></tr></thead><tbody>
+<tr><td>输入</td><td>缺少必填 <code>grossIncome</code></td><td>MCP 返回参数校验错误</td><td>调用未传必填字段</td><td>读错误文本与 schema</td><td>按 schema 传全必填字段 <code>[实测]</code></td></tr>
+<tr><td>输入</td><td>只传总额不传分类字段</td><td>联邦税 $25,680 vs $24,840，且漏 FICA</td><td>省略 w2Income/capitalGains</td><td>对比完整字段调用</td><td>用分类事实模板，交叉核对 <code>[实测]</code></td></tr>
+<tr><td>输入</td><td>未传合格子女数</td><td>联邦税 $24,840 vs 含 2 子女 $20,440</td><td>CTC 等抵免未计入</td><td>检查 family 字段</td><td>明确填抵免资格事实 <code>[实测]</code></td></tr>
+<tr><td>计算</td><td>档位明细相加与汇总不一致</td><td>single $85,000：明细和 $9,870，汇总 $9,876</td><td>展示取整/税表方法差异</td><td>独立复算、看 trace/官方税表</td><td>以官方表与结构化输出复核 <code>[实测]</code></td></tr>
+<tr><td>年度</td><td>MCP 拒绝未支持年度</td><td>taxYear 2023 报错</td><td>仅支持 2024–2026</td><td>看错误文本</td><td>改用支持年度或换工具 <code>[实测]</code></td></tr>
+<tr><td>年度</td><td>CLI validate 通过但 plan 拒绝</td><td>validate 退出 0，plan 报 <code>UNSUPPORTED_TAX_YEAR</code></td><td>validate 只查结构，plan 查支持范围</td><td>运行 plan 并看退出码</td><td>以 plan 结果为准 <code>[实测]</code></td></tr>
+<tr><td>年度</td><td>未核对跨年规则变化</td><td>2025→2026 多项阈值与上限变化</td><td>混用年度数据</td><td>跑 <code>what_changed_between_tax_years</code></td><td>固定年度并记录变化 <code>[实测]</code></td></tr>
+<tr><td>扣除</td><td>忽略 SALT 上限与慈善地板</td><td>直接相加 $40,000，实际分项 $39,015</td><td>未应用上限/0.5% AGI 地板</td><td>看工具明细与 AGI</td><td>先算 AGI 再比较分项 <code>[实测]</code></td></tr>
+<tr><td>扣除</td><td>未比较标准与分项</td><td>默认只用标准扣除</td><td>未跑 <code>standard_vs_itemized</code></td><td>两路径对比</td><td>记录差额与假设 <code>[实测]</code></td></tr>
+<tr><td>辖区</td><td>非法州代码</td><td><code>Invalid State Code</code></td><td>非两字母有效州</td><td>看错误与提示</td><td>使用有效州代码 <code>[实测]</code></td></tr>
+<tr><td>辖区</td><td>未覆盖州-年</td><td>NY TY2026 返回数据不可用</td><td>无该年度 profile</td><td>看 fail-closed 错误</td><td>换支持州-年或换工具 <code>[实测]</code></td></tr>
+<tr><td>辖区</td><td>州模型沿用旧年税率表</td><td>CA 2026 输出注明 TY2024 FTB schedules</td><td>profile 年份与请求年度不同</td><td>读输出注释与状态信息</td><td>标注年份差异并复核 <code>[实测]</code></td></tr>
+<tr><td>投资</td><td>资本损失抵消 0% 收益</td><td>优化器警告亏损只省 0% 税</td><td>0% 资本利得档空间内</td><td>看优化器警告</td><td>先实现 0% 收益再评估亏损 <code>[实测]</code></td></tr>
+<tr><td>隐私</td><td>facts 含姓名等未识别字段</td><td><code>Unrecognized key: &quot;name&quot;</code></td><td>输入模板拒绝身份字段</td><td>validate 退出码与错误</td><td>仅用合成/脱敏数字事实 <code>[实测]</code></td></tr>
+<tr><td>隐私</td><td>MCP 客户端/模型处理事实</td><td>serverInfo/README 提示参数可能经客户端/模型</td><td>MCP 宿主与模型边界</td><td>审查宿主与模型配置</td><td>敏感事实走本地 CLI <code>[实测/声明]</code></td></tr>
+<tr><td>合规</td><td>把估算当税务建议或申报</td><td>输出含非建议/非申报边界</td><td>工具不是报税软件</td><td>阅读边界与免责声明</td><td>人工税务师复核、不用于申报 <code>[实测/声明]</code></td></tr>
+</tbody></table></div>
+<h3>最小证据清单</h3>
+<p>每次宣称“税务测算/筹划可复核”必须六项齐备：</p>
+<ol>
+<li>引擎与版本（工具名/版本、MCP 或 CLI、是否调用模型/联网）；</li>
+<li>事实输入（合成/脱敏、年度、申报身份、收入分类、扣除、家庭/抵免、州代码）；</li>
+<li>支持范围（年度与州 profile；未覆盖项是否 fail closed）；</li>
+<li>输出证据（结构化 JSON、计算结果、计算 trace、假设、警告、来源）；</li>
+<li>交叉核对（税率表/第二工具/独立复算/官方表格，差异如何处理）；</li>
+<li>边界与专业复核（未建模情形、隐私边界、非税务建议、人工复核记录）。</li>
+</ol>
+<p>缺任意一项，“省了多少税”只是不可复核的数字。</p>
+<h2>适用边界与“不建议”</h2>
+<h3>技术边界</h3>
+<ul>
+<li><strong>范围</strong>：只实测美国个人联邦税与部分州 profile（CA/TX/WA 等），TY2024–TY2026；企业税、合伙/信托、跨境、多州非居民分配、地方税、房产税与销售税未建模。</li>
+<li><strong>工具覆盖</strong>：包内 45 个工具只抽测一部分（联邦计算、扣除、情景、季度、资本利得、年度变化、州税、计划、CLI）；未逐一验证所有工具的输入输出与边界。</li>
+<li><strong>申报与表单</strong>：引擎输出估算与筹划草案，不做报税表填写、签名、电子申报；税表填写工具与申报流程未验证。</li>
+<li><strong>年度与州 profile</strong>：不同州可用数值年度不同；CA 2026 输出注明使用 TY2024 FTB rate schedules；未覆盖州-年直接失败，不能外推。</li>
+<li><strong>宿主与端到端</strong>：只测本地 stdio 与本地 CLI；Claude Desktop/Code/Cursor/Kiro 等宿主端到端、HTTP 传输与多用户未验证。</li>
+</ul>
+<h3>合规与安全边界</h3>
+<ul>
+<li><strong>非税务建议</strong>：本页与工具输出均为教育/筹划估算，不构成税务、法律或财务建议，不替代 CPA/税务师；不要直接用于报税或重大交易决策。</li>
+<li><strong>隐私</strong>：不要输入真实姓名、SSN、地址、雇主 ID 或账号；工具声明不需要这些身份字段，本地 facts 文件拒绝未知字段并设 0600 权限。</li>
+<li><strong>MCP 数据流</strong>：MCP server 声明不联网、不存数据，但 MCP 客户端与模型提供方可能处理工具参数；真实敏感事实优先本地 CLI 或本地模型，不上传云端。</li>
+<li><strong>辖区与年度</strong>：税法按年度与辖区变化；必须核对官方表格、州税务局说明与当前有效版本，不把旧年 profile 当成当前法律。</li>
+<li><strong>记录留存</strong>：保存输入、年度、工具版本、来源、假设与警告；不要只保留“最终省税金额”。</li>
+</ul>
+<h3>验证边界</h3>
+<div class="table-wrap"><table><thead><tr><th>验证层</th><th>方法</th><th>适用</th></tr></thead><tbody>
+<tr><td>年度/身份</td><td>看 taxYear 与 filingStatus 显式输入</td><td>每次计算</td></tr>
+<tr><td>税率档</td><td><code>get_tax_brackets</code> 对照输出与官方表</td><td>每次改收入</td></tr>
+<tr><td>输入完整性</td><td>分类收入、扣除、家庭事实逐项核对</td><td>每次输入</td></tr>
+<tr><td>交叉计算</td><td>第二工具/独立复算/结构化 trace</td><td>重大结论</td></tr>
+<tr><td>州 profile</td><td>看可用年度、fail-closed 错误与注释</td><td>跨州比较</td></tr>
+<tr><td>隐私</td><td>本地 CLI、0600、未知字段拒绝、宿主审查</td><td>敏感事实</td></tr>
+<tr><td>合规</td><td>免责声明与专业人员复核</td><td>对外输出</td></tr>
+</tbody></table></div>
+<p>不要只把“模型说能省税”当作验收标准。</p>
+<h3>运行边界</h3>
+<ul>
+<li><strong>先定年度/身份/辖区，再填事实</strong>；不要跨年度直接比金额。</li>
+<li><strong>用分类收入与完整扣除/家庭字段</strong>；不要只给 grossIncome。</li>
+<li><strong>用官方表/第二工具独立复算</strong>；发现差异（如 $6 档位差）先解释再采用。</li>
+<li><strong>未覆盖州-年就停止</strong>；不要用近似州或旧年数据外推。</li>
+<li><strong>敏感事实走本地 CLI</strong>；确认 MCP 宿主与模型的数据边界。</li>
+<li><strong>所有输出标“估算/非建议”</strong>；重大决策交税务师复核。</li>
+</ul>
+<h3>何时换路线</h3>
+<div class="table-wrap"><table><thead><tr><th>场景</th><th>更合适的路线</th></tr></thead><tbody>
+<tr><td>正式报税、签名、电子申报</td><td>官方报税软件/持牌税务师/IRS 渠道</td></tr>
+<tr><td>复杂商业、合伙、跨境、多州</td><td>专业税务软件 + CPA/EA</td></tr>
+<tr><td>只需官方规则/表格说明</td><td>IRS 官方 Publication 与表格</td></tr>
+<tr><td>其他辖区（如韩国）</td><td>对应辖区工具/官方税务系统（本页未验证）</td></tr>
+<tr><td>高度敏感真实事实</td><td>本地 CLI/离线工具 + 人工复核，不走云端 MCP</td></tr>
+<tr><td>需要最新法律变化</td><td>官方发布与专业人员确认，不依赖旧 profile</td></tr>
+</tbody></table></div>
+<h2>7 条非显而易见的取舍</h2>
+<h3>确定性工具解决算术与复现，不替代税务判断</h3>
+<p><code>irs-taxpayer-mcp</code> 能把同一输入算成同一数字，并给出 trace、假设与来源；但“该不该做 Roth 转换”“要不要分项扣除”仍取决于事实完整性、未来税率、现金流与个人情况。页面把确定性计算与专业判断分开，而不是把工具输出包装成建议。</p>
+<h3>本地 CLI 更隐私，但少了助手编排</h3>
+<p>本地 CLI 不启动 MCP、不调用模型、不联网，facts 权限 0600，适合真实敏感事实；MCP 45 工具更适合交互式比较与解释。实际流程常是“本地 CLI 算数 + MCP/人整理问题”，而不是二选一。</p>
+<h3>fail closed 好过“给个大概”</h3>
+<p>NY TY2026 直接返回数据不可用、taxYear 2023 被拒绝、非法州代码报错；这些失败会打断流程，但比“用邻近年份/邻近州糊一个数”安全。未覆盖范围应明确拒绝，而不是靠模型补全。</p>
+<h3>输入字段完整性决定结果</h3>
+<p>同一工具在只传 grossIncome $197,000 时给出联邦 $25,680 且不含 FICA；补上 w2Income $185,000 与 capitalGains $12,000 后才得到联邦 $24,840、FICA $14,122。税务页面的输入模板比“自然语言描述收入”更关键。</p>
+<h3>州税模型要单独看年份与来源</h3>
+<p>CA 2026 请求的估算注明沿用 TY2024 FTB rate schedules；<code>get_state_tax_info</code> 也提示参考元数据可能跨来源年。联邦年度正确不代表州 profile 同年更新；跨州比较必须记录州模型年份。</p>
+<h3>展示明细与汇总可能不一致，必须独立复算</h3>
+<p>single $85,000 的档位明细相加为 $9,870，但工具汇总为 $9,876；CLI 结构化输出也取 $9,876。差异可能是税表中点/取整方法，但无论原因如何，采用前要用官方税表或独立计算解释，而不是只看一行汇总。</p>
+<h3>“省税”是情景差，不是预测</h3>
+<p>Roth 转换模拟显示 +$6,600，资本利得优化显示 0% 档空间 $5,550；这些是给定输入下的模型差，不是未来收益或申报结果。每个结论都要带输入、年度、假设与未建模项。</p>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>来源</th><th>来源 URL</th><th>抓取时间</th><th>许可证</th><th>置信度</th></tr></thead><tbody>
+<tr><td><code>irs-taxpayer-mcp</code> 1.3.1 / 45 工具 / serverInfo</td><td>Skill Attest 本地实测</td><td>https://www.npmjs.com/package/irs-taxpayer-mcp</td><td>2026-12-16</td><td>MIT（仓库声明）</td><td>verified（行为）/ claimed（许可证）</td></tr>
+<tr><td>TY2026 税率档、标准扣除、资本利得阈值、社保工资基数</td><td>本地实测（M9.20 §14）</td><td>https://github.com/dma9527/irs-taxpayer-mcp</td><td>2026-12-16</td><td>MIT</td><td>verified（工具输出）</td></tr>
+<tr><td>MFJ $197,000 联邦税 $24,840 / 明细 $23,040 + $1,800</td><td>本地实测</td><td>https://github.com/dma9527/irs-taxpayer-mcp</td><td>2026-12-16</td><td>合成数据</td><td>verified</td></tr>
+<tr><td>两子女税务计划 $20,440 / FICA $14,122 / 总税 $34,562</td><td>本地实测</td><td>https://github.com/dma9527/irs-taxpayer-mcp</td><td>2026-12-16</td><td>合成数据</td><td>verified</td></tr>
+<tr><td>标准 vs 分项 $39,015 vs $32,200；Roth 转换 +$6,600；季度 $4,707；资本利得 0% 空间 $5,550</td><td>本地实测</td><td>https://github.com/dma9527/irs-taxpayer-mcp</td><td>2026-12-16</td><td>合成数据</td><td>verified</td></tr>
+<tr><td>CA/TX/WA 州税对比与 NY 2026 fail-closed；CA 注 TY2024 FTB schedules</td><td>本地实测</td><td>https://github.com/dma9527/irs-taxpayer-mcp</td><td>2026-12-16</td><td>合成数据</td><td>verified</td></tr>
+<tr><td>TY2025→TY2026 规则变化</td><td>本地实测</td><td>https://github.com/dma9527/irs-taxpayer-mcp</td><td>2026-12-16</td><td>合成数据</td><td>verified</td></tr>
+<tr><td>本地 CLI 模板 0600、未知字段拒绝、plan JSON privacy/trace/sources</td><td>本地实测</td><td>https://github.com/dma9527/irs-taxpayer-mcp</td><td>2026-12-16</td><td>合成数据</td><td>verified</td></tr>
+<tr><td>IRS Revenue Procedure 2025-32</td><td>工具返回来源</td><td>https://www.irs.gov/irb/2025-45_IRB#REV-PROC-2025-32</td><td>2026-12-16</td><td>政府公开文件</td><td>claimed（工具引用）</td></tr>
+<tr><td>核心技能桌面研究（irs-taxpayer-mcp 等）</td><td>M9.10</td><td>—</td><td>2026-12-12</td><td>各仓库声明</td><td>claimed</td></tr>
+</tbody></table></div>
+<p>置信度标注：本地实测项 = verified；README/文档、工具来源与桌面研究项 = claimed。本页不含“保证省税/税务建议/生产可用”类表述；其他年度/州、商业/跨境、税表填写与宿主端到端明确标注为未验证。</p>
+<h2>证据覆盖范围</h2>
+<ul>
+<li><strong>已完成</strong>：安装并启动 <code>irs-taxpayer-mcp</code> 1.3.1（stdio，45 工具，serverInfo）；核对 TY2026 single/MFJ 税率档、标准扣除、资本利得阈值与社保工资基数。</li>
+<li><strong>已完成</strong>：用合成事实验证联邦税计算（MFJ $197,000 含资本利得）、含 2 名子女的税务计划（$20,440 联邦税 / $34,562 总税 / $162,438 到手）、标准 vs 分项扣除（$39,015 vs $32,200）、Roth 转换模拟（+$6,600）、季度预缴（$4,707）、资本利得优化（0% 档空间 $5,550）与 2025→2026 规则变化。</li>
+<li><strong>已完成</strong>：验证 CA/TX/WA 州税对比、NY TY2026 fail closed、非法州代码错误、CA profile 年份注释；验证本地 CLI <code>template</code>（0600）、<code>validate</code>（拒绝未知字段）、<code>plan --json</code>（privacy/modelInvoked=false、sources、9 步 trace）与未支持年度 fail closed。</li>
+<li><strong>已完成</strong>：记录输入字段完整性差异（只给 grossIncome vs 分类字段）与 single $85,000 档位明细/汇总 $6 差异，作为交叉核对失败模式。</li>
+<li><strong>未验证</strong>：其余工具、全部州-年 profile、商业/合伙/信托/跨境、多州分配、地方税、真实 PII 场景、税表填写与申报、宿主端到端、HTTP 传输与专业税务师复核。这些需要在你的环境复验，本页不把它们写成已完成。</li>
+</ul>
+<blockquote><p>本页是场景技能组合文章，不构成税务、法律或财务建议，也不构成“保证省税”承诺。若你在自己的项目复验，请保留引擎版本、年度/身份/州、完整合成事实、结构化输出与 trace、来源/假设/警告、交叉核对结果、隐私边界与人工复核记录。</p></blockquote>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

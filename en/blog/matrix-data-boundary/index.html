@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Data Boundary × Scenario Matrix: 7 Data Boundary Classes, 16 Scenarios, and Receipts That Store Only Digests · Skill Attest Blog</title>
+    <meta name="description" content="Map local CLI/file, local stdio + host model, remote MCP/HTTP, OAuth/API-key SaaS, database/warehouse read, mail/CRM/ERP production write, and browser login state against 16 scenarios by where data goes, where credentials live, whether to go local or remote, what to avoid, and how to verify. Separates tool execution location from model context, with 12 failure modes, product red lines, and audit framing." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/matrix-data-boundary/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Data Boundary × Scenario Matrix: 7 Data Boundary Classes, 16 Scenarios, and Receipts That Store Only Digests · Skill Attest Blog" />
+    <meta property="og:description" content="Map local CLI/file, local stdio + host model, remote MCP/HTTP, OAuth/API-key SaaS, database/warehouse read, mail/CRM/ERP production write, and browser login state against 16 scenarios by where data goes, where credentials live, whether to go local or remote, what to avoid, and how to verify. Separates tool execution location from model context, with 12 failure modes, product red lines, and audit framing." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/matrix-data-boundary/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/matrix-data-boundary/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Content matrix</span><span class="tag">Data boundary</span><span class="tag">Privacy</span><span class="tag">MCP</span></p>
+    <h1>Data Boundary × Scenario Matrix: 7 Data Boundary Classes, 16 Scenarios, and Receipts That Store Only Digests</h1>
+    <p class="blog-lede">Map local CLI/file, local stdio + host model, remote MCP/HTTP, OAuth/API-key SaaS, database/warehouse read, mail/CRM/ERP production write, and browser login state against 16 scenarios by where data goes, where credentials live, whether to go local or remote, what to avoid, and how to verify. Separates tool execution location from model context, with 12 failure modes, product red lines, and audit framing.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>What users actually need to answer is not &quot;which tool is safer&quot; but four more concrete questions:</p>
+<ol>
+<li><strong>Where the data actually goes</strong>: stays in a local file, enters the host model context, goes to a remote MCP, or is written into a production system;</li>
+<li><strong>Where credentials live and who can use them</strong>: local file, environment variable, per-user OAuth, or a shared admin token;</li>
+<li><strong>Whether to go local or remote</strong>: which scenarios must be local, which can be remote, which can only be read-only;</li>
+<li><strong>How to prove the boundary holds</strong>: not &quot;it looks like nothing left the network&quot;, but a read-back value, a receipt digest, and re-checkable evidence.</li>
+</ol>
+<blockquote><p>In one sentence: the data boundary × scenario matrix is not a &quot;security leaderboard&quot; but <strong>a way to separate &quot;where the tool executes&quot; from &quot;where the data goes&quot;, then give local/remote routes, must-avoid actions, and verification methods per scenario</strong>.</p></blockquote>
+<h2>Dimensions and how to read them</h2>
+<h3>Seven data boundary classes</h3>
+<p>Separate two things first: <strong>tool execution location</strong> (does the process run locally or remotely) and <strong>where the data goes</strong> (file, model context, third-party service, production database). A local tool can still send results into the host model; a remote tool can still return only public data. The table below classifies by &quot;where the data ultimately flows&quot;.</p>
+<div class="table-wrap"><table><thead><tr><th>Boundary class</th><th>Tool execution</th><th>Where data may go</th><th>Typical scenarios</th><th>How to read</th></tr></thead><tbody>
+<tr><td>Local CLI / file</td><td>Local process</td><td>Local file; no model call, no network</td><td>Tax local CLI, invoice PDF, local compile</td><td>Strictest boundary; first choice for sensitive facts</td></tr>
+<tr><td>Local stdio + host model</td><td>Local process</td><td>Local tool + host model context</td><td>SQLite, Excel, ECharts, local Qdrant</td><td>Tool stays on machine, but results may enter the model</td></tr>
+<tr><td>Remote MCP / HTTP</td><td>Remote service</td><td>Third-party service</td><td>Remote charts, remote render, remote scraping</td><td>Requests/responses pass through a third party</td></tr>
+<tr><td>OAuth / API-key SaaS</td><td>Remote service</td><td>Third-party SaaS tenant</td><td>Zendesk, CRM, Shopify, translation</td><td>Credentials and scope decide permissions</td></tr>
+<tr><td>Database / warehouse read</td><td>Local or remote</td><td>Database copy/read-only account</td><td>SQL, data modeling, BI</td><td>Read-only first; verify dialect and permissions</td></tr>
+<tr><td>Mail / CRM / ERP production write</td><td>Remote service</td><td>Production system</td><td>Support write-back, orders, procurement</td><td>Writes need a human gate</td></tr>
+<tr><td>Browser login state</td><td>Local browser</td><td>Real profile/cookie + page content</td><td>Browser automation, logged-in sites</td><td>Login state is a credential; isolate profiles</td></tr>
+</tbody></table></div>
+<h3>Tool execution location ≠ model context</h3>
+<p>This is the most important reading on this page: <strong>&quot;local tool&quot; does not mean &quot;data stays on the machine&quot;</strong>. A local stdio tool returns query results, file contents, or design tokens to the host, and the host feeds that into the model context. Sensitive data should be masked, routed to a local model, or explicitly not accepted. Conversely, a remote tool that returns only public data carries limited risk. When judging a boundary, ask &quot;where does the data ultimately go&quot;, not &quot;where does the process run&quot;.</p>
+<h3>Evidence framing</h3>
+<ul>
+<li><strong>Verified (L3.5 / L4 · T)</strong>: real execution over local stdio or in a host, with a read-back value, e.g. tax, compliance, invoice, prompts, vector DB, knowledge base, SQLite, ECharts, Playwright.</li>
+<li><strong>Document-level (L2 · H · untested)</strong>: capability from public README/config snapshots, combination is a hypothesis, e.g. Zendesk, CRM, Shopify, financial data sources, contract review.</li>
+<li><strong>Coverage-published (CP-A/B/C)</strong>: pages published under M9.35, not verified and not production-ready.</li>
+</ul>
+<p>Date framing: supply sampling 2026-12-11, A/B evidence packs 2026-12-12, local integration 2026-12-13~16, audit and coverage publish 2026-12-16. Any &quot;latest&quot; judgment should follow these snapshots.</p>
+<h2>Data boundary × scenario matrix</h2>
+<p>Each row is a scenario, listing where data goes, key boundary and credentials, recommended route, must-avoid actions, and verification. <code>L3.5/L4</code> means a local or host test exists; <code>CP</code> means document-level coverage publish.</p>
+<div class="table-wrap"><table><thead><tr><th>Scenario</th><th>Where data goes</th><th>Key boundary / credentials</th><th>Recommended local / remote route</th><th>Must avoid</th><th>Verification</th></tr></thead><tbody>
+<tr><td><a href="../tax-planning/">Tax planning</a></td><td>Local CLI facts file; MCP params may enter host model</td><td>Year/status/state; facts 0600; unknown fields rejected</td><td>Sensitive facts via local CLI (no model); explanation via MCP</td><td>Real name/SSN/account into prompt or cloud</td><td><code>plan --json</code> privacy field + independent recompute</td></tr>
+<tr><td><a href="../compliance-privacy-audit/">Compliance and privacy audit</a></td><td>Local memory/file; receipt stores only digests</td><td>Scrubbing profile, rule version, free-tier quota</td><td>Local scrub + directory audit + code scan</td><td>Real PII into model/logs; treating receipt as &quot;measured&quot;</td><td>Synthetic scrub/restore + dual-scanner comparison</td></tr>
+<tr><td><a href="../invoice-management/">Invoice management</a></td><td>Local PDF file</td><td>Currency enum, absolute path, synthetic fixture</td><td>Local generate + text read-back</td><td>Real customer/bank info as fixture</td><td>Independent recompute + pypdf read-back + negative cases</td></tr>
+<tr><td><a href="../prompt-optimization/">Prompt optimization</a></td><td>Local prompt library; eval input to cloud model</td><td>Model/endpoint ownership, eval-set source</td><td>Local library + local model (sensitive); cloud only for synthetic</td><td>Real tickets/PII to unconfirmed cloud</td><td>Record endpoint + per-item output + data classification</td></tr>
+<tr><td><a href="../vector-db-selection/">Vector DB selection</a></td><td>Local Qdrant + local Ollama embedding</td><td>Dimension, distance, collection config</td><td>Self-hosted local evaluation</td><td>Unauthenticated instance on public net; unmasked real data</td><td><code>get_collection_info</code> + fixed query set</td></tr>
+<tr><td><a href="../knowledge-base/">Knowledge base</a></td><td>Local FAISS + local embedding</td><td>Corpus directory, permissions, audit</td><td>Local build/retrieve</td><td>Unauthorized docs ingested; unconfirmed cloud embedding</td><td>Known Q&amp;A + citation back to source + re-run after add/delete</td></tr>
+<tr><td><a href="../sql-analysis/">SQL analysis</a></td><td>Local SQLite file</td><td>Read-only, schema, row cap</td><td>Local read-only query</td><td>Destructive SQL; direct production DB</td><td>Known query + backup + row limit</td></tr>
+<tr><td><a href="../data-visualization/">Data visualization</a></td><td>Local ECharts SVG; AntV remote</td><td>Whether data leaves the machine</td><td>Local SVG render</td><td>Sensitive data to remote chart service</td><td>Check SVG remote refs + local file</td></tr>
+<tr><td><a href="../browser-automation/">Browser automation</a></td><td>Browser profile/cookie; page content into model</td><td>Login state, CDP port, download dir</td><td>Isolated profile; real profile for logged-in sites</td><td>Shared cookie; multi-process on one profile</td><td>Final URL + read-back value + screenshot</td></tr>
+<tr><td><a href="../customer-service/">Customer service</a></td><td>Zendesk tenant; ticket/customer PII</td><td>Per-user OAuth vs shared token; scope</td><td>Read-only token + draft + human gate</td><td>Auto-send high-risk replies; cross-tenant</td><td>Sandbox ticket write-back + scope check + citation check</td></tr>
+<tr><td><a href="../customer-success/">Customer success</a></td><td>CRM records; customer PII</td><td>CRM API key, field mapping</td><td>Read-only + human-confirmed write-back</td><td>Auto outreach; cross-border PII transfer</td><td>Sandbox customer write-back + score sampling</td></tr>
+<tr><td><a href="../cross-border-ecommerce/">Cross-border e-commerce</a></td><td>Shopify store data; orders/customers</td><td>Admin API token/OAuth, scopes, store domain</td><td>Dev store read-only + small write-back</td><td>Auto price/refund changes; cross-store shared token</td><td>Dev store write-back + inventory/currency check</td></tr>
+<tr><td><a href="../api-testing/">API testing</a></td><td>Local fixture; target API</td><td>Env vars, target API token</td><td>Local fixture + test environment</td><td>Writes in production; real token into prompt</td><td>401/200 assertions + write-then-read + env isolation</td></tr>
+<tr><td><a href="../system-design/">System design</a></td><td>Local stdio; remote PlantUML</td><td>Whether architecture content leaves</td><td>Local render; offline for sensitive architecture</td><td>Sensitive architecture to remote render</td><td>Check remote refs + local SVG/HTML</td></tr>
+<tr><td><a href="../academic-writing/">Academic writing</a></td><td>arXiv source; local compile</td><td>Source may contain author email PII</td><td>Local extraction + local compile</td><td>Copying personal info into public page/repo</td><td>pypdf read-back + citation check</td></tr>
+<tr><td><a href="../financial-analysis/">Financial analysis</a></td><td>Data-source API; quotes/filings</td><td>API key, data freshness</td><td>Read-only API + local compute</td><td>Treating free unofficial data as sole basis</td><td>Multi-source cross-check + fetched-at label</td></tr>
+</tbody></table></div>
+<p>Reading notes:</p>
+<ul>
+<li><strong>One scenario can span two boundary classes</strong>. Tax planning&#39;s MCP route is &quot;local stdio + host model&quot;; its local CLI route is &quot;local CLI/file&quot;. Which one to pick depends on whether the facts are sensitive.</li>
+<li><strong>CP rows are not &quot;recommended tools&quot; but &quot;verify before adopting&quot;</strong>. Zendesk, CRM, Shopify, financial data sources, and contract review are document-level today; adopting them requires a sandbox and read-only token first.</li>
+<li><strong>The &quot;must avoid&quot; column matters more than the &quot;recommended route&quot; column</strong>. Most data incidents are not picking the wrong tool but sending real PII somewhere it should not go.</li>
+</ul>
+<h2>Typical boundary combinations</h2>
+<p>The matrix gives single-row entries; real work is often a combination. The judgments below follow the evidence framing of published pages; still re-verify in your environment before adopting.</p>
+<h3>Judgment 1: sensitive tax facts go through the local CLI, no model call</h3>
+<p>Tax planning&#39;s local CLI (<code>template</code> / <code>validate</code> / <code>plan --json</code>) does not start MCP, does not call a model, and does not go online; the facts file is 0600 and unknown fields (like a name) are rejected. <code>plan --json</code>&#39;s privacy field explicitly states <code>modelInvoked=false</code> and <code>networkRequests=false</code>. Real sensitive facts should take this route; the 45 MCP tools suit interactive comparison and explanation with synthetic numbers. Putting a real SSN or account into MCP parameters hands sensitive facts to the host model.</p>
+<h3>Judgment 2: local scrubbing compliance audit, receipts store only digests</h3>
+<p>Compliance and privacy auditing first gets working on synthetic fixtures with <code>mask_text</code> / <code>restore_text</code> / directory audit / code scan, then handles real data. Receipts store only entity counts, hashes, and risk level, not raw text. Note that &quot;0 bytes egress&quot; in a receipt is an architectural claim the receipt itself says was not measured; to treat it as evidence you need packet capture or an offline re-check. Scrubbing and rule matching happen locally, but scan conclusions still need human review.</p>
+<h3>Judgment 3: production CRM / support read-only first, writes need a human gate</h3>
+<p>Customer service, customer success, and cross-border e-commerce keep data in third-party SaaS tenants with customer PII. The recommended route is read-only token + draft + human confirmation + write-then-read; per-user OAuth is more traceable than a shared admin token. Avoid auto-sending high-risk replies, auto price/refund changes, and cross-tenant operations. A human nodding before a write is the floor for these scenarios.</p>
+<h3>Judgment 4: browser login state is a credential, isolate profiles</h3>
+<p>Browser automation uses a real profile and cookies, and the login state is itself a credential. Recommended: isolated profile, single-process driver, record the CDP port and download directory; avoid shared cookies, multi-process driving of one profile (it locks up), and writing login state into logs or conversations. When page content enters the model context, treat it as sensitive data too.</p>
+<h3>Judgment 5: synthetic fixtures first, real PII out of tests</h3>
+<p>Invoice, compliance, prompt, vector DB, and knowledge base tests all use synthetic data: fictional company names, example emails, all-zero account fields, synthetic tickets. Real PII is handled only where necessary, and logs and receipts keep no raw values. Using real customer data as a fixture is the most common and least excusable boundary mistake.</p>
+<h3>Judgment 6: reports and receipts store only digests / labels</h3>
+<p>On the product side, receipts and ledgers store only hashes/digests, result labels, IOCs, time, counts, and the pseudonymous <code>device_key</code>; they do not store input text, output text, file contents, keys, or PII. A report is a trigger, not a conclusion; a receipt can prove &quot;what class of event happened&quot;, not replace human judgment. This framing constrains M4 receipts, M5 ledgers, M8 collection, and logs together.</p>
+<h2>Product red lines and audit framing</h2>
+<p>This section is the product&#39;s own boundary, not a third-party tool&#39;s capability. It decides &quot;what Skill Attest can prove for you, and what it cannot&quot;.</p>
+<h3>Server zero-execution, no sandbox</h3>
+<p>The server does not execute user skills and does not provide a sandbox runtime. It does skill routing, evidence return, anonymous rate limiting, and account subscription; the Admission/Outcome dual receipts record &quot;what happened&quot; and do not host skill code. The distribution form is <strong>a remote MCP endpoint + a portable <code>SKILL.md</code></strong>; a plugin is only a convenience carrier. Do not read &quot;connected to MCP&quot; as &quot;the server runs your code&quot;.</p>
+<h3>Store only digests / labels, never raw text</h3>
+<p>The whole system stores and transmits only digests / labels: hashes/digests, result labels, IOCs, time, counts, and the pseudonymous <code>device_key</code>. It forbids storing input text, output text, file contents, keys, or PII. Receipts, ledgers, and logs run a masking check at the entry and exit; detected forbidden content is rejected or masked with an alert. This is the compliance floor and the premise of &quot;evidence usable without over-exposure&quot;.</p>
+<h3>A report is a trigger, not a conclusion</h3>
+<p>Boundary events must distinguish <code>observable_fact</code> (a host-observable boundary attempt) from <code>agent_judgment</code> (a model opinion); the server trusts only facts as triggers and treats judgments as reference. An IOC must be specific and intrinsically harmful, or it is not accepted. A report reminds you &quot;where to look&quot;, it does not judge for you.</p>
+<h3>Minimal exposure of keys and credentials</h3>
+<ul>
+<li><strong>Signing key file permission 0600</strong>: the server signing key is written to disk with the minimal user-only-readable permission.</li>
+<li><strong>Device private key stays on the client</strong>: <code>register_device</code> registers only the public key (ES256 JWK) and never receives the private key; the Outcome is signed by the client with the device private key and verified by the server with the public key.</li>
+<li><strong>No full identifiers exposed</strong>: pages and tools do not show the full <code>account_ref</code>, raw <code>device_key</code>, or provider tokens; the account identifier uses the leading digits of an irreversible digest, and the bound-device list shows only a masked <code>device_key</code> (a few leading/trailing characters, middle masked).</li>
+<li><strong>Credentials out of conversations/logs/repos</strong>: connection strings, cookies, and tokens go in environment variables or local files, not into pages, logs, or commit history.</li>
+</ul>
+<h3>Sell speed, not trust</h3>
+<p>The product does not promise &quot;use it and you are compliant/safe&quot;; it promises to make repeated retrieval, execution, and evidence assembly faster. Trust comes from a re-checkable evidence chain (read-back values, receipt digests, version records), not from product endorsement. Any &quot;guaranteed safe/guaranteed compliant&quot; claim is out of bounds.</p>
+<h2>Failure modes and verification</h2>
+<p>Data boundary failures split into six layers: <strong>location, credentials, model, write, evidence, framing</strong>. Items marked <code>[tested]</code> come from local verification on 2026-12-13~16; the rest are general engineering experience that needs re-verification in the target environment.</p>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Failure mode</th><th>Typical symptom</th><th>Detection</th><th>Mitigation / verification</th></tr></thead><tbody>
+<tr><td>Location</td><td>Treating a local tool as &quot;no egress&quot;</td><td>Query results enter model context</td><td>Review host and model config</td><td>Mask, local model, or explicitly not accept <code>[tested]</code></td></tr>
+<tr><td>Location</td><td>Remote MCP data egress</td><td>Sensitive data to third party</td><td>Review call chain and network</td><td>Switch to local stdio or self-host</td></tr>
+<tr><td>Location</td><td>Remote render/chart service</td><td>Architecture/data sent out</td><td>Check remote refs</td><td>Local render; offline for sensitive content <code>[tested]</code></td></tr>
+<tr><td>Credentials</td><td>Shared admin token</td><td>Over-privilege, untraceable</td><td>Review scope and operator</td><td>Per-user OAuth; read/write split</td></tr>
+<tr><td>Credentials</td><td>Token into prompt/logs</td><td>Credential leak</td><td>Search logs and conversation</td><td>Env vars; receipts store only digests</td></tr>
+<tr><td>Credentials</td><td>Shared login state / multi-process</td><td>Browser locks up or mixes sessions</td><td>Startup error, profile conflict</td><td>Isolated profile; single process <code>[tested]</code></td></tr>
+<tr><td>Model</td><td>Real PII to cloud model</td><td>Eval/conversation leak</td><td>Review endpoint and input source</td><td>Synthetic/masked; local model <code>[tested]</code></td></tr>
+<tr><td>Model</td><td>Treating receipt as &quot;measured&quot;</td><td>&quot;0 bytes egress&quot; cited as proof</td><td>Read the receipt scope field</td><td>Packet capture / offline re-check <code>[tested]</code></td></tr>
+<tr><td>Write</td><td>Direct production DB/order write</td><td>Data changed, no rollback</td><td>Check for a test environment</td><td>Read-only first; human gate; write-then-read <code>[tested]</code></td></tr>
+<tr><td>Write</td><td>Auto-sending high-risk replies</td><td>Customer gets a wrong answer</td><td>Check the send gate</td><td>Draft + human confirmation</td></tr>
+<tr><td>Evidence</td><td>Model claims done, no artifact</td><td>Conversation says &quot;done&quot;</td><td>Require a read-back value</td><td>No evidence = not done</td></tr>
+<tr><td>Framing</td><td>Treating CP document-level as verified</td><td>Going live without a sandbox</td><td>Compare evidence framing</td><td>Do a minimal smoke test first</td></tr>
+</tbody></table></div>
+<h3>Minimum evidence checklist</h3>
+<p>Every &quot;the data boundary holds for scenario X&quot; conclusion needs at least all five:</p>
+<ol>
+<li>Where the data goes (file/model/third party/production DB) and the tool execution location;</li>
+<li>Credential type and ownership (local file/env var/per-user OAuth/shared token);</li>
+<li>A real call&#39;s read-back value or assertion result;</li>
+<li>Whether writes have a human gate and backup;</li>
+<li>Evidence level (L3.5/L4/CP) and unverified items.</li>
+</ol>
+<p>If any is missing, write &quot;document-level boundary&quot;, not &quot;verified no egress&quot;.</p>
+<h2>Not recommended / switch routes</h2>
+<div class="table-wrap"><table><thead><tr><th>Situation</th><th>Not recommended</th><th>More suitable route</th></tr></thead><tbody>
+<tr><td>Real sensitive facts + cloud MCP</td><td>Default to remote</td><td>Local CLI or local model</td></tr>
+<tr><td>Production DB/order writes</td><td>Auto write-back</td><td>Read-only + draft + human gate</td></tr>
+<tr><td>Real PII as test data</td><td>Use directly as fixture</td><td>Synthetic/masked data</td></tr>
+<tr><td>Unauthenticated vector/knowledge base</td><td>Expose to public net</td><td>Reverse proxy + auth + local</td></tr>
+<tr><td>Sensitive architecture diagram</td><td>Remote render</td><td>Local render, offline</td></tr>
+<tr><td>Need &quot;guaranteed compliance&quot;</td><td>Rely on product endorsement</td><td>Human audit + re-checkable evidence</td></tr>
+<tr><td>Only CP document-level evidence</td><td>Go straight to production</td><td>Sandbox/read-only smoke test first</td></tr>
+</tbody></table></div>
+<h2>Non-obvious trade-offs</h2>
+<ol>
+<li><strong>A local tool does not mean data stays on the machine</strong>: a local stdio tool&#39;s results still enter the host model context; the real boundary is &quot;where the data ultimately goes&quot;, not &quot;where the process runs&quot;.</li>
+<li><strong>Read-only first sacrifices some automation</strong>: defaulting to read-only adds a human approval step to writes, in exchange for fewer data incidents; on support, e-commerce, and finance this almost always pays off.</li>
+<li><strong>A receipt digest proves &quot;something happened&quot;, not &quot;nothing happened&quot;</strong>: a receipt records event classes and hashes, but a claim like &quot;0 bytes egress&quot; needs packet capture or an offline re-check; do not trust the receipt alone.</li>
+<li><strong>Synthetic fixtures reduce realism but enable publishing</strong>: synthetic data lets you safely write the flow into pages and repos, at the cost that real-data edge cases (encoding, format, dialect) still need controlled-environment testing.</li>
+<li><strong>Per-user OAuth is safer but heavier to configure</strong>: a shared token is fast but makes &quot;who did it&quot; untraceable; in support/CRM scenarios, safety and traceability usually outweigh configuration convenience.</li>
+<li><strong>Selling speed not trust loses a short-term selling point</strong>: not promising &quot;use it and you are compliant&quot; loses marketing language short-term, but long-term avoids turning the product into a &quot;security endorsement&quot; that carries responsibility it should not.</li>
+<li><strong>CP pages navigate but do not replace local verification</strong>: document-level pages explain &quot;what to look at, what to verify&quot;; the real boundary still has to be run once in your environment.</li>
+</ol>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Source</th><th>Content</th><th>Snapshot/date</th><th>Confidence and framing</th></tr></thead><tbody>
+<tr><td>M9.9</td><td>Class A 19 scenarios&#39; D4 host/auth/data boundary</td><td>2026-12-12</td><td>Document-level L2 + partial tests; per-scenario labels</td></tr>
+<tr><td>M9.10</td><td>Class B 25 scenarios&#39; D4 host/auth/data boundary</td><td>2026-12-12</td><td>Document-level; D4–D6 pending</td></tr>
+<tr><td>M9.20</td><td>Local integration log (scrubbing, tax CLI, vector DB, knowledge base, etc.)</td><td>2026-12-13~16</td><td>verified (local test)</td></tr>
+<tr><td>M9.24</td><td>Scenario admission audit (21 published / 23 blocked / 15 C)</td><td>2026-12-16</td><td>Audit record; publish-gate framing</td></tr>
+<tr><td>M9.35</td><td>Full scenario coverage and CP classes</td><td>2026-12-16</td><td>Coverage-publish exception; CP-A/B/C definitions</td></tr>
+<tr><td>Published scenario pages</td><td>Tax, compliance, invoice, prompts, vector DB, knowledge base, etc.</td><td>2026-12-15/16</td><td>verified/claimed mixed</td></tr>
+</tbody></table></div>
+<p>Confidence labels: local test = verified; README/docs = claimed. This page contains no &quot;production-ready/enterprise-grade/guaranteed compliant&quot; claims; except for locally tested items, the boundaries are document-level and need re-verification in your environment.</p>
+<h2>Further reading</h2>
+<ul>
+<li><a href="../matrix-scenario-skill-stacks/">Scenario × skill stack overview matrix</a>: evidence tiers and selection entry for 59 scenarios.</li>
+<li><a href="../matrix-host-scenario/">Host × scenario matrix</a>: compatibility differences across 8 host types.</li>
+<li><a href="../matrix-role-host/">Role × host matrix</a>: recommended combinations and permission conflicts for 7 roles.</li>
+<li><a href="../matrix-constraint-solution/">Constraint × solution matrix</a>: routes under local, read-only, no-key, low-budget constraints.</li>
+<li><a href="../matrix-skill-alternatives/">Skill alternatives and combinations matrix</a>: substitute routes and switching costs per scenario.</li>
+<li><a href="../matrix-failure-mode/">Failure mode × troubleshooting matrix</a>: symptom to verification and mitigation.</li>
+<li><a href="../matrix-evidence-level/">Evidence level × scenario matrix</a>: honest grading of L1–L4 and H-T-G.</li>
+<li><a href="../matrix-workflow-bundle/">Multi-skill workflow matrix</a>: 2–4 skill chains with breakpoints and degradation.</li>
+<li><a href="../matrix-industry-scenario/">Industry × scenario matrix</a>: industry priorities and compliance differences.</li>
+<li><a href="../compliance-privacy-audit/">Making compliance and privacy auditing traceable</a>: local scrubbing, rule matching, and code scanning.</li>
+<li><a href="../tax-planning/">Making tax planning deterministic and re-checkable</a>: local engine, CLI, and fail-closed boundaries.</li>
+<li><a href="../prompt-optimization/">Making prompt optimization regressable</a>: versioning, eval sets, and cloud-model data boundaries.</li>
+<li><a href="../invoice-management/">Making invoice management checkable</a>: local PDF, amount recompute, and read-back verification.</li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

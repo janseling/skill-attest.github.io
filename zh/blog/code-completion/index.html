@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>代码补全为什么没有可信 MCP：Tabby 终端控制被误判后的供给审计 · Skill Attest 博客</title>
+    <meta name="description" content="M9.8 供给审计（2026-12-11）复核发现，代码补全场景首轮 3 个候选实为 Tabby 终端控制 MCP（98/83/7★），不是编辑器补全；复核后核心候选为 0。本文说明为什么当前不建议直接采用，给出 IDE/LSP/类型检查/测试套件等替代流程、验收检查与自建条件。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/code-completion/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="代码补全为什么没有可信 MCP：Tabby 终端控制被误判后的供给审计 · Skill Attest 博客" />
+    <meta property="og:description" content="M9.8 供给审计（2026-12-11）复核发现，代码补全场景首轮 3 个候选实为 Tabby 终端控制 MCP（98/83/7★），不是编辑器补全；复核后核心候选为 0。本文说明为什么当前不建议直接采用，给出 IDE/LSP/类型检查/测试套件等替代流程、验收检查与自建条件。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/code-completion/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/code-completion/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">场景技能组合</span><span class="tag">代码补全</span><span class="tag">约束型方案</span><span class="tag">MCP</span></p>
+    <h1>代码补全为什么没有可信 MCP：Tabby 终端控制被误判后的供给审计</h1>
+    <p class="blog-lede">M9.8 供给审计（2026-12-11）复核发现，代码补全场景首轮 3 个候选实为 Tabby 终端控制 MCP（98/83/7★），不是编辑器补全；复核后核心候选为 0。本文说明为什么当前不建议直接采用，给出 IDE/LSP/类型检查/测试套件等替代流程、验收检查与自建条件。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>代码补全是高频搜索词，但“搜得到”不等于“有可信技能”。这条页面回答四件事：</p>
+<ol>
+<li><strong>需求侧</strong>：用户想找“能让 AI 在编辑器里补全代码”的技能，M9.8 记录该场景热度为 293 万。</li>
+<li><strong>供给侧</strong>：M9.8 §10 首轮筛出 3 个候选，复核后核心候选为 0；被计入的 Tabby 终端控制 MCP 不是代码补全。</li>
+<li><strong>判断侧</strong>：区分“终端控制”“代码生成”“编辑器补全”三种能力，避免把关键词命中当成核心适配。</li>
+<li><strong>决策侧</strong>：在供给不足时，给出不依赖 MCP 的替代流程与自建/补测条件。</li>
+</ol>
+<blockquote><p>一句话：代码补全的问题不是“没有工具”，而是“被搜到的工具不是补全工具”。</p></blockquote>
+<h2>前置条件</h2>
+<div class="table-wrap"><table><thead><tr><th>前置</th><th>说明</th><th>缺失时的表现</th></tr></thead><tbody>
+<tr><td>编辑器与语言</td><td>明确 IDE/编辑器、语言与版本</td><td>无法判断补全来源与兼容性</td></tr>
+<tr><td>补全来源</td><td>内置 LSP、云端助手、本地模型</td><td>把终端控制误当补全</td></tr>
+<tr><td>隐私边界</td><td>代码是否允许离开本机</td><td>代码外泄或合规风险</td></tr>
+<tr><td>延迟预算</td><td>可接受的补全延迟</td><td>体验不可用</td></tr>
+<tr><td>验收手段</td><td>编译、类型检查、测试</td><td>只凭“看起来对”</td></tr>
+</tbody></table></div>
+<h2>为什么当前不建议直接采用</h2>
+<p>M9.8 §10（2026-12-11）对 59 个场景做了供给抽样。代码补全的审计结果如下：</p>
+<ul>
+<li>热度 293 万，首轮可信候选 3 个，<strong>复核后核心候选 0 个</strong>。</li>
+<li>首轮计入的候选是 <strong>Tabby 终端控制 MCP（98/83/7★）</strong>；复核结论是：Tabby 是终端控制，不是代码补全，场景不匹配。M9.8 v0.3 据此把该场景由 B 降 C。</li>
+<li>D2 要求场景页至少 3 个可信技能，D3 要求至少 2 个核心适配；本场景核心为 0，两项均不达标。</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>审计项</th><th>结果</th><th>含义</th></tr></thead><tbody>
+<tr><td>热度</td><td>293 万</td><td>需求存在</td></tr>
+<tr><td>首轮可信候选</td><td>3</td><td>关键词命中</td></tr>
+<tr><td>复核后核心候选</td><td>0</td><td>无核心适配</td></tr>
+<tr><td>误判原因</td><td>Tabby 是终端控制</td><td>能力错配</td></tr>
+<tr><td>证据级别</td><td>桌面研究（claimed）</td><td>未在本机或宿主实测</td></tr>
+</tbody></table></div>
+<p>因此本页是<strong>约束型方案 / 供给审计</strong>，不是“已验证工具指南”。本页没有本地运行、没有宿主端到端验证，也不把任何候选写成“可用”。</p>
+<h2>可行的替代流程</h2>
+<p>在可信补全技能不足时，优先用成熟、可验收的替代路线，而不是硬凑一个 MCP。</p>
+<div class="table-wrap"><table><thead><tr><th>替代路线</th><th>适用</th><th>代价</th><th>验收</th></tr></thead><tbody>
+<tr><td>IDE 内置 LSP</td><td>单文件、符号级补全</td><td>上下文有限</td><td>编译通过</td></tr>
+<tr><td>云端补全助手</td><td>多行生成</td><td>代码外发</td><td>人工审查 + 测试</td></tr>
+<tr><td>本地模型补全</td><td>离线/隐私敏感</td><td>资源占用</td><td>延迟与质量抽检</td></tr>
+<tr><td>类型检查/编译</td><td>所有代码</td><td>只查类型与语法</td><td>零错误</td></tr>
+<tr><td>测试套件</td><td>行为正确性</td><td>需维护测试</td><td>通过率</td></tr>
+</tbody></table></div>
+<p>一个安全的落地顺序：</p>
+<ol>
+<li><strong>先确定补全来源并设定隐私边界</strong>：内置 LSP、云端助手还是本地模型；明确哪些仓库允许代码外发，哪些必须离线。</li>
+<li><strong>用类型检查与编译做第一道验收</strong>：补全结果先过编译器，再谈体验。</li>
+<li><strong>用测试套件做第二道验收</strong>：行为正确性不能靠“看起来对”。</li>
+<li><strong>记录延迟与采纳率并保留回退</strong>：补全助手不可用时，IDE 内置补全仍能工作。</li>
+</ol>
+<h2>5 个对比维度</h2>
+<h3>终端控制 vs 编辑器补全</h3>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th>终端控制 MCP</th><th>编辑器补全</th></tr></thead><tbody>
+<tr><td>作用对象</td><td>终端会话/命令</td><td>源码文本</td></tr>
+<tr><td>输出</td><td>命令执行结果</td><td>补全建议</td></tr>
+</tbody></table></div>
+<p>判断：Tabby 终端控制 MCP 属于左列，它能控制终端，但不提供编辑器内的补全建议。把两者混为一谈，是本次误判的根源。</p>
+<h3>云端补全 vs 本地/离线补全</h3>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th>云端补全</th><th>本地/离线补全</th></tr></thead><tbody>
+<tr><td>隐私</td><td>代码可能外发</td><td>代码留在本机</td></tr>
+<tr><td>质量</td><td>通常更强</td><td>受模型规模限制</td></tr>
+<tr><td>延迟</td><td>受网络影响</td><td>受硬件影响</td></tr>
+<tr><td>成本</td><td>订阅/按量</td><td>硬件与维护</td></tr>
+</tbody></table></div>
+<p>判断：隐私敏感仓库应优先本地或离线；云端方案要先过合规评估，不能默认开启。</p>
+<h3>关键词命中 vs 核心适配</h3>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th>关键词命中</th><th>核心适配</th></tr></thead><tbody>
+<tr><td>判定依据</td><td>名称/描述含关键词</td><td>能力与场景一致</td></tr>
+<tr><td>本次结果</td><td>3 个候选</td><td>0 个核心</td></tr>
+</tbody></table></div>
+<p>判断：D2/D3 的门槛正是为了拦住“关键词命中但能力不符”的候选；本场景复核后归零，说明门槛在起作用。</p>
+<h3>补全建议 vs 可验证代码</h3>
+<p>补全只是建议，必须经过编译与测试才算“可用代码”。不要用“补全看起来合理”替代验收；编译器与测试套件才是可自动判定的信号。</p>
+<h3>单文件补全 vs 仓库级上下文</h3>
+<p>仓库级补全需要索引与上下文管理，供给更稀缺；在供给不足时，单文件 LSP 是更稳的起点，跨文件补全应作为后续增强。</p>
+<h2>失败模式与验证</h2>
+<div class="table-wrap"><table><thead><tr><th>失败模式</th><th>表现</th><th>根因</th><th>检测</th><th>缓解</th></tr></thead><tbody>
+<tr><td>误判为补全</td><td>把终端控制当补全</td><td>关键词命中</td><td>核对能力描述</td><td>按能力而非关键词归类</td></tr>
+<tr><td>终端控制误用</td><td>期望补全却执行命令</td><td>能力错配</td><td>检查输出类型</td><td>明确工具职责</td></tr>
+<tr><td>上下文不足</td><td>补全引用不存在的符号</td><td>单文件上下文</td><td>编译报错</td><td>提供跨文件上下文</td></tr>
+<tr><td>延迟过高</td><td>补全卡顿</td><td>网络或模型过大</td><td>测量延迟</td><td>本地模型或降级</td></tr>
+<tr><td>代码外泄</td><td>私有代码被上传</td><td>云端默认开启</td><td>审计网络请求</td><td>隐私边界与白名单</td></tr>
+<tr><td>幻觉 API</td><td>调用不存在的方法</td><td>模型臆造</td><td>编译/测试</td><td>编译器先行</td></tr>
+<tr><td>许可证污染</td><td>引入不兼容代码</td><td>训练数据来源不明</td><td>许可证扫描</td><td>人工审查</td></tr>
+<tr><td>离线不可用</td><td>断网后无补全</td><td>依赖云端</td><td>断网测试</td><td>保留本地回退</td></tr>
+<tr><td>只信生成不验证</td><td>未编译就提交</td><td>跳过验收</td><td>检查 CI</td><td>强制编译与测试</td></tr>
+<tr><td>版本漂移</td><td>插件/模型升级后行为变</td><td>未锁定版本</td><td>记录版本</td><td>固定版本并回归</td></tr>
+</tbody></table></div>
+<h2>证据清单与边界</h2>
+<div class="table-wrap"><table><thead><tr><th>证据项</th><th>状态</th><th>说明</th></tr></thead><tbody>
+<tr><td>热度 293 万</td><td>claimed</td><td>M9.8 §10，桌面研究</td></tr>
+<tr><td>首轮 3 个候选</td><td>claimed</td><td>桌面研究，未穷尽目录</td></tr>
+<tr><td>复核后 0 个核心</td><td>claimed</td><td>人工复核结论</td></tr>
+<tr><td>Tabby 终端控制 MCP 98/83/7★</td><td>claimed</td><td>M9.8 §10 记录</td></tr>
+<tr><td>本地实测 / 宿主端到端</td><td>未做</td><td>本页无本地运行与 L4 验证</td></tr>
+</tbody></table></div>
+<p>边界：本页不推荐任何具体补全工具，也不声称任何候选“可用”；星级与候选数量来自 2026-12-11 的桌面研究，可能随时间变化；替代流程是通用工程经验，未在本页逐项实测。</p>
+<h2>什么条件下值得自建/补测</h2>
+<p>只有当以下条件同时满足时，才值得为代码补全补测或自建：</p>
+<ol>
+<li>能找到至少 3 个可信补全技能，且其中至少 2 个是核心适配；</li>
+<li>至少 1 个技能有可核验的能力证据（文档示例、Tool Schema、演示）；</li>
+<li>有明确的宿主兼容路径（原生 MCP、官方扩展、配置示例）；</li>
+<li>隐私边界可接受（本地或可控外发）；</li>
+<li>有可执行的验收手段（编译、类型检查、测试）。</li>
+</ol>
+<p>补测清单：延迟、上下文范围、隐私、许可证、离线能力、多语言支持、版本锁定。</p>
+<h2>非显而易见取舍</h2>
+<h3>热度高不等于供给足</h3>
+<p>代码补全热度 293 万，但复核后核心候选为 0。热度只决定候选池，不决定能否建页；这正是 M9.8 多维门槛的意义。</p>
+<h3>终端控制与补全是两种能力</h3>
+<p>Tabby 终端控制 MCP 能操作终端，但不提供编辑器补全。把“能控制开发环境”当成“能补全代码”，会高估供给并误导选型。</p>
+<h3>补全质量难以自动验收</h3>
+<p>补全是否“好”很难自动判定；能自动判定的是编译、类型与测试。因此验收应围绕可验证信号，而不是主观感受。</p>
+<h3>云端补全的隐私成本被低估</h3>
+<p>云端补全通常质量更强，但代码外发是真实成本；隐私敏感仓库应默认本地或离线，而不是事后补救。</p>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>来源</th><th>时间</th><th>置信度</th></tr></thead><tbody>
+<tr><td>热度 293 万</td><td>M9.8 §10</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>首轮 3 / 复核 0</td><td>M9.8 §10</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>替代流程与验收</td><td>通用工程经验</td><td>—</td><td>未验证</td></tr>
+</tbody></table></div>
+<p>置信度标注：本页所有供给数据均为桌面研究（claimed），没有本地或宿主实测；替代流程为通用经验，需在目标环境复验。</p>
+<h2>延伸阅读</h2>
+<ul>
+<li><a href="../code-refactoring/">代码重构怎么做得可验证</a></li>
+<li><a href="../automated-testing/">自动化测试怎么落地</a></li>
+<li><a href="../system-design/">系统设计怎么评审</a></li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

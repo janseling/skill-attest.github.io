@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How to Make Vector Database Selection Reproducible: Local Qdrant Evaluation, Dimensions, and Dependency Traps · Skill Attest Blog</title>
+    <meta name="description" content="Run a fixed query set with local Qdrant + Ollama embeddings, recording recall, latency, filtering, and hybrid results. Compare managed vs self-hosted, dimension compatibility, dense vs hybrid, latency vs recall, and dependency stability, with 15 failure modes and a six-item evidence checklist." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/vector-db-selection/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="How to Make Vector Database Selection Reproducible: Local Qdrant Evaluation, Dimensions, and Dependency Traps · Skill Attest Blog" />
+    <meta property="og:description" content="Run a fixed query set with local Qdrant + Ollama embeddings, recording recall, latency, filtering, and hybrid results. Compare managed vs self-hosted, dimension compatibility, dense vs hybrid, latency vs recall, and dependency stability, with 15 failure modes and a six-item evidence checklist." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/vector-db-selection/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/vector-db-selection/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-15">2026-12-15</time><span class="tag">Scenario skill stack</span><span class="tag">Vector database</span><span class="tag">Qdrant</span><span class="tag">Selection</span></p>
+    <h1>How to Make Vector Database Selection Reproducible: Local Qdrant Evaluation, Dimensions, and Dependency Traps</h1>
+    <p class="blog-lede">Run a fixed query set with local Qdrant + Ollama embeddings, recording recall, latency, filtering, and hybrid results. Compare managed vs self-hosted, dimension compatibility, dense vs hybrid, latency vs recall, and dependency stability, with 15 failure modes and a six-item evidence checklist.</p>
+  </header>
+  <div class="prose">
+<h2>What this page solves</h2>
+<p>What users actually want is not a &quot;feature comparison table&quot; but three things:</p>
+<ol>
+<li><strong>Choose with data</strong>: same dataset, same query set, produce recall and latency;</li>
+<li><strong>Dimensions and model line up</strong>: embedding dimensions, distance metric, and hybrid config do not go wrong;</li>
+<li><strong>Reproducible results</strong>: tool versions, dependency versions, dataset, and query set can all be re-run.</li>
+</ol>
+<blockquote><p>In one sentence: the core of vector database selection is not &quot;who has more features&quot;, but <strong>measuring recall, latency, filtering, and operational cost under fixed data, fixed queries, and fixed versions</strong>.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>Symptom when missing</th></tr></thead><tbody>
+<tr><td>Embedding model</td><td>Model name, dimensions, language capability</td><td>Dimension mismatch / poor retrieval quality</td></tr>
+<tr><td>Data and chunking</td><td>Documents, metadata, chunking strategy</td><td>Recall not comparable</td></tr>
+<tr><td>Fixed query set</td><td>Queries and expected matching document IDs</td><td>Can only see &quot;feels accurate&quot;</td></tr>
+<tr><td>Vector store instance</td><td>Self-hosted / managed, version, port</td><td>Cannot connect or version drift</td></tr>
+<tr><td>Distance metric</td><td>Cosine / Dot / Euclid</td><td>Scores not comparable</td></tr>
+<tr><td>Filter fields</td><td>payload structure and filter conditions</td><td>Filter empty or errors</td></tr>
+<tr><td>Latency definition</td><td>Whether embedding is included, cold/warm start</td><td>Latency numbers misleading</td></tr>
+</tbody></table></div>
+<h2>Recommended workflow (local Qdrant path, already tested)</h2>
+<p>The following workflow passed testing on 2026-12-15: Docker Qdrant 1.20.3 + Ollama <code>qwen3-embedding</code> (4096 dimensions) + <code>@mhalder/qdrant-mcp-server</code> 3.3.5 (20 tools) + a fixed set of 8 synthetic documents and 4 queries. Pinecone managed, large scale, permissions/multi-tenancy, and backup/restore were not verified.</p>
+<ol>
+<li><strong>Pin versions</strong>: record the Qdrant, embedding model, MCP server, and Qdrant JS client versions.</li>
+<li><strong>Confirm dimensions</strong>: first check the vector dimensions output by the embedding model, then create the collection.</li>
+<li><strong>Prepare data and query set</strong>: documents carry metadata; each query states the expected matching ID.</li>
+<li><strong>Write and verify</strong>: after <code>add_documents</code>, use <code>get_collection_info</code> to verify <code>pointsCount</code>, <code>vectorSize</code>, and distance metric.</li>
+<li><strong>Run dense and hybrid</strong>: run <code>semantic_search</code> and <code>hybrid_search</code> each over the fixed query set, recording top-1/top-3 and elapsed time.</li>
+<li><strong>Test filtering</strong>: use a metadata filter to verify the filtered result set and scores.</li>
+<li><strong>Test dependencies and restart</strong>: pin the client version, restart the container/process and re-run; record cold-start and warm-query latency.</li>
+</ol>
+<p>Test records:</p>
+<ul>
+<li>The Qdrant <code>qdrant/qdrant:latest</code> container returned version <code>1.20.3</code>, local <code>127.0.0.1:6333</code>.</li>
+<li>Ollama already had <code>qwen3-embedding:latest</code>, vector dimensions 4096; <code>@mhalder/qdrant-mcp-server</code> 3.3.5 listed 20 tools (collection management, documents, semantic/hybrid/code/Git retrieval, etc.).</li>
+<li><strong>Failure 1 (dimensions)</strong>: when creating a collection with <code>create_collection</code> (<code>enableHybrid=true</code>), the tool created 768 dimensions based on the default model; <code>add_documents</code> errored when writing qwen3&#39;s 4096-dimension vectors: <code>expected dim: 768, got 4096 for vector &#39;dense&#39;</code>. After recreating the collection at 4096 dimensions via Qdrant REST, writing succeeded.</li>
+<li><strong>Failure 2 (dependencies)</strong>: npm resolved <code>@qdrant/js-client-rest</code> <code>^1.16.2</code> to <code>1.20.0</code>, and <code>semantic_search</code> reported <code>this.client.search is not a function</code> (1.20 removed the old <code>search</code> interface in favor of <code>query</code>); <code>hybrid_search</code> still worked using <code>query</code>. After pinning to <code>1.16.2</code> with npm overrides, <code>semantic_search</code> recovered.</li>
+<li>Successful path: <code>add_documents</code> wrote 8 documents (1,336 ms); <code>get_collection_info</code>: <code>vectorSize=4096</code>, <code>pointsCount=8</code>, <code>distance=Cosine</code>, <code>hybridEnabled=true</code>.</li>
+<li>4 Chinese queries (refund arrival / forgot password / download invoice / API 429 rate limiting): <code>semantic_search</code> top-1 hit 4/4, elapsed 42–77 ms; <code>hybrid_search</code> top-1 hit 4/4, elapsed 60–69 ms; the first result on both paths was the expected document.</li>
+<li>Filter test: <code>semantic_search</code> with a <code>category=billing</code> filter returned 2 results (refund policy 0.710, invoice 0.322), containing only billing documents.</li>
+<li>Scores: dense scores around 0.58–0.70, hybrid scores are RRF-style values such as 0.5 / 0.333 / 0.25; the two are not directly comparable.</li>
+<li>Limitations: only 8 documents and only 4 queries; Pinecone, scale/memory, concurrency, index rebuild, permissions, multi-tenancy, backup/restore, migration, and cost were not tested.</li>
+</ul>
+<h2>5 comparison dimensions</h2>
+<h3>Managed vs self-hosted</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Pinecone (managed)</th><th>Qdrant (self-hosted, tested here)</th></tr></thead><tbody>
+<tr><td>Operation</td><td>Vendor cloud service</td><td>Docker/local process</td></tr>
+<tr><td>Data location</td><td>Third party</td><td>Local machine/self-managed server</td></tr>
+<tr><td>Operations</td><td>Vendor-managed</td><td>You manage versions, volumes, backups</td></tr>
+<tr><td>Verification status</td><td>README/docs</td><td>Local 1.20.3 tested</td></tr>
+<tr><td>Suitable for</td><td>Teams without ops staff, fast launch</td><td>Data stays in-domain, controllable cost</td></tr>
+</tbody></table></div>
+<p>This page does not present Pinecone as verified: there is no API Key or real index, so it is used only as a managed-path comparison.</p>
+<h3>Dimension and embedding model compatibility</h3>
+<p>Different embedding models have different dimensions (qwen3-embedding here is 4096). Collection dimensions must be determined before writing; if the MCP tool&#39;s automatic collection creation only knows the default model&#39;s dimensions (768 here), it plants a dimension error at collection creation time. When selecting, list &quot;whether dimensions can be explicitly specified/queried&quot; as a hard requirement.</p>
+<h3>dense vs hybrid</h3>
+<p>dense (semantic vectors) suits colloquial and synonymous expressions; hybrid (dense + BM25 sparse vectors + RRF) suits keywords such as model numbers, error codes, and proper nouns. On the 4 queries here both had top-1 of 4/4, but this only shows both can hit on a &quot;clean small sample&quot;; it does not prove hybrid is better. To prove the benefit, you need to add keyword-heavy, abbreviation, and multilingual query sets.</p>
+<h3>Latency vs recall</h3>
+<p>The query latency of 42–77 ms here includes the embedding call and is not pure database latency; the 16 queries (4 queries × dense/hybrid) had similar latency, and hybrid was not noticeably slower. To do latency-based selection, separate embedding time from retrieval time, and run cold start, concurrency, and larger data volumes.</p>
+<h3>Dependency and version stability</h3>
+<p>This time, on stable versions, we hit two real problems: the collection default dimension of 768 did not match the custom model&#39;s 4096; and after <code>@qdrant/js-client-rest</code> auto-upgraded to 1.20, <code>semantic_search</code> failed while <code>hybrid_search</code> still worked. When selecting, &quot;whether the SDK/dependencies are pinned&quot; and &quot;whether all features go through the new API&quot; matter as much as the database itself.</p>
+<h2>Failure modes and verification methods</h2>
+<p>Vector store selection and integration failures are split into six layers: <strong>environment, configuration, data, retrieval, dependencies, evaluation</strong>. Items marked <code>[tested]</code> come from local verification on 2026-12-15; the rest are general engineering experience and need re-verification in the target environment.</p>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Failure mode</th><th>Typical symptom</th><th>Root cause</th><th>Detection method</th><th>Mitigation / verification</th></tr></thead><tbody>
+<tr><td>Environment</td><td>Vector store not started</td><td>Connection refused</td><td>Container/process not running</td><td>Check port/logs</td><td><code>/</code> health check after start <code>[tested]</code></td></tr>
+<tr><td>Environment</td><td>Port already in use</td><td>Startup failure</td><td>6333/6334 conflict</td><td>Check error</td><td>Change port or stop old container</td></tr>
+<tr><td>Environment</td><td>Embedding model missing</td><td>Call 404/failure</td><td>Ollama model not pulled</td><td>List models</td><td>Pull model first and verify dimensions</td></tr>
+<tr><td>Environment</td><td>Insufficient memory/disk</td><td>Slow writes/builds</td><td>Large data volume or model</td><td>Check resources</td><td>Assess capacity</td></tr>
+<tr><td>Configuration</td><td>Collection dimension mismatch</td><td><code>expected dim: 768, got 4096</code></td><td>Default model dimensions override custom model</td><td><code>get_collection_info</code></td><td>Check dimensions before creating collection <code>[tested]</code></td></tr>
+<tr><td>Configuration</td><td>Distance metric mismatch</td><td>Scores not comparable</td><td>Cosine/Dot mixed</td><td>Check collection config</td><td>Fix metric and record it</td></tr>
+<tr><td>Configuration</td><td>hybrid not enabled</td><td>Sparse vector write fails</td><td>Collection created without sparse vector</td><td>Check collection config</td><td>Enable at collection creation <code>[tested]</code></td></tr>
+<tr><td>Data</td><td>Empty collection/not written</td><td>Retrieval empty</td><td>Write failed but not checked</td><td><code>get_collection_info</code></td><td>Verify pointsCount <code>[tested]</code></td></tr>
+<tr><td>Data</td><td>ID conflict</td><td>Overwrites old document</td><td>Duplicate ID</td><td>Check points</td><td>Naming convention/idempotent writes</td></tr>
+<tr><td>Data</td><td>payload field missing</td><td>Filter empty</td><td>Metadata not written</td><td>Check payload</td><td>Unified metadata schema <code>[tested]</code></td></tr>
+<tr><td>Retrieval</td><td>Wrong filter field name</td><td>0 results / error</td><td>key does not match payload</td><td>Compare payload</td><td>Fixed filter test <code>[tested]</code></td></tr>
+<tr><td>Retrieval</td><td>Comparing scores across modes</td><td>Mistakenly think hybrid is worse</td><td>dense scores differ from RRF values</td><td>Check returned score structure</td><td>Compare only top-k and hits <code>[tested]</code></td></tr>
+<tr><td>Dependencies</td><td>JS client drift</td><td><code>client.search is not a function</code></td><td>caret upgrade to 1.20</td><td>Lock and re-run</td><td>overrides pin 1.16.2 <code>[tested]</code></td></tr>
+<tr><td>Dependencies</td><td>npm native module warning</td><td>tree-sitter peer conflict</td><td>Dependency tree version crossing</td><td>Check install output</td><td>Record warning; pin versions <code>[tested]</code></td></tr>
+<tr><td>Evaluation</td><td>Sample too small/single timing</td><td>Recall 100% but not extrapolable</td><td>Query set too small, single latency</td><td>Expand query set, run multiple times</td><td>Report sample size and definition <code>[tested]</code></td></tr>
+</tbody></table></div>
+<h3>Minimum evidence checklist</h3>
+<p>Every vector store evaluation must have all six items:</p>
+<ol>
+<li>Vector store version, embedding model and dimensions, MCP server and SDK versions;</li>
+<li>Collection config (dimensions, distance, hybrid/sparse, filter fields);</li>
+<li>Dataset size, chunking strategy, and query set;</li>
+<li>dense/hybrid top-1/top-k hits and scores;</li>
+<li>Latency definition (whether embedding is included, cold/warm, sample count);</li>
+<li>Filter results and re-run results after rebuild/restart.</li>
+</ol>
+<p>If any item is missing, the &quot;selection report&quot; is just a feature table, not a reproducible evaluation.</p>
+<h2>Applicable boundaries and &quot;not recommended&quot;</h2>
+<h3>Technical boundaries</h3>
+<ul>
+<li><strong>Managed services</strong>: this page did not test Pinecone; verify cloud service latency, quotas, regions, and pricing against vendor docs.</li>
+<li><strong>Scale</strong>: only 8 documents tested; memory, index building, and recall quality at millions of vectors are not verified.</li>
+<li><strong>Dimension drift</strong>: MCP collection creation may only know the default model&#39;s dimensions; custom models require confirming dimensions first or creating the collection manually.</li>
+<li><strong>Dependency API changes</strong>: Qdrant JS client 1.20 removed the old <code>search</code>, and different MCP tools may not have adapted; pin versions and re-test all retrieval tools.</li>
+<li><strong>Permissions and multi-tenancy</strong>: authentication, API Key, and tenant isolation are not verified; do not expose unauthenticated instances to the public internet.</li>
+<li><strong>Backup and migration</strong>: snapshots, restore, and cross-store migration are not verified.</li>
+</ul>
+<h3>Security and compliance boundaries</h3>
+<ul>
+<li><strong>Data location</strong>: self-hosting is not the same as compliance; you still need access control, encryption, backup, and auditing; managed services require verifying data residency.</li>
+<li><strong>Credentials</strong>: use environment variables for the Qdrant API Key and embedding provider Key; keep them out of prompts/repos/logs.</li>
+<li><strong>PII</strong>: evaluation uses synthetic data; desensitize or confirm authorization before putting real data in.</li>
+<li><strong>Public exposure</strong>: HTTP mode must add a reverse proxy, HTTPS, and authentication; do not expose it directly.</li>
+</ul>
+<h3>Verification boundaries</h3>
+<div class="table-wrap"><table><thead><tr><th>Verification layer</th><th>Method</th><th>Applies</th></tr></thead><tbody>
+<tr><td>Connection</td><td>Service version and collection list</td><td>Every startup</td></tr>
+<tr><td>Write</td><td>pointsCount / vectorSize</td><td>Every collection creation</td></tr>
+<tr><td>Recall</td><td>Fixed query set top-k hits</td><td>Every evaluation</td></tr>
+<tr><td>Filter</td><td>payload filter results</td><td>Every metadata change</td></tr>
+<tr><td>Hybrid</td><td>dense vs hybrid comparison</td><td>Every tuning</td></tr>
+<tr><td>Dependencies</td><td>Re-run all tools after pinning</td><td>Every upgrade</td></tr>
+</tbody></table></div>
+<p>Do not use &quot;retrieval results look right&quot; alone as the basis for selection.</p>
+<h3>Operational boundaries</h3>
+<ul>
+<li><strong>Check dimensions before creating the collection</strong>; do not rely on the tool&#39;s default dimensions for custom embedding models.</li>
+<li><strong>hybrid collections must enable sparse vector</strong>, otherwise writes/retrieval fail.</li>
+<li><strong>Use a fixed query set</strong>, with each query carrying the expected document ID.</li>
+<li><strong>Lock the SDK version</strong> and re-run all <code>semantic_search</code>/<code>hybrid_search</code> tools.</li>
+<li><strong>Clean up containers and collections after evaluation</strong>, keeping version and result records.</li>
+</ul>
+<h3>When to switch paths</h3>
+<div class="table-wrap"><table><thead><tr><th>Scenario</th><th>More suitable path</th></tr></thead><tbody>
+<tr><td>No ops team</td><td>Managed vector store (Pinecone, etc.)</td></tr>
+<tr><td>Data cannot leave the domain</td><td>Self-hosted Qdrant/Milvus, etc.</td></tr>
+<tr><td>Keyword/model-number retrieval heavy</td><td>hybrid / BM25 + dense</td></tr>
+<tr><td>Small data volume</td><td>SQLite FTS / in-memory vectors suffice</td></tr>
+<tr><td>Strong permissions/multi-tenancy</td><td>Enterprise search/RBAC-enabled platforms</td></tr>
+<tr><td>Large-scale benchmarks</td><td>Dedicated benchmark tools and production-scale data</td></tr>
+</tbody></table></div>
+<h2>7 non-obvious trade-offs</h2>
+<h3>Default dimensions lock custom models out</h3>
+<p>In testing, <code>create_collection</code> created a 768-dimension collection based on the default embedding model; after switching to qwen3-embedding (4096 dimensions), writes failed outright. You must explicitly confirm the model dimensions before creating a collection.</p>
+<h3>Small SDK version drift disables half the tools</h3>
+<p>After <code>@qdrant/js-client-rest</code> auto-upgraded from 1.16.2 to 1.20, <code>semantic_search</code> reported <code>client.search is not a function</code>, while <code>hybrid_search</code> still worked because it uses <code>query</code>. Testing only hybrid would make you think &quot;retrieval is fine&quot;. Pin versions and test both tools.</p>
+<h3>dense and hybrid scores are not comparable</h3>
+<p>dense returns cosine similarity of 0.58–0.70; hybrid returns RRF-style values of 0.5/0.333/0.25. Directly comparing the two score types for &quot;which is better&quot; is a wrong comparison; compare hits and ranking.</p>
+<h3>A small query set hitting everything does not prove retrieval is good</h3>
+<p>4 queries all had top-1 of 4/4, which only proves the pipeline works; to prove recall quality you need a larger, harder query set (keywords, abbreviations, multilingual, negations) and record top-3/recall@k.</p>
+<h3>Latency includes the embedding call</h3>
+<p>The 42–77 ms query latency includes the Ollama embedding request; it is not pure vector retrieval latency. When building capacity and cost models, separate embedding from retrieval.</p>
+<h3>Filtering narrows the result set but also depends on payload consistency</h3>
+<p>After the <code>category=billing</code> filter only 2 results remained, showing the filter works; at the same time it requires payload fields to be consistent at write time, otherwise the filter silently becomes empty or errors.</p>
+<h3>Running locally is not the same as finishing selection</h3>
+<p>Local Qdrant only proves &quot;this pipeline is executable&quot;; selection must also compare managed cost, operations, permissions, backup, scale, and lock-in risk. A comparison without a fixed query set and operational requirements is just a feature table.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Source URL</th><th>Fetch time</th><th>License</th><th>Confidence</th></tr></thead><tbody>
+<tr><td>Qdrant 1.20.3 local container</td><td>Skill Attest local test</td><td>https://hub.docker.com/r/qdrant/qdrant</td><td>2026-12-15</td><td>Apache-2.0 (project declaration)</td><td>verified (behavior) / claimed (license)</td></tr>
+<tr><td><code>@mhalder/qdrant-mcp-server</code> 3.3.5 / 20 tools</td><td>Local test</td><td>https://www.npmjs.com/package/@mhalder/qdrant-mcp-server</td><td>2026-12-15</td><td>MIT (package declaration)</td><td>verified (behavior) / claimed (license)</td></tr>
+<tr><td><code>@qdrant/js-client-rest</code> 1.20.0 and pinned 1.16.2</td><td>Local test</td><td>https://www.npmjs.com/package/@qdrant/js-client-rest</td><td>2026-12-15</td><td>Apache-2.0 (package declaration)</td><td>verified (behavior)</td></tr>
+<tr><td><code>qwen3-embedding</code> 4096 dimensions</td><td>Local Ollama test</td><td>https://ollama.com/library/qwen3-embedding</td><td>2026-12-15</td><td>Per model card</td><td>verified (dimensions) / claimed (license)</td></tr>
+<tr><td>8 documents / 4 queries / latency / filtering</td><td>Local test</td><td>—</td><td>2026-12-15</td><td>Own synthetic data</td><td>verified</td></tr>
+<tr><td>Pinecone official MCP</td><td>Docs/repo README</td><td>https://github.com/pinecone-io/pinecone-mcp</td><td>2026-12-15</td><td>Apache-2.0 (repo declaration)</td><td>claimed (not tested)</td></tr>
+</tbody></table></div>
+<p>Confidence labeling: tested items = verified; README/docs items = claimed. This page contains no &quot;best vector database/production-ready&quot; type statements; Pinecone, scale, permissions, backup, migration, and cost are explicitly marked as unverified.</p>
+<h2>Evidence coverage</h2>
+<ul>
+<li><strong>Completed</strong>: local Qdrant 1.20.3 + Ollama qwen3-embedding (4096 dimensions) + Qdrant MCP 3.3.5; 8 documents written; 4 queries dense/hybrid top-1 both 4/4; filter returned 2 results.</li>
+<li><strong>Completed</strong>: reproduced the default dimension 768 vs 4096 conflict; reproduced <code>semantic_search</code> failing under JS client 1.20 and recovering after pinning 1.16.2.</li>
+<li><strong>Completed</strong>: recorded the dense vs hybrid score difference and the query latency definition (including embedding).</li>
+<li><strong>Not verified</strong>: Pinecone managed, million-scale data, concurrency, index rebuild, permissions/multi-tenancy, backup/restore, migration, cost, and real business query sets. These need re-verification in your environment; this page does not present them as completed.</li>
+</ul>
+<blockquote><p>This page is a scenario skill stack article and does not constitute a &quot;best selection&quot; conclusion. If you re-verify in your own project, keep the vector store/model/MCP/SDK versions, collection config, dataset and query set, top-k hits, latency definition, and filter results.</p></blockquote>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

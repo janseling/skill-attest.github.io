@@ -1,0 +1,260 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Excel 自动化怎么写才不把工作簿写坏：读回、公式与单写者 · Skill Attest 博客</title>
+    <meta name="description" content="让 AI 助手读写本地 Excel 并保留公式。对比本地文件与云端表格、写值与写公式、单表与多表、写入成功与读回校验、单写者与并发写入，附 14 类失败模式与六项证据清单。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/excel-automation/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Excel 自动化怎么写才不把工作簿写坏：读回、公式与单写者 · Skill Attest 博客" />
+    <meta property="og:description" content="让 AI 助手读写本地 Excel 并保留公式。对比本地文件与云端表格、写值与写公式、单表与多表、写入成功与读回校验、单写者与并发写入，附 14 类失败模式与六项证据清单。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/excel-automation/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/excel-automation/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-14">2026-12-14</time><span class="tag">场景技能组合</span><span class="tag">Excel 自动化</span><span class="tag">MCP</span><span class="tag">数据处理</span></p>
+    <h1>Excel 自动化怎么写才不把工作簿写坏：读回、公式与单写者</h1>
+    <p class="blog-lede">让 AI 助手读写本地 Excel 并保留公式。对比本地文件与云端表格、写值与写公式、单表与多表、写入成功与读回校验、单写者与并发写入，附 14 类失败模式与六项证据清单。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>用户真正要的不是“写几个单元格”，而是三件事：</p>
+<ol>
+<li><strong>工作簿还能用</strong>：公式、格式、表结构没有被破坏；</li>
+<li><strong>结果能核对</strong>：写入后读回值 / 公式，而不是只看“写入成功”；</li>
+<li><strong>文件权限可控</strong>：AI 只能碰指定目录，不碰整台机器的文件。</li>
+</ol>
+<blockquote><p>一句话：Excel 自动化的核心不是“会写单元格”，而是<strong>在工作簿约束下安全地读写并验证</strong>。</p></blockquote>
+<h2>前置条件</h2>
+<div class="table-wrap"><table><thead><tr><th>前置</th><th>说明</th><th>缺失时的表现</th></tr></thead><tbody>
+<tr><td>工作簿路径</td><td>明确文件路径与允许目录（<code>--allow-dir</code>）</td><td>权限拒绝或写错文件</td></tr>
+<tr><td>工作表名</td><td>目标 sheet 名称；不要依赖“当前活动表”</td><td>写到错误工作表</td></tr>
+<tr><td>数据 schema</td><td>列名、类型、必填 / 可空、唯一键</td><td>类型错误、重复行</td></tr>
+<tr><td>公式策略</td><td>哪些是公式、哪些是值；是否需要重算</td><td>读回缓存值或未计算值</td></tr>
+<tr><td>读回校验</td><td>写入后读值 + 读公式 + 描述工作簿</td><td>不知道是否写对</td></tr>
+<tr><td>并发约束</td><td>单写者或文件锁；避免多人同时写</td><td>文件损坏 / 覆盖</td></tr>
+<tr><td>备份</td><td>写前复制或版本控制</td><td>无法回滚</td></tr>
+</tbody></table></div>
+<h2>推荐流程（已实测）</h2>
+<p>以下流程在 2026-12-13 实测通过：Excel MCP 建簿 → 写范围 → 写公式 → 读回值 / 公式 → 描述工作簿。</p>
+<ol>
+<li><strong>确认路径</strong>：把工作簿放在允许目录内；记录绝对路径。</li>
+<li><strong>建簿 / 开簿</strong>：新建时指定 sheet 名；已有工作簿先 <code>describe_workbook</code> 看结构。</li>
+<li><strong>写数据</strong>：用 <code>write_range</code> 从左上角写入二维数组；列顺序与 schema 一致。</li>
+<li><strong>写公式</strong>：公式以 <code>=</code> 开头写入；不要用值替代公式。</li>
+<li><strong>读回值</strong>：<code>read_range</code> 用 <code>mode: values</code> 看计算结果；<code>mode: formulas</code> 看公式文本。</li>
+<li><strong>描述工作簿</strong>：<code>describe_workbook</code> 确认 used range 与 sheet 列表。</li>
+<li><strong>留证</strong>：记录路径、sheet、range、写入单元格数、读回值、文件大小 / 哈希。</li>
+</ol>
+<p>实测记录：</p>
+<ul>
+<li><code>excel-mcp-server</code> 2.5.2：46 个工具；建 <code>Sales</code> 表，写 15 + 3 个单元格，公式 <code>=SUM(B2:B5)</code> / <code>=SUM(C2:C5)</code>；读回 <code>Total 6000 / 3560</code>，<code>used_range A1:C7</code>。</li>
+<li><code>excel-mcp-server</code> 2.5.3：写 8 + 10 个单元格；读回 <code>Total 1 / Passed 1 / Failed 0 / Pass rate 1 / Total duration 164</code>；公式回读与值回读一致。</li>
+<li>局限：本地文件、单写者、无宏 / 无云端协作；大工作簿与复杂格式未验证。</li>
+</ul>
+<h2>5 个对比维度</h2>
+<h3>本地文件 vs 云 Excel / Google Sheets</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>本地工作簿（Excel MCP）</th><th>云表格 API</th></tr></thead><tbody>
+<tr><td>数据位置</td><td>本机 / 允许目录</td><td>云端</td></tr>
+<tr><td>权限</td><td>文件系统权限</td><td>OAuth / 分享权限</td></tr>
+<tr><td>协作</td><td>单写者为主</td><td>多人实时</td></tr>
+<tr><td>公式</td><td>依赖 Excel 引擎 / 缓存</td><td>云端引擎</td></tr>
+<tr><td>适合</td><td>本地报表、批量处理</td><td>协作、跨设备</td></tr>
+</tbody></table></div>
+<p>本地路线的优势是数据不出机；劣势是文件锁、格式兼容与公式计算依赖本地环境。</p>
+<h3>写值 vs 写公式</h3>
+<p>写值简单，但丢失计算关系；写公式保留关系，但读回时可能拿到缓存值或未计算值。正确做法：</p>
+<ul>
+<li>需要可维护性 → 写公式；</li>
+<li>需要立即可读 → 写公式后触发重算，或同时写值并标注；</li>
+<li>读回时区分 <code>mode: values</code> 与 <code>mode: formulas</code>，两者都检查。</li>
+</ul>
+<h3>单表 vs 多表 / 命名区域 / 透视表</h3>
+<p>单表写入最容易验证；多表会引入跨表引用、命名区域、透视缓存、合并单元格等约束。复杂度顺序：</p>
+<ol>
+<li>单表、规则网格；</li>
+<li>多表、跨表公式；</li>
+<li>命名区域 / 表格对象；</li>
+<li>透视表 / 图表 / 宏。</li>
+</ol>
+<p>不要假设“能写 A1”就能安全改透视表或宏工作簿。</p>
+<h3>读回校验 vs 只看写入成功</h3>
+<p><code>write_range</code> 返回 <code>cells_written</code> 只证明“请求被接受”，不证明“值正确、公式正确、位置正确”。最低校验：</p>
+<ul>
+<li>读回同一 range 的值；</li>
+<li>读回公式文本；</li>
+<li><code>describe_workbook</code> 确认 used range；</li>
+<li>对关键汇总值做独立计算比对。</li>
+</ul>
+<h3>单写者 vs 并发写入</h3>
+<p>同一工作簿被多个进程 / Agent 同时写，会出现文件锁、覆盖、部分写入。约束：</p>
+<ul>
+<li>单写者队列；</li>
+<li>写前备份，写后校验；</li>
+<li>不要用“重试”掩盖锁冲突；</li>
+<li>云端协作另走 API，不混用本地文件写入。</li>
+</ul>
+<h2>失败模式与验证方法</h2>
+<p>Excel 自动化失败按六层拆：<strong>环境、定位、状态、网络、证据、编排</strong>。标 <code>[实测]</code> 的来自 2026-12-13 的本地验证，其余为 Excel / 文件系统通用工程经验，需在目标环境复验。</p>
+<div class="table-wrap"><table><thead><tr><th>层次</th><th>失败模式</th><th>典型现象</th><th>根因</th><th>检测方法</th><th>缓解 / 验证</th></tr></thead><tbody>
+<tr><td>环境</td><td>路径不在允许目录</td><td>permission denied</td><td><code>--allow-dir</code> 限制</td><td>看错误信息</td><td>把文件移入允许目录；记录路径 <code>[实测]</code></td></tr>
+<tr><td>环境</td><td>文件被占用 / 锁定</td><td>写入失败或只读</td><td>Excel / 其他进程打开文件</td><td>检查锁文件 / 进程</td><td>关闭占用；单写者队列</td></tr>
+<tr><td>环境</td><td>版本 / 格式不兼容</td><td>打开报错 / 公式丢失</td><td>xlsx / xls / csv 混用</td><td>打开并 describe</td><td>统一 xlsx；备份原文件</td></tr>
+<tr><td>定位</td><td>sheet 名错误</td><td>写到新表 / 报错</td><td>大小写 / 空格 / 隐藏表</td><td>列出 sheet</td><td>先 describe；显式 sheet 名 <code>[实测]</code></td></tr>
+<tr><td>定位</td><td>range 偏移</td><td>数据错位 / 覆盖表头</td><td>A1 起点算错</td><td>读回目标 range</td><td>用固定 range；写前读表头 <code>[实测]</code></td></tr>
+<tr><td>定位</td><td>合并单元格</td><td>写入失败 / 只写左上角</td><td>合并区域限制</td><td>describe / 读回</td><td>避免写合并区；先拆或跳过</td></tr>
+<tr><td>状态</td><td>公式未重算</td><td>读回 0 / 旧值</td><td>计算引擎未触发 / 缓存</td><td>读 values 与 formulas</td><td>触发重算；或写值并标注 <code>[实测]</code></td></tr>
+<tr><td>状态</td><td>类型错误</td><td>数字变文本 / 日期错位</td><td>单元格格式 / 区域设置</td><td>读回类型与格式</td><td>显式格式；统一 locale</td></tr>
+<tr><td>状态</td><td>公式引用错位</td><td>汇总值不对</td><td>相对引用随行变化</td><td>独立计算比对</td><td>绝对引用 / 命名区域 <code>[实测]</code></td></tr>
+<tr><td>网络</td><td>云端 API 限流</td><td>写入超时</td><td>配额 / 并发</td><td>看状态码</td><td>退避；本地路线优先</td></tr>
+<tr><td>网络</td><td>共享盘延迟</td><td>写入后读不到</td><td>同步延迟</td><td>重读 / 校验</td><td>本地盘；写后等待同步</td></tr>
+<tr><td>证据</td><td>只看 cells_written</td><td>不知道值对不对</td><td>没有读回</td><td>要求 values + formulas</td><td>读回校验；独立比对 <code>[实测]</code></td></tr>
+<tr><td>证据</td><td>无文件级证据</td><td>无法确认版本</td><td>没记录大小 / 哈希</td><td>记录 size / hash</td><td>写前备份；写后哈希</td></tr>
+<tr><td>编排</td><td>并发写同一文件</td><td>文件损坏 / 覆盖</td><td>多进程无锁</td><td>检查锁 / 版本</td><td>单写者；队列；备份</td></tr>
+<tr><td>编排</td><td>宏 / VBA 被清除</td><td>工作簿行为改变</td><td>写入库不支持宏</td><td>对比宏是否存在</td><td>不用该路线改宏工作簿</td></tr>
+</tbody></table></div>
+<h3>最小证据清单</h3>
+<p>每次 Excel 写入必须六选六：</p>
+<ol>
+<li>工作簿绝对路径；</li>
+<li>工具与版本；</li>
+<li>sheet 名与 range；</li>
+<li>写入的公式文本（如适用）；</li>
+<li>读回的值 + 公式 + used range；</li>
+<li>文件大小 / 哈希或备份路径。</li>
+</ol>
+<p>缺任意一项，“写入成功”就只是请求被接受，不是结果正确。</p>
+<h2>适用边界与“不建议”</h2>
+<h3>技术边界</h3>
+<ul>
+<li><strong>宏 / VBA</strong>：多数 Python / JS 库不能安全保留或执行宏；改宏工作簿应换路线。</li>
+<li><strong>复杂格式 / 图表 / 透视表</strong>：支持有限，逐项验证；不要假设全兼容。</li>
+<li><strong>大文件</strong>：内存与超时约束；分块 / 流式处理。</li>
+<li><strong>文件锁</strong>：单写者；并发写同一文件会损坏。</li>
+<li><strong>公式重算</strong>：读取库不一定触发 Excel 计算引擎；需要显式处理。</li>
+<li><strong>云端协作</strong>：改用 Microsoft Graph / Google Sheets API，不混用本地写入。</li>
+</ul>
+<h3>法律与合规边界</h3>
+<ul>
+<li><strong>PII / 财务数据</strong>：只处理授权数据；报告脱敏；不写入日志。</li>
+<li><strong>凭证</strong>：不把密码 / 密钥写进单元格或文件名。</li>
+<li><strong>数据位置</strong>：本地优先；云端需确认数据驻留与合规。</li>
+<li><strong>备份</strong>：写前备份；保留可回滚版本。</li>
+</ul>
+<h3>测试与验证边界</h3>
+<div class="table-wrap"><table><thead><tr><th>验证层</th><th>方法</th><th>适用</th></tr></thead><tbody>
+<tr><td>值</td><td>读回 range</td><td>每次写入</td></tr>
+<tr><td>公式</td><td>读回 formulas + 独立计算</td><td>含公式时</td></tr>
+<tr><td>结构</td><td>describe_workbook</td><td>建簿 / 改表后</td></tr>
+<tr><td>格式</td><td>抽样检查</td><td>关键报表</td></tr>
+<tr><td>宏</td><td>人工打开确认</td><td>宏工作簿</td></tr>
+</tbody></table></div>
+<p>不要只用 <code>cells_written</code> 作为成功标准。</p>
+<h3>运行边界</h3>
+<ul>
+<li><strong>单写者</strong>：同一文件同一时间一个写入者。</li>
+<li><strong>备份</strong>：写前复制；写后哈希。</li>
+<li><strong>路径白名单</strong>：只允许指定目录。</li>
+<li><strong>超时 / 重试</strong>：重试前确认没有部分写入。</li>
+<li><strong>版本</strong>：记录库版本与文件格式。</li>
+</ul>
+<h3>何时换路线</h3>
+<div class="table-wrap"><table><thead><tr><th>场景</th><th>更合适的路线</th></tr></thead><tbody>
+<tr><td>多人实时协作</td><td>云表格 API</td></tr>
+<tr><td>宏 / VBA 工作簿</td><td>人工 / Office 自动化</td></tr>
+<tr><td>只读分析</td><td>直接读 CSV / Parquet</td></tr>
+<tr><td>大数据集</td><td>数据库 / 数据仓库</td></tr>
+<tr><td>需要复杂图表 / 透视</td><td>专业报表工具</td></tr>
+</tbody></table></div>
+<h2>7 条非显而易见的取舍</h2>
+<h3>写入成功 ≠ 公式算对</h3>
+<p><code>cells_written</code> 只说明请求被接受；公式可能未重算、引用错位、类型不对。必须读回值 + 公式 + used range，并对关键汇总做独立计算比对。</p>
+<h3>公式与缓存值是两套东西</h3>
+<p>Excel 文件里公式文本与缓存值是分开存储的；不同库读到的可能是其中之一。读回时同时要 <code>values</code> 与 <code>formulas</code>，否则会把“旧缓存”当成“计算正确”。</p>
+<h3>文件权限是本地路线的第一道墙</h3>
+<p>Excel MCP 通常限制在允许目录内；路径不在白名单、文件被占用、共享盘延迟，都会让“明明能写”的 Agent 失败。先解决权限与锁，再谈功能。</p>
+<h3>相对引用会在批量写入时错位</h3>
+<p>把公式 <code>=SUM(B2:B5)</code> 写到另一行时，相对引用会随位置变化；批量写入要用绝对引用、命名区域或逐行生成公式，并读回校验。</p>
+<h3>并发写同一工作簿不是“慢”，是“会坏”</h3>
+<p>多个 Agent / 进程同时写同一 xlsx，可能产生锁冲突、覆盖、部分写入甚至文件损坏。正确做法是单写者队列 + 备份，不是加大重试次数。</p>
+<h3>“能写单元格”与“能交付工作簿”差两级</h3>
+<p>能写 A1 只证明基础写入；能交付工作簿还需要：公式正确、格式保留、结构完整、宏不丢、读回可核对。用户选型时应看交付验证，不是看一次写入演示。</p>
+<h3>不是所有数据都该进 Excel</h3>
+<p>Excel 适合人读的表格与报表；大数据集、多人协作、复杂权限应走数据库 / 云表格。把 Excel 当数据库用，会把文件锁和性能问题变成常态。</p>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>来源</th><th>来源 URL</th><th>抓取时间</th><th>许可证</th><th>置信度</th></tr></thead><tbody>
+<tr><td>Excel MCP 2.5.2 建簿 / 写入 / 公式 / 读回</td><td>Skill Attest 本地实测</td><td>—</td><td>2026-12-13</td><td>自有记录</td><td>verified</td></tr>
+<tr><td>Excel MCP 2.5.3 结果表与公式回读</td><td>本地实测</td><td>—</td><td>2026-12-13</td><td>自有记录</td><td>verified</td></tr>
+<tr><td>46 个工具 / <code>--allow-dir</code> 行为</td><td><code>excel-mcp-server</code> 实测与 README</td><td>https://github.com/haris-musa/excel-mcp-server</td><td>2026-12-13</td><td>MIT（仓库声明）</td><td>verified（行为）/ claimed（文档）</td></tr>
+<tr><td>公式与缓存值差异</td><td>Excel / openpyxl 通用行为</td><td>https://openpyxl.readthedocs.io/</td><td>2026-02-27</td><td>MIT</td><td>claimed</td></tr>
+<tr><td>本地 / 云表格差异</td><td>Microsoft Graph / Google Sheets 文档</td><td>https://learn.microsoft.com/graph/；https://developers.google.com/sheets</td><td>2026-12-13</td><td>各自条款</td><td>claimed</td></tr>
+</tbody></table></div>
+<p>置信度标注：实测项 = verified；README / 文档项 = claimed。本页不含“已验证生产可用”类表述；宏、复杂格式、云端协作、大文件明确标注为未验证。</p>
+<h2>证据覆盖范围</h2>
+<ul>
+<li><strong>已完成</strong>：<code>excel-mcp-server</code> 2.5.2 建 <code>Sales</code> 表，写 15 + 3 个单元格，公式 <code>=SUM(B2:B5)</code> / <code>=SUM(C2:C5)</code>，读回 <code>Total 6000 / 3560</code>，<code>used_range A1:C7</code>。</li>
+<li><strong>已完成</strong>：2.5.3 写 8 + 10 个单元格，读回 <code>Total 1 / Passed 1 / Failed 0 / Pass rate 1 / Total duration 164</code>；公式回读与值回读一致。</li>
+<li><strong>未验证</strong>：宿主级端到端编排、宏 / VBA 保留、复杂格式与图表、多表 / 透视表、大工作簿、云端协作与并发写入。这些需要在你的环境复验，本页不把它们写成已完成。</li>
+</ul>
+<blockquote><p>本页是场景技能组合文章，不构成“生产可用”承诺。若你在自己的项目复验，请保留工作簿路径、工具版本、sheet / range、公式文本、读回值与文件哈希。</p></blockquote>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

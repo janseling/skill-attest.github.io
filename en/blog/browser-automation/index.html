@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How to Choose Browser Automation: Playwright MCP and the Real-Browser Route · Skill Attest Blog</title>
+    <meta name="description" content="Use Playwright MCP to complete tasks in a real browser and leave verifiable evidence. Compares built-in browser vs real Chrome, snapshots vs coordinates, screenshots vs structured extraction, MCP vs CI, multi-engine cost, with 14 failure modes and a minimum evidence checklist." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/browser-automation/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="How to Choose Browser Automation: Playwright MCP and the Real-Browser Route · Skill Attest Blog" />
+    <meta property="og:description" content="Use Playwright MCP to complete tasks in a real browser and leave verifiable evidence. Compares built-in browser vs real Chrome, snapshots vs coordinates, screenshots vs structured extraction, MCP vs CI, multi-engine cost, with 14 failure modes and a minimum evidence checklist." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/browser-automation/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/browser-automation/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-13">2026-12-13</time><span class="tag">Scenario skill stack</span><span class="tag">Browser automation</span><span class="tag">Playwright MCP</span></p>
+    <h1>How to Choose Browser Automation: Playwright MCP and the Real-Browser Route</h1>
+    <p class="blog-lede">Use Playwright MCP to complete tasks in a real browser and leave verifiable evidence. Compares built-in browser vs real Chrome, snapshots vs coordinates, screenshots vs structured extraction, MCP vs CI, multi-engine cost, with 14 failure modes and a minimum evidence checklist.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>What users actually buy is not &quot;an MCP&quot; but three things:</p>
+<ol>
+<li><strong>The task gets done</strong>: the page opens, operations work, results come back;</li>
+<li><strong>Evidence is left behind</strong>: screenshots, snapshots, or assertion results can be reviewed, not just the model verbally claiming &quot;done&quot;;</li>
+<li><strong>Failures can be located</strong>: when things go wrong, you know whether it&#39;s the selector, login state, risk control, or host orchestration.</li>
+</ol>
+<blockquote><p>In one sentence: MCP handles exploration and generation, the test runner handles deterministic execution, and the evidence layer handles the trail. Don&#39;t mix the three.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>Symptom when missing</th></tr></thead><tbody>
+<tr><td>Host has MCP connected</td><td><code>claude mcp add playwright npx @playwright/mcp@latest</code> or VS Code one-click install</td><td>Tool list is empty</td></tr>
+<tr><td>Browser binary</td><td>Playwright needs the corresponding browser version; the host&#39;s bundled Chrome can also substitute</td><td>Startup reports executable not found</td></tr>
+<tr><td>Access to the target site</td><td>Public pages are accessed directly; login sites need a manual login first or a provided storage state</td><td>401 / redirected to login mid-operation</td></tr>
+<tr><td>Explicit assertion target</td><td>&quot;Check that X appears after clicking&quot; rather than &quot;take a look&quot;</td><td>Can&#39;t determine success or failure when the session ends</td></tr>
+</tbody></table></div>
+<h2>Recommended flow (tested)</h2>
+<p>The following flow passed testing on 2026-12-13 in the Claude Code host. The local fixture covers navigation, snapshot, click, and assertion; a real site used the arXiv abstract page to verify structured extraction.</p>
+<ol>
+<li><strong>Navigate</strong>: have MCP open the target URL (local or remote).</li>
+<li><strong>Snapshot</strong>: take an accessibility snapshot first, not a screenshot. The snapshot carries element refs, and subsequent clicks/form fills rely on refs to locate, which is more stable than coordinates.</li>
+<li><strong>Interact</strong>: click the target element using its ref. For real extraction scenarios, switch to <code>evaluate</code> to read fields by selector.</li>
+<li><strong>Assert / keep evidence</strong>: read back key values or extract fields, and save them as structured output.</li>
+<li><strong>Stop on failure</strong>: if any step returns an error, stop and report; don&#39;t let the model loop endlessly &quot;trying another selector&quot;.</li>
+</ol>
+<p>Test results: after clicking the fixture, <code>#result</code> returns <code>check passed</code>; the arXiv page extracted 12 authors and the full abstract, consistent with the page.</p>
+<h2>5 comparison dimensions</h2>
+<h3>Real Chrome vs MCP built-in browser</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Playwright MCP (built-in)</th><th>openchrome-type (controls real Chrome)</th></tr></thead><tbody>
+<tr><td>Setup cost</td><td>Low, works once MCP is installed</td><td>Medium, needs a <code>setup</code> command to take over an existing profile</td></tr>
+<tr><td>Login state</td><td>Needs storage state or manual login</td><td>Reuses the user&#39;s real login state</td></tr>
+<tr><td>Risk-control exposure</td><td>New profile, easily flagged by risk control</td><td>Real fingerprint, but higher ToS violation risk</td></tr>
+<tr><td>Best for</td><td>Public pages, test environments</td><td>Daily tasks on your own account</td></tr>
+</tbody></table></div>
+<p>Don&#39;t use the real-Chrome-controlling route to operate sites that aren&#39;t yours or to bypass risk control. This is a ToS / legal boundary, not a technical difficulty.</p>
+<h3>Snapshot locating vs coordinate locating</h3>
+<p>Snapshots (accessibility tree) carry stable refs; coordinate locating is sensitive to viewport and fonts. Except for canvas-type apps, always choose snapshots. This is why &quot;one click hit the target&quot; in this test.</p>
+<h3>Screenshots vs structured extraction</h3>
+<p>Screenshots are for humans, <code>evaluate</code> extraction is for programs. When doing data collection, extract fields directly; don&#39;t have the model read numbers from an image—that&#39;s a high-incidence hallucination zone.</p>
+<h3>MCP session vs CI deterministic execution</h3>
+<p>MCP sessions suit <strong>exploration and generation</strong> (finding steps, generating test code); deterministic regression goes to CI running Playwright Test. Don&#39;t run full regression in an MCP session—slow, expensive, unstable. This is the official architectural intent and the biggest cost trade-off.</p>
+<h3>The cost curve of multi-engine coverage</h3>
+<p>Chromium covers most scenarios; adding a local run each for Firefox / WebKit engine screenshots has a low marginal cost; but &quot;multi-engine test orchestration + visual diff&quot; is the real cost jump point, and should only be enabled for pages known to be engine-sensitive.</p>
+<h2>Failure modes and verification methods</h2>
+<p>Browser automation failures aren&#39;t just &quot;it won&#39;t run&quot;. By layer of occurrence they fall into six categories: environment, locating, state, network/risk control, evidence, orchestration.</p>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Failure mode</th><th>Typical symptom</th><th>Root cause</th><th>Detection method</th><th>Mitigation/verification</th></tr></thead><tbody>
+<tr><td>Environment</td><td>Browser binary missing or version mismatch</td><td>Reports executable does not exist on startup</td><td>Playwright version doesn&#39;t match the browser build</td><td>Run a blank-page navigation once</td><td><code>npx playwright install</code>; or explicitly switch to the host Chrome and record the version</td></tr>
+<tr><td>Environment</td><td>Host didn&#39;t load MCP</td><td>Tool list is empty</td><td>Config not in effect, host not restarted</td><td>Check <code>tools/list</code></td><td>Reload MCP; check host logs</td></tr>
+<tr><td>Locating</td><td>Snapshot ref invalid</td><td>Click reports element not found</td><td>Old ref expired after page re-render</td><td>Re-snapshot and compare</td><td>Refresh the snapshot before each interaction; don&#39;t reuse refs across pages</td></tr>
+<tr><td>Locating</td><td>Ambiguous selector</td><td>Clicked the wrong same-named button</td><td>Multiple elements match, defaults to the first</td><td>Use role + name or <code>find</code> for exact matching</td><td>Narrow the scope; assert the target text after clicking</td></tr>
+<tr><td>Locating</td><td>iframe / shadow DOM isolation</td><td>Selector not found in document</td><td>Element is inside an iframe or shadow root</td><td>Check the frame tree / shadow root</td><td>Use frameLocator or pierce inside evaluate</td></tr>
+<tr><td>State</td><td>Login state expired</td><td>Redirected to login mid-operation</td><td>storage state / cookie expired</td><td>Assert the final URL and login-page features</td><td>Manual login before the session; store storage state encrypted as a credential</td></tr>
+<tr><td>State</td><td>Async not finished</td><td>Element still loading at assertion time</td><td>Network / rendering not finished</td><td>Wait for target text or key response, not sleep</td><td>Use <code>wait_for</code>; set a reasonable timeout</td></tr>
+<tr><td>Network/risk control</td><td>403 / captcha / waiting screen</td><td>Returns a challenge page instead of content</td><td>Fingerprint, IP, or frequency triggered risk control</td><td>Check status code, page title, challenge-page features</td><td>Stop and report truthfully; lower frequency; only scrape public data; don&#39;t bypass risk control</td></tr>
+<tr><td>Network/risk control</td><td>Partial resource load failure</td><td>Page structure incomplete</td><td>Third-party script or API timeout</td><td>Check network requests</td><td>Wait for key requests; block irrelevant resources</td></tr>
+<tr><td>Evidence</td><td>Model claims done but no artifact</td><td>Conversation says &quot;done&quot;</td><td>No read-back value, screenshot, or assertion</td><td>Require read-back / artifact</td><td>No evidence = not done; write a gate</td></tr>
+<tr><td>Evidence</td><td>Treating screenshots as data</td><td>Screenshot content inconsistent with the page</td><td>Visual model misreads, scaling, occlusion</td><td>Cross-check against <code>evaluate</code> read-back values</td><td>Screenshots for humans, read-back values for programs</td></tr>
+<tr><td>Orchestration</td><td>Parallel session profile lock</td><td>Second browser fails to start</td><td>Same userDataDir occupied</td><td>Check the startup error</td><td>Use isolated context; or serialize</td></tr>
+<tr><td>Orchestration</td><td>Cross-engine differences</td><td>Chromium passes, WebKit fails</td><td>Engine CSS / JS / timing differences</td><td>Multi-engine screenshots + assertions</td><td>Record engine and version; enable only for known sensitive pages</td></tr>
+<tr><td>Cost</td><td>Snapshot too large</td><td>Context drowned by the DOM</td><td>Huge page DOM</td><td>Observe response length / tokens</td><td>Use <code>evaluate</code> for precise extraction; limit snapshot scope</td></tr>
+</tbody></table></div>
+<h3>Minimum evidence checklist</h3>
+<p>Every task must satisfy all four:</p>
+<ol>
+<li>Final URL;</li>
+<li>A read-back value or assertion result (not &quot;it looks like it succeeded&quot;);</li>
+<li>A reviewable artifact (screenshot, snapshot, or structured JSON path);</li>
+<li>Engine and version (Chromium / Firefox / WebKit + version number).</li>
+</ol>
+<p>If any item is missing, the task should be recorded as failed rather than succeeded. A report is a trigger, not a conclusion.</p>
+<h2>Applicability boundaries and &quot;not recommended&quot;</h2>
+<h3>Technical boundaries</h3>
+<ul>
+<li><strong>Login wall</strong>: MCP won&#39;t log in for you; you need to establish a session manually or provide a storage state.</li>
+<li><strong>Anti-scraping / captcha</strong>: this is a dual legal and engineering boundary, not a &quot;technical difficulty&quot;. Don&#39;t bypass, don&#39;t guess, don&#39;t retry until banned.</li>
+<li><strong>Cross-origin iframe / shadow DOM / native dialogs</strong>: support varies by site and must be verified site by site.</li>
+<li><strong>Canvas / WebGL / maps / video</strong>: no readable text in the DOM, both snapshots and selectors fail; can only screenshot or use the official API.</li>
+<li><strong>File system and downloads</strong>: the browser sandbox restricts file access; upload / download need explicit tools and validation of file size / hash.</li>
+<li><strong>Real devices</strong>: emulators are not real devices; iOS Safari and Android Chrome compatibility issues need a cloud device farm.</li>
+</ul>
+<h3>Legal and compliance boundaries</h3>
+<ul>
+<li><strong>ToS / robots</strong>: only scrape publicly permitted content; if robots disallows it, don&#39;t scrape; don&#39;t treat &quot;can access&quot; as &quot;authorized&quot;.</li>
+<li><strong>PII and credentials</strong>: storage state, cookies, and tokens are equivalent to credentials; must not be written into logs, conversations, or pages.</li>
+<li><strong>Frequency</strong>: respect site rate limits; high-frequency scraping is a dual risk of bans and legal liability.</li>
+<li><strong>Copyright</strong>: extract facts and structured fields, don&#39;t copy entire copyrighted body text.</li>
+</ul>
+<h3>Test layering boundaries</h3>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Suitable tool</th><th>Is browser automation applicable</th></tr></thead><tbody>
+<tr><td>Unit</td><td>Test framework</td><td>Not applicable</td></tr>
+<tr><td>API / integration</td><td>HTTP client, contract testing</td><td>Usually not applicable, unless it must go through the browser</td></tr>
+<tr><td>E2E</td><td>Playwright Test</td><td>Applicable, only covers key journeys</td></tr>
+<tr><td>Exploration / one-off tasks</td><td>Playwright MCP</td><td>Applicable, output should be converted into repeatable scripts</td></tr>
+</tbody></table></div>
+<p>Don&#39;t use E2E to replace unit / API tests: slow, brittle, high locating cost. MCP sessions handle exploration, CI handles deterministic regression; don&#39;t mix the two.</p>
+<h3>Operational boundaries</h3>
+<ul>
+<li><strong>Headless vs headed</strong>: some sites behave differently under headless; use headed for debugging, headless for CI, and record this difference on the page.</li>
+<li><strong>Viewport / fonts / OS</strong>: screenshot diffs are sensitive to these; pin viewport, fonts, and OS, otherwise the diff is all noise.</li>
+<li><strong>Browser version</strong>: pin and record the version; upgrading the browser is equivalent to changing the environment under test.</li>
+<li><strong>Parallelism</strong>: constrained by three things—profile locks, site rate limits, test data conflicts; parallelism isn&#39;t necessarily faster.</li>
+<li><strong>Flaky</strong>: retries mask real bugs; flaky cases should be isolated rather than retried infinitely.</li>
+</ul>
+<h3>When to switch routes</h3>
+<div class="table-wrap"><table><thead><tr><th>Scenario</th><th>More suitable route</th></tr></thead><tbody>
+<tr><td>Site has an official API</td><td>Official API / HTTP client, preferred over the browser</td></tr>
+<tr><td>Only need to read static HTML</td><td>Direct HTTP fetch, no need to launch a browser</td></tr>
+<tr><td>Needs login and no API</td><td>Manual export + controlled script, or explicitly unsupported</td></tr>
+<tr><td>Needs real-device compatibility</td><td>Cloud device farm (BrowserStack / Sauce)</td></tr>
+<tr><td>Needs to bypass risk control</td><td>Don&#39;t do it; this is a boundary, not a requirement</td></tr>
+</tbody></table></div>
+<h2>7 non-obvious trade-offs</h2>
+<h3>Snapshot refs are session assets, not test assets</h3>
+<p>The <code>ref=e4</code> in a snapshot is only valid in the current session / current DOM state; write it into test code and everything breaks the moment the page is redesigned. The right approach is: use refs to explore in the MCP session, convert to semantic locators (role + name / stable test-id) when exporting tests.</p>
+<h3>Isolated browser = new fingerprint</h3>
+<p>The built-in browser uses a separate profile; the upside is it doesn&#39;t pollute user data; the downside is a brand-new browser fingerprint, which is more easily challenged on sites with strict risk control. The real-Chrome-controlling route reuses the real login state and fingerprint, but exposes the user&#39;s account to automation, and the compliance risk of bypassing risk control is higher. The choice isn&#39;t &quot;which is better&quot; but &quot;which category this site belongs to&quot;.</p>
+<h3>MCP exploration is expensive, CI regression is cheap</h3>
+<p>An MCP session requires a model decision at every step, with high token and time costs; Playwright Test is deterministic and cheap in CI. So the value of an MCP session is not &quot;it ran this time&quot; but producing a repeatably executable test file. Doing only one-off sessions without landing tests means paying repeatedly for the most expensive part.</p>
+<h3>Screenshots are for humans; read-back values are the evidence</h3>
+<p>Screenshots suit manual investigation and visual regression, but having the model &quot;read numbers from a screenshot&quot; is a high-incidence hallucination zone: scaling, occlusion, and color contrast all cause misreads. For data extraction, always use <code>evaluate</code> to read DOM text or attributes; screenshots serve only as auxiliary evidence.</p>
+<h3>The marginal cost of multi-engine coverage is not linear</h3>
+<p>Adding a second and third engine to run the same case has a near-linear cost; but once you introduce multi-engine orchestration + visual diff + baseline management, the cost rises in steps: baseline maintenance, font differences, threshold tuning, false-positive handling. So the strategy is: default to Chromium, enable multi-engine diff only for key pages known to be engine-sensitive.</p>
+<h3>Parallelism isn&#39;t free</h3>
+<p>Parallel sessions hit three kinds of conflicts: profile locks on the same userDataDir, site rate limits, and test data polluting each other. The right order is: verify stability serially first, then gradually add parallelism according to site rate limits and test data isolation capability.</p>
+<h3>&quot;Can start&quot; and &quot;can complete a task&quot; are two levels apart</h3>
+<p><code>tools/list</code> returning 25 tools only proves it can start (L3); completing a navigation, interaction, and assertion in a real host is what makes it L4. When choosing, users should look at test records, not the tool count.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Source URL</th><th>Retrieval time</th><th>License</th><th>Confidence</th></tr></thead><tbody>
+<tr><td>Playwright MCP tool count / host closed loop</td><td>Skill Attest local test (2026-12-13)</td><td>—</td><td>2026-12-13</td><td>Own records</td><td>verified</td></tr>
+<tr><td>arXiv extraction test</td><td>Real-site test</td><td>https://arxiv.org/abs/2005.11401</td><td>2026-12-13</td><td>Page metadata under arXiv terms</td><td>verified</td></tr>
+<tr><td>Firefox / WebKit screenshots</td><td>Playwright 1.66 engine test</td><td>—</td><td>2026-12-13</td><td>Own records</td><td>verified</td></tr>
+<tr><td>Host configuration command</td><td>microsoft/playwright-mcp README</td><td>https://github.com/microsoft/playwright-mcp</td><td>2026-12-13</td><td>Apache-2.0</td><td>claimed</td></tr>
+<tr><td>Browser version</td><td>Local run observation</td><td>—</td><td>2026-12-13</td><td>Own records</td><td>verified</td></tr>
+</tbody></table></div>
+<p>Confidence labels: tested items = verified; README documentation items = claimed. This page contains no &quot;verified production-ready&quot; claims; multi-engine orchestration, login sites, and CI integration are explicitly marked as unverified.</p>
+<h2>Evidence coverage</h2>
+<ul>
+<li><strong>Done</strong>: completed a real browser closed loop in the Claude Code host with Chromium—navigation, accessibility snapshot, click, assertion; after clicking the local fixture, <code>#result</code> returns <code>check passed</code>.</li>
+<li><strong>Real site</strong>: the arXiv abstract page extracted 12 authors and the full abstract, consistent with what the page displays.</li>
+<li><strong>Cross-engine</strong>: the same fixture case passed once each on Chromium / Firefox / WebKit, recorded at about 175 / 587 / 308 ms; Firefox was the slowest.</li>
+<li><strong>Unverified</strong>: login sites, multi-engine visual diff, CI orchestration, real-device compatibility. These need re-verification in your environment; this page does not present them as done.</li>
+<li><strong>Evidence form</strong>: test results were read back via Excel and rendered as a local SVG; the page shows no screenshots, raw logs, or any credentials.</li>
+</ul>
+<blockquote><p>This page is a pilot page for the scenario skill stack. Unverified routes are not written as &quot;production-ready&quot;; if you re-verify on your own site, keep the final URL, read-back values, artifact paths, and engine version.</p></blockquote>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

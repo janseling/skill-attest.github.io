@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>失败模式 × 排查矩阵：从症状到验证与缓解的排查入口 · Skill Attest 博客</title>
+    <meta name="description" content="把 14 类高频失败模式（静默重算、路径写歪、环境未激活、版本/年度错配、解析截断、选择器 flaky、PII 越界、假成功等）对照症状、高概率原因、验证动作、缓解/降级与对应场景页。区分 M9.20 本机实测（verified）与 CP 文档级（claimed），给出排查顺序、判定规则与证据边界。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/matrix-failure-mode/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="失败模式 × 排查矩阵：从症状到验证与缓解的排查入口 · Skill Attest 博客" />
+    <meta property="og:description" content="把 14 类高频失败模式（静默重算、路径写歪、环境未激活、版本/年度错配、解析截断、选择器 flaky、PII 越界、假成功等）对照症状、高概率原因、验证动作、缓解/降级与对应场景页。区分 M9.20 本机实测（verified）与 CP 文档级（claimed），给出排查顺序、判定规则与证据边界。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/matrix-failure-mode/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/matrix-failure-mode/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">内容矩阵</span><span class="tag">失败模式</span><span class="tag">故障排查</span><span class="tag">症状排查</span><span class="tag">MCP</span></p>
+    <h1>失败模式 × 排查矩阵：从症状到验证与缓解的排查入口</h1>
+    <p class="blog-lede">把 14 类高频失败模式（静默重算、路径写歪、环境未激活、版本/年度错配、解析截断、选择器 flaky、PII 越界、假成功等）对照症状、高概率原因、验证动作、缓解/降级与对应场景页。区分 M9.20 本机实测（verified）与 CP 文档级（claimed），给出排查顺序、判定规则与证据边界。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>用户真正要的不是“工具能不能跑”，而是“跑出问题时，先看哪里、怎么确认、退到哪条路”。失败往往不是“报错”一种：更多时候工具返回成功、模型说“已完成”，但产物是错的、空的或写歪了。这条页面回答四个问题：</p>
+<ol>
+<li><strong>症状对应什么原因</strong>：把“看起来坏了”拆成可定位的层次，而不是从头重装；</li>
+<li><strong>怎么验证</strong>：每个失败类给出可复查的动作，而不是“再跑一次看看”；</li>
+<li><strong>怎么缓解或降级</strong>：确认原因后，是修、是换参数、还是换路线；</li>
+<li><strong>能信到什么程度</strong>：哪些失败来自本机实测（verified），哪些只是文档级推断（claimed）。</li>
+</ol>
+<blockquote><p>一句话：这张矩阵是排查的导航与判断层。它把“症状 → 高概率原因 → 验证动作 → 缓解/降级 → 对应页面”串起来，但<strong>报告是触发，不是结论</strong>——任何一条都要在你的环境里复验。</p></blockquote>
+<h2>维度与读法</h2>
+<p>矩阵的每一行是一类失败模式，列定义如下：</p>
+<div class="table-wrap"><table><thead><tr><th>列</th><th>含义</th><th>读法</th></tr></thead><tbody>
+<tr><td>症状/场景</td><td>你实际看到的现象与所在场景</td><td>先按现象归类，不要先猜工具</td></tr>
+<tr><td>高概率原因</td><td>该现象最常见的根因</td><td>是假设，不是定论；用验证动作确认</td></tr>
+<tr><td>验证动作</td><td>能证伪或证实原因的最小动作</td><td>必须可复查，不能是“感觉好了”</td></tr>
+<tr><td>缓解/降级</td><td>确认原因后的修法或退路</td><td>修不了就降级，不要硬扛</td></tr>
+<tr><td>对应页面</td><td>该场景的详细证据与步骤（相对链接）</td><td>点进去看完整失败模式与边界</td></tr>
+<tr><td>证据口径</td><td>verified（本机实测）/ claimed（文档级）/ 未验证</td><td>决定这条结论能信到什么程度</td></tr>
+</tbody></table></div>
+<p>读法有三条硬规则：</p>
+<ul>
+<li><strong>症状 → 原因 → 验证 → 缓解</strong>：不要跳过验证直接改配置；先证伪，再动手。</li>
+<li><strong>证据标签先于结论</strong>：标 <code>verified</code> 的来自 M9.20 本机实测（如发票静默重算、接口环境未激活）；标 <code>claimed</code> 的来自 CP 文档级页面，<strong>未在本机或宿主端到端实测</strong>。</li>
+<li><strong>报告是触发，不是结论</strong>：本页任何“高概率原因”都只是排查起点；确认要靠验证动作，而不是靠这张表。</li>
+</ul>
+<h2>失败模式 × 场景排查矩阵</h2>
+<p>下表覆盖 14 类高频失败模式。<code>verified</code> 行有 M9.20 实测记录；<code>claimed</code> 行来自 CP 文档级页面，需先做最小验证。</p>
+<div class="table-wrap"><table><thead><tr><th>症状/场景</th><th>高概率原因</th><th>验证动作</th><th>缓解/降级</th><th>对应页面</th><th>证据口径</th></tr></thead><tbody>
+<tr><td>发票总额被改、工具却返回成功</td><td>工具按行项目静默重算并覆盖传入合计</td><td>调用前后用 Decimal 独立重算，比对 PDF 读回总额</td><td>把工具当渲染器，外层自己算并核对</td><td><a href="../invoice-management/">invoice-management</a></td><td>verified</td></tr>
+<tr><td>生成文件报“失败”或写到意外目录</td><td>相对路径按服务进程 cwd 解析，或输出目录不存在</td><td>调用后查真实落盘位置与文件大小</td><td>一律绝对路径并预建目录</td><td><a href="../invoice-management/">invoice-management</a> / <a href="../system-design/">system-design</a></td><td>verified</td></tr>
+<tr><td>接口请求全部 <code>Invalid URL</code></td><td>只 <code>env_create</code> 未 <code>env_switch</code>，环境未激活</td><td>看 <code>env_list</code> 的 active 环境</td><td>先激活再发请求</td><td><a href="../api-testing/">api-testing</a></td><td>verified</td></tr>
+<tr><td>受保护端点返回 401/403</td><td>缺 token、token 过期或作用域不足</td><td>无 token 与有 token 各断言一次</td><td>负例进冒烟集；最小权限</td><td><a href="../api-testing/">api-testing</a></td><td>verified</td></tr>
+<tr><td>税务工具拒绝计算或给出旧年数字</td><td>年度/州 profile 未覆盖，或沿用旧年税率表</td><td>看 fail-closed 错误与输出年份注释</td><td>换支持年度/州，或换工具</td><td><a href="../tax-planning/">tax-planning</a></td><td>verified</td></tr>
+<tr><td>同一工具版本号对不上</td><td>包版本与 serverInfo 内部版本未同步</td><td>同时记录包版本、serverInfo 与仓库提交</td><td>以包版本+提交为准</td><td><a href="../system-design/">system-design</a> / <a href="../compliance-privacy-audit/">compliance-privacy-audit</a></td><td>verified</td></tr>
+<tr><td>响应为空或内容被截断</td><td>输出预算太小、摘要 snippet 截断、全量源码撑爆上下文</td><td>统计空响应数、看返回字符数</td><td>提高预算；按章节取；全文先落盘</td><td><a href="../prompt-optimization/">prompt-optimization</a> / <a href="../academic-writing/">academic-writing</a></td><td>verified</td></tr>
+<tr><td>点击报 element not found 或点错按钮</td><td>快照 ref 过期、选择器歧义、iframe/shadow DOM 隔离</td><td>重新 snapshot；用 role+name 精确匹配</td><td>每次交互前刷新快照；缩小 scope</td><td><a href="../browser-automation/">browser-automation</a></td><td>verified</td></tr>
+<tr><td>同一用例时过时不过</td><td>异步未完成、跨引擎差异、并行 profile 锁</td><td>等待关键响应而非 sleep；多引擎各跑一次</td><td>隔离 context；只对敏感页启用多引擎</td><td><a href="../browser-automation/">browser-automation</a></td><td>verified</td></tr>
+<tr><td>脱敏后代码语法被破坏</td><td>就地替换留下残片，或正则与 AST 发现集合不同</td><td>替换后跑 lint/测试；两种扫描器对照</td><td>先备份；多扫描器交叉</td><td><a href="../compliance-privacy-audit/">compliance-privacy-audit</a></td><td>verified</td></tr>
+<tr><td>写入维度报错或检索失效</td><td>集合维度与 embedding 不匹配，或客户端版本移除旧 API</td><td>看维度错误；两个检索工具都测</td><td>按模型维度建集；钉客户端版本</td><td><a href="../vector-db-selection/">vector-db-selection</a></td><td>verified</td></tr>
+<tr><td>检索命中错误论文或旧数据</td><td>标题/关键词排序不可靠，或数据快照过期</td><td>用 ID/DOI 核对标题作者；标注快照日期</td><td>按 ID 复核；交叉校验新鲜度</td><td><a href="../academic-writing/">academic-writing</a> / <a href="../financial-analysis/">financial-analysis</a></td><td>verified / claimed</td></tr>
+<tr><td>模型说“已完成”但无产物</td><td>没有读回值、截图或断言</td><td>要求 read-back / artifact</td><td>无证据 = 未完成；写入门禁</td><td><a href="../browser-automation/">browser-automation</a></td><td>verified</td></tr>
+<tr><td>校验器“自动修复”后模型变了</td><td>悬空连接被自动移除，未读修复回执</td><td>读 <code>repaired</code> 回执并重审连接</td><td>修复后重新校验，不当作无变更</td><td><a href="../system-design/">system-design</a></td><td>verified</td></tr>
+</tbody></table></div>
+<h2>高频失败模式深挖</h2>
+<p>下面六类失败在实测里反复出现，且最容易把“基础设施问题”误判成“工具坏了”或“模型更差”。</p>
+<h3>静默重算与“成功文本”陷阱</h3>
+<p>发票工具按行项目重算总额，能避免“输入合计写错导致 PDF 错”，但它<strong>静默覆盖</strong>传入值：测试里 <code>total=1300</code> 被改成 1200，工具仍返回成功。更麻烦的是错误路径——缺字段、非法币种、相对路径失败都只返回普通文本，<code>isError</code> 未置 <code>true</code>。集成方若只看 JSON-RPC 的 <code>isError</code>，会把失败当成功。正确做法是同时检查返回文本、产物是否存在与大小、以及读回内容；金额一律在工具外独立重算。</p>
+<h3>路径与输出目录</h3>
+<p>路径问题几乎每个文件型工具都踩过：发票相对 <code>outputPath</code> 直接失败；PPT 用相对 <code>--folder-path</code> 报 <code>No such file or directory</code>；系统设计相对 <code>outputPath</code> 不报错却按服务 cwd 写歪；学术写作输出目录不存在则编译直接失败。共同点是<strong>相对路径要么失败、要么写歪，且不一定报错</strong>。统一用绝对路径、预建目录、调用后核对真实落盘位置，是成本最低的防错。</p>
+<h3>鉴权与环境激活</h3>
+<p>接口测试最常见的“看起来工具坏了”是环境未激活：<code>env_create</code> 只保存变量，不 <code>env_switch</code> 时相对 URL 解析失败并报 <code>Invalid URL</code>。鉴权同理——只测成功路径会漏掉回归，无 token → 401、错误 token → 401/403、正确 token → 200 三条都应进冒烟集。写操作还要区分测试库与生产库，写后必须再 GET 一次确认资源真的可读。</p>
+<h3>版本与年度错配</h3>
+<p>版本错配会伪装成“功能消失”：Qdrant 客户端在 <code>^1.16.2</code> 下解析到 1.20.0，旧 <code>search</code> API 被移除导致 <code>semantic_search</code> 失效，而 <code>hybrid_search</code> 仍正常；合规工具的 serverInfo 报 1.30.0、安装包元数据却是 0.4.0。年度错配更隐蔽：税务工具拒绝 taxYear 2023，NY TY2026 直接 fail closed，CA 2026 输出注明沿用 TY2024 税率表。联邦年度正确不代表州 profile 同年更新，跨年比较必须记录每个模型的实际年份。</p>
+<h3>解析、渲染截断与输出预算</h3>
+<p>截断常被误读成“模型更差”：提示词评估首轮 <code>num_predict=100</code> 时 14/20 响应为空，看起来像模型不会做，提高到 400 后空响应消失；arXiv 摘要 snippet 会带 <code>… [truncated]</code>，筛选可用但结论必须回全文；全量 LaTeX 源码 74,162 字符一次返回会挤占上下文。pypdf 读回还可能报缺 <code>fontTools</code> 的字体警告——编译成功不等于读回干净，警告要记录并核对关键字段。</p>
+<h3>选择器、flaky 与 PII 边界</h3>
+<p>浏览器自动化的失败按层拆：快照 ref 过期、选择器歧义、iframe/shadow DOM 隔离、异步未完成、跨引擎差异、并行 profile 锁。flaky 用例应隔离而不是无限重试，重试会掩盖真实 bug。PII 边界则是另一类“成功但危险”：脱敏就地替换会破坏代码语法，正则与 AST 发现集合不同（AST 未报硬编码密钥），arXiv 源码可能含作者邮箱，云端模型评估让测试数据成为泄露口。回执里的“0 bytes egress”是架构声明，回执 scope 明确未测量，需抓包/断网验证。</p>
+<h2>排查顺序与判定</h2>
+<p>排查不是“从头重装”，而是按固定顺序缩小范围。建议按以下规则执行：</p>
+<ol>
+<li><strong>先确认失败是否真的失败</strong>：产物是否存在、大小/页数是否合理、能否读回关键字段、<code>isError</code> 与返回文本是否一致。很多“失败”其实是假成功，很多“成功”其实是空产物。</li>
+<li><strong>再分层定位</strong>：环境（启动/依赖/版本）→ 输入/契约（字段、枚举、参数名）→ 执行（鉴权、环境激活、选择器）→ 输出/读回（路径、截断、警告）→ 数据边界（是否出境、是否 PII）。</li>
+<li><strong>证据口径先于结论</strong>：<code>verified</code> 的失败模式可直接对照；<code>claimed</code> 的 CP 页面失败模式只是文档级推断，必须先做最小验证再采信。</li>
+<li><strong>不可复现就记为未验证</strong>：一次跑通不等于稳定；flaky 要隔离并记录引擎/版本/环境，而不是靠重试掩盖。</li>
+<li><strong>报告是触发，不是结论</strong>：本页给的是排查起点；确认原因要靠验证动作，修复后要重跑同一验证。</li>
+</ol>
+<p>判定口诀：<strong>先证伪假成功，再分层找根因，最后按证据口径决定信多少</strong>。</p>
+<h2>失败模式与验证</h2>
+<p>下表把每类失败映射到“最小验证证据”与“通过判据”，用于修复后复验。它与上面的排查矩阵角度不同：上面回答“怎么找原因”，这里回答“怎么证明修好了”。</p>
+<div class="table-wrap"><table><thead><tr><th>失败类</th><th>最小验证证据</th><th>通过判据</th></tr></thead><tbody>
+<tr><td>静默重算</td><td>独立 Decimal 重算值 + PDF 读回总额</td><td>输入、重算、读回三者一致</td></tr>
+<tr><td>路径写歪</td><td>绝对路径 + 调用后真实落盘位置 + 文件大小</td><td>产物在预期目录且大小合理</td></tr>
+<tr><td>环境未激活</td><td><code>env_list</code> active 环境 + 一次相对 URL 请求</td><td>相对 URL 正常解析，无 <code>Invalid URL</code></td></tr>
+<tr><td>鉴权缺失</td><td>无 token 与有 token 两次断言</td><td>401 与 200 都符合期望</td></tr>
+<tr><td>版本错配</td><td>包版本 + serverInfo + 仓库提交</td><td>三者记录一致，功能与版本匹配</td></tr>
+<tr><td>年度/州错配</td><td>fail-closed 错误 + 输出年份注释</td><td>未覆盖项明确拒绝，不返回近似值</td></tr>
+<tr><td>输出截断</td><td>返回字符数 + 空响应计数</td><td>无意外截断，空输出单独统计</td></tr>
+<tr><td>选择器失效</td><td>重新 snapshot + role+name 断言</td><td>点击后目标文本正确</td></tr>
+<tr><td>flaky</td><td>多引擎/多次运行记录</td><td>稳定通过或已隔离，不靠重试</td></tr>
+<tr><td>PII 越界</td><td>扫描结果 + 回执 scope + 抓包/断网</td><td>无 PII 外泄，声明有独立验证</td></tr>
+<tr><td>维度/API 失效</td><td>维度错误 + 两个检索工具各测一次</td><td>写入成功且两种检索都可用</td></tr>
+<tr><td>检索错命中</td><td>ID/DOI + 标题作者核对</td><td>引用对象与目标一致</td></tr>
+<tr><td>假成功</td><td>read-back 值 + 产物路径 + 断言</td><td>有可回查证据，非口头完成</td></tr>
+<tr><td>自动修复改模型</td><td><code>repaired</code> 回执 + 重审连接</td><td>修复后模型与预期一致</td></tr>
+</tbody></table></div>
+<h2>不建议使用 / 换路线</h2>
+<p>这张矩阵<strong>不能证明</strong>以下事情：</p>
+<ul>
+<li>不能证明某个失败模式在你的环境一定发生；它只是高概率原因，需验证动作确认。</li>
+<li>不能把 <code>claimed</code> 的 CP 页面失败模式当成已验证；它们来自文档级推断，未端到端实测。</li>
+<li>不能替代单场景页的完整失败模式表与边界；矩阵只做排查导航。</li>
+<li>不能保证快照之后仍成立；工具版本、API 与供给会变化，需按日期复核。</li>
+</ul>
+<p>不建议使用的情形与换路线：</p>
+<div class="table-wrap"><table><thead><tr><th>情形</th><th>更合适的路线</th></tr></thead><tbody>
+<tr><td>需要端到端生产验证</td><td>直接读对应场景页并复验，不只看矩阵</td></tr>
+<tr><td>失败涉及敏感数据/合规</td><td>先读数据边界与合规页，再排查</td></tr>
+<tr><td>反复 flaky 且无法隔离</td><td>换确定性测试运行器，而非无限重试</td></tr>
+<tr><td>工具静默改数据且无回执</td><td>换有明确错误契约的工具，或外层强校验</td></tr>
+<tr><td>远程渲染/云端模型导致数据出境</td><td>换本地渲染/本地模型，或只发脱敏数据</td></tr>
+</tbody></table></div>
+<h2>非显而易见取舍</h2>
+<ol>
+<li><strong>“成功”比“失败”更危险</strong>：报错至少会停下；静默重算、假成功、自动修复改模型会在“看起来对了”时把错误带进下游。排查优先级应把假成功放在报错之前。</li>
+<li><strong>验证动作比原因列表更值钱</strong>：本页列了很多高概率原因，但真正能定位的是验证动作；没有验证的原因只是猜测。</li>
+<li><strong>绝对路径牺牲可移植性，换确定性</strong>：相对路径“看起来更干净”，但会按 cwd 写歪且不一定报错；绝对路径让产物位置可预测，代价是脚本要处理路径拼接。</li>
+<li><strong>fail closed 打断流程，但比“给个大概”安全</strong>：税务工具拒绝未覆盖年度/州会中断，但比用邻近年份糊一个数更可信；排查时应把 fail closed 当正确行为，而不是 bug。</li>
+<li><strong>多扫描器/多引擎增加成本，换覆盖</strong>：正则与 AST 发现集合不同、单引擎通过不代表多引擎通过；交叉验证提高召回，代价是维护与误报处理。</li>
+<li><strong>证据口径决定排查深度</strong>：<code>verified</code> 的失败可直接对照修复；<code>claimed</code> 的失败要先补最小验证，否则可能在错误的前提上排查。</li>
+<li><strong>报告是触发不是结论</strong>：把矩阵当“诊断书”会过度自信；它只告诉你先看哪里，结论仍要靠你的环境与验证动作。</li>
+</ol>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>来源</th><th>内容</th><th>快照/日期</th><th>置信度与口径</th></tr></thead><tbody>
+<tr><td>M9.20</td><td>13 条组合链的本机实测与失败模式</td><td>2026-12-16</td><td>verified（本机执行）；未执行项明确标注</td></tr>
+<tr><td>M9.9</td><td>A 类 19 场景证据包</td><td>2026-12-12</td><td>文档级 + 部分实测；逐场景标注</td></tr>
+<tr><td>M9.10</td><td>B 类 25 场景证据包</td><td>2026-12-12</td><td>文档级；D4–D6 待验</td></tr>
+<tr><td>M9.24</td><td>场景准入审计（21 发布 / 23 阻塞 / 15 C）</td><td>2026-12-16</td><td>审计记录；发布门禁口径</td></tr>
+<tr><td>M9.35</td><td>全场景覆盖与 CP 类别</td><td>2026-12-16</td><td>覆盖发布例外；CP-A/B/C 定义</td></tr>
+<tr><td>已发布场景页</td><td>各场景失败模式表与读回证据</td><td>2026-12-15/16</td><td>verified（L3.5/L4 · T）</td></tr>
+</tbody></table></div>
+<blockquote><p>口径提醒：本页 <code>verified</code> 行来自 M9.20 本机实测与已发布场景页；<code>claimed</code> 行来自 CP 文档级页面，未在本机或宿主端到端实测。本页不把 CP 页面写成已验证，也不虚构调用结果或数字。</p></blockquote>
+<h2>延伸阅读</h2>
+<ul>
+<li><a href="../matrix-scenario-skill-stacks/">场景 × 技能栈总览</a>：59 场景的证据分层与选型入口。</li>
+<li><a href="../matrix-host-scenario/">宿主 × 场景矩阵</a>：8 类宿主的接入差异与失败模式。</li>
+<li><a href="../matrix-role-host/">角色 × 宿主矩阵</a>：7 类角色的推荐组合与权限冲突。</li>
+<li><a href="../matrix-constraint-solution/">约束 × 方案矩阵</a>：本地、只读、无 Key、低预算下的路线。</li>
+<li><a href="../matrix-skill-alternatives/">技能替代与组合矩阵</a>：同场景替代路线与切换成本。</li>
+<li><a href="../matrix-data-boundary/">数据边界 × 场景矩阵</a>：本地/模型/远程 MCP/OAuth/敏感数据。</li>
+<li><a href="../matrix-evidence-level/">证据等级 × 场景矩阵</a>：L1–L4 与 H-T-G 的诚实分级。</li>
+<li><a href="../matrix-workflow-bundle/">多技能工作流矩阵</a>：2–4 技能链的断点与降级。</li>
+<li><a href="../matrix-industry-scenario/">行业 × 场景矩阵</a>：行业优先级与合规差异。</li>
+<li><a href="../browser-automation/">浏览器自动化怎么选</a>：选择器、flaky 与证据清单。</li>
+<li><a href="../api-testing/">接口测试怎么做得安全</a>：环境激活、鉴权与写后读。</li>
+<li><a href="../invoice-management/">发票管理怎么做得可核对</a>：静默重算、路径与读回。</li>
+<li><a href="../academic-writing/">学术写作怎么从源码到可验证 PDF</a>：截断、模板缺失与读回警告。</li>
+<li><a href="../tax-planning/">税务筹划怎么做到确定性可复核</a>：年度/州错配与 fail closed。</li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

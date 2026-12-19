@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Industry × Scenario Matrix: Scenario Priorities, Compliance Differences, and Misuse Boundaries Across 8 Industries · Skill Attest Blog</title>
+    <meta name="description" content="Maps 8 industries (software/SaaS, e-commerce/retail, finance/accounting/tax, legal/professional services, research/education, operations/supply chain, customer service/support, content/design/marketing) to high-priority scenarios among the 59, key data and compliance constraints, verified vs pending routes, and scenarios not to use directly. Separates verified L3.5/L4 from CP document-level, with 12 failure modes, industry priority judgments, and evidence boundaries." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/matrix-industry-scenario/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Industry × Scenario Matrix: Scenario Priorities, Compliance Differences, and Misuse Boundaries Across 8 Industries · Skill Attest Blog" />
+    <meta property="og:description" content="Maps 8 industries (software/SaaS, e-commerce/retail, finance/accounting/tax, legal/professional services, research/education, operations/supply chain, customer service/support, content/design/marketing) to high-priority scenarios among the 59, key data and compliance constraints, verified vs pending routes, and scenarios not to use directly. Separates verified L3.5/L4 from CP document-level, with 12 failure modes, industry priority judgments, and evidence boundaries." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/matrix-industry-scenario/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/matrix-industry-scenario/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Content matrix</span><span class="tag">Industry × scenario</span><span class="tag">Industry priority</span><span class="tag">Compliance boundary</span><span class="tag">MCP</span></p>
+    <h1>Industry × Scenario Matrix: Scenario Priorities, Compliance Differences, and Misuse Boundaries Across 8 Industries</h1>
+    <p class="blog-lede">Maps 8 industries (software/SaaS, e-commerce/retail, finance/accounting/tax, legal/professional services, research/education, operations/supply chain, customer service/support, content/design/marketing) to high-priority scenarios among the 59, key data and compliance constraints, verified vs pending routes, and scenarios not to use directly. Separates verified L3.5/L4 from CP document-level, with 12 failure modes, industry priority judgments, and evidence boundaries.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>The same skill leads to a completely different conclusion when you change the industry. A software team wants reproducible local code changes; e-commerce wants order/inventory read-write boundaries; finance/tax wants deterministic computation plus human review; legal wants jurisdiction and traceable citations. Industry is not a label; it is <strong>the constraint that decides which scenario to do first, how far you can trust it, and where you must not touch</strong>.</p>
+<p>This matrix answers four questions:</p>
+<ol>
+<li><strong>What to do first</strong>: which scenarios are high priority for each industry, rather than &quot;all 59 are recommended&quot;;</li>
+<li><strong>Where the constraints are</strong>: the key data and compliance constraints per industry, and which data cannot leave the machine;</li>
+<li><strong>How far you can trust it</strong>: which routes are verified (L3.5/L4), which are only document-level (CP-A/B), and which have insufficient supply (CP-C);</li>
+<li><strong>Where it breaks</strong>: industry-matrix misuse is more common than single-tool misuse, so failure modes and verification actions come first.</li>
+</ol>
+<blockquote><p>In one sentence: the industry × scenario matrix is a <strong>priority and boundary layer</strong>, not a compliance certification and not an industry ranking. It tells you which page to read first for an industry, how far you can trust it, and which verification step is still missing.</p></blockquote>
+<h2>Dimensions and how to read them</h2>
+<h3>The 8 industries</h3>
+<div class="table-wrap"><table><thead><tr><th>Industry</th><th>Typical tasks</th><th>Main landing points</th></tr></thead><tbody>
+<tr><td>Software / SaaS</td><td>Change code, test, APIs, architecture, logs</td><td>Automated testing, E2E, API testing, code refactoring, system design</td></tr>
+<tr><td>E-commerce / retail</td><td>Orders, inventory, fulfillment, operations, customers</td><td>Cross-border e-commerce, e-commerce operations, customer success, logistics</td></tr>
+<tr><td>Finance / accounting / tax</td><td>Tax planning, invoices, financial analysis, reports</td><td>Tax planning, invoice management, Excel automation, financial analysis</td></tr>
+<tr><td>Legal / professional services</td><td>Contract review, compliance audit, official writing</td><td>Contract clause review, compliance and privacy audit, official writing</td></tr>
+<tr><td>Research / education</td><td>Search, review, writing, minutes</td><td>Research assistant/literature review, academic writing, paper search, meeting notes</td></tr>
+<tr><td>Operations / supply chain</td><td>Procurement, logistics, reports, approvals</td><td>Procurement, logistics optimization, spreadsheet reporting</td></tr>
+<tr><td>Customer service / support</td><td>Tickets, after-sales, knowledge base</td><td>Customer service, after-sales support, knowledge base, enterprise knowledge management</td></tr>
+<tr><td>Content / design / marketing</td><td>Design, PPT, visualization, prompts</td><td>PPT creation, data visualization, prompt optimization, UI design</td></tr>
+</tbody></table></div>
+<h3>The industry matrix is prioritization, not compliance certification</h3>
+<p>This is the most important reading rule on this page: <strong>the industry matrix only answers &quot;what to do first and where the boundary is&quot;; it does not prove any industry compliance, certification, or production readiness</strong>. It does not replace GDPR/ISO/SOC 2 certification, does not replace the judgment of a lawyer, tax professional, doctor, or compliance officer, and does not mean a skill &quot;fits your industry&quot;. Treating an industry label as a compliance endorsement is the starting point of misuse.</p>
+<h3>Evidence basis (per M9.35)</h3>
+<ul>
+<li><strong>Verified (L3.5/L4 · T)</strong>: the page contains local or host-side tests and read-back evidence, such as the Playwright route, Excel, arXiv, SQLite, ECharts, ast-grep, the tax deterministic engine, and local redaction.</li>
+<li><strong>Document-level (CP-A/B, L2 · H · untested)</strong>: capability comes from public repo README/config snapshots, bundles are hypotheses, and they are <strong>not tested end-to-end locally or on a host</strong>.</li>
+<li><strong>Supply audit (CP-C, L2 · below threshold)</strong>: D2/D3 supply is insufficient; the page is a constraint guide that explicitly says &quot;not recommended for direct adoption&quot; and gives alternative routes.</li>
+</ul>
+<p>Date basis: supply sampling is a 2026-12-11 snapshot, A/B evidence packs are 2026-12-12, and the audit and coverage publication are 2026-12-16. Any &quot;latest&quot; judgment should be anchored to these snapshots.</p>
+<h2>The industry × scenario matrix</h2>
+<p>Each row is an industry. The columns are: high-priority scenarios (relative links), key data/compliance constraints, verified vs pending routes, and scenarios not to use directly.</p>
+<div class="table-wrap"><table><thead><tr><th>Industry</th><th>High-priority scenarios</th><th>Key data / compliance constraints</th><th>Verified vs pending routes</th><th>Scenarios not to use directly</th></tr></thead><tbody>
+<tr><td>Software / SaaS</td><td><a href="../automated-testing/">Automated testing</a>, <a href="../e2e-testing/">E2E testing</a>, <a href="../cross-browser-testing/">Cross-browser testing</a>, <a href="../api-testing/">API testing</a>, <a href="../code-refactoring/">Code refactoring</a>, <a href="../system-design/">System design</a></td><td>Code and repo access, test accounts, CI credentials; source/keys must not enter untrusted models</td><td>Verified L4/L3.5 (Playwright, ast-grep, UML/AWS); pending CP-B (code review, unit testing, architecture review, log analysis)</td><td>Database migration, dependency upgrade, code completion, AI code generation, database performance/design (CP-C insufficient supply)</td></tr>
+<tr><td>E-commerce / retail</td><td><a href="../cross-border-ecommerce/">Cross-border e-commerce</a>, <a href="../ecommerce-operations/">E-commerce operations</a>, <a href="../customer-success/">Customer success</a>, <a href="../logistics-optimization/">Logistics optimization</a></td><td>Order/customer PII, multi-store credential isolation, currency/tax/logistics definitions</td><td>All CP-A/B document-level (Shopify family L2·H); no local tests</td><td>Inventory management, supply chain management, growth analytics (CP-C); automatic repricing/refunds</td></tr>
+<tr><td>Finance / accounting / tax</td><td><a href="../tax-planning/">Tax planning</a>, <a href="../invoice-management/">Invoice management</a>, <a href="../excel-automation/">Excel automation</a>, <a href="../financial-analysis/">Financial analysis</a></td><td>Tax facts/amounts/year/jurisdiction, PII, not investment/tax advice</td><td>Verified L3.5 (US individual tax deterministic engine, invoice PDF read-back, Excel); pending CP-A (financial data freshness)</td><td>Treating estimates as filing/investment advice; cross-jurisdiction extrapolation; real PII into models</td></tr>
+<tr><td>Legal / professional services</td><td><a href="../contract-review/">Contract clause review</a>, <a href="../compliance-privacy-audit/">Compliance and privacy audit</a>, <a href="../official-writing/">Official writing</a></td><td>Contract confidentiality, jurisdiction, traceable citations, not legal advice</td><td>Verified L3.5 (local redaction+regulations+code scanning); pending CP-A (contract parsing/jurisdiction/human review)</td><td>Automatic legal advice, cross-jurisdiction complex deals, unredacted uploads</td></tr>
+<tr><td>Research / education</td><td><a href="../research-literature-review/">Research assistant/literature review</a>, <a href="../academic-writing/">Academic writing</a>, <a href="../paper-search-review/">Paper search and review</a>, <a href="../meeting-notes/">Meeting notes</a></td><td>Paper source PII (author emails), licensing, academic norms, ASR dependency</td><td>Verified L3.5 (arXiv-only extraction, Tectonic synthetic fixture compile, pypdf read-back); pending CP-B (multi-source search, meeting notes)</td><td>Ghostwriting/fabricated citations; treating a synthetic fixture as a paper conclusion</td></tr>
+<tr><td>Operations / supply chain</td><td><a href="../procurement/">Procurement</a>, <a href="../logistics-optimization/">Logistics optimization</a>, <a href="../spreadsheet-reporting/">Spreadsheet reporting</a></td><td>Supplier/material codes, currency/tax, approval chain, ERP field mapping</td><td>Pending CP-B (procurement/logistics/reporting document-level); no local tests</td><td>Inventory management, supply chain management (CP-C insufficient supply; split into procurement/logistics/inventory)</td></tr>
+<tr><td>Customer service / support</td><td><a href="../customer-service/">Customer service</a>, <a href="../after-sales-support/">After-sales support</a>, <a href="../knowledge-base/">Knowledge base</a>, <a href="../enterprise-knowledge-management/">Enterprise knowledge management</a></td><td>Customer PII, tenant isolation, human gate for write-back, audit trail</td><td>Verified L3.5 (local FAISS knowledge base); pending CP-A/B (Zendesk OAuth/sandbox, after-sales, enterprise knowledge governance)</td><td>Ticket handling (CP-C overlaps customer service); auto-sending high-risk replies</td></tr>
+<tr><td>Content / design / marketing</td><td><a href="../ppt-creation/">PPT creation</a>, <a href="../data-visualization/">Data visualization</a>, <a href="../prompt-optimization/">Prompt optimization</a>, <a href="../ui-design/">UI design</a>, <a href="../design-to-code/">Design-to-code</a></td><td>Design Tokens/brand assets, user research PII, metric definitions</td><td>Verified L3.5 (python-pptx read-back, ECharts SVG, 20-case evaluation regression); pending CP-A (Figma read/write/Token consistency)</td><td>Growth analytics, UX optimization, competitor research (CP-C insufficient supply)</td></tr>
+</tbody></table></div>
+<h2>Industry priority judgments</h2>
+<h3>Judgment one: software / SaaS starts with verified engineering and testing routes</h3>
+<p>Software is the only industry with multiple L4 tests: the Playwright route covers browser automation, automated testing, E2E, and cross-browser testing; ast-grep covers code refactoring; UML/AWS covers system design. These scenarios can go straight into a shortlist, but still need one re-check in your repo. Code review, unit testing, architecture review, and log analysis remain CP-B document-level; do not treat them as verified just because they are &quot;also software&quot;.</p>
+<h3>Judgment two: finance / tax starts with local deterministic computation, then human review</h3>
+<p>Tax planning is one of the few business scenarios with local tests: <code>irs-taxpayer-mcp</code> 1.3.1 returns the same value for the same input, with a trace, assumptions, and sources, and fails closed on unsupported years/states. But its boundary is narrow—it covers only US individual tax TY2024–TY2026 and some state profiles, is not tax advice, and does not replace a CPA. Financial analysis (CP-A) has unverified data freshness, rate limits, and field completeness. The right posture for this industry is &quot;deterministic engine for numbers + local CLI to protect sensitive facts + human professional review&quot;, not letting a model do mental math or file directly.</p>
+<h3>Judgment three: e-commerce / retail is document-level, and the real difficulty is currency/tax/logistics</h3>
+<p>Cross-border e-commerce and e-commerce operations are both CP-A document-level: the Shopify-family MCP READMEs give config and scopes, but this page did not run reads/writes in a development store. The real cross-border difficulty is not CRUD but currency conversion, tax rules, and logistics lead time, which generic Shopify MCP servers often do not cover. This industry should first get definitions right on offline CSV, then decide whether to open write permission; automatic repricing and refunds are high-risk writes that require human confirmation.</p>
+<h3>Judgment four: regulated industries (healthcare, legal, finance) default to local + human gate</h3>
+<p>For regulated industries such as healthcare, legal, and finance, the default route should be &quot;local processing + human approval&quot;, not &quot;remote MCP + automatic write-back&quot;. The compliance and privacy audit page has verified local redaction, regulation retrieval, and code scanning, but it explicitly does not constitute legal advice and does not replace certification. This page has no healthcare-specific scenario page and does not claim one; when patient data, contract confidentiality, or tax facts are involved, confirm data does not leave the machine and writes have a human nod before discussing automation.</p>
+<h3>Judgment five: operations / supply chain reads C-class constraints first, not forced tools</h3>
+<p>Supply chain is a classic &quot;high heat but weak supply&quot; case: procurement ranks #2 in heat but can only be CP-B because procurement-specific flow is weak; inventory management and supply chain management are CP-C with insufficient supply. This industry should read the alternative flow and build conditions first (split into procurement/logistics/inventory), rather than stitching low-star tools together to &quot;complete the scenarios&quot;. Logistics optimization covers only freight lookup; routing/warehousing remain gaps.</p>
+<h3>Judgment six: content / design / marketing is mixed evidence, split by scenario</h3>
+<p>This industry has the most mixed evidence: PPT creation, data visualization, and prompt optimization are verified L3.5; UI design and design-to-code are CP-A document-level (Figma read/write untested); growth analytics, UX optimization, and competitor research are CP-C with insufficient supply. Before selecting, confirm whether you need &quot;an artifact (PPT/chart)&quot;, &quot;a design asset (Figma)&quot;, or &quot;a growth metric&quot;, then open the matching page; do not judge everything with one &quot;content industry&quot; label.</p>
+<h2>Compliance and misuse boundaries</h2>
+<ul>
+<li><strong>Not an industry certification</strong>: this page does not prove any industry compliance, certification, or audit pass; GDPR/ISO/SOC 2 require dedicated assessment.</li>
+<li><strong>Not professional advice</strong>: tax, legal, medical, and financial content here is engineering and toolchain discussion, not tax, legal, medical, or investment advice, and does not replace licensed professionals.</li>
+<li><strong>PII and regulated data</strong>: customer PII, contract confidentiality, tax facts, patient data, and paper author information may be regulated; default to local processing, redaction, and least privilege, and store only digest in receipts.</li>
+<li><strong>Human in the loop</strong>: write-back (tickets, inventory, fulfillment), filing, legal conclusions, and medical judgments all require a human gate; tools only identify and draft.</li>
+<li><strong>Jurisdiction and year</strong>: tax changes by year and jurisdiction, and law applies by jurisdiction; do not extrapolate an old-year profile or a single-jurisdiction conclusion to other regions.</li>
+<li><strong>Do not sell trust</strong>: the matrix is a judgment layer, not a product endorsement; do not read &quot;high priority&quot; as &quot;officially recommended&quot;.</li>
+</ul>
+<h2>Failure modes and verification</h2>
+<p>Industry-matrix misuse is more common than single-tool misuse. The table lists 12 typical failure modes.</p>
+<div class="table-wrap"><table><thead><tr><th>Failure mode</th><th>Symptom</th><th>How to verify or mitigate</th></tr></thead><tbody>
+<tr><td>Treating the industry matrix as compliance certification</td><td>Assuming &quot;finance is verified&quot; means compliant</td><td>The matrix only prioritizes; compliance needs dedicated assessment</td></tr>
+<tr><td>Treating CP document-level as verified</td><td>Shipping e-commerce/legal/support directly</td><td>Check the evidence basis column first; CP pages need minimum verification</td></tr>
+<tr><td>Using an industry label instead of data boundaries</td><td>Applying one PII rule to all industries</td><td>Define data classification and egress rules per industry</td></tr>
+<tr><td>Copying one scenario across industries</td><td>Applying support PII rules to contracts/tax</td><td>Reset permissions and redaction per industry</td></tr>
+<tr><td>Ignoring jurisdiction</td><td>Extrapolating tax/legal conclusions across regions</td><td>Fix jurisdiction and year before choosing tools</td></tr>
+<tr><td>Testing with real PII</td><td>Customer/patient/contract data in fixtures</td><td>Use synthetic or redacted data only</td></tr>
+<tr><td>Reading &quot;high priority&quot; as &quot;officially recommended&quot;</td><td>Buying/shipping directly</td><td>High priority is scheduling, not endorsement</td></tr>
+<tr><td>Ignoring data freshness</td><td>Stale financial quotes/reports</td><td>Label snapshot dates and cross-check</td></tr>
+<tr><td>Treating shared anchors as multiple evidence points</td><td>Counting Shopify/Playwright/arxiv repeatedly</td><td>One anchor counts once; split by intent</td></tr>
+<tr><td>Forcing C-class tools in supply chain</td><td>Stitching low-star tools into a &quot;solution&quot;</td><td>For CP-C, read the alternative flow and build conditions first</td></tr>
+<tr><td>Ignoring the human gate</td><td>Automatic write-back/filing/legal advice</td><td>Confirm before writes, read back after</td></tr>
+<tr><td>Treating industry quotas as even distribution</td><td>Forcing every industry to fill scenarios</td><td>Quotas are floors; explain and backfill when data is thin</td></tr>
+</tbody></table></div>
+<h2>When not to use / switch routes</h2>
+<div class="table-wrap"><table><thead><tr><th>Situation</th><th>Not recommended</th><th>Better route</th></tr></thead><tbody>
+<tr><td>Regulated industry wants automated write-back</td><td>Remote MCP auto-modifying data</td><td>Local processing + human approval + read-back</td></tr>
+<tr><td>E-commerce wants automatic repricing/refunds</td><td>Ungated bulk writes</td><td>Read-only analysis + scoped write-back + human confirmation</td></tr>
+<tr><td>Tax wants formal filing</td><td>Filing directly with an estimation tool</td><td>Official filing software / licensed tax professional</td></tr>
+<tr><td>Legal wants a formal opinion</td><td>Treating tool output as legal advice</td><td>Lawyer line-by-line review + official source check</td></tr>
+<tr><td>Supply chain has insufficient supply</td><td>Forcing low-star tools</td><td>Split into procurement/logistics/inventory, or manual flow</td></tr>
+<tr><td>Research wants ghostwriting/fabricated citations</td><td>Generating paper body with a model</td><td>Search/edit/compile assistance only, follow academic norms</td></tr>
+<tr><td>Only document-level evidence but needs production</td><td>Treating it as verified</td><td>Run a minimum smoke test first, then decide</td></tr>
+</tbody></table></div>
+<h2>Non-obvious trade-offs</h2>
+<ol>
+<li><strong>The industry matrix is prioritization, not compliance certification</strong>: it helps you schedule and draw boundaries, but does not prove any industry compliance; reading &quot;industry verified&quot; as &quot;compliant&quot; is the most dangerous misread.</li>
+<li><strong>The same scenario has different evidence tiers across industries</strong>: customer service is CP-A document-level, while knowledge base is L3.5 verified; do not trust them uniformly just because both are &quot;customer service/support&quot;.</li>
+<li><strong>Strong anchors are reused across industries, but compliance boundaries differ</strong>: Shopify is orders/inventory in e-commerce, but the same read/write capability faces a completely different data classification in a finance context; anchor reuse is not boundary reuse.</li>
+<li><strong>Regulated industries trade automation for boundaries</strong>: healthcare/legal/finance default to local + human, sacrificing some automation speed for data staying on-machine and traceable responsibility; that trade is usually worth it.</li>
+<li><strong>Industry heat does not mean publishable</strong>: procurement/supply chain are high heat but weak supply, so they can only be CP-B/CP-C; software testing is medium heat but in the first Tier A batch.</li>
+<li><strong>Verified scenarios cluster in software/testing</strong>: L4 tests are almost all in engineering and testing, while business industries are mostly CP document-level; this is not because business scenarios lack value, but because evidence costs more.</li>
+<li><strong>The cost of industry coverage is compliance, not writing</strong>: relabeling a scenario page for another industry is easy; the hard part is re-confirming data boundaries, jurisdiction, and the human gate.</li>
+</ol>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Source</th><th>Content</th><th>Snapshot/date</th><th>Confidence and basis</th></tr></thead><tbody>
+<tr><td>M9.8 §10</td><td>59-scenario supply sampling, A/B/C tiers</td><td>2026-12-11</td><td>Desktop research, claimed; not final D2 data</td></tr>
+<tr><td>M9.9</td><td>Evidence pack for 19 A-class scenarios (incl. e-commerce, support, contracts, finance)</td><td>2026-12-12</td><td>Document-level + partial tests; labeled per scenario</td></tr>
+<tr><td>M9.10</td><td>Evidence pack for 25 B-class scenarios (incl. procurement, logistics, tax, academic)</td><td>2026-12-12</td><td>Document-level; D4–D6 pending</td></tr>
+<tr><td>M9.24</td><td>Scenario admission audit (21 published / 23 blocked / 15 C)</td><td>2026-12-16</td><td>Audit record; publication gate basis</td></tr>
+<tr><td>M9.35</td><td>Full scenario coverage and CP classes</td><td>2026-12-16</td><td>Coverage-publication exception; CP-A/B/C definitions</td></tr>
+<tr><td>Published scenario pages</td><td>Tests and read-back for 21 scenarios / 20 posts</td><td>2026-12-15/16</td><td>Verified L3.5/L4 · T</td></tr>
+</tbody></table></div>
+<blockquote><p>Basis note: this page maps industries to scenarios, but each scenario&#39;s evidence tier follows its own page; CP pages are not described as verified, and verified pages do not mean &quot;fits your industry&quot;.</p></blockquote>
+<h2>Further reading</h2>
+<ul>
+<li><a href="../matrix-scenario-skill-stacks/">Scenario × skill stack overview matrix</a>: evidence tiers and selection entry for 59 scenarios.</li>
+<li><a href="../matrix-host-scenario/">Host × scenario matrix</a>: compatibility differences across 8 host types.</li>
+<li><a href="../matrix-role-host/">Role × host matrix</a>: recommended bundles and permission conflicts for 7 roles.</li>
+<li><a href="../matrix-constraint-solution/">Constraint × solution matrix</a>: routes under local, read-only, no-Key, and low-budget constraints.</li>
+<li><a href="../matrix-skill-alternatives/">Skill alternatives and bundles matrix</a>: alternative routes and switching costs per scenario.</li>
+<li><a href="../matrix-failure-mode/">Failure mode × troubleshooting matrix</a>: symptom to verification and mitigation.</li>
+<li><a href="../matrix-data-boundary/">Data boundary × scenario matrix</a>: local/model/remote MCP/OAuth/sensitive data.</li>
+<li><a href="../matrix-evidence-level/">Evidence level × scenario matrix</a>: honest grading of L1–L4 and H-T-G.</li>
+<li><a href="../matrix-workflow-bundle/">Multi-skill workflow matrix</a>: 2–4 skill chains with breakpoints and degradation.</li>
+<li><a href="../cross-border-ecommerce/">Cross-border e-commerce: Shopify read/write boundaries and fulfillment checks</a></li>
+<li><a href="../tax-planning/">Tax planning: local deterministic engine and fail-closed</a></li>
+<li><a href="../contract-review/">Contract clause review: clause extraction, legal-source retrieval, and human review</a></li>
+<li><a href="../compliance-privacy-audit/">Compliance and privacy audit: local redaction, rule mapping, and code scanning</a></li>
+<li><a href="../academic-writing/">Academic writing: arXiv extraction, Tectonic compile, and pypdf read-back</a></li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

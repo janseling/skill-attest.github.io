@@ -1,0 +1,221 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>多技能工作流怎么组合：2–4 技能链、交接契约与降级路线 · Skill Attest 博客</title>
+    <meta name="description" content="把已验证的多技能工作流放进同一张矩阵：浏览器→测试→报表、SQL→图表、arXiv→PDF、ast-grep→测试、API 契约→流程、PPT/发票/学术写作的生成→读回、提示词版本→评估集、税务 MCP/CLI 交叉核对、知识库与向量库评测。给出角色分工、入口/出口产物、交接契约、失败处理与降级路线，附 12 类失败模式与证据口径。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/matrix-workflow-bundle/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="多技能工作流怎么组合：2–4 技能链、交接契约与降级路线 · Skill Attest 博客" />
+    <meta property="og:description" content="把已验证的多技能工作流放进同一张矩阵：浏览器→测试→报表、SQL→图表、arXiv→PDF、ast-grep→测试、API 契约→流程、PPT/发票/学术写作的生成→读回、提示词版本→评估集、税务 MCP/CLI 交叉核对、知识库与向量库评测。给出角色分工、入口/出口产物、交接契约、失败处理与降级路线，附 12 类失败模式与证据口径。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/matrix-workflow-bundle/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/matrix-workflow-bundle/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">内容矩阵</span><span class="tag">工作流</span><span class="tag">技能组合</span><span class="tag">交接契约</span><span class="tag">MCP</span></p>
+    <h1>多技能工作流怎么组合：2–4 技能链、交接契约与降级路线</h1>
+    <p class="blog-lede">把已验证的多技能工作流放进同一张矩阵：浏览器→测试→报表、SQL→图表、arXiv→PDF、ast-grep→测试、API 契约→流程、PPT/发票/学术写作的生成→读回、提示词版本→评估集、税务 MCP/CLI 交叉核对、知识库与向量库评测。给出角色分工、入口/出口产物、交接契约、失败处理与降级路线，附 12 类失败模式与证据口径。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>单场景页回答“一个技能能不能用”；这张矩阵回答“几个技能串起来能不能交付”。用户真正要的不是“装了几个 MCP”，而是三件事：</p>
+<ol>
+<li><strong>链路能跑通</strong>：上游产物能被下游正确接收，而不是各跑各的、中间靠人肉搬运；</li>
+<li><strong>交接可核对</strong>：每一步的入口/出口产物有明确格式，失败时知道断在哪一环；</li>
+<li><strong>降级有退路</strong>：某一环不可用时，能换更窄但更安全的路线，而不是整条链报废。</li>
+</ol>
+<blockquote><p>一句话：多技能工作流的价值不在“技能多”，而在<strong>角色分工清楚、交接契约明确、失败能定位、降级有路线</strong>。本页是导航与判断层，不替代单场景页的步骤与证据；CP-A/B 页面是文档级证据（L2 · H · 未实测），本页不会把它们写成已验证。</p></blockquote>
+<h2>维度与读法</h2>
+<p>一条工作流由 2–4 个技能组成，每个技能承担一个角色。读矩阵时先看角色，再看证据。</p>
+<div class="table-wrap"><table><thead><tr><th>角色</th><th>含义</th><th>典型承担</th></tr></thead><tbody>
+<tr><td>检索（retrieve）</td><td>取回原始数据、文档、页面或代码</td><td>arxiv、mcp-sqlite、Playwright 快照、知识库检索</td></tr>
+<tr><td>执行（execute）</td><td>生成、重写、渲染、计算</td><td>ECharts、python-pptx、Tectonic、ast-grep、税务引擎</td></tr>
+<tr><td>校验（verify）</td><td>读回、断言、重算、交叉核对</td><td>pypdf、python-pptx 读回、独立相加、第二工具</td></tr>
+<tr><td>报告（report）</td><td>留证、汇总、可视化</td><td>Excel 结果表、SVG 报告、审计日志、trace</td></tr>
+</tbody></table></div>
+<p>读法要点：</p>
+<ul>
+<li><strong>入口/出口产物</strong>：每条链要写清“输入是什么、输出是什么”。例如 SQL→图表链的入口是数据库文件，出口是 SVG；发票链的入口是结构化 JSON，出口是 PDF 加读回文本。</li>
+<li><strong>已验证 vs 文档级</strong>：标“已验证 L3.5/L4 · T”的链路在 2026-12-15/16 有本地或宿主端实测与读回证据；标“文档级 CP-A/B”的链路来自公开 README/配置快照，组合是假设，采用前必须补最小验证。</li>
+<li><strong>失败交接</strong>：上游失败时，下游不能“假装拿到数据继续跑”。交接点必须能区分“空结果”“格式错”“权限错”，否则错误会被放大到最后一环。</li>
+<li><strong>降级路线</strong>：每一环都应有更窄的退路。例如远程渲染不可用时换本地渲染，写操作不可用时退回只读冒烟，云端模型不可用时换本地模型。</li>
+</ul>
+<h2>工作流 × 场景矩阵</h2>
+<p>下表每行是一条工作流。证据口径以已发布页面为准；CP 页面为文档级，不写成已验证。</p>
+<div class="table-wrap"><table><thead><tr><th>工作流</th><th>步骤/技能链</th><th>输入→输出</th><th>校验/回读</th><th>对应页面</th><th>证据口径</th></tr></thead><tbody>
+<tr><td>浏览器任务→测试→报表</td><td>Playwright MCP 探索 → <code>@playwright/test</code> 执行 → Excel 结果表 → ECharts SVG</td><td>测试目标→测试文件+报告+SVG</td><td>JSON 报告 <code>unexpected=0</code>、Excel 公式回读、SVG 无远程引用</td><td><a href="../automated-testing/">automated-testing</a></td><td>已验证 L4 · T</td></tr>
+<tr><td>浏览器结构化抽取</td><td>Playwright MCP 导航 → 快照 → <code>evaluate</code> 读字段</td><td>目标 URL→结构化 JSON</td><td>读回值与页面一致、记录引擎版本</td><td><a href="../browser-automation/">browser-automation</a></td><td>已验证 L4 · T</td></tr>
+<tr><td>SQL 聚合→图表</td><td><code>mcp-sqlite</code> 建表/聚合 → ECharts 校验 → 渲染 SVG</td><td>数据库文件→聚合 JSON→SVG</td><td>独立相加核对、<code>validate_echart_option</code>、SVG 无远程引用</td><td><a href="../sql-analysis/">sql-analysis</a></td><td>已验证 L3.5 · T</td></tr>
+<tr><td>arXiv 检索→PDF 全文</td><td><code>arxiv-mcp-server</code> 搜索/摘要 → <code>curl</code> 下载 → PyMuPDF 抽取</td><td>查询→论文列表→PDF 文本</td><td>元数据与 PDF 首页标题/作者一致</td><td><a href="../research-literature-review/">research-literature-review</a></td><td>已验证 L3.5 · T（arXiv-only）</td></tr>
+<tr><td>结构化重写→行为测试</td><td><code>ast-grep-mcp</code> 搜索/预览/应用 → 补 import → Node 测试</td><td>源码→重写源码→测试输出</td><td><code>apply=false</code> 预览、重写后跑测试、<code>node --check</code></td><td><a href="../code-refactoring/">code-refactoring</a></td><td>已验证 L3.5 · T</td></tr>
+<tr><td>接口契约→请求流</td><td><code>api-testing-mcp</code> 导入 OpenAPI → 激活环境 → 断言 → <code>flow_run</code></td><td>spec→断言结果→写后读</td><td>401/200 负正例、写后 GET 读回</td><td><a href="../api-testing/">api-testing</a></td><td>已验证 L3.5 · T</td></tr>
+<tr><td>PPT 生成→读回</td><td><code>powerpoint-mcp</code> 创建/加页 → 保存 → python-pptx 读回</td><td>大纲→pptx→页数/表格/图表</td><td>页数、表格行列、图表系列/类别</td><td><a href="../ppt-creation/">ppt-creation</a></td><td>已验证 L3.5 · T</td></tr>
+<tr><td>系统设计→双视图</td><td><code>draw-uml-mcp</code> 时序图 + AWS 架构校验/生成 HTML</td><td>模型→SVG/PNG+HTML+spec</td><td>校验 finding、读回标签、交叉核对</td><td><a href="../system-design/">system-design</a></td><td>已验证 L3.5 · T</td></tr>
+<tr><td>发票 JSON→PDF→读回</td><td><code>invoice-mcp</code> 生成 → pypdf 抽取文本</td><td>结构化 JSON→单页 PDF→文本</td><td>Decimal 重算、读回关键字段、负向用例</td><td><a href="../invoice-management/">invoice-management</a></td><td>已验证 L3.5 · T</td></tr>
+<tr><td>提示词版本→评估集</td><td><code>claude-prompts</code> 创建/更新 → 渲染 → 20 条评估集回归</td><td>提示词→版本+指标</td><td>可解析/枚举合规/完全匹配三指标</td><td><a href="../prompt-optimization/">prompt-optimization</a></td><td>已验证 L3.5 · T</td></tr>
+<tr><td>学术写作→编译→读回</td><td><code>arxiv-latex-mcp</code> 抽取 → Tectonic 编译 → pypdf 读回</td><td>arXiv ID→源码→PDF→字段</td><td>编译日志、PDF 字段读回、模板缺失如实报告</td><td><a href="../academic-writing/">academic-writing</a></td><td>已验证 L3.5 · T</td></tr>
+<tr><td>税务测算→交叉核对</td><td><code>irs-taxpayer-mcp</code> 计算 → 本地 CLI <code>plan --json</code> 对照</td><td>合成事实→税额+trace</td><td>第二工具/独立复算、fail closed、隐私边界</td><td><a href="../tax-planning/">tax-planning</a></td><td>已验证 L3.5 · T</td></tr>
+<tr><td>知识库建库→增删→审计</td><td><code>knowledge-base-mcp</code> 建库 → 检索 → 增删 → 审计日志</td><td>语料→索引→命中+日志</td><td>固定查询集、增删后重检索、哈希审计</td><td><a href="../knowledge-base/">knowledge-base</a></td><td>已验证 L3.5 · T</td></tr>
+<tr><td>向量库评测</td><td>Qdrant + Ollama embedding + <code>qdrant-mcp</code> 写入/查询</td><td>文档→集合→dense/hybrid 命中</td><td>维度一致、命中/排名、过滤结果</td><td><a href="../vector-db-selection/">vector-db-selection</a></td><td>已验证 L3.5 · T</td></tr>
+<tr><td>设计稿→代码</td><td>Figma 桥接读取 → 组件映射 → 代码 → 截图 diff</td><td>设计稿→Token/组件→代码</td><td>Token 一致性、截图 diff</td><td><a href="../design-to-code/">design-to-code</a></td><td>文档级 CP-A（L2）</td></tr>
+</tbody></table></div>
+<h2>已验证工作流拆解</h2>
+<p>以下链路在 2026-12-15/16 有本地或宿主端实测记录，细节见 M9.20 与对应场景页。只写页面能证明的部分。</p>
+<h3>浏览器任务 → 测试 → 报表</h3>
+<p>Playwright MCP 在宿主里导航、取快照、点击、读回 <code>#result</code> 返回 <code>check passed</code>；把同一流程写成 1 条 <code>@playwright/test</code> 用例，JSON 报告 <code>expected 1 / unexpected 0</code>，用例耗时 164 ms；结果写入 Excel 并回读公式 <code>Total 1 / Passed 1 / Failed 0</code>；再用 ECharts 生成 2,059 字节本地 SVG。角色分工：MCP 探索、Test 执行、Excel/ECharts 报告。交接点是“快照 ref 必须转成语义定位”，否则改版即断。</p>
+<h3>SQL 聚合 → 图表</h3>
+<p><code>mcp-sqlite</code> 建 <code>sales</code> 表、写入 12 行、按 region 聚合返回 3 行；独立相加核对 paid 7000 / refunded 850 / pending 900 一致；ECharts <code>validate_echart_option</code> 返回 <code>valid: true</code>，渲染 7,509 字节 SVG，仅含 W3C 命名空间。交接点是“查询返回文本 JSON，必须解析后再喂给图表”，列名与 series 必须一一对应。</p>
+<h3>arXiv 检索 → 摘要 → PDF 全文</h3>
+<p><code>arxiv-mcp-server</code> 0.8.2 搜索返回 8 篇，<code>get_abstract</code> 返回标题/作者/摘要/PDF URL；内置 <code>download_paper</code> 因缺 <code>[pdf]</code> extra 失败，改用 <code>curl</code> 下载 288,261 字节 PDF，PyMuPDF 抽取 7 页、24,046 字符，首页标题与作者与摘要一致。交接点是“摘要片段会被截断，结论必须回全文核对”。</p>
+<h3>结构化重写 → 行为测试</h3>
+<p><code>ast-grep-mcp</code>（内置 ast-grep 0.43.0）用 <code>console.log($$$ARGS)</code> 搜索，<code>apply=false</code> 返回 2 个匹配与预览，<code>apply=true</code> 实际替换 2 处；重写后文件缺 <code>logger</code> 定义，补 import 后 Node 测试返回 <code>150</code>，<code>node --check</code> 通过。交接点是“结构重写只改语法匹配，不会自动补 import，必须跑测试”。</p>
+<h3>接口契约 → 请求流</h3>
+<p><code>@cocaxcode/api-testing-mcp</code> 导入 5 端点 OpenAPI，<code>env_switch</code> 激活后相对 URL 才生效；<code>GET /health</code> 3/3、<code>GET /items/1</code> 3/3、无 token <code>GET /secure</code> 401、Bearer 200；<code>flow_run</code> 4/4（列表→详情→建单→读回）。交接点是“只建环境不激活会报 <code>Invalid URL</code>；变量提取路径是简写，写错得到空值”。</p>
+<h3>系统设计 → 双视图</h3>
+<p><code>draw-uml-mcp</code> 0.2.0 生成 6 参与者/8 消息的时序图 SVG 12,530 字节、PNG 15,507 字节；AWS 架构工具 2.5.0 校验 5 服务/4 连接返回 0 finding，坏模型触发 1 error + 5 warning 并自动修复；生成 2,519,830 字节自包含 HTML 与 sidecar。交接点是“UML 与架构图无自动同步，必须逐项交叉核对参与者/服务与消息/连接”。</p>
+<h3>发票 JSON → PDF → 读回</h3>
+<p><code>markslorach/invoice-mcp</code> 0.1.0 生成 3,927 字节单页 PDF，pypdf 读回发票号、日期、买卖双方、明细、税率、总额与币种；工具会静默重算并覆盖传入总额（1300 → PDF 1200），相对路径失败，错误无 <code>isError</code> 标志。交接点是“调用前后都要用 Decimal 重算并比对读回结果”。</p>
+<h3>提示词版本 → 评估集回归</h3>
+<p><code>claude-prompts</code> 5.1.1 创建 v1，20 条合成工单评估集上可解析 19/20、枚举合规 0/20、完全匹配 0/20；<code>update</code> 保存 v2（枚举定义 + 严格 JSON 契约），同一评估集与模型参数跑出 20/20、20/20、20/20。交接点是“输出预算不足会伪装成模型更差，空输出、解析失败、标签错误要分开统计”。</p>
+<h3>学术写作 → 编译 → 读回</h3>
+<p><code>arxiv-latex-mcp</code> 0.4.0 抽取 arXiv:1706.03762 摘要 1,142 字符、8 章节、Introduction 5,579 字符、源码 74,162 字符；Tectonic 0.17.0 编译合成 fixture 25,004 字节与 33,206 字节 2 页 PDF；pypdf 7.3.1 读回标题、章节、公式、表格与引用。原论文因缺 <code>nips_2017.sty</code> 编译失败。交接点是“源码可得不等于原论文可编译，合成 fixture 不能冒充论文验证”。</p>
+<h3>税务确定性引擎 → CLI/MCP 交叉核对</h3>
+<p><code>irs-taxpayer-mcp</code> 1.3.1（45 工具）计算 MFJ $197,000 联邦税 $24,840、含 2 子女计划 $20,440；本地 CLI <code>plan --json</code> 输出 privacy（<code>modelInvoked:false</code>）、9 步 trace 与来源；single $85,000 档位明细和 $9,870 与汇总 $9,876 差 $6，需独立复算。交接点是“输入字段完整性决定结果，未覆盖州-年 fail closed”。</p>
+<h3>知识库建库 → 增删 → 审计</h3>
+<p><code>@jeanibarz/knowledge-base-mcp-server</code> 0.4.0（FAISS + Ollama qwen3-embedding 4096 维）建 3 篇语料，dense/hybrid 均命中目标文档；<code>add_document</code> 后立即可检索，<code>delete_document</code> 后结果消失；审计日志记录路径与前后 SHA-256、无正文。交接点是“首次 <code>kb_stats</code> 可能滞后为 0，删除后孤儿向量下次刷新才清理”。</p>
+<h3>向量库评测</h3>
+<p>Qdrant 1.20.3 + Ollama qwen3-embedding（4096 维）+ <code>@mhalder/qdrant-mcp-server</code> 3.3.5 写入 8 篇文档，4 条中文查询 dense/hybrid top-1 均 4/4，过滤 <code>category=billing</code> 返回 2 条。交接点是“MCP 默认按 768 维建集合，自定义 4096 维必须先从外部建集；dense 与 hybrid 分数体系不同，只能比命中/排名”。</p>
+<h2>关键交接与失败处理</h2>
+<p>多技能链的失败大多发生在交接点，而不是单个工具内部。交接契约至少要写清四件事：</p>
+<div class="table-wrap"><table><thead><tr><th>交接点</th><th>契约</th><th>失败表现</th><th>处理</th></tr></thead><tbody>
+<tr><td>检索→执行</td><td>结构化字段与类型明确</td><td>文本 JSON 直接塞进图表、列名错配</td><td>解析并校验 schema，字段一一映射</td></tr>
+<tr><td>执行→校验</td><td>产物路径、大小、页数/行数</td><td>只信“成功”文本，产物缺失</td><td>读回文件与关键字段，双信号判断</td></tr>
+<tr><td>校验→报告</td><td>指标口径固定</td><td>指标不可比、空输出混入</td><td>分开统计空输出/解析失败/标签错误</td></tr>
+<tr><td>写操作→读回</td><td>写后必须 GET/读回</td><td>只看 201/成功文本</td><td>写后读、独立重算、清理测试数据</td></tr>
+<tr><td>远程→本地</td><td>数据流向确认</td><td>敏感内容发到远程渲染/模型</td><td>敏感数据禁用远程，换本地路线</td></tr>
+</tbody></table></div>
+<p>失败处理原则：<strong>上游失败就停，不把空结果当有效输入</strong>。例如 SQL 返回空、PDF 读回缺字段、API 变量提取为空时，下游应显式报错，而不是继续生成一张“看起来对”的图或报告。</p>
+<h2>失败模式与验证</h2>
+<p>多技能链的误用比单工具更常见。下表列出 12 类典型失败模式。</p>
+<div class="table-wrap"><table><thead><tr><th>失败模式</th><th>表现</th><th>如何验证或缓解</th></tr></thead><tbody>
+<tr><td>把 CP 文档级链当已验证</td><td>直接上线，未做沙箱或读回</td><td>先看证据口径列；CP 链补最小验证</td></tr>
+<tr><td>交接格式不匹配</td><td>上游文本 JSON 直接喂下游</td><td>解析并校验字段/类型，显式映射</td></tr>
+<tr><td>只信成功文本</td><td>产物缺失或空白未发现</td><td>读回文件、大小、页数、关键字段</td></tr>
+<tr><td>写后不读回</td><td>不知道写操作是否生效</td><td>写后 GET/读回，独立重算</td></tr>
+<tr><td>空结果被当有效输入</td><td>下游生成空图/空报告</td><td>上游空结果显式报错并停止</td></tr>
+<tr><td>相对路径写歪</td><td>产物不在预期目录</td><td>一律绝对路径，调用后核对落盘位置</td></tr>
+<tr><td>远程渲染/模型数据出境</td><td>敏感内容发到外部</td><td>确认数据流向，敏感数据换本地</td></tr>
+<tr><td>版本/维度不一致</td><td>写入报维度错、API 失效</td><td>固定版本与维度，两个工具都测</td></tr>
+<tr><td>自动修复悄悄改模型</td><td>连接/节点被移除</td><td>读修复回执，修复后重审</td></tr>
+<tr><td>输出预算不足</td><td>响应为空，误判模型差</td><td>提高预算，分开统计空输出</td></tr>
+<tr><td>指标口径不清</td><td>“准确率”不可比</td><td>固定指标定义，逐条保留原始输出</td></tr>
+<tr><td>把合成 fixture 当真实结果</td><td>页面/报告误导</td><td>明确标注 synthetic，原对象单独验证</td></tr>
+</tbody></table></div>
+<h2>不建议使用 / 换路线</h2>
+<p>这张矩阵<strong>不能证明</strong>以下事情：</p>
+<ul>
+<li>不能证明 CP-A/B 链路在真实宿主里可用；它们只是文档级候选。</li>
+<li>不能证明链路在你的数据规模、权限与网络下成立；快照之后版本会变。</li>
+<li>不能替代单场景页的前置条件、失败模式与证据清单；矩阵只做导航。</li>
+<li>不能把“已验证”读成“生产可用”；已验证只说明组合链在本机可执行。</li>
+</ul>
+<p>何时换路线：</p>
+<div class="table-wrap"><table><thead><tr><th>场景</th><th>更合适的路线</th></tr></thead><tbody>
+<tr><td>只需要单步能力</td><td>直接用单场景页，不必串链</td></tr>
+<tr><td>链路含写操作且无测试环境</td><td>退回只读冒烟，或先建隔离环境</td></tr>
+<tr><td>远程渲染/模型不可接受</td><td>换本地渲染/本地模型，牺牲覆盖换隐私</td></tr>
+<tr><td>交接格式频繁漂移</td><td>先固定 schema 与契约测试，再串链</td></tr>
+<tr><td>规模/并发超出实测</td><td>先做容量与并发验证，不要外推</td></tr>
+</tbody></table></div>
+<h2>非显而易见取舍</h2>
+<ol>
+<li><strong>链路越长，交接成本越高</strong>：每多一个技能就多一个格式转换点；2–4 个技能通常够用，再长应先问“能不能合并或去掉一环”。</li>
+<li><strong>已验证是“本机可执行”，不是“生产可用”</strong>：M9.20 的升级只证明组合链在本机跑通，D4 宿主端到端、D7 合规审计仍需分别完成。</li>
+<li><strong>校验环节最容易被省掉，也最值钱</strong>：读回、重算、交叉核对是链路可信的来源；省掉校验，链路就退化成“看起来跑完了”。</li>
+<li><strong>降级不是失败，是设计的一部分</strong>：远程换本地、写换只读、云端模型换本地模型，都是把“不可用”变成“可用但更窄”。</li>
+<li><strong>同一锚点跨链复用，但证据只算一份</strong>：Playwright、arxiv、ECharts 在多条链里出现，复用降低采集成本，但内容与证据必须按场景区分。</li>
+<li><strong>合成 fixture 能验证引擎，不能验证真实对象</strong>：Tectonic 编译合成稿、发票合成数据、税务合成事实都只证明链路，不证明你的真实输入。</li>
+</ol>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>来源</th><th>内容</th><th>快照/日期</th><th>置信度与口径</th></tr></thead><tbody>
+<tr><td>M9.20</td><td>13 条组合链的本地实测记录（SQLite→ECharts、arXiv→PDF、ast-grep→测试、API、PPT、合规、Qdrant、知识库、系统设计、发票、提示词、学术写作、税务）</td><td>2026-12-16</td><td>本地实测，verified；明确标注未验证项</td></tr>
+<tr><td>M9.9 / M9.10</td><td>A/B 类场景证据包</td><td>2026-12-12</td><td>文档级 + 部分实测；逐场景标注</td></tr>
+<tr><td>M9.24</td><td>场景准入审计（21 发布 / 23 阻塞 / 15 C）</td><td>2026-12-16</td><td>审计记录；发布门禁口径</td></tr>
+<tr><td>M9.35</td><td>全场景覆盖与 CP 类别</td><td>2026-12-16</td><td>覆盖发布例外；CP-A/B/C 定义</td></tr>
+<tr><td>已发布场景页</td><td>21 场景 / 20 篇的实测与读回</td><td>2026-12-15/16</td><td>已验证 L3.5/L4 · T</td></tr>
+</tbody></table></div>
+<blockquote><p>口径提醒：本页把“已验证”限定为 M9.20 与场景页能证明的组合链；CP-A/B 链路是文档级候选，不写成已验证。报告是触发，不是结论。</p></blockquote>
+<h2>延伸阅读</h2>
+<ul>
+<li><a href="../matrix-scenario-skill-stacks/">场景 × 技能栈总览</a>：59 个场景的证据分层与选型入口。</li>
+<li><a href="../matrix-failure-mode/">失败模式 × 排查矩阵</a>：症状到验证与缓解。</li>
+<li><a href="../matrix-skill-alternatives/">技能替代与组合矩阵</a>：同场景替代路线与切换成本。</li>
+<li><a href="../browser-automation/">浏览器自动化怎么选</a>：Playwright MCP 的实测路线。</li>
+<li><a href="../sql-analysis/">SQL 查询与数据分析怎么组合</a>：SQLite→ECharts 的完整证据。</li>
+<li><a href="../api-testing/">接口测试怎么做得安全</a>：OpenAPI、鉴权与写后读。</li>
+<li><a href="../invoice-management/">发票管理怎么做得可核对</a>：JSON→PDF→pypdf 读回。</li>
+<li><a href="../academic-writing/">学术写作怎么从源码到可验证 PDF</a>：arXiv 抽取、Tectonic 编译与读回。</li>
+<li><a href="../tax-planning/">税务筹划怎么做到确定性可复核</a>：本地税务引擎与 fail-closed 边界。</li>
+<li><a href="../knowledge-base/">知识库建设怎么做得可维护</a>：本地索引、检索、新增与删除。</li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

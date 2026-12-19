@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Making customer service safe: Zendesk ticket lookup, cited drafts, and a human gate · Skill Attest Blog</title>
+    <meta name="description" content="Use a Zendesk MCP to look up tickets and the knowledge base in ticket context, generate cited reply drafts, and update status/tags only after human confirmation. Compares per-user OAuth vs shared tokens, read/write scope, host coverage, attachments, and deployment, with 12 failure modes and a document-level evidence checklist. This is document-level evidence and needs local and host verification." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/customer-service/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Making customer service safe: Zendesk ticket lookup, cited drafts, and a human gate · Skill Attest Blog" />
+    <meta property="og:description" content="Use a Zendesk MCP to look up tickets and the knowledge base in ticket context, generate cited reply drafts, and update status/tags only after human confirmation. Compares per-user OAuth vs shared tokens, read/write scope, host coverage, attachments, and deployment, with 12 failure modes and a document-level evidence checklist. This is document-level evidence and needs local and host verification." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/customer-service/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/customer-service/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">customer service</span><span class="tag">Zendesk</span><span class="tag">MCP</span></p>
+    <h1>Making customer service safe: Zendesk ticket lookup, cited drafts, and a human gate</h1>
+    <p class="blog-lede">Use a Zendesk MCP to look up tickets and the knowledge base in ticket context, generate cited reply drafts, and update status/tags only after human confirmation. Compares per-user OAuth vs shared tokens, read/write scope, host coverage, attachments, and deployment, with 12 failure modes and a document-level evidence checklist. This is document-level evidence and needs local and host verification.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>What users actually want is not &quot;let the AI auto-reply to customers&quot; but four things:</p>
+<ol>
+<li><strong>Grounded drafts</strong>: reply drafts based on ticket context and knowledge-base hits, with citations, not invented text.</li>
+<li><strong>A gated write-back</strong>: status/tag updates require human confirmation, and high-risk replies are never auto-sent.</li>
+<li><strong>Least privilege</strong>: per-user OAuth with minimal scopes, not a shared admin token.</li>
+<li><strong>Clear boundaries</strong>: no cross-tenant access, no customer PII in logs, no auto-sending high-risk replies.</li>
+</ol>
+<blockquote><p>In one sentence: the core of customer service is not &quot;connecting to Zendesk&quot;, but <strong>draft + citation + human gate</strong>: help agents get grounded replies faster while keeping write-back behind human confirmation.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>What happens when missing</th></tr></thead><tbody>
+<tr><td>Zendesk sandbox</td><td>A tenant for testing</td><td>You touch production tickets</td></tr>
+<tr><td>OAuth client</td><td>subdomain, scope, redirect URI</td><td>Auth fails</td></tr>
+<tr><td>Per-user token</td><td>Per-user OAuth (recommended)</td><td>Shared token over-privileges</td></tr>
+<tr><td>Knowledge base</td><td>Help Center articles</td><td>Drafts have no grounding</td></tr>
+<tr><td>Reply template</td><td>Tone and structure</td><td>Inconsistent draft style</td></tr>
+<tr><td>Human confirmation flow</td><td>Approval before write-back</td><td>Wrong ticket status changes</td></tr>
+<tr><td>Attachment/permission boundary</td><td>Attachment size and visibility</td><td>Oversized or over-privileged attachments</td></tr>
+</tbody></table></div>
+<h2>Recommended flow and verification order</h2>
+<p>Items marked <code>[documented]</code> come from public repo README/config snapshots (L2); items marked <code>[verify locally]</code> must be revalidated in your Zendesk sandbox. This page does not claim they were executed.</p>
+<ol>
+<li><code>[documented]</code> Choose an implementation: <code>reminia/zendesk-mcp-server</code> (OAuth, Docker/HTTP), <code>fruggr/zendesk-mcp-server</code> (OAuth 2.1 PKCE, per-user token), <code>koundinya/zd-mcp-server</code> (npx, API token), <code>cookfood/zendesk-mcp</code> (Docker/self-hosted/Azure OAuth).</li>
+<li><code>[documented]</code> Register an OAuth client and configure subdomain, scope, redirect URI.</li>
+<li><code>[verify locally]</code> Read tickets in the sandbox and confirm scopes are sufficient without over-privilege.</li>
+<li><code>[verify locally]</code> Search Help Center articles and record hit sources.</li>
+<li><code>[verify locally]</code> Generate a cited reply draft.</li>
+<li><code>[verify locally]</code> Have a human confirm the draft and citations.</li>
+<li><code>[verify locally]</code> Update status/tags, recording source and operator.</li>
+<li><code>[verify locally]</code> Run negative cases: expired token, insufficient scope, oversized attachment, no knowledge-base hit.</li>
+</ol>
+<h2>5 comparison dimensions</h2>
+<h3>Auth model: per-user OAuth vs shared token</h3>
+<div class="table-wrap"><table><thead><tr><th>Model</th><th>Security</th><th>Setup cost</th><th>Best for</th></tr></thead><tbody>
+<tr><td>Per-user OAuth (fruggr)</td><td>High, least privilege</td><td>Heavy</td><td>Multi-agent teams</td></tr>
+<tr><td>Shared API token (koundinya)</td><td>Low, easy to over-privilege</td><td>Light</td><td>Solo/testing</td></tr>
+<tr><td>OAuth client (reminia)</td><td>Medium-high</td><td>Medium</td><td>Standard deployment</td></tr>
+</tbody></table></div>
+<p>Judgment: per-user OAuth is safer but heavier to configure; shared tokens are fast but violate least privilege. Prefer per-user OAuth in production.</p>
+<h3>Read/write scope</h3>
+<div class="table-wrap"><table><thead><tr><th>Capability</th><th>Risk</th><th>Recommendation</th></tr></thead><tbody>
+<tr><td>Read tickets/users</td><td>Low</td><td>On by default</td></tr>
+<tr><td>Search knowledge base</td><td>Low</td><td>On by default</td></tr>
+<tr><td>Draft replies</td><td>Low</td><td>With citations</td></tr>
+<tr><td>Update status/tags</td><td>Medium-high</td><td>After human confirmation</td></tr>
+<tr><td>Auto-send</td><td>High</td><td>Not recommended</td></tr>
+</tbody></table></div>
+<p>Judgment: reads and drafts are low risk, write-back is high risk; write-back needs a human gate, and auto-send is not recommended.</p>
+<h3>Host coverage</h3>
+<div class="table-wrap"><table><thead><tr><th>Implementation</th><th>Documented hosts</th><th>Deployment</th></tr></thead><tbody>
+<tr><td><code>reminia/zendesk-mcp-server</code></td><td>Claude Desktop</td><td>Docker/HTTP</td></tr>
+<tr><td><code>fruggr/zendesk-mcp-server</code></td><td>Claude Desktop/Code, Cursor, VS Code</td><td>stdio/HTTP</td></tr>
+<tr><td><code>koundinya/zd-mcp-server</code></td><td>Claude Desktop, Cursor, Windsurf, Cline</td><td>npx</td></tr>
+<tr><td><code>cookfood/zendesk-mcp</code></td><td>Claude</td><td>Docker/self-hosted/Azure</td></tr>
+</tbody></table></div>
+<p>Judgment: fruggr has the broadest host coverage and supports per-user OAuth; koundinya is the lightest to set up but uses a shared token.</p>
+<h3>Attachments and multilingual</h3>
+<p>Attachment size and visibility affect draft quality and privacy; multilingual replies need template and knowledge-base support. The docs give no specific limits, so this page does not invent them. Judgment: attachments and multilingual are common gaps and must be validated in the sandbox before launch.</p>
+<h3>Audit and privacy</h3>
+<div class="table-wrap"><table><thead><tr><th>Concern</th><th>Risk</th><th>Mitigation</th></tr></thead><tbody>
+<tr><td>Customer PII in logs</td><td>Privacy leak</td><td>Redact logs</td></tr>
+<tr><td>Cross-tenant access</td><td>Over-privilege</td><td>Restrict subdomain</td></tr>
+<tr><td>Write-back without record</td><td>No audit trail</td><td>Record operator and source</td></tr>
+<tr><td>Shared token</td><td>Over-privilege</td><td>Per-user OAuth</td></tr>
+</tbody></table></div>
+<p>Judgment: audit and privacy are hard constraints in customer service; write-back must leave a trail and PII must not enter logs.</p>
+<h2>Failure modes and validation</h2>
+<div class="table-wrap"><table><thead><tr><th>Failure mode</th><th>Symptom</th><th>Verification or mitigation</th></tr></thead><tbody>
+<tr><td>Expired token</td><td>Requests rejected</td><td>Refresh token and retest</td></tr>
+<tr><td>Insufficient scope</td><td>Reads/writes rejected</td><td>Add scope, keep minimal</td></tr>
+<tr><td>Oversized attachment</td><td>Upload/read fails</td><td>Limit attachment size</td></tr>
+<tr><td>No knowledge-base hit</td><td>Ungrounded draft</td><td>Flag no-hit, escalate to human</td></tr>
+<tr><td>Wrong ticket status</td><td>Ticket flow breaks</td><td>Human confirmation before write-back</td></tr>
+<tr><td>Shared token over-privilege</td><td>Access beyond scope</td><td>Switch to per-user OAuth</td></tr>
+<tr><td>Cross-tenant access</td><td>Data boundary breach</td><td>Restrict subdomain</td></tr>
+<tr><td>PII in logs</td><td>Privacy leak</td><td>Redact logs</td></tr>
+<tr><td>Auto-sending high-risk replies</td><td>Complaint risk</td><td>Do not auto-send</td></tr>
+<tr><td>Draft without citations</td><td>Cannot verify</td><td>Enforce citations</td></tr>
+<tr><td>Multilingual inconsistency</td><td>Wrong reply style</td><td>Template + knowledge-base checks</td></tr>
+<tr><td>Trusting success text</td><td>Write-back not applied unnoticed</td><td>Read back ticket status</td></tr>
+</tbody></table></div>
+<h2>Evidence checklist and boundaries</h2>
+<div class="table-wrap"><table><thead><tr><th>Fact</th><th>Label</th><th>Note</th></tr></thead><tbody>
+<tr><td>Four Zendesk repos exist, with stars and licenses</td><td>claimed</td><td>README/repo snapshot, 2026-11/12</td></tr>
+<tr><td>Documented hosts and config</td><td>claimed</td><td>README gives config</td></tr>
+<tr><td>fruggr per-user OAuth 2.1 PKCE</td><td>claimed</td><td>README states this</td></tr>
+<tr><td>koundinya uses an API token</td><td>claimed</td><td>README states this</td></tr>
+<tr><td>Sandbox OAuth run</td><td>unverified</td><td>Needs a Zendesk sandbox</td></tr>
+<tr><td>Attachment/permission boundary</td><td>unverified</td><td>Needs sandbox revalidation</td></tr>
+<tr><td>Write-back and audit flow</td><td>unverified</td><td>Must run in your tenant</td></tr>
+</tbody></table></div>
+<p>This page has no <code>verified</code> items: all capabilities are document-level (L2) evidence and must be revalidated locally and in the host before production use.</p>
+<h2>When not to use it, and alternative routes</h2>
+<ul>
+<li><strong>Not recommended</strong> to auto-send high-risk replies; write-back must be human-confirmed.</li>
+<li><strong>Not recommended</strong> to use a shared admin token for production integration.</li>
+<li><strong>Not recommended</strong> to access across tenants or write customer PII into logs.</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>Situation</th><th>More suitable route</th></tr></thead><tbody>
+<tr><td>Multi-agent team</td><td>Per-user OAuth (fruggr)</td></tr>
+<tr><td>Read-only knowledge base</td><td>Read-only KB + manual replies</td></tr>
+<tr><td>Enterprise on Intercom/Jitbit</td><td>The corresponding MCP (if already in use)</td></tr>
+<tr><td>High-risk replies</td><td>Manual handling, no auto-send</td></tr>
+</tbody></table></div>
+<h2>Non-obvious trade-offs</h2>
+<ol>
+<li><strong>Per-user OAuth is safer but heavier</strong>: shared tokens are fast but violate least privilege; production should bear the setup cost.</li>
+<li><strong>The core is not &quot;connecting to Zendesk&quot;</strong>: it is draft + citation + human gate; connecting is only the first step.</li>
+<li><strong>Write-back risk far exceeds reads</strong>: reading tickets and searching the KB are low risk; updating status/tags needs human confirmation.</li>
+<li><strong>A knowledge-base miss must be flagged</strong>: an ungrounded draft is more dangerous than no draft; escalate to a human.</li>
+<li><strong>Audit trails are a hard constraint</strong>: write-back must record operator and source, or it cannot be held accountable.</li>
+</ol>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Source document</th><th>Snapshot date</th><th>Confidence</th></tr></thead><tbody>
+<tr><td>M9.9 §A4 customer service (repo README/config)</td><td>2026-12-12</td><td>claimed (document-level)</td></tr>
+<tr><td>M9.8 §10 supply sampling (customer service, class A)</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>M9.24 §3 blocked class A (A4 L2/H/O)</td><td>2026-12-16</td><td>claimed</td></tr>
+<tr><td>M9.35 coverage-publish policy (CP-A)</td><td>2026-12-16</td><td>policy</td></tr>
+</tbody></table></div>
+<h2>Further reading</h2>
+<ul>
+<li><a href="../customer-success/">Customer success: CRM field mapping and health scores</a></li>
+<li><a href="../enterprise-knowledge-management/">Enterprise knowledge management: permissions and governance</a></li>
+<li><a href="../knowledge-base/">Knowledge base: local indexing and maintenance</a></li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

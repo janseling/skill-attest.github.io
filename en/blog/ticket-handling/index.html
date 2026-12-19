@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Why ticket handling has no recommended skill stack yet: supply audit, boundaries with customer service/after-sales support, and alternative flow · Skill Attest Blog</title>
+    <meta name="description" content="Based on the M9.8 §10 supply audit (2026-12-11), ticket handling has only 2 trusted candidates (Invgate 4★, Jitbit 3★), below the ≥3 threshold for a scenario page, and shares supply with customer service and after-sales support. This page does not recommend direct adoption; it gives a ticket export/CSV alternative flow, acceptance checks, failure modes, and build criteria." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/ticket-handling/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Why ticket handling has no recommended skill stack yet: supply audit, boundaries with customer service/after-sales support, and alternative flow · Skill Attest Blog" />
+    <meta property="og:description" content="Based on the M9.8 §10 supply audit (2026-12-11), ticket handling has only 2 trusted candidates (Invgate 4★, Jitbit 3★), below the ≥3 threshold for a scenario page, and shares supply with customer service and after-sales support. This page does not recommend direct adoption; it gives a ticket export/CSV alternative flow, acceptance checks, failure modes, and build criteria." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/ticket-handling/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/ticket-handling/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">ticket handling</span><span class="tag">constraint solution</span><span class="tag">support operations</span><span class="tag">MCP</span></p>
+    <h1>Why ticket handling has no recommended skill stack yet: supply audit, boundaries with customer service/after-sales support, and alternative flow</h1>
+    <p class="blog-lede">Based on the M9.8 §10 supply audit (2026-12-11), ticket handling has only 2 trusted candidates (Invgate 4★, Jitbit 3★), below the ≥3 threshold for a scenario page, and shares supply with customer service and after-sales support. This page does not recommend direct adoption; it gives a ticket export/CSV alternative flow, acceptance checks, failure modes, and build criteria.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>Ticket handling is a high-frequency need for support teams, but &quot;is there a ready skill to install&quot; is a different question. This page answers four things:</p>
+<ol>
+<li><strong>Whether demand and supply match</strong>: users want to classify, assign, reply to, and track tickets, but trusted candidates are only 2 low-star tools, below the scenario-page threshold;</li>
+<li><strong>Why we cannot recommend directly</strong>: the M9.8 §10 supply audit (2026-12-11) classifies this scenario as C, with D2/D3 failing, so this is a constraint/supply-audit page, not a tool guide;</li>
+<li><strong>Boundaries with adjacent scenarios</strong>: ticket handling shares the same candidate pool with customer service and after-sales support, so the three must be clearly differentiated to avoid homogeneous content;</li>
+<li><strong>What to do without a tool</strong>: a ticket export/CSV analysis, manual assignment, and acceptance-check alternative flow, plus build/retest criteria.</li>
+</ol>
+<blockquote><p>In one sentence: the current problem in ticket handling is not &quot;missing a reply template&quot; but <strong>insufficient trusted supply that heavily overlaps customer service/after-sales support</strong>; until supply is filled, the honest route is export data + manual assignment + acceptance checks, not packaging a low-star tool as a recommendation.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>What happens when missing</th></tr></thead><tbody>
+<tr><td>Ticket system and export</td><td>Ticket source, fields, export method (CSV/API)</td><td>Cannot get data or fields are missing</td></tr>
+<tr><td>Ticket field definitions</td><td>Status, priority, category, owner, SLA</td><td>Assignment and statistics are inconsistent</td></tr>
+<tr><td>Taxonomy</td><td>Issue types and tagging rules</td><td>Inconsistent categories, cannot aggregate</td></tr>
+<tr><td>Assignment rules</td><td>Assign by skill/load/priority</td><td>Tickets pile up or are misassigned</td></tr>
+<tr><td>SLA and escalation</td><td>Response/resolution limits and escalation conditions</td><td>Overdue tickets go unhandled</td></tr>
+<tr><td>Permission boundary</td><td>Who can read, edit, close tickets</td><td>Unauthorized edits or data leaks</td></tr>
+<tr><td>Redaction requirement</td><td>Handling of customer info and contacts</td><td>PII enters analysis or a public page</td></tr>
+<tr><td>Review and audit</td><td>Who reviews, how to keep records</td><td>Errors cannot be traced</td></tr>
+</tbody></table></div>
+<h2>Why direct adoption is not recommended now (supply audit facts)</h2>
+<p>M9.8 §10 sampled supply for 59 scenarios on 2026-12-11 using multi-query <code>gh search repos</code>, filtering for known license, updated within 12 months, not archived, at least 2 stars, and description/name matching scenario keywords, then manually reviewing &quot;core fit&quot;. For ticket handling the result is:</p>
+<ul>
+<li><strong>Heat</strong>: 1.08 million (D1 demand passes);</li>
+<li><strong>Trusted candidates</strong>: 2, examples <code>Invgate</code> (4★) and <code>Jitbit</code> (3★);</li>
+<li><strong>Supply tier</strong>: C, review note &quot;overlaps customer service/after-sales support, merge&quot;;</li>
+<li><strong>Threshold check</strong>: a scenario page requires D2 ≥3 trusted skills, D3 ≥2 core-fit and ≥1 verifiable capability evidence. Two candidates fail on count and lack verifiable core capability evidence.</li>
+</ul>
+<p>M9.24 §5 confirms the 15 C-class scenarios fail D1/D2/D3/D7 and do not generate pages; if rechecked, re-collect data per the replacement guidance. So this page <strong>claims no local or host end-to-end verification</strong>, and does not present <code>Invgate</code>/<code>Jitbit</code> as &quot;recommended tools&quot;. They are candidate names from desktop research; stars come from the audit snapshot and are claimed, not run locally.</p>
+<h2>A workable alternative flow</h2>
+<p>Without a trusted skill stack, turn ticket handling into a controllable process with &quot;export data + manual assignment + acceptance checks&quot;:</p>
+<ol>
+<li><strong>Determine ticket source and fields</strong>: identify the ticket system, exportable fields (status, priority, category, owner, timestamps, SLA), and export method.</li>
+<li><strong>Export to CSV/spreadsheet</strong>: export tickets for a time window, keep original fields; redact sensitive fields before analysis.</li>
+<li><strong>Build taxonomy and assignment rules</strong>: define issue types, tags, and assignment rules (by skill, load, priority), executed manually or semi-automatically.</li>
+<li><strong>Compute key metrics</strong>: ticket volume, backlog, mean response/resolution time, overdue rate, reopen rate, split by category and owner.</li>
+<li><strong>Manually review key tickets</strong>: high-priority, overdue, and reopened tickets are reviewed by an owner for handling quality.</li>
+<li><strong>Reply, track, and archive</strong>: write replies manually or from templates and keep records of status changes and closures; keep exported data, assignment records, metrics, and review results for audit and incremental updates.</li>
+<li><strong>Periodic retrospective</strong>: track backlog and SLA attainment, and adjust taxonomy and assignment rules.</li>
+</ol>
+<h2>5 comparison dimensions</h2>
+<h3>Ticket handling vs customer service vs after-sales support (boundaries)</h3>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>Ticket handling</th><th>Customer service</th><th>After-sales support</th></tr></thead><tbody>
+<tr><td>Core question</td><td>Classify, assign, track, SLA</td><td>Retrieve tickets, draft replies, update status</td><td>Returns/RMA/warranty process</td></tr>
+<tr><td>Unit of analysis</td><td>Ticket queue and process</td><td>A single conversation/ticket response</td><td>After-sales events and policy</td></tr>
+<tr><td>Shared supply</td><td>Invgate, Jitbit</td><td>Zendesk, Jitbit, Intercom</td><td>SmartCustomerSupport, Invgate, Jitbit</td></tr>
+<tr><td>Audit conclusion</td><td>C, overlaps both</td><td>A (doc-level)</td><td>B, overlaps customer service</td></tr>
+</tbody></table></div>
+<p>Judgment: all three share the same candidates, showing supply itself is weak; ticket handling should focus on &quot;queue and process&quot;, not repeat customer service&#39;s &quot;reply generation&quot; or after-sales support&#39;s &quot;return policy&quot;.</p>
+<h3>Supply count vs scenario threshold</h3>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>Ticket handling (M9.8 §10)</th><th>Scenario page threshold</th><th>Judgment</th></tr></thead><tbody>
+<tr><td>Trusted candidates</td><td>2</td><td>≥3</td><td>Fails</td></tr>
+<tr><td>Core fit</td><td>No ≥2 core evidence recorded</td><td>≥2 core</td><td>Fails</td></tr>
+<tr><td>Verifiable capability evidence</td><td>Not recorded in audit</td><td>≥1</td><td>Fails</td></tr>
+<tr><td>Supply tier</td><td>C</td><td>—</td><td>Do not invest in collection</td></tr>
+</tbody></table></div>
+<p>Judgment: count and quality both fall short; adding one more tangential repo to hit the threshold would disguise a thin page as a recommendation.</p>
+<h3>Export/CSV analysis vs direct system integration</h3>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>Export/CSV analysis</th><th>Direct integration</th></tr></thead><tbody>
+<tr><td>Onboarding cost</td><td>Low, do it now</td><td>Medium-high, needs auth and API</td></tr>
+<tr><td>Data freshness</td><td>Depends on export frequency</td><td>Real-time</td></tr>
+<tr><td>Permission risk</td><td>Low (read-only export)</td><td>Medium (read/write)</td></tr>
+<tr><td>Suitable stage</td><td>Insufficient supply, read-only analysis</td><td>Stable supply, real-time operations</td></tr>
+</tbody></table></div>
+<p>Judgment: at the insufficient-supply stage, read-only export is safer and traceable; evaluate integration when real-time read/write is needed.</p>
+<h3>Manual assignment vs rule/auto assignment</h3>
+<p>Manual assignment has high accuracy (can judge context) but is slow and limited by people, fitting complex/high-priority tickets; rule/auto assignment is fast and scalable but accuracy depends on rule quality, fitting high-volume, clear-rule tickets. Judgment: use manual assignment to establish taxonomy and rules first, then automate gradually; without a stable taxonomy, auto-assignment only amplifies misassignment.</p>
+<h3>One-off analysis vs continuous operations</h3>
+<p>One-off analysis diagnoses backlog/SLA issues at one-time cost but goes stale; continuous operations handle daily assignment and tracking but need ongoing maintenance and risk process drift. Judgment: do one-off diagnosis first, then continuous operations; without stable metrics and rules, continuous operations only accumulate noise.</p>
+<h2>Failure modes and validation</h2>
+<div class="table-wrap"><table><thead><tr><th>Failure mode</th><th>Symptom</th><th>Root cause</th><th>Detection method</th><th>Mitigation / verification</th></tr></thead><tbody>
+<tr><td>Missing fields</td><td>Cannot assign/analyze after export</td><td>Incomplete export fields</td><td>Compare with field list</td><td>Confirm fields before export</td></tr>
+<tr><td>Inconsistent categories</td><td>Same ticket type tagged differently</td><td>No taxonomy</td><td>Spot-check tags</td><td>Define taxonomy and tagging rules</td></tr>
+<tr><td>Misassignment</td><td>Ticket lands with wrong owner</td><td>Coarse assignment rules</td><td>Measure reassignment rate</td><td>Optimize rules by skill/load</td></tr>
+<tr><td>SLA breach</td><td>Response/resolution overdue</td><td>No escalation path</td><td>Measure overdue rate</td><td>Set SLA and escalation conditions</td></tr>
+<tr><td>Backlog</td><td>Queue keeps growing</td><td>Insufficient people or rules</td><td>Watch backlog trend</td><td>Adjust assignment and priority</td></tr>
+<tr><td>High reopen rate</td><td>Reopened after closure</td><td>Reply did not solve root cause</td><td>Measure reopen rate</td><td>Review closure quality</td></tr>
+<tr><td>Unauthorized edits</td><td>Non-authorized person edits/closes</td><td>Over-broad permissions</td><td>Audit operation logs</td><td>Least privilege, keep records</td></tr>
+<tr><td>PII leak</td><td>Customer info enters analysis/public page</td><td>No redaction</td><td>Inspect export and analysis</td><td>Redact before use</td></tr>
+<tr><td>Stale data</td><td>Deciding on old export</td><td>Export time not recorded</td><td>Check timestamps</td><td>Label export time and window</td></tr>
+<tr><td>Trusting tool success</td><td>Status updated but issue unsolved</td><td>No result review</td><td>Spot-check tickets</td><td>Review status and customer feedback</td></tr>
+<tr><td>Treating candidates as recommendations</td><td>Copying low-star tools directly</td><td>Confusing supply audit with recommendation</td><td>Compare with this page&#39;s stance</td><td>State C is not recommended, retest first</td></tr>
+</tbody></table></div>
+<h2>Evidence checklist and boundaries</h2>
+<div class="table-wrap"><table><thead><tr><th>Evidence item</th><th>Status</th><th>Note</th></tr></thead><tbody>
+<tr><td>Heat 1.08 million</td><td>claimed</td><td>M9.8 §10 snapshot, Bing result-count proxy</td></tr>
+<tr><td>2 trusted candidates</td><td>claimed</td><td>Desktop-research count, not exhaustive over Smithery/Glama/npm</td></tr>
+<tr><td>Invgate 4★, Jitbit 3★</td><td>claimed</td><td>Audit snapshot stars, not run locally</td></tr>
+<tr><td>Supply tier C, overlaps customer service/after-sales support</td><td>claimed</td><td>M9.8 §10 tiering and review note</td></tr>
+<tr><td>Local/host end-to-end verification</td><td>Not verified</td><td>This page runs no tool</td></tr>
+<tr><td>Export/assignment flow effectiveness</td><td>Not verified</td><td>No local run record</td></tr>
+</tbody></table></div>
+<p>Boundary: this is a constraint/supply-audit page, not a &quot;ticket handling tool recommendation&quot;. It cannot prove any candidate works well, nor replace your own export, assignment, and review.</p>
+<h2>When it is worth building or retesting</h2>
+<p>Only invest in retesting or building when any of these holds:</p>
+<ol>
+<li><strong>Supply is filled</strong>: ≥3 trusted candidates appear, with ≥2 core-fit and ≥1 verifiable capability evidence (Tool Schema, doc example, demo, or test);</li>
+<li><strong>Demand escalates</strong>: ticket volume is high and real-time read/write or auto-assignment is needed, making manual and export cost exceed integration;</li>
+<li><strong>Compliance is controllable</strong>: integration complies with the ticket system&#39;s ToS, permissions are minimized, and no PII is collected;</li>
+<li><strong>Output is verifiable</strong>: you can define acceptance for &quot;correct ticket handling&quot; (accurate classification, correct assignment, SLA attainment, closure quality);</li>
+<li><strong>Differentiation is clear</strong>: the boundary with customer service and after-sales support pages is clear and produces no homogeneous content.</li>
+</ol>
+<p>Suggested retest order: fill D2/D3 first (find trusted candidates and core evidence), then D4/D5 (host compatibility and composition), and only then write D6; without evidence, do not generate a recommendation page.</p>
+<h2>Non-obvious trade-offs</h2>
+<h3>Ticket handling and customer service share supply but address different problems</h3>
+<p>Both use candidates like Jitbit, but ticket handling focuses on &quot;queue and process&quot; while customer service focuses on &quot;retrieval and reply&quot;. Writing them as one page loses the process view; keeping a separate page requires focusing on assignment, SLA, and backlog rather than repeating reply generation.</p>
+<h3>The &quot;slowness&quot; of export/CSV buys read-only safety</h3>
+<p>Direct integration enables real-time read/write but needs auth and write permission, raising risk. Export/CSV is slow but read-only and traceable—suitable when supply is insufficient and conclusion quality comes first.</p>
+<h3>Manual assignment is a prerequisite for building rules</h3>
+<p>Many want to jump straight to auto-assignment, but without a stable taxonomy, auto-assignment only amplifies misassignment. Assign manually, accumulate rules, then automate gradually—more stable than doing it all at once.</p>
+<h3>Without a tool, metrics and process are the deliverable</h3>
+<p>Metrics like ticket volume, backlog, SLA, and reopen rate, plus taxonomy and assignment rules, improve ticket handling better than a low-star script; process can land before tooling.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Snapshot</th><th>Confidence</th></tr></thead><tbody>
+<tr><td>Heat 1.08 million</td><td>M9.8 §10 row 59</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>2 trusted candidates, Invgate 4★, Jitbit 3★</td><td>M9.8 §10 row 59</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>Supply tier C, overlaps customer service/after-sales support</td><td>M9.8 §10 row 59</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>Customer service 5 candidates (incl. Jitbit)</td><td>M9.8 §10 row 12</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>After-sales support 3 candidates (incl. Invgate, Jitbit)</td><td>M9.8 §10 row 16</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>C class does not generate pages, re-collect data</td><td>M9.24 §5</td><td>2026-12-16</td><td>claimed</td></tr>
+</tbody></table></div>
+<p>Confidence annotations: all tools and counts on this page are desktop-research claimed, with no local or host verification; no versions, run results, or benchmarks are invented.</p>
+<h2>Further reading</h2>
+<ul>
+<li><a href="../customer-service/">Customer service: doc-level evidence for ticket retrieval and draft replies</a></li>
+<li><a href="../after-sales-support/">After-sales support: returns/RMA/warranty and the boundary with customer service</a></li>
+<li><a href="../matrix-constraint-solution/">Constraint × solution matrix: choosing a route when supply is insufficient</a></li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

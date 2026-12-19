@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Why official document writing is not recommended for direct adoption yet: misjudgment review, supply audit, and template/manual route · Skill Attest Blog</title>
+    <meta name="description" content="The M9.8 supply audit (2026-12-11) found official document writing has about 2.97M heat, but after reviewing 8 first-round candidates the core supply is 0: word-mcp-live (303★) is a Word document tool, not an official-writing tool, and the rest are mostly WordPress keyword edge cases. This is a constraint/supply-audit page, not a tool recommendation: it explains why direct adoption is not advised, how to substitute with templates/structured output/manual review, 5 comparison dimensions, 12 failure modes, and build/retest criteria." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/official-writing/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Why official document writing is not recommended for direct adoption yet: misjudgment review, supply audit, and template/manual route · Skill Attest Blog" />
+    <meta property="og:description" content="The M9.8 supply audit (2026-12-11) found official document writing has about 2.97M heat, but after reviewing 8 first-round candidates the core supply is 0: word-mcp-live (303★) is a Word document tool, not an official-writing tool, and the rest are mostly WordPress keyword edge cases. This is a constraint/supply-audit page, not a tool recommendation: it explains why direct adoption is not advised, how to substitute with templates/structured output/manual review, 5 comparison dimensions, 12 failure modes, and build/retest criteria." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/official-writing/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/official-writing/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">official document writing</span><span class="tag">constraint solution</span><span class="tag">supply audit</span><span class="tag">MCP</span></p>
+    <h1>Why official document writing is not recommended for direct adoption yet: misjudgment review, supply audit, and template/manual route</h1>
+    <p class="blog-lede">The M9.8 supply audit (2026-12-11) found official document writing has about 2.97M heat, but after reviewing 8 first-round candidates the core supply is 0: word-mcp-live (303★) is a Word document tool, not an official-writing tool, and the rest are mostly WordPress keyword edge cases. This is a constraint/supply-audit page, not a tool recommendation: it explains why direct adoption is not advised, how to substitute with templates/structured output/manual review, 5 comparison dimensions, 12 failure modes, and build/retest criteria.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>When users search &quot;official document writing skills / MCP&quot;, what they really want is four things:</p>
+<ol>
+<li><strong>Know the supply truth</strong>: whether usable skills actually exist for this scenario, instead of being misled by the &quot;word&quot; keyword;</li>
+<li><strong>Clear boundaries</strong>: official document writing includes format conventions, drafting rules, document-type selection, and compliance review, which general document tools rarely cover;</li>
+<li><strong>An alternative route</strong>: when no qualified skill exists, templates + structured output + manual review can still work;</li>
+<li><strong>Build/retest criteria</strong>: know when it is worth writing your own or continuing to retest.</li>
+</ol>
+<blockquote><p>In one sentence: this page is not &quot;recommend an official-writing MCP&quot;, but <strong>use a supply audit to explain why direct adoption is not advised now, and give a template and manual-review route</strong>.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>What happens when missing</th></tr></thead><tbody>
+<tr><td>Document type and purpose</td><td>Notice, request, report, letter, etc.</td><td>Wrong type, format mismatch</td></tr>
+<tr><td>Format conventions</td><td>Header, body, footer, fonts and sizes</td><td>Layout non-compliant</td></tr>
+<tr><td>Drafting rules</td><td>Upward/downward/parallel documents</td><td>Wrong document relationship</td></tr>
+<tr><td>Element checklist</td><td>Title, addressee, body, signature, date</td><td>Missing elements</td></tr>
+<tr><td>Facts and data</td><td>Cited facts, figures, basis</td><td>Content inaccurate</td></tr>
+<tr><td>Compliance boundary</td><td>Classification, disclosure scope, approval flow</td><td>Overreach or leak</td></tr>
+<tr><td>Template library</td><td>Unit/system templates</td><td>Repeated format rework</td></tr>
+<tr><td>Reviewer</td><td>Authorized reviewer</td><td>No gatekeeper</td></tr>
+</tbody></table></div>
+<h2>Why direct adoption is not recommended now</h2>
+<p>The M9.8 §10 (2026-12-11) supply audit concludes <strong>Tier C: insufficient supply</strong> for official document writing. The facts:</p>
+<ul>
+<li><strong>Heat about 2.97M</strong> (Bing Chinese result-count proxy, D1 passes);</li>
+<li><strong>8 first-round candidates, core supply 0 after review</strong>;</li>
+<li><strong><code>word-mcp-live</code> (303★) is not core</strong>: it is a Word document tool, not an official-writing tool; the &quot;word&quot; keyword matched but the scenario does not;</li>
+<li><strong>The rest are mostly WordPress</strong>: keyword edge cases unrelated to official writing;</li>
+<li><strong>Supply tier C</strong>: both D2 (scenario page minimum ≥3 trusted skills) and D3 (≥2 core-fit) fail;</li>
+<li><strong>Review note</strong>: first-round misjudgment; core insufficient after review.</li>
+</ul>
+<p>This means two things. First, the count is 0: after review there is no core-fit candidate at all, far below the D2 threshold of 3, so it cannot form a combination with clear &quot;draft / format check / compliance review&quot; roles (D5). Second, misjudgment risk is high: <code>word-mcp-live</code>&#39;s 303★ is easily mistaken for &quot;strong official-writing supply&quot;, but it handles Word document read/write and does not touch document types, drafting rules, or format conventions.</p>
+<p>So this page <strong>does not provide a &quot;recommended combination&quot;</strong>; it provides constraints, alternative routes, and build criteria. All of the above is desktop research (<code>gh search repos</code> snapshot), labeled claimed, and <strong>not tested end-to-end locally or in a host</strong>.</p>
+<h2>Feasible alternative workflows</h2>
+<p>Without a qualified skill, official document writing can be run with templates + structured output + manual review:</p>
+<ol>
+<li><strong>Determine document type and purpose</strong>: first clarify whether it is a notice, request, report, or letter; the type determines format and document relationship;</li>
+<li><strong>Apply a template</strong>: use the unit/system official-document template, fixing header, body, footer, and fonts/sizes;</li>
+<li><strong>Structured drafting</strong>: split title, addressee, body, signature, and date into fields, organizing the body as &quot;background—matter—requirements&quot;;</li>
+<li><strong>Format check</strong>: check element completeness and heading numbering against the format conventions item by item;</li>
+<li><strong>Compliance and manual review</strong>: classification, disclosure scope, and approval flow are reviewed by authorized people, not auto-finalized by a tool;</li>
+<li><strong>Keep evidence</strong>: template version, field list, format-check records, and review comments.</li>
+</ol>
+<h2>5 comparison dimensions</h2>
+<h3>Word document tool vs official-writing tool</h3>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>Word document tool (e.g., word-mcp-live)</th><th>Official-writing tool</th></tr></thead><tbody>
+<tr><td>Object handled</td><td>Word document read/write</td><td>Document type, format, drafting rules</td></tr>
+<tr><td>Keyword hit</td><td>&quot;word&quot;</td><td>&quot;official document/drafting/type&quot;</td></tr>
+<tr><td>Scenario fit</td><td>Low (not core)</td><td>Needs core fit</td></tr>
+<tr><td>Judgment on this page</td><td>Not core supply</td><td>0 after review</td></tr>
+</tbody></table></div>
+<p><code>word-mcp-live</code>&#39;s 303★ shows it is a mature Word tool, but &quot;can read/write Word&quot; does not mean &quot;can write official documents&quot;. Treating a document tool as an official-writing tool misses document type, format, and compliance.</p>
+<h3>Template-driven vs free generation</h3>
+<div class="table-wrap"><table><thead><tr><th>Route</th><th>Consistency</th><th>Risk</th><th>Fit</th></tr></thead><tbody>
+<tr><td>Template-driven</td><td>High</td><td>Low</td><td>Formal documents</td></tr>
+<tr><td>Free generation</td><td>Low</td><td>Format/type error-prone</td><td>Drafts</td></tr>
+</tbody></table></div>
+<p>Formal documents should be template-driven; free generation suits drafts only and must be manually reviewed.</p>
+<h3>Desktop-research supply vs actual usability</h3>
+<div class="table-wrap"><table><thead><tr><th>Evidence layer</th><th>Meaning</th><th>Status on this page</th></tr></thead><tbody>
+<tr><td>Desktop research (claimed)</td><td>Repo exists, stars, description</td><td>Present (M9.8 snapshot)</td></tr>
+<tr><td>Documentation-level (L2)</td><td>README gives config/commands</td><td>Not re-checked</td></tr>
+<tr><td>Local testing (verified)</td><td>Ran on this machine</td><td>Not done</td></tr>
+</tbody></table></div>
+<p>The 8 first-round candidates yielded 0 core after review, showing that &quot;keyword hit&quot; and &quot;scenario fit&quot; are different things. This page does not write claimed as verified.</p>
+<h3>Auto-finalize vs human gatekeeping</h3>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Efficiency</th><th>Risk</th><th>Recommendation</th></tr></thead><tbody>
+<tr><td>Auto-finalize</td><td>High</td><td>Compliance/format risk</td><td>Not advised</td></tr>
+<tr><td>Human gatekeeping</td><td>Low</td><td>Controllable</td><td>Required for formal documents</td></tr>
+</tbody></table></div>
+<p>Official documents involve compliance and accountability; a tool can only assist drafting and format checking, and finalization must be human-gated.</p>
+<h3>Self-built lightweight skill vs general document tools</h3>
+<div class="table-wrap"><table><thead><tr><th>Route</th><th>Cost</th><th>Controllability</th><th>Fit</th></tr></thead><tbody>
+<tr><td>Self-built lightweight skill</td><td>Medium</td><td>High</td><td>Fixed templates, needs automation</td></tr>
+<tr><td>General document tools</td><td>Low</td><td>Medium</td><td>Only need to read/write documents</td></tr>
+<tr><td>Manual + templates</td><td>Low</td><td>High</td><td>Infrequent</td></tr>
+</tbody></table></div>
+<h2>Failure modes and validation</h2>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Failure mode</th><th>Typical symptom</th><th>Root cause</th><th>Detection method</th><th>Mitigation / verification</th></tr></thead><tbody>
+<tr><td>Supply</td><td>Keyword edge case</td><td>Tool unrelated to official writing</td><td>&quot;word&quot; hit WordPress</td><td>Read README</td><td>Manual core-fit review</td></tr>
+<tr><td>Supply</td><td>Mistaking document tool for official-writing tool</td><td>Lacks type/format capability</td><td>Scenario mismatch</td><td>Check tool capability</td><td>Clarify boundaries</td></tr>
+<tr><td>Type</td><td>Wrong document type</td><td>Format and purpose mismatch</td><td>Type not decided first</td><td>Compare against type list</td><td>Decide type before drafting</td></tr>
+<tr><td>Format</td><td>Missing elements</td><td>Missing addressee/signature/date</td><td>Incomplete template</td><td>Compare against element list</td><td>Template + item check</td></tr>
+<tr><td>Format</td><td>Wrong heading numbering</td><td>一、(一)、1. mixed up</td><td>Not following convention</td><td>Format check</td><td>Fixed numbering rules</td></tr>
+<tr><td>Drafting</td><td>Wrong document relationship</td><td>Upward written as parallel</td><td>Direction not distinguished</td><td>Review relationship</td><td>Clarify upward/downward/parallel</td></tr>
+<tr><td>Content</td><td>Inaccurate facts/data</td><td>Wrong citation</td><td>Source not checked</td><td>Verify basis</td><td>Fact verification</td></tr>
+<tr><td>Compliance</td><td>Wrong classification/disclosure</td><td>Unauthorized release</td><td>No compliance review</td><td>Compliance review</td><td>Manual approval</td></tr>
+<tr><td>Compliance</td><td>Unclear responsible party</td><td>Wrong signature/issuer</td><td>Unclear process</td><td>Check signature</td><td>Clarify issuer</td></tr>
+<tr><td>Integration</td><td>Template version chaos</td><td>Inconsistent format</td><td>Multiple template versions</td><td>Version management</td><td>Unify template version</td></tr>
+<tr><td>Scale</td><td>Batch generation format drift</td><td>Inconsistent across documents</td><td>No unified check</td><td>Sample check</td><td>Unified check after batch</td></tr>
+<tr><td>Validation</td><td>Trusting &quot;generation complete&quot;</td><td>Format/compliance errors unnoticed</td><td>No manual review</td><td>Manual review</td><td>Review before finalizing</td></tr>
+</tbody></table></div>
+<h2>Evidence checklist and boundaries</h2>
+<div class="table-wrap"><table><thead><tr><th>Item</th><th>Status</th><th>Note</th></tr></thead><tbody>
+<tr><td>Heat about 2.97M</td><td>claimed</td><td>M9.8 §10, Bing Chinese result-count proxy</td></tr>
+<tr><td>8 first-round candidates, 0 core after review</td><td>claimed</td><td>M9.8 §10</td></tr>
+<tr><td>word-mcp-live 303★ not core</td><td>claimed</td><td>Word document tool, not official writing</td></tr>
+<tr><td>The rest mostly WordPress</td><td>claimed</td><td>Keyword edge cases</td></tr>
+<tr><td>Supply tier C</td><td>claimed</td><td>D2/D3 fail</td></tr>
+<tr><td>Local/host testing</td><td>Unverified</td><td>Not executed on this page</td></tr>
+</tbody></table></div>
+<p>Boundaries: this page is a constraint supply audit, not a tool review; it does not claim any repo is &quot;usable/production-ready&quot;; it does not invent versions, run results, or benchmarks.</p>
+<h2>When it is worth building/retesting</h2>
+<ul>
+<li><strong>Fixed templates and high frequency</strong>: the unit&#39;s official-document templates are stable and issuance is frequent, so a self-built lightweight skill amortizes cost;</li>
+<li><strong>Format checks can be rule-based</strong>: elements, heading numbering, and fonts/sizes can be written as rules, so a self-built checker is valuable;</li>
+<li><strong>Existing template library</strong>: templates and approval flow are complete, so self-building is just orchestration and validation;</li>
+<li><strong>Retest trigger</strong>: a genuinely official-writing/drafting-rules-oriented high-star candidate appears and its README gives copyable config, then re-check against D2/D3;</li>
+<li><strong>Not worth retesting</strong>: repos that are only keyword edge cases (WordPress, generic Word tools) with no official-writing capability.</li>
+</ul>
+<h2>Non-obvious trade-offs</h2>
+<h3>303★ does not mean scenario fit</h3>
+<p><code>word-mcp-live</code>&#39;s 303★ easily leads people to misjudge it as &quot;strong official-writing supply&quot;, but it handles Word document read/write. Stars measure general document capability, not official-writing scenario fit.</p>
+<h3>Keyword hit and core fit are different things</h3>
+<p>Among the 8 first-round candidates, most were WordPress keyword edge cases. A search hit on a description word does not mean the tool can do the job; core fit must be manually reviewed.</p>
+<h3>Templates guarantee compliance better than generation</h3>
+<p>The value of official documents lies in format conventions and compliance, and template-driven is more stable than free generation. A tool can assist drafting, but format and compliance rely on templates + manual review.</p>
+<h3>Finalization accountability cannot be outsourced to a tool</h3>
+<p>Official documents involve accountability and compliance; a tool can only assist, and finalization must be gated by authorized people. Handing finalization to a tool misassigns responsibility to a system that bears no consequences.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Source URL</th><th>Fetched</th><th>License</th><th>Confidence</th></tr></thead><tbody>
+<tr><td>Heat about 2.97M</td><td>M9.8 §10</td><td>See M9.8 §10 row 35</td><td>2026-12-11</td><td>—</td><td>claimed</td></tr>
+<tr><td>8 first-round candidates, 0 core after review</td><td>M9.8 §10</td><td>See M9.8 §10 row 35</td><td>2026-12-11</td><td>—</td><td>claimed</td></tr>
+<tr><td>word-mcp-live 303★ not core, rest mostly WordPress</td><td>M9.8 §10</td><td>See M9.8 §10 row 35</td><td>2026-12-11</td><td>Repo declaration</td><td>claimed</td></tr>
+<tr><td>Supply tier C, first-round misjudgment</td><td>M9.8 §10</td><td>See M9.8 §10 row 35</td><td>2026-12-11</td><td>—</td><td>claimed</td></tr>
+<tr><td>Tier C not generated / needs review convention</td><td>M9.24 §5</td><td>See M9.24 §5</td><td>2026-12-16</td><td>—</td><td>claimed</td></tr>
+</tbody></table></div>
+<p>Confidence annotations: desktop-research items = claimed; local/host testing = unverified. This page contains no &quot;production-ready/verified&quot; phrasing.</p>
+<h2>Further reading</h2>
+<ul>
+<li><a href="../document-generation/">Document generation: misjudgment review and template/structured-output substitution</a></li>
+<li><a href="../contract-review/">Contract review: contract parsing, jurisdiction, and manual review</a></li>
+<li><a href="../academic-writing/">Academic writing: retrieval + LaTeX + compilation combination</a></li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

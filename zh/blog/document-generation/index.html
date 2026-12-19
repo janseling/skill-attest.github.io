@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>文档生成为什么复核后仍不建议直接采用技能：误判纠正、供给审计与替代流程 · Skill Attest 博客</title>
+    <meta name="description" content="这是一篇约束型供给审计页，不是工具推荐。M9.8 供给审计（2026-12-11 快照）首轮把文档生成判为 A，复核后纠正为 C：8 个候选里仅 docgen-mcp(4★) 为核心，DevDocs(2110★) 与 touchdesigner(82★) 并非核心适配。本文说明误判原因、需求与供给错配、模板/结构化输出替代流程、5 个对比维度、失败模式与自建/补测条件，不声称任何本地或宿主验证。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/document-generation/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="文档生成为什么复核后仍不建议直接采用技能：误判纠正、供给审计与替代流程 · Skill Attest 博客" />
+    <meta property="og:description" content="这是一篇约束型供给审计页，不是工具推荐。M9.8 供给审计（2026-12-11 快照）首轮把文档生成判为 A，复核后纠正为 C：8 个候选里仅 docgen-mcp(4★) 为核心，DevDocs(2110★) 与 touchdesigner(82★) 并非核心适配。本文说明误判原因、需求与供给错配、模板/结构化输出替代流程、5 个对比维度、失败模式与自建/补测条件，不声称任何本地或宿主验证。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/document-generation/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/document-generation/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">场景技能组合</span><span class="tag">文档生成</span><span class="tag">约束型方案</span><span class="tag">内容自动化</span><span class="tag">MCP</span></p>
+    <h1>文档生成为什么复核后仍不建议直接采用技能：误判纠正、供给审计与替代流程</h1>
+    <p class="blog-lede">这是一篇约束型供给审计页，不是工具推荐。M9.8 供给审计（2026-12-11 快照）首轮把文档生成判为 A，复核后纠正为 C：8 个候选里仅 docgen-mcp(4★) 为核心，DevDocs(2110★) 与 touchdesigner(82★) 并非核心适配。本文说明误判原因、需求与供给错配、模板/结构化输出替代流程、5 个对比维度、失败模式与自建/补测条件，不声称任何本地或宿主验证。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>文档生成是“首轮误判、复核后降级”的典型场景。这条页面不推荐任何工具，而是回答四个问题：</p>
+<ol>
+<li><strong>需求有多大</strong>：文档生成在 M9.8 供给抽样中的热度为 1030 万，属于内容/办公类的高需求场景；</li>
+<li><strong>为什么首轮会误判</strong>：首轮按关键词命中把 DevDocs(2110★)、touchdesigner(82★) 等计入，复核后发现它们并非“文档生成”核心适配；</li>
+<li><strong>复核后的真实供给</strong>：8 个候选里仅 <code>docgen-mcp</code>(4★) 为核心，低于场景页 D2 门槛（≥3 个可信技能）与 D3 门槛（≥2 个核心适配）；</li>
+<li><strong>不采用技能时怎么做</strong>：用模板、结构化数据与通用工具搭一条可复核的替代流程，并给出自建/补测条件。</li>
+</ol>
+<blockquote><p>一句话：这条页面是“当前不建议直接采用 / 替代路线与自建条件”的约束型指南，不是经过验证的工具指南。M9.8 供给审计（2026-12-11 快照）复核后判定文档生成为 C 类（供给不足），本页不声称任何本地或宿主端到端验证。</p></blockquote>
+<h2>前置条件</h2>
+<div class="table-wrap"><table><thead><tr><th>前置</th><th>说明</th><th>缺失时的表现</th></tr></thead><tbody>
+<tr><td>文档类型</td><td>报告、说明书、合同附件、API 文档等</td><td>模板选错，结构不匹配</td></tr>
+<tr><td>结构化数据源</td><td>生成文档所需字段与来源</td><td>只能手填，无法批量</td></tr>
+<tr><td>模板与样式</td><td>章节结构、字体、页眉页脚、编号</td><td>输出格式不统一</td></tr>
+<tr><td>变量映射</td><td>数据字段到模板占位符的对应</td><td>占位符残留或错位</td></tr>
+<tr><td>输出格式</td><td>PDF/DOCX/Markdown/HTML</td><td>交付物不被接收</td></tr>
+<tr><td>校验手段</td><td>字段读回、结构检查、链接检查</td><td>只知道“生成了”，不知道对不对</td></tr>
+<tr><td>合规边界</td><td>是否涉及对外承诺、法务或品牌规范</td><td>生成物越界</td></tr>
+</tbody></table></div>
+<h2>为什么当前不建议直接采用</h2>
+<p>M9.8 §10 的供给抽样（2026-12-11）对文档生成的结论是：热度 1030 万，可信候选 8 个（复核后核心 1 个），核心候选示例为 <code>docgen-mcp</code>（4★），供给层判定为 <strong>C（供给不足）</strong>。复核说明明确写着“首轮误判；复核后仅 docgen-mcp(4★) 为核心”。这是桌面研究结论，标注为 claimed，未在本机或宿主端实测。</p>
+<div class="table-wrap"><table><thead><tr><th>审计项</th><th>门槛（M9.8 §2）</th><th>文档生成实测值</th><th>结论</th></tr></thead><tbody>
+<tr><td>D2 可信技能数量</td><td>场景页 ≥ 3</td><td>8 个候选，但复核后核心仅 1 个</td><td>不达标</td></tr>
+<tr><td>D3 核心适配</td><td>≥ 2 个核心</td><td>仅 <code>docgen-mcp</code>(4★)</td><td>不达标</td></tr>
+<tr><td>首轮误判候选</td><td>—</td><td>DevDocs(2110★)、touchdesigner(82★) 非核心</td><td>已剔除</td></tr>
+<tr><td>供给层判定</td><td>—</td><td>C（供给不足）</td><td>不投入</td></tr>
+</tbody></table></div>
+<p>判断要点：数量是假象（8 个候选复核后仅 1 个核心，其余为关键词擦边）；高星不等于核心（DevDocs(2110★) 是文档阅读/检索，touchdesigner(82★) 面向创意工具，均非“按模板生成文档”）；质量存疑（<code>docgen-mcp</code> 仅 4★，桌面研究未确认模板/变量映射/多格式导出）；不虚构替代（本页不补充 M9.8 之外的仓库或星级）。</p>
+<p>因此本页的定位是：<strong>先别把文档生成交给一个未验证的低星技能，改用模板 + 结构化数据 + 通用工具的流程，等供给或自建条件成熟再评估。</strong></p>
+<h2>可行的替代流程（通用工具，非技能推荐）</h2>
+<p>以下流程用模板、结构化数据与通用工具完成，不依赖任何 MCP 技能，也不声称已在本机验证；它是可复制的工程做法，需在你的环境复验。</p>
+<ol>
+<li><strong>确定文档类型与模板</strong>：先定章节结构、样式与编号规则，把模板固化为可复用文件。</li>
+<li><strong>准备结构化数据</strong>：把生成所需字段整理为 JSON/CSV，明确每个字段的来源与必填性。</li>
+<li><strong>建立变量映射</strong>：把数据字段映射到模板占位符，列出未映射与多余字段。</li>
+<li><strong>渲染文档</strong>：用模板引擎或脚本把数据填入模板，输出目标格式（Markdown/HTML/DOCX/PDF）。</li>
+<li><strong>读回校验</strong>：抽取输出文本，核对关键字段、章节完整性、编号连续性与链接有效性。</li>
+<li><strong>做负向用例</strong>：缺字段、超长文本、特殊字符、空数据、非法格式，记录输出与错误。</li>
+<li><strong>留证</strong>：保存模板、输入数据、映射表、输出文件、读回结果与负向用例。</li>
+</ol>
+<h2>5 个对比维度</h2>
+<h3>单一低星仓库 vs 模板 + 结构化数据流程</h3>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th><code>docgen-mcp</code>（4★，桌面研究）</th><th>模板 + 结构化数据流程</th></tr></thead><tbody>
+<tr><td>可核对性</td><td>未确认输出结构</td><td>模板与映射可逐项复核</td></tr>
+<tr><td>覆盖范围</td><td>未确认模板/多格式</td><td>按需覆盖，缺什么补什么</td></tr>
+<tr><td>维护成本</td><td>依赖单一仓库活跃度</td><td>依赖你自己的模板与脚本</td></tr>
+<tr><td>风险</td><td>低星、覆盖不明</td><td>人为映射错误，但可审计</td></tr>
+</tbody></table></div>
+<p>判断：在供给不足时，模板流程的可核对性优于一个覆盖未确认的低星技能。文档生成的核心是结构与字段正确，不是自动化。</p>
+<h3>关键词命中 vs 核心适配</h3>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th>关键词命中（首轮误判）</th><th>核心适配（复核后）</th></tr></thead><tbody>
+<tr><td>判定依据</td><td>名称/描述含“doc”</td><td>真正按模板生成文档</td></tr>
+<tr><td>例子</td><td>DevDocs(2110★)、touchdesigner(82★)</td><td><code>docgen-mcp</code>(4★)</td></tr>
+<tr><td>风险</td><td>高星擦边被当核心</td><td>核心数量不足</td></tr>
+</tbody></table></div>
+<p>判断：首轮误判说明“高星 + 关键词”会制造供给充足的假象。复核必须问“它是否真的做这件事”，而不是“它名字里有没有这个词”。</p>
+<h3>模板填充 vs 自由生成</h3>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th>模板填充</th><th>自由生成</th></tr></thead><tbody>
+<tr><td>可控性</td><td>结构固定，字段可校验</td><td>结构灵活，难校验</td></tr>
+<tr><td>适用</td><td>报告、说明书、合规文档</td><td>草稿、创意内容</td></tr>
+<tr><td>风险</td><td>模板不灵活</td><td>结构漂移、事实幻觉</td></tr>
+</tbody></table></div>
+<p>判断：需要交付与合规的文档用模板填充；自由生成只适合草稿，且必须人工复核事实。</p>
+<h3>单文档 vs 批量与版本</h3>
+<p>单文档能验证字段与版式；批量需要唯一编号、幂等、并发输出目录、失败重试与清单；版本还需要差异对比与归档。M9.8 快照没有证据表明 <code>docgen-mcp</code> 覆盖这些，因此批量场景应默认用脚本编排，而不是套用单文档模板。</p>
+<h3>桌面研究证据 vs 本地验证</h3>
+<p>本页所有供给事实来自 M9.8 §10 的桌面研究（2026-12-11），置信度为 claimed。它足以支撑“供给不足、暂不采用”的判断，但不足以支撑“某工具能正确处理模板/多格式”。任何正向推荐都需要重新取数并做本地验证。</p>
+<h2>失败模式与验证</h2>
+<p>文档生成的失败按六层拆：<strong>模板、数据、映射、渲染、输出、合规</strong>。下表为通用工程经验，需在目标环境复验；本页不含实测项。</p>
+<div class="table-wrap"><table><thead><tr><th>层次</th><th>失败模式</th><th>典型现象</th><th>根因</th><th>检测方法</th><th>缓解 / 验证</th></tr></thead><tbody>
+<tr><td>模板</td><td>模板与文档类型不匹配</td><td>章节缺失或多余</td><td>模板选错</td><td>对照文档规范</td><td>按类型维护模板</td></tr>
+<tr><td>模板</td><td>样式/编号不统一</td><td>页眉页脚错乱</td><td>样式未固化</td><td>抽查输出</td><td>模板固化样式</td></tr>
+<tr><td>数据</td><td>必填字段缺失</td><td>占位符残留</td><td>数据源不全</td><td>校验必填字段</td><td>渲染前 schema 校验</td></tr>
+<tr><td>数据</td><td>字段类型错误</td><td>日期/金额格式乱</td><td>未做类型转换</td><td>检查字段类型</td><td>渲染前类型校验</td></tr>
+<tr><td>映射</td><td>占位符错位</td><td>内容填到错误位置</td><td>映射表错误</td><td>逐字段核对</td><td>维护映射表并测试</td></tr>
+<tr><td>映射</td><td>多余/未用字段</td><td>输出含无关内容</td><td>映射未清理</td><td>对比字段清单</td><td>清理未映射字段</td></tr>
+<tr><td>渲染</td><td>特殊字符破坏结构</td><td>表格/标签断裂</td><td>未转义</td><td>用特殊字符用例</td><td>转义与转义测试</td></tr>
+<tr><td>渲染</td><td>超长文本溢出</td><td>版式错乱</td><td>无长度约束</td><td>用长文本用例</td><td>截断/分页策略</td></tr>
+<tr><td>输出</td><td>格式不被接收</td><td>对方打不开</td><td>格式/版本不兼容</td><td>用目标工具打开</td><td>固定输出格式与版本</td></tr>
+<tr><td>输出</td><td>只信生成成功</td><td>文件缺失/空白</td><td>未读回</td><td>检查大小与文本</td><td>读回关键字段</td></tr>
+<tr><td>合规</td><td>生成物越界承诺</td><td>对外文档含未授权表述</td><td>无合规审查</td><td>对照品牌/法务规范</td><td>人工复核与模板约束</td></tr>
+<tr><td>合规</td><td>真实数据外泄</td><td>PII 进入公开页</td><td>用真实数据做样例</td><td>检查样例与产物</td><td>只用合成/脱敏数据</td></tr>
+</tbody></table></div>
+<h3>最小证据清单</h3>
+<p>每次文档生成至少保留：模板、输入数据、映射表、输出文件、读回结果与负向用例。缺任意一项，“文档生成了”只是文件存在，不是可复核的文档流程。</p>
+<h2>证据清单与边界</h2>
+<div class="table-wrap"><table><thead><tr><th>证据项</th><th>来源</th><th>状态</th></tr></thead><tbody>
+<tr><td>热度 1030 万</td><td>M9.8 §10（2026-12-11）</td><td>claimed（桌面研究）</td></tr>
+<tr><td>可信候选 8 个、复核后核心 1 个</td><td>M9.8 §10（2026-12-11）</td><td>claimed（桌面研究）</td></tr>
+<tr><td><code>docgen-mcp</code>(4★) 为核心</td><td>M9.8 §10（2026-12-11）</td><td>claimed（桌面研究）</td></tr>
+<tr><td>DevDocs(2110★)、touchdesigner(82★) 非核心</td><td>M9.8 §10（2026-12-11）</td><td>claimed（桌面研究）</td></tr>
+<tr><td>供给层 C（供给不足）</td><td>M9.8 §10 / M9.24 §5</td><td>claimed（审计结论）</td></tr>
+<tr><td>本地或宿主端到端</td><td>未执行</td><td>未验证</td></tr>
+</tbody></table></div>
+<p>边界：本页不声称任何工具可用、不声称任何本地或宿主验证、不补充 M9.8 之外的仓库或星级。它只支撑“复核后供给不足、暂不直接采用”的判断。</p>
+<h2>什么条件下值得自建/补测</h2>
+<div class="table-wrap"><table><thead><tr><th>条件</th><th>判断</th><th>动作</th></tr></thead><tbody>
+<tr><td>文档类型固定、字段少</td><td>模板流程足够</td><td>模板 + 结构化数据 + 读回</td></tr>
+<tr><td>多格式/多语言交付</td><td>模板流程吃力</td><td>自建渲染管线，先定格式矩阵</td></tr>
+<tr><td>需要批量与版本</td><td>风险高</td><td>脚本编排 + 幂等 + 差异对比</td></tr>
+<tr><td>出现 ≥3 个可信技能且 ≥2 个核心</td><td>供给达标</td><td>重新取数，做 D4/D5 验证后再评估</td></tr>
+<tr><td>有明确 ROI 且团队能维护</td><td>值得自建</td><td>先写验收标准与模板规范</td></tr>
+</tbody></table></div>
+<p>补测的正确做法是按 M9.8 §4 的替换规则重新取数，而不是直接写稿或直接上线。</p>
+<h2>非显而易见的取舍</h2>
+<p><strong>高星不等于核心适配。</strong> DevDocs(2110★) 星级远高于 <code>docgen-mcp</code>(4★)，但它是文档阅读/检索类工具，不是“按模板生成文档”。首轮误判正是把高星擦边当成了核心供给；复核的价值在于问“它是否真的做这件事”。</p>
+<p><strong>候选数量会制造供给充足的假象。</strong> 8 个候选看起来达标，复核后只剩 1 个核心。D2 统计的是“可信技能”，D3 才问“核心适配”；只看数量会得出错误结论。</p>
+<p><strong>模板填充牺牲灵活性换取可校验性。</strong> 模板填充结构固定，字段可逐项校验，适合交付与合规；自由生成灵活但难校验，容易结构漂移与事实幻觉。需要交付的文档优先模板。</p>
+<p><strong>批量生成把“单文档错误”放大成“批量错误”。</strong> 单文档错了只是重做一份；批量错了就是一批错误文档流出。批量前必须先做幂等、清单与逐份读回。</p>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>来源</th><th>快照时间</th><th>置信度</th></tr></thead><tbody>
+<tr><td>文档生成热度 1030 万</td><td>M9.8 §10</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>可信候选 8 个、复核后核心 1 个</td><td>M9.8 §10</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td><code>docgen-mcp</code>(4★) 为核心</td><td>M9.8 §10</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>DevDocs(2110★)、touchdesigner(82★) 非核心</td><td>M9.8 §10</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>供给层 C（供给不足）</td><td>M9.8 §10 / M9.24 §5</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>D2/D3 门槛定义</td><td>M9.8 §2</td><td>2026-12-13</td><td>文档口径</td></tr>
+</tbody></table></div>
+<p>置信度说明：本页全部供给事实为桌面研究（claimed），不含本地或宿主实测；替代流程为通用工程做法，需在你的环境复验。</p>
+<h2>延伸阅读</h2>
+<ul>
+<li><a href="../excel-automation/">Excel 自动化怎么写才不把工作簿写坏</a>：结构化数据与读回校验的通用思路；</li>
+<li><a href="../knowledge-base/">知识库建设怎么做得可核对</a>：文档组织、检索与同步的边界；</li>
+<li><a href="../invoice-management/">发票管理怎么做得可核对</a>：模板渲染 + 文本读回的通用做法，可迁移到文档生成。</li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

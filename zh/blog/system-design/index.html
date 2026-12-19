@@ -1,0 +1,240 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>系统设计怎么做得可评审：UML 时序、AWS 架构图与校验先行 · Skill Attest 博客</title>
+    <meta name="description" content="用两个本地 MCP 把需求变成可校验的时序图与 AWS 架构图：UML 生成 SVG/PNG、架构模型校验（悬空端点/孤立节点/自动修复）、自包含交互 HTML、相对输出路径陷阱、远程 PlantUML 数据出境风险，附 15 类失败模式与六项证据清单。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/system-design/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="系统设计怎么做得可评审：UML 时序、AWS 架构图与校验先行 · Skill Attest 博客" />
+    <meta property="og:description" content="用两个本地 MCP 把需求变成可校验的时序图与 AWS 架构图：UML 生成 SVG/PNG、架构模型校验（悬空端点/孤立节点/自动修复）、自包含交互 HTML、相对输出路径陷阱、远程 PlantUML 数据出境风险，附 15 类失败模式与六项证据清单。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/system-design/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/system-design/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">场景技能组合</span><span class="tag">系统设计</span><span class="tag">架构图</span><span class="tag">UML</span><span class="tag">MCP</span></p>
+    <h1>系统设计怎么做得可评审：UML 时序、AWS 架构图与校验先行</h1>
+    <p class="blog-lede">用两个本地 MCP 把需求变成可校验的时序图与 AWS 架构图：UML 生成 SVG/PNG、架构模型校验（悬空端点/孤立节点/自动修复）、自包含交互 HTML、相对输出路径陷阱、远程 PlantUML 数据出境风险，附 15 类失败模式与六项证据清单。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>用户真正要的不是“画了一张漂亮的架构图”，而是三件事：</p>
+<ol>
+<li><strong>模型可校验</strong>：服务、连接、参与者和消息能被机器检查，悬空引用与孤立节点能被发现；</li>
+<li><strong>图可读回</strong>：导出的 SVG/PNG/HTML 确实包含预期的节点与边，而不是空图或占位符；</li>
+<li><strong>设计可评审</strong>：团队能围绕边界、数据流与故障路径讨论，而不是只对着颜色和图标点头。</li>
+</ol>
+<blockquote><p>一句话：系统设计的核心不是“生成图”，而是<strong>把模糊需求变成可检查、可讨论、可留证的模型与多视图</strong>。</p></blockquote>
+<h2>前置条件</h2>
+<div class="table-wrap"><table><thead><tr><th>前置</th><th>说明</th><th>缺失时的表现</th></tr></thead><tbody>
+<tr><td>需求与边界</td><td>要解决的业务问题、系统边界、外部依赖</td><td>图越画越大，职责不清</td></tr>
+<tr><td>参与者与流程</td><td>时序图的 actor、participant、消息顺序</td><td>只画出组件框，没有交互语义</td></tr>
+<tr><td>技术栈约束</td><td>云厂商、计算/存储/队列选型</td><td>图与真实部署不一致</td></tr>
+<tr><td>图类型选择</td><td>UML 时序图 / C4 / ADR / 云架构图</td><td>抽象层级混乱</td></tr>
+<tr><td>输出目录</td><td>绝对路径、可写权限</td><td>文件写到工具 cwd 或失败</td></tr>
+<tr><td>校验手段</td><td>模型校验报告 + 文件读回</td><td>只知道“生成了文件”</td></tr>
+<tr><td>数据边界</td><td>是否允许把设计内容发给远程渲染 API</td><td>敏感架构外泄</td></tr>
+</tbody></table></div>
+<h2>推荐流程（已实测双工具路线）</h2>
+<p>以下流程在 2026-12-16 本地实测通过：<code>draw-uml-mcp</code> 0.2.0 生成 UML 时序图 SVG/PNG；<code>aws-samples/sample-architecture-diagram-mcp-server</code> 2.5.0 校验 AWS 架构模型并生成自包含交互 HTML。两者都通过本地 stdio 调用，<strong>未在完整 IDE/宿主端到端验证</strong>；UML 渲染依赖远程 PlantUML API，AWS 架构图仅覆盖 AWS 图元。</p>
+<ol>
+<li><strong>先写清边界与问题</strong>：把需求拆成参与者、系统边界、关键路径、失败路径与待决问题。</li>
+<li><strong>选视图</strong>：交互顺序用 UML 时序图；部署与组件关系用云架构图；决策与取舍用 ADR 文本。</li>
+<li><strong>先建模再出图</strong>：时序图先写 <code>@startuml ... @enduml</code>；AWS 架构先写 services/connections 结构化列表。</li>
+<li><strong>先校验模型</strong>：调用架构校验工具，检查 <code>ok</code>、finding 数量、悬空端点与孤立节点；有自动修复时核对修复回执。</li>
+<li><strong>再生成图</strong>：时序图导出 SVG/PNG；架构图导出交互 HTML 与 sidecar JSON/spec；记录绝对路径、文件大小与结构数量。</li>
+<li><strong>交叉核对</strong>：把时序图里的参与者/消息与架构图里的服务/连接逐项对照；发现不一致时回到模型修改，而不是手工改图。</li>
+<li><strong>留证与评审</strong>：保存校验报告、生成文件、问题清单与人工评审结论。图只做表达，不替代评审。</li>
+</ol>
+<p>实测记录：</p>
+<ul>
+<li><strong>UML 时序图</strong>：<code>draw-uml-mcp</code> 0.2.0（<code>npx -y draw-uml-mcp</code>，5 个工具：<code>preview</code>、<code>generate</code>、<code>export</code>、<code>list_templates</code>、<code>get_template</code>；serverInfo 版本显示 0.1.0，与包版本不同）。输入 6 个参与者/角色（Customer、CloudFront、API Gateway、Order Lambda、DynamoDB、SQS Notify Queue）与 8 条消息的合成结账流程，<code>generate</code> 输出 SVG 12,530 字节、PNG 15,507 字节；SVG 读回包含全部预期参与者标签（Customer/CloudFront/API Gateway/Order Lambda/DynamoDB/SQS Notify Queue）与消息标签（GET /checkout (HTTPS 443)、POST /orders、invoke、PutItem、ack、SendMessage、201 Created、confirmation）。</li>
+<li><strong>UML 非法输入</strong>：输入 <code>not plantuml {{{</code> 时返回 <code>isError: true</code> 与 <code>❌ Generation failed: PlantUML code must contain @startuml and @enduml markers</code>，未生成输出文件；stderr 有 <code>plantuml-engine.js</code> 堆栈。缺少 <code>@startuml/@enduml</code> 会先被本地校验拦截；语法正确性仍依赖远程渲染服务。</li>
+<li><strong>AWS 架构校验</strong>：<code>sample-architecture-diagram-mcp-server</code> 2.5.0，57 个工具；本地用 <code>node mcp-server.js</code> 启动。合成结账架构含 5 个服务（Amazon CloudFront、API Gateway、AWS Lambda、Amazon DynamoDB、Amazon SQS）与 4 条连接（HTTPS 443、POST /orders、PutItem、SendMessage）；<code>validate_diagram</code> 返回 <code>ok: true</code>、<code>0 finding(s): 0 error, 0 warning, 0 info</code>（约 2 ms）。</li>
+<li><strong>AWS 架构坏模型</strong>：把连接指向不存在的 <code>missing</code> 节点后，<code>validate_diagram</code> 返回 6 条 finding：1 个 <code>ERROR DANGLING_ENDPOINT</code>（连接 “bad” 目标不存在）、5 个 <code>WARNING ORPHAN_NODE</code>（原有 5 个服务因坏连接被丢弃后全部变成孤立节点），并给出 1 条自动修复回执（移除悬空连接）。说明“自动修复”会改变模型，必须读回修复结果。</li>
+<li><strong>AWS 架构 HTML</strong>：<code>generate_html_diagram</code> 生成 <code>checkout-architecture.html</code> 2,519,830 字节，另有 <code>.json</code> 1,620 字节与 <code>.spec.json</code> 1,760 字节 sidecar；HTML 含 4 个 <code>&lt;script&gt;</code>、0 个外部 <code>src</code>、25 个 URL 均为 XML 命名空间，未发现远程资源引用；spec 记录 5 个服务/4 条连接。启动与生成时警告：本机未安装 AWS Architecture Icons，节点会渲染为分类色块加首字母。</li>
+<li><strong>AWS 相对路径</strong>：传入相对 <code>outputPath: relative/out.html</code> 时工具未报错，而是按服务进程 cwd 写到 <code>.tmp-b1/aws-diagram/relative/out.html</code>（并生成 <code>.json</code>/<code>.spec.json</code>）。必须传绝对路径并在调用后核对真实落盘位置。</li>
+<li><strong>局限</strong>：只测合成结账 fixture；未打开 HTML 做浏览器视觉验收；未验证非 AWS 图元、真实云资源、IAM/网络策略、成本与容量；未验证多视图同步更新。</li>
+</ul>
+<h2>5 个对比维度</h2>
+<h3>UML 时序图 vs C4 vs ADR</h3>
+<p>时序图适合表达“谁在什么顺序调用谁”，能暴露同步/异步、失败返回与消息顺序；C4 适合分层表达上下文、容器与组件；ADR 适合记录决策理由与取舍。实测 UML 路线能输出 SVG/PNG 并读回参与者与消息标签；C4/ADR 的工具化还未实测。选型先问评审要解决的是“交互顺序”“系统边界”还是“为什么这样选”。</p>
+<h3>模型先行 vs 出图先行</h3>
+<p>先写结构化模型（参与者/消息、服务/连接）再出图，校验器才能发现悬空端点、孤立节点与重复连接；先画图或直接改 SVG/HTML，图能好看但模型不可检查。实测坏模型会触发 <code>DANGLING_ENDPOINT</code> 与 <code>ORPHAN_NODE</code>，这正是模型先行的价值。</p>
+<h3>远程渲染 API vs 本地渲染</h3>
+<p><code>draw-uml-mcp</code> 的 PlantUML 渲染依赖远程 API，安装后仍需网络，设计内容会发送到外部服务；AWS 架构图工具在本地生成 HTML。内部架构、未公开产品设计或客户数据不应默认交给远程渲染服务；先确认数据流向，必要时换本地 PlantUML/Graphviz 或手写 Mermaid 路线。</p>
+<h3>单一视图 vs 多视图交叉核对</h3>
+<p>单一图容易“看起来完整”，但时序图里的服务不一定出现在架构图里，架构图里的队列也不一定有时序路径。实测流程用 UML 时序 + AWS 架构两个视图，并要求逐项核对参与者/服务与消息/连接；代价是维护两份输入，必须把交叉核对纳入评审清单。</p>
+<h3>生成能力 vs 校验能力</h3>
+<p>生成工具多、校验器少。AWS 架构工具同时提供 <code>validate_diagram</code> 与自动修复回执，能明确报告 0 finding 或 1 error + 5 warning；UML 路线只能校验起止标记，语法错误由远程服务报错。选型时把“校验报告是否可读回、修复是否留回执”放在“出图是否漂亮”之前。</p>
+<h2>失败模式与验证方法</h2>
+<p>系统设计失败按六层拆：<strong>环境、网络、输入、模型、输出、评审</strong>。标 <code>[实测]</code> 的来自 2026-12-16 的本地验证，其余为架构设计工程通用经验，需在目标环境复验。</p>
+<div class="table-wrap"><table><thead><tr><th>层次</th><th>失败模式</th><th>典型现象</th><th>根因</th><th>检测方法</th><th>缓解 / 验证</th></tr></thead><tbody>
+<tr><td>环境</td><td>包版本与 serverInfo 版本不一致</td><td>记录版本对不上</td><td>内部版本号未同步</td><td>同时记录包版本与 serverInfo</td><td>以包版本+仓库提交为准 <code>[实测]</code></td></tr>
+<tr><td>环境</td><td>缺少 AWS 图标资源</td><td>节点是色块首字母</td><td>未安装图标包</td><td>看生成警告</td><td>调用 <code>setup_icons</code> 或接受纯色块 <code>[实测]</code></td></tr>
+<tr><td>环境</td><td>依赖安装/网络受限</td><td>启动失败、npx 超时</td><td>无网络或包源不可达</td><td>看启动日志</td><td>本地安装并固定版本</td></tr>
+<tr><td>网络</td><td>远程 PlantUML API 不可达</td><td>生成超时/报错</td><td>渲染依赖外部服务</td><td>断网复测</td><td>换本地渲染或预先导出</td></tr>
+<tr><td>网络</td><td>设计内容发送到远程 API</td><td>敏感架构出境</td><td>工具默认远程渲染</td><td>审查调用链与网络</td><td>敏感设计禁用远程工具 <code>[实测]</code></td></tr>
+<tr><td>输入</td><td>缺少 <code>@startuml/@enduml</code></td><td>本地校验直接报错</td><td>UML 标记不完整</td><td>看工具错误文本</td><td>先本地校验标记 <code>[实测]</code></td></tr>
+<tr><td>输入</td><td>相对输出路径</td><td>文件写到意外目录</td><td>相对服务进程 cwd 解析</td><td>调用后查实际路径</td><td>一律绝对路径并读回 <code>[实测]</code></td></tr>
+<tr><td>输入</td><td>连接指向不存在的节点</td><td>校验报错/连接被移除</td><td>服务 id 拼错或漏定义</td><td><code>validate_diagram</code></td><td>修模型并重跑校验 <code>[实测]</code></td></tr>
+<tr><td>模型</td><td>自动修复悄悄改变模型</td><td>连接消失</td><td>校验器自动移除悬空连接</td><td>读修复回执与 <code>repaired</code></td><td>不把自动修复当作无变更 <code>[实测]</code></td></tr>
+<tr><td>模型</td><td>孤立节点</td><td>服务不在任何连接中</td><td>漏画数据流或依赖</td><td><code>ORPHAN_NODE</code> 警告</td><td>补连接或说明独立原因 <code>[实测]</code></td></tr>
+<tr><td>模型</td><td>抽象层级混乱</td><td>时序与组件混在一张图</td><td>UML/C4/云图边界不清</td><td>评审问题清单</td><td>按视图拆分 <code>[实测]</code></td></tr>
+<tr><td>输出</td><td>HTML 自包含但体积大</td><td>HTML 约 2.5 MB</td><td>内嵌脚本与渲染数据</td><td>看文件大小与外部引用</td><td>评估传输/仓库体积 <code>[实测]</code></td></tr>
+<tr><td>输出</td><td>图与模型不一致</td><td>手改图后模型没变</td><td>没有交叉核对</td><td>对照标签/连接</td><td>从模型重生成，不手改产物</td></tr>
+<tr><td>输出</td><td>只生成不读回</td><td>空图/缺节点未发现</td><td>未检查产物内容</td><td>读 SVG/HTML/spec</td><td>至少检查关键标签与数量 <code>[实测]</code></td></tr>
+<tr><td>评审</td><td>图好看但设计没被质疑</td><td>评审只确认“看起来对”</td><td>缺少失败路径与取舍记录</td><td>评审问题清单/ADR</td><td>记录假设、权衡与未决问题</td></tr>
+<tr><td>评审</td><td>忽略非 AWS 组件</td><td>架构图漏掉外部系统</td><td>图标库只覆盖 AWS</td><td>对照真实系统清单</td><td>补充外部系统标注或换图</td></tr>
+</tbody></table></div>
+<h3>最小证据清单</h3>
+<p>每次系统设计出图必须六项齐备：</p>
+<ol>
+<li>工具与版本（含包版本、serverInfo、运行方式与是否依赖远程 API）；</li>
+<li>输入模型（参与者/消息或 services/connections，及输出绝对路径）；</li>
+<li>模型校验报告（ok/finding 计数/错误码/自动修复回执）；</li>
+<li>生成文件与读回结果（路径、大小、SVG/HTML 中的关键标签与连接）；</li>
+<li>多视图交叉核对结果（时序参与者与架构服务、消息与连接）；</li>
+<li>数据边界与评审记录（能否使用远程渲染、未决问题与人工结论）。</li>
+</ol>
+<p>缺任意一项，“图生成了”只是文件存在，不是可评审的系统设计。</p>
+<h2>适用边界与“不建议”</h2>
+<h3>技术边界</h3>
+<ul>
+<li><strong>AWS 架构图范围</strong>：<code>sample-architecture-diagram-mcp-server</code> 面向 AWS 图元；非 AWS 组件、自建机房与混合云未验证，图标不认得的服务可能只显示占位/文本。</li>
+<li><strong>UML 渲染依赖</strong>：<code>draw-uml-mcp</code> 依赖远程 PlantUML API；离线、内网与敏感架构环境要先确认网络与数据流。</li>
+<li><strong>校验深度</strong>：校验器检查模型引用完整性（悬空端点、孤立节点等），不检查业务正确性、容量、安全策略、成本或代码一致性。</li>
+<li><strong>产物形态</strong>：实测输出 SVG/PNG 与自包含 HTML/sidecar；未验证与代码仓库自动同步、多视图版本对比、协作编辑。</li>
+<li><strong>规模与并发</strong>：只测 5 服务/4 连接与 6 参与者/8 消息时序；大型系统、多人并发与动态更新未验证。</li>
+<li><strong>宿主集成</strong>：仅本地 stdio；完整 IDE/宿主端到端（L4）未验证。</li>
+</ul>
+<h3>合规与安全边界</h3>
+<ul>
+<li><strong>数据出境</strong>：使用远程渲染前确认架构图是否含客户名、内部主机名、未公开服务或安全拓扑；敏感设计改用本地渲染。</li>
+<li><strong>凭据与真实资源</strong>：实测工具不需要 AWS 凭据，只生成设计图；不要把真实凭据写进图或模型。</li>
+<li><strong>PII/机密</strong>：合成 fixture 可公开演示；真实架构图进入仓库前脱敏。</li>
+<li><strong>HTML 产物</strong>：自包含 HTML 含内嵌脚本，仍应来自可信工具版本并在浏览器普通权限下打开；不要把不可信 HTML 当系统文件执行。</li>
+</ul>
+<h3>验证边界</h3>
+<div class="table-wrap"><table><thead><tr><th>验证层</th><th>方法</th><th>适用</th></tr></thead><tbody>
+<tr><td>输入</td><td>检查参与者/服务/连接模型完整</td><td>每次建模</td></tr>
+<tr><td>校验</td><td><code>validate_diagram</code> 报告与修复回执</td><td>每次改模型</td></tr>
+<tr><td>产物</td><td>文件名、大小、关键标签、外部引用</td><td>每次出图</td></tr>
+<tr><td>交叉</td><td>时序与架构图逐项对照</td><td>评审前</td></tr>
+<tr><td>安全</td><td>数据是否发给远程 API</td><td>敏感架构必查</td></tr>
+<tr><td>评审</td><td>问题清单、假设、未决项</td><td>评审会</td></tr>
+</tbody></table></div>
+<p>不要只用“图能打开”作为成功标准。</p>
+<h3>运行边界</h3>
+<ul>
+<li><strong>先定边界与视图，再建模</strong>；不要用一张图解决所有问题。</li>
+<li><strong>先校验，后出图</strong>；坏模型不要靠手工改图补救。</li>
+<li><strong>输出用绝对路径</strong>，调用后核对真实落盘位置。</li>
+<li><strong>安装图标包后再交付</strong>；否则节点是首字母色块。</li>
+<li><strong>敏感设计禁用远程渲染</strong>；任何远程调用前确认数据分类。</li>
+<li><strong>图只是表达，评审记录才是决策依据</strong>。</li>
+</ul>
+<h3>何时换路线</h3>
+<div class="table-wrap"><table><thead><tr><th>场景</th><th>更合适的路线</th></tr></thead><tbody>
+<tr><td>需要离线/内网渲染 UML</td><td>本地 PlantUML/Graphviz 或 Mermaid CLI</td></tr>
+<tr><td>非 AWS 或混合云架构</td><td>通用绘图工具/自建图元/文本 DSL</td></tr>
+<tr><td>需要 C4 分层模型</td><td>C4 建模工具或纯文本 C4 DSL</td></tr>
+<tr><td>需要记录决策理由</td><td>ADR/设计文档 + 少量关键图</td></tr>
+<tr><td>需要图与代码同步</td><td>从 IaC/服务目录生成图或加一致性检查</td></tr>
+<tr><td>需要团队实时协作</td><td>在线白板/绘图平台，而非本地 MCP</td></tr>
+</tbody></table></div>
+<h2>7 条非显而易见的取舍</h2>
+<h3>图好看不等于设计对</h3>
+<p>工具能生成完整、带标签、带交互的 HTML，也会在坏模型时报告 0 个错误以外的 finding。但校验器只检查引用完整性，不证明边界合理、容量够用或安全达标。评审必须问失败路径与假设，而不是只看图。</p>
+<h3>校验器的“自动修复”会改模型</h3>
+<p>悬空连接会被自动移除以让校验继续，结果 5 个原本有连接的服务全部变成 <code>ORPHAN_NODE</code>。如果不读 <code>repaired</code> 回执，就会误以为只是报了个错，实际模型已经被改过。修复后必须重新审查连接与孤立节点。</p>
+<h3>远程渲染意味着设计内容出境</h3>
+<p><code>draw-uml-mcp</code> 方便，但 PlantUML 渲染依赖远程 API；装了本地包不等于离线。对内部架构、客户拓扑或未公开服务，应先确认请求去了哪里，必要时换本地渲染或只输出不含敏感信息的抽象图。</p>
+<h3>AWS 图标缺失不影响结构校验</h3>
+<p>没有图标包时节点渲染为分类色块加首字母，模型校验与 HTML 生成仍成功。演示前要安装 <code>setup_icons</code>，但不要把“图标没装”误判成“模型坏了”；把资源安装与模型校验分开验收。</p>
+<h3>相对路径不会报错，只会写歪</h3>
+<p><code>relative/out.html</code> 不报错，文件按服务进程 cwd 落盘。自动化脚本若用相对路径，产物可能不在预期目录，后续读回会找不到。绝对路径 + 调用后检查 sidecar 与文件大小是更低成本的防错。</p>
+<h3>自包含 HTML 是优点也是体积成本</h3>
+<p>2.5 MB 的单文件 HTML 便于分发、无需外部资源，但不利于代码评审、版本对比与邮件附件。把 HTML 作为演示产物，把 <code>.spec.json</code> 作为可 diff 的模型证据；两者一起交付。</p>
+<h3>多视图需要显式交叉核对</h3>
+<p>UML 时序图与 AWS 架构图各画各的，很容易出现“时序里有队列、架构图里没画”或“架构图有服务但无调用路径”。本次手动核对标签与连接；没有自动同步前，把交叉核对写成评审清单第 0 项。</p>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>来源</th><th>来源 URL</th><th>抓取时间</th><th>许可证</th><th>置信度</th></tr></thead><tbody>
+<tr><td><code>draw-uml-mcp</code> 0.2.0 / 5 工具 / SVG/PNG 输出</td><td>Skill Attest 本地实测</td><td>https://www.npmjs.com/package/draw-uml-mcp</td><td>2026-12-16</td><td>以 npm 包声明为准</td><td>verified（行为）/ claimed（许可证）</td></tr>
+<tr><td>UML 非法输入校验错误</td><td>本地实测</td><td>https://www.npmjs.com/package/draw-uml-mcp</td><td>2026-12-16</td><td>—</td><td>verified</td></tr>
+<tr><td><code>sample-architecture-diagram-mcp-server</code> 2.5.0 / 57 工具</td><td>本地实测</td><td>https://github.com/aws-samples/sample-architecture-diagram-mcp-server</td><td>2026-12-16</td><td>MIT-0（仓库声明）</td><td>verified（行为）/ claimed（许可证）</td></tr>
+<tr><td>5 服务/4 连接校验与坏模型 finding</td><td>本地实测</td><td>同上</td><td>2026-12-16</td><td>合成数据</td><td>verified</td></tr>
+<tr><td>自包含 HTML 2,519,830 字节 / sidecar</td><td>本地实测</td><td>同上</td><td>2026-12-16</td><td>合成数据</td><td>verified</td></tr>
+<tr><td>远程 PlantUML API 依赖</td><td>工具行为与源码/文档</td><td>同上</td><td>2026-12-16</td><td>以包声明为准</td><td>verified（行为）/ claimed（文档）</td></tr>
+<tr><td>核心技能桌面研究（uml-mcp、fast-asdlc、system-designer-mcp）</td><td>M9.10 桌面研究</td><td>见 M9.10 §2 B1</td><td>2026-12-12</td><td>各仓库声明</td><td>claimed</td></tr>
+</tbody></table></div>
+<p>置信度标注：实测项 = verified；README/文档项 = claimed。本页不含“生产可用/企业级”类表述；非 AWS 图元、真实云资源、离线渲染、多视图同步、IDE 宿主端到端明确标注为未验证。</p>
+<h2>证据覆盖范围</h2>
+<ul>
+<li><strong>已完成</strong>：本地 stdio 启动两个 MCP；UML 时序图生成 SVG/PNG 并读回参与者与消息标签；非法 UML 输入返回 <code>isError: true</code> 且不落盘。</li>
+<li><strong>已完成</strong>：AWS 架构 5 服务/4 连接校验 0 finding；坏连接触发 1 error + 5 warning + 1 自动修复回执；生成 2,519,830 字节自包含 HTML 与 sidecar；验证相对路径按服务 cwd 落盘；确认未安装 AWS 图标时的渲染降级警告。</li>
+<li><strong>已完成</strong>：把时序图与架构图的参与者/服务、消息/连接逐项对照，确认合成结账流程一致。</li>
+<li><strong>未验证</strong>：非 AWS 与混合云图元、真实云资源/策略/成本、离线本地 PlantUML 渲染、多视图自动同步、浏览器视觉验收与交互行为、大型系统、IDE 宿主级端到端（L4）。这些需要在你的环境复验，本页不把它们写成已完成。</li>
+</ul>
+<blockquote><p>本页是场景技能组合文章，不构成“企业架构平台”承诺。若你在自己的项目复验，请保留工具与版本、模型输入、校验报告与修复回执、产物绝对路径与读回结果，以及数据是否进入远程渲染服务的确认记录。</p></blockquote>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

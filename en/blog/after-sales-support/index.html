@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How to make after-sales support checkable: returns, RMA, refunds, and warranty · Skill Attest Blog</title>
+    <meta name="description" content="Use a helpdesk MCP to search tickets and knowledge, forming a checkable handling chain around returns, RMA, refunds, and warranty. This page explains the chain under document-level evidence (L2) and a combination hypothesis (H), stresses its overlap and boundary with customer service and ticket handling, and covers state-machine mismatches, insufficient permissions, attachments, and PII." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/after-sales-support/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="How to make after-sales support checkable: returns, RMA, refunds, and warranty · Skill Attest Blog" />
+    <meta property="og:description" content="Use a helpdesk MCP to search tickets and knowledge, forming a checkable handling chain around returns, RMA, refunds, and warranty. This page explains the chain under document-level evidence (L2) and a combination hypothesis (H), stresses its overlap and boundary with customer service and ticket handling, and covers state-machine mismatches, insufficient permissions, attachments, and PII." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/after-sales-support/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/after-sales-support/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">after-sales support</span><span class="tag">RMA</span><span class="tag">refund</span><span class="tag">MCP</span></p>
+    <h1>How to make after-sales support checkable: returns, RMA, refunds, and warranty</h1>
+    <p class="blog-lede">Use a helpdesk MCP to search tickets and knowledge, forming a checkable handling chain around returns, RMA, refunds, and warranty. This page explains the chain under document-level evidence (L2) and a combination hypothesis (H), stresses its overlap and boundary with customer service and ticket handling, and covers state-machine mismatches, insufficient permissions, attachments, and PII.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>After-sales support is not &quot;reply to a customer message&quot;; it is about returns, exchanges, refunds, and warranty after purchase. This page solves four things:</p>
+<ol>
+<li><strong>After-sales requests are classified</strong>: separate returns, RMA, refunds, and warranty requests from general inquiries and route them to the right flow;</li>
+<li><strong>The handling chain is checkable</strong>: from ticket search and policy check to status update, every step has a basis and is traceable;</li>
+<li><strong>The state machine matches</strong>: after-sales flows have strict states (pending review, approved, returned, refunded) that must not be skipped;</li>
+<li><strong>Boundaries are clear</strong>: distinguish it from customer service (pre-sales/general inquiries) and ticket handling (generic ticket flow).</li>
+</ol>
+<blockquote><p>In one sentence: the core of after-sales support is not &quot;reply fast&quot;, but <strong>making every step checkable and traceable within the returns/RMA/refund/warranty state machine</strong>.</p></blockquote>
+<p>This page follows the Coverage Published (CP-B) convention: evidence comes from public repo READMEs and config docs (L2), a combination hypothesis (H), and an editorial draft (A). <strong>It was not tested end-to-end locally or in a host</strong>; below we separate document-level capability from steps you must verify first.</p>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>What happens when missing</th></tr></thead><tbody>
+<tr><td>Helpdesk tenant</td><td>InvGate, Jitbit, or another system and tenant URL</td><td>Cannot search or update tickets</td></tr>
+<tr><td>API token</td><td>Auth needed to read/write tickets</td><td>Calls rejected or read-only</td></tr>
+<tr><td>After-sales policy</td><td>Return window, RMA rules, refund conditions, warranty scope</td><td>No basis for judgment</td></tr>
+<tr><td>Order/asset data</td><td>Order number, purchase date, serial number</td><td>Cannot verify warranty status</td></tr>
+<tr><td>State machine definition</td><td>States and allowed transitions</td><td>States skip or get stuck</td></tr>
+<tr><td>Knowledge base</td><td>After-sales FAQ, policy docs</td><td>Inconsistent replies</td></tr>
+<tr><td>Reply templates</td><td>Standard wording for returns/refunds/warranty</td><td>Inconsistent reply conventions</td></tr>
+<tr><td>Data boundary</td><td>Handling scope for orders, payments, PII</td><td>Privacy/compliance risk</td></tr>
+</tbody></table></div>
+<h2>Recommended flow and verification order</h2>
+<p>At the document level the chain is &quot;ticket search → read context → check policy/knowledge → classify after-sales type → draft → human confirm → update status&quot;. <strong>Document-level capability</strong> means actions the repo README/config examples claim to support; <strong>needs local verification</strong> means steps you must run and record in your own environment.</p>
+<ol>
+<li><strong>Search tickets</strong>: use a helpdesk MCP (e.g., InvGate, Jitbit) to search related tickets by order number/customer/subject.</li>
+<li><strong>Read context</strong>: pull order info, communication history, and attachments; confirm whether it is a return, RMA, refund, or warranty.</li>
+<li><strong>Check policy</strong>: consult after-sales policy and knowledge base to confirm return window, warranty status, and refund eligibility.</li>
+<li><strong>Classify and route</strong>: returns go to the return flow, RMA to exchange/repair, refunds to refund approval, warranty to warranty verification.</li>
+<li><strong>Draft reply</strong>: draft based on policy and context, labeling the basis; high-risk replies (refuse return, refuse warranty) must be human-confirmed.</li>
+<li><strong>Update status after human confirmation</strong>: transition per the state machine, no skipping; record operator and time.</li>
+<li><strong>Keep evidence</strong>: save ticket ID, policy basis, status changes, and reply version.</li>
+</ol>
+<blockquote><p>Suggested verification order: first verify &quot;can search tickets and read context&quot;, then &quot;policy check is correct&quot;, and only then &quot;status update&quot;. If the state machine is wrong, everything downstream breaks.</p></blockquote>
+<h2>5 comparison dimensions</h2>
+<h3>After-sales vs customer service vs ticket handling: division of labor</h3>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>After-sales support</th><th>Customer service</th><th>Ticket handling</th></tr></thead><tbody>
+<tr><td>Core question</td><td>Returns/RMA/refunds/warranty</td><td>Pre-sales/general inquiries</td><td>Generic ticket flow</td></tr>
+<tr><td>State machine</td><td>Strict (return/refund states)</td><td>Looser (conversation)</td><td>Generic (open/handling/closed)</td></tr>
+<tr><td>Data focus</td><td>Orders, assets, policy</td><td>Knowledge base, FAQ</td><td>Ticket fields, SLA</td></tr>
+<tr><td>Overlap</td><td>Shares helpdesk with service</td><td>Shares tickets with after-sales</td><td>Shares flow with after-sales</td></tr>
+</tbody></table></div>
+<p>Judgment: all three share helpdesk supply but answer different questions. After-sales focuses on the post-purchase returns/refunds/warranty state machine; customer service leans pre-sales and general inquiries; ticket handling leans generic flow. This page focuses on the after-sales state machine; general service and ticket detail belong on their pages.</p>
+<h3>Helpdesk coverage: InvGate vs Jitbit vs demo project</h3>
+<div class="table-wrap"><table><thead><tr><th>Tool</th><th>Type</th><th>Read/write scope (document-level)</th><th>Fit</th></tr></thead><tbody>
+<tr><td>InvGate Service Desk</td><td>Commercial service desk</td><td>Tickets/assets/processes</td><td>Mid-to-large service desks</td></tr>
+<tr><td>Jitbit Helpdesk</td><td>Commercial helpdesk</td><td>Tickets/knowledge base</td><td>Small-to-mid teams</td></tr>
+<tr><td>SmartCustomerSupport</td><td>Demo project</td><td>Demonstration</td><td>Learning/prototyping</td></tr>
+</tbody></table></div>
+<p>Judgment: InvGate leans service desk and asset management, Jitbit leans lightweight helpdesk, and SmartCustomerSupport is a demo, not a production tool. Choose based on whether your after-sales needs asset/serial management, not just &quot;can connect MCP&quot;.</p>
+<h3>Read/write scope: read-only search vs status write-back</h3>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>Read-only search</th><th>Status write-back</th></tr></thead><tbody>
+<tr><td>Risk</td><td>Low</td><td>High (wrong status change)</td></tr>
+<tr><td>Fit</td><td>Query, drafting</td><td>Transition after confirmation</td></tr>
+<tr><td>Verification</td><td>Spot-check search results</td><td>Sandbox ticket write-back</td></tr>
+</tbody></table></div>
+<p>Judgment: after-sales status write-back is high-risk; a wrong change disrupts refund/return flows. Start with read-only search and drafting, enable write-back only after sandbox verification, and keep human confirmation.</p>
+<h3>Knowledge base and policy check</h3>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>With knowledge base</th><th>Without knowledge base</th></tr></thead><tbody>
+<tr><td>Reply consistency</td><td>High</td><td>Low</td></tr>
+<tr><td>Policy basis</td><td>Citable</td><td>From memory</td></tr>
+<tr><td>Risk</td><td>Stale knowledge</td><td>Inconsistent convention</td></tr>
+</tbody></table></div>
+<p>Judgment: after-sales replies must cite policy, or refused returns/warranty easily cause disputes. The knowledge base is the foundation of after-sales consistency; without it, reply quality depends on the individual.</p>
+<h3>Deployment and auth</h3>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>Cloud SaaS</th><th>Self-hosted</th></tr></thead><tbody>
+<tr><td>Deployment</td><td>Fast</td><td>Needs ops</td></tr>
+<tr><td>Auth</td><td>API token</td><td>Self-managed</td></tr>
+<tr><td>Data boundary</td><td>Vendor-dependent</td><td>Controllable</td></tr>
+</tbody></table></div>
+<p>Judgment: after-sales involves order and payment data, so data boundaries are sensitive. Cloud is fast but read the compliance terms; self-hosting is controllable but costly. Decide the data boundary before choosing deployment.</p>
+<h2>Failure modes and validation</h2>
+<p>The table splits failures into five layers: <strong>permission, state, policy, data, compliance</strong>. All items are document-level inferences or general after-sales-engineering experience and <strong>must be revalidated in the target environment</strong>; they are not test results.</p>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Failure mode</th><th>Typical symptom</th><th>Root cause</th><th>Detection method</th><th>Mitigation / verification</th></tr></thead><tbody>
+<tr><td>Permission</td><td>Insufficient permission</td><td>Cannot read or change tickets</td><td>Token lacks permission</td><td>Check returned error</td><td>Least privilege + escalation flow</td></tr>
+<tr><td>Permission</td><td>Cross-tenant access</td><td>Reading another tenant&#39;s data</td><td>Tenant isolation broken</td><td>Check tenant ID</td><td>Strict tenant isolation</td></tr>
+<tr><td>State</td><td>State-machine mismatch</td><td>States skip or get stuck</td><td>Not transitioning per state machine</td><td>Compare against state definition</td><td>Validate against state machine</td></tr>
+<tr><td>State</td><td>Wrong status change</td><td>Refund/return flow disrupted</td><td>Write-back without confirmation</td><td>Sandbox write-back test</td><td>Human confirm before write-back</td></tr>
+<tr><td>Policy</td><td>Stale policy</td><td>Judging by old policy</td><td>Knowledge base not updated</td><td>Check policy version</td><td>Update knowledge base regularly</td></tr>
+<tr><td>Policy</td><td>Wrong refuse return/warranty</td><td>Customer complaint</td><td>Insufficient basis</td><td>Spot-check judgment</td><td>Cite policy + human review</td></tr>
+<tr><td>Data</td><td>Order/asset mismatch</td><td>Cannot confirm warranty</td><td>Order data missing</td><td>Check order number</td><td>Fill order/asset data</td></tr>
+<tr><td>Data</td><td>Missing attachments</td><td>Cannot verify evidence</td><td>Attachments not synced</td><td>Check attachments</td><td>Attachment integrity check</td></tr>
+<tr><td>Compliance</td><td>PII leak</td><td>Sensitive info leaks</td><td>Not redacted</td><td>Check fields</td><td>Redact and minimize</td></tr>
+<tr><td>Compliance</td><td>Payment info leak</td><td>Payment data exposed</td><td>Payment fields processed</td><td>Check data flow</td><td>Do not process payment-sensitive fields</td></tr>
+<tr><td>Compliance</td><td>High-risk reply auto-sent</td><td>Dispute escalates</td><td>No human confirmation</td><td>Check send records</td><td>High-risk must be human</td></tr>
+<tr><td>Compliance</td><td>Cross-tenant data mixing</td><td>Compliance incident</td><td>Isolation broken</td><td>Audit access</td><td>Tenant-level audit</td></tr>
+</tbody></table></div>
+<h2>Evidence checklist and boundaries</h2>
+<div class="table-wrap"><table><thead><tr><th>Item</th><th>Status</th><th>Note</th></tr></thead><tbody>
+<tr><td>InvGate supports ticket/asset processes</td><td>claimed</td><td>From README, not tested</td></tr>
+<tr><td>Jitbit supports tickets/knowledge base</td><td>claimed</td><td>From repo description, not tested</td></tr>
+<tr><td>SmartCustomerSupport is a demo project</td><td>claimed</td><td>From repo description, not tested</td></tr>
+<tr><td>Chain &quot;search → policy → draft → update&quot; is feasible</td><td>unverified</td><td>Combination hypothesis (H), not integrated</td></tr>
+<tr><td>State machine can be auto-validated</td><td>unverified</td><td>Requires state definition</td></tr>
+<tr><td>Policy check can be automated</td><td>unverified</td><td>Requires knowledge base and version</td></tr>
+<tr><td>Covers full returns/RMA/refund/warranty flow</td><td>partially</td><td>Tools lean tickets; flow must be built</td></tr>
+<tr><td>Host end-to-end (L4)</td><td>unverified</td><td>Not claimed here</td></tr>
+<tr><td>Real tool execution (L3.5)</td><td>unverified</td><td>Not claimed here</td></tr>
+</tbody></table></div>
+<blockquote><p>Boundary: all tool capabilities on this page are document-level (L2) evidence, the combination is a hypothesis (H), and the draft is editorial (A). <strong>There is no L3.5/L4 testing and no host end-to-end verification</strong>; this page explicitly overlaps with customer service/ticket handling, and the differentiation is the after-sales state machine.</p></blockquote>
+<h2>Not recommended and when to switch routes</h2>
+<ul>
+<li><strong>Do not auto-send high-risk replies</strong>: refused returns, refused warranty, and large refunds must be human-confirmed.</li>
+<li><strong>Do not skip the state machine and change status directly</strong>: skipping states disrupts refund/return flows.</li>
+<li><strong>Do not process payment-sensitive fields</strong>: payment info should not enter the model chain.</li>
+<li><strong>Do not treat a demo project as a production tool</strong>: SmartCustomerSupport is a demo, not a production service desk.</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>Situation</th><th>More suitable route</th></tr></thead><tbody>
+<tr><td>Pre-sales/general inquiries</td><td>Customer service page + knowledge base</td></tr>
+<tr><td>Generic ticket flow/SLA</td><td>Ticket handling page + helpdesk</td></tr>
+<tr><td>Need asset/serial management</td><td>InvGate or similar service desk + human</td></tr>
+<tr><td>Need refund approval</td><td>Finance system + human approval</td></tr>
+</tbody></table></div>
+<h2>Non-obvious trade-offs</h2>
+<h3>After-sales overlaps heavily with customer service; the difference is the state machine</h3>
+<p>Both share helpdesk and knowledge base, but after-sales adds the returns/refunds/warranty state machine. Treating after-sales as &quot;customer service plus a return script&quot; underestimates state management; this page makes the state machine the main line.</p>
+<h3>Status write-back is an order of magnitude riskier than search</h3>
+<p>A wrong search is just inaccurate info; a wrong write-back disrupts refund/return flows. Start read-only, then sandbox write-back, then enable after human confirmation; do not grant write permission up front.</p>
+<h3>Policy check is the moat for refused returns/warranty</h3>
+<p>Refused returns and warranty most easily cause disputes. Replies must cite the policy version, or &quot;refusing by feel&quot; both hurts customers and creates compliance risk; the knowledge base and policy version are after-sales infrastructure.</p>
+<h3>Payment data should not enter the model chain</h3>
+<p>After-sales often involves refunds, but payment-sensitive fields should not enter the model. Refund amounts and conditions can be checked, but card numbers/accounts must stay in the payment system; data boundary precedes features.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Source URL</th><th>Fetched</th><th>License</th><th>Confidence</th></tr></thead><tbody>
+<tr><td>InvGate Service Desk MCP (4★)</td><td>M9.10 desktop research</td><td>https://github.com/tracegazer/invgate-service-desk-mcp</td><td>2026-12-12</td><td>MIT (per repo)</td><td>claimed</td></tr>
+<tr><td>Jitbit Helpdesk MCP (3★)</td><td>M9.10 desktop research</td><td>https://github.com/jitbit/jitbit-helpdesk-mcp</td><td>2026-12-12</td><td>MIT (per repo)</td><td>claimed</td></tr>
+<tr><td>SmartCustomerSupport (7★)</td><td>M9.10 desktop research</td><td>https://github.com/precariat365/SmartCustomerSupportMCP</td><td>2026-12-12</td><td>MIT (per repo)</td><td>claimed</td></tr>
+<tr><td>Combination hypothesis and failure modes</td><td>M9.10 §2 B7</td><td>See M9.10</td><td>2026-12-12</td><td>—</td><td>unverified (H)</td></tr>
+</tbody></table></div>
+<p>Confidence annotations: README/doc and desktop-research items = claimed; combination and flow = unverified (H). This page contains no &quot;verified/production-ready/enterprise-grade&quot; phrasing.</p>
+<h2>Further reading</h2>
+<ul>
+<li><a href="../customer-service/">How to make customer service checkable</a>: after-sales shares helpdesk and knowledge base with service; compare its read/write boundaries and human confirmation.</li>
+<li><a href="../knowledge-base/">How to make a knowledge base maintainable</a>: after-sales policy and FAQ need to become searchable knowledge; see its citation and update practices.</li>
+<li><a href="../excel-automation/">How to automate Excel without corrupting the workbook</a>: return/refund ledgers are often checked in spreadsheets; see its read-back and single-writer principles.</li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

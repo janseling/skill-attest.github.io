@@ -1,0 +1,265 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>E2E 测试怎么设计：一条关键旅程，而不是一百条点击 · Skill Attest 博客</title>
+    <meta name="description" content="用真实浏览器验证用户从进入到完成目标的完整链路。对比旅程覆盖与用例数量、单页与跨页、数据复用与隔离、本地与 CI、E2E 与测试金字塔，附 14 类失败模式与七项证据清单。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/e2e-testing/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="E2E 测试怎么设计：一条关键旅程，而不是一百条点击 · Skill Attest 博客" />
+    <meta property="og:description" content="用真实浏览器验证用户从进入到完成目标的完整链路。对比旅程覆盖与用例数量、单页与跨页、数据复用与隔离、本地与 CI、E2E 与测试金字塔，附 14 类失败模式与七项证据清单。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/e2e-testing/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/e2e-testing/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-14">2026-12-14</time><span class="tag">场景技能组合</span><span class="tag">E2E 测试</span><span class="tag">Playwright</span><span class="tag">测试策略</span></p>
+    <h1>E2E 测试怎么设计：一条关键旅程，而不是一百条点击</h1>
+    <p class="blog-lede">用真实浏览器验证用户从进入到完成目标的完整链路。对比旅程覆盖与用例数量、单页与跨页、数据复用与隔离、本地与 CI、E2E 与测试金字塔，附 14 类失败模式与七项证据清单。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>E2E 的价值不是“测试数量”，而是三件事：</p>
+<ol>
+<li><strong>关键旅程真的走通</strong>：跨页面、跨状态、跨异步，而不是单页按钮点击；</li>
+<li><strong>失败能定位到步骤</strong>：不是只告诉你“最后断言失败”，而是保留失败前的 trace / 截图 / 步骤日志；</li>
+<li><strong>覆盖与成本匹配</strong>：只测值得用真实浏览器验证的关键路径，不用 E2E 替代单元 / 接口测试。</li>
+</ol>
+<blockquote><p>一句话：E2E 是<strong>集成证据</strong>，不是测试策略的全部。它的单位是用户目标，不是页面、按钮或断言数量。</p></blockquote>
+<h2>前置条件</h2>
+<div class="table-wrap"><table><thead><tr><th>前置</th><th>说明</th><th>缺失时的表现</th></tr></thead><tbody>
+<tr><td>关键旅程清单</td><td>按业务影响排序的 3–10 条旅程，而不是“所有页面”</td><td>用例膨胀，维护成本失控</td></tr>
+<tr><td>可重置的测试环境</td><td>staging / 本地全栈；数据可回滚</td><td>测试污染真实数据，第二次跑失败</td></tr>
+<tr><td>测试账号与角色</td><td>至少覆盖主角色；权限差异单独用例</td><td>登录失败或权限路径缺失</td></tr>
+<tr><td>旅程级测试数据</td><td>唯一订单号 / 用户 ID；API 或 fixture 预置</td><td>用例互相污染，顺序依赖</td></tr>
+<tr><td>稳定定位策略</td><td>role + name / <code>data-testid</code>；避免快照 ref</td><td>改版即断</td></tr>
+<tr><td>失败证据出口</td><td>trace、screenshot、video、步骤日志</td><td>只能看到“失败”，无法定位</td></tr>
+<tr><td>运行环境</td><td>本地调试 + CI 回归；固定浏览器版本</td><td>本地过、CI 挂</td></tr>
+</tbody></table></div>
+<h2>推荐流程（已实测单步，多页待复验）</h2>
+<p>以下流程在 2026-12-13 用本地 fixture 的单步旅程（打开 → 点击 → 断言）走通。真实多页旅程尚未实测，步骤按同一模式扩展。</p>
+<ol>
+<li><strong>选旅程</strong>：从业务影响出发，选“完成目标必须走通”的路径；不要从页面清单出发。</li>
+<li><strong>拆步骤</strong>：把旅程拆成可观察的步骤（进入、登录、选择、提交、确认），每步定义成功信号。</li>
+<li><strong>MCP 探索</strong>：在宿主里走一遍，确认选择器、异步点、状态变化；记录失败点，不把临时 ref 写进测试。</li>
+<li><strong>写 E2E 用例</strong>：用语义定位与步骤级断言；测试数据通过 API / fixture 预置，不依赖前一条用例。</li>
+<li><strong>本地运行</strong>：<code>npx playwright test --reporter=json</code>；失败时保留 trace / screenshot / video。</li>
+<li><strong>结果留档</strong>：按旅程 / 步骤写 Excel；用公式算通过率与耗时；生成 SVG 报告。</li>
+<li><strong>进 CI</strong>：固定环境、注入测试账号、按旅程分片；失败阻断合并，flaky 隔离而不是无限重试。</li>
+</ol>
+<p>实测记录：</p>
+<ul>
+<li>1 条最小旅程（点击 → 断言）在 Chromium channel 通过：<code>expected 1 / unexpected 0</code>，164 ms。</li>
+<li>Excel 回读：<code>Total 1 / Passed 1 / Failed 0 / Pass rate 1</code>。</li>
+<li>ECharts：2,059 字节本地 SVG。</li>
+<li>局限：这是单步旅程，不是跨页多步 E2E；多页状态传递、登录、测试数据隔离仍未验证。</li>
+</ul>
+<h2>5 个对比维度</h2>
+<h3>旅程覆盖 vs 用例数量</h3>
+<p>100 条单页点击用例不等于 1 条完整旅程。E2E 的覆盖单位是<strong>用户目标</strong>，不是页面或按钮。判断标准：</p>
+<ul>
+<li>这条用例是否跨越了至少一个真实边界（页面、服务、状态）？</li>
+<li>失败时是否说明“用户目标没完成”，而不是“某个元素没出现”？</li>
+<li>如果删掉它，是否会有真实风险无人覆盖？</li>
+</ul>
+<h3>单页测试 vs 跨页旅程</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>单页测试</th><th>跨页 E2E</th></tr></thead><tbody>
+<tr><td>状态</td><td>页面内</td><td>跨页面 / 跨请求，需传递会话、草稿、订单</td></tr>
+<tr><td>失败定位</td><td>较容易</td><td>需要步骤级证据</td></tr>
+<tr><td>成本</td><td>低</td><td>高（环境、数据、异步）</td></tr>
+<tr><td>适合</td><td>组件 / 页面行为</td><td>关键业务链路</td></tr>
+</tbody></table></div>
+<p>跨页旅程的核心难点不是“点下一步”，而是<strong>状态在页面之间的传递与恢复</strong>：登录态、购物车、草稿、订单号、异步任务。测试必须显式验证这些状态，而不是假设它们存在。</p>
+<h3>测试数据复用 vs 隔离</h3>
+<p>复用数据跑得快，但会产生顺序依赖与并行冲突；隔离数据更稳，但准备成本高。推荐顺序：</p>
+<ol>
+<li>每条旅程用唯一 ID（用户、订单、草稿）；</li>
+<li>通过 API 或 fixture 预置，而不是用 UI 一步步造数据；</li>
+<li>能事务回滚就回滚，不能就定期清理；</li>
+<li>不要依赖“上一条用例留下的状态”。</li>
+</ol>
+<h3>本地调试 vs CI 回归</h3>
+<p>本地适合探索和定位；CI 适合确定性回归。差异通常来自浏览器版本、视口、时区、网络、密钥、并行度。CI 化的最低要求：</p>
+<ul>
+<li>固定 Playwright / 浏览器版本；</li>
+<li>固定 viewport / locale / timezone；</li>
+<li>测试账号从环境变量注入；</li>
+<li>失败保留 trace / screenshot / video；</li>
+<li>按旅程分片，避免所有用例共享一个账号。</li>
+</ul>
+<h3>E2E vs 下层测试：测试金字塔</h3>
+<div class="table-wrap"><table><thead><tr><th>层</th><th>测什么</th><th>何时用</th></tr></thead><tbody>
+<tr><td>单元</td><td>业务规则、边界</td><td>大多数逻辑</td></tr>
+<tr><td>接口 / 集成</td><td>服务契约、数据流</td><td>跨服务边界</td></tr>
+<tr><td>E2E</td><td>关键用户旅程</td><td>少量、高价值</td></tr>
+</tbody></table></div>
+<p>E2E 适合验证“集成后是否还能完成目标”，不适合验证所有业务规则。用 E2E 覆盖本可由单元 / 接口测试覆盖的逻辑，会让套件变慢、变脆、定位变难。</p>
+<h2>失败模式与验证方法</h2>
+<p>E2E 的失败按六层拆：<strong>环境、定位、状态、网络、证据、编排</strong>。标 <code>[实测]</code> 的来自 2026-12-13 的本地验证，其余为 Playwright 通用工程经验，需在目标旅程复验。</p>
+<div class="table-wrap"><table><thead><tr><th>层次</th><th>失败模式</th><th>典型现象</th><th>根因</th><th>检测方法</th><th>缓解 / 验证</th></tr></thead><tbody>
+<tr><td>环境</td><td>测试环境数据漂移</td><td>本地过、CI 挂</td><td>staging 数据被其他测试改动</td><td>对比环境快照</td><td>每旅程独立数据；环境重置</td></tr>
+<tr><td>环境</td><td>浏览器 / 版本不一致</td><td>渲染或行为差异</td><td>本地与 CI 版本不同</td><td>记录并比较版本</td><td>锁版本；CI 缓存浏览器 <code>[实测]</code></td></tr>
+<tr><td>定位</td><td>跨页选择器失效</td><td>第二步找不到元素</td><td>页面改版 / 组件复用</td><td>失败截图 + DOM 快照</td><td>role / test-id；步骤级断言</td></tr>
+<tr><td>定位</td><td>快照 ref 写进用例</td><td>改版后立即断</td><td>ref 只在会话有效</td><td>搜索 <code>ref=</code></td><td>导出时转语义定位</td></tr>
+<tr><td>状态</td><td>登录态过期</td><td>中途跳登录页</td><td>storage state 过期</td><td>断言最终 URL</td><td>会话前刷新；凭证加密</td></tr>
+<tr><td>状态</td><td>跨页状态丢失</td><td>购物车 / 草稿为空</td><td>会话、cookie、异步写入失败</td><td>每步读回关键状态</td><td>显式断言状态；等待写入完成</td></tr>
+<tr><td>状态</td><td>测试数据冲突</td><td>并行时随机失败</td><td>共享账号 / 订单号</td><td>重复运行 + 并行日志</td><td>唯一 ID；账号池；隔离数据</td></tr>
+<tr><td>网络</td><td>第三方依赖超时</td><td>页面卡在 loading</td><td>外部服务不稳定</td><td>network 日志</td><td>mock / 屏蔽；等待关键响应</td></tr>
+<tr><td>网络</td><td>异步任务未完成</td><td>提交后状态未更新</td><td>轮询 / 队列延迟</td><td>等待目标状态</td><td>显式等待；超时上限</td></tr>
+<tr><td>证据</td><td>只知道最后一步失败</td><td>无法定位断点</td><td>没有步骤级 trace</td><td>检查 trace / video</td><td>失败保留 trace；步骤日志</td></tr>
+<tr><td>证据</td><td>假通过</td><td>对话说“通过”</td><td>无退出码 / 报告</td><td>要求 test file + command + exit code</td><td>无证据 = 未完成</td></tr>
+<tr><td>编排</td><td>用例顺序依赖</td><td>单独跑过，套件跑挂</td><td>共享状态 / 数据</td><td>随机顺序运行</td><td>每用例独立；禁止顺序假设</td></tr>
+<tr><td>编排</td><td>并行资源竞争</td><td>多 worker 时失败</td><td>账号 / 数据库 / 端口冲突</td><td>降低并行度复现</td><td>分片隔离；账号池</td></tr>
+<tr><td>编排</td><td>Flaky 被重试掩盖</td><td>重跑就绿</td><td>竞态 / 等待不足</td><td>统计 flaky 率</td><td>隔离并修复；不无限重试</td></tr>
+</tbody></table></div>
+<h3>最小证据清单</h3>
+<p>每条 E2E 必须七选七：</p>
+<ol>
+<li>旅程 ID 与目标；</li>
+<li>测试文件路径；</li>
+<li>实际执行的命令；</li>
+<li>退出码；</li>
+<li>JSON / JUnit 报告（含 <code>expected</code> / <code>unexpected</code>）；</li>
+<li>失败时的 trace / screenshot / video + 失败步骤；</li>
+<li>引擎与版本。</li>
+</ol>
+<p>缺任意一项，“旅程通过”就只是叙述，不是证据。</p>
+<h2>适用边界与“不建议”</h2>
+<h3>技术边界</h3>
+<ul>
+<li><strong>登录墙</strong>：需要测试账号或 storage state；没有就明确不支持。</li>
+<li><strong>反爬 / 验证码</strong>：只测授权环境；不绕、不猜、不重试到被封。</li>
+<li><strong>文件上传 / 下载</strong>：显式处理路径、大小、类型；浏览器沙箱有约束。</li>
+<li><strong>跨域 iframe / shadow DOM / 原生对话框</strong>：逐站验证，不能假设快照覆盖。</li>
+<li><strong>Canvas / WebGL / 地图 / 视频</strong>：DOM 无可读文本，选择器失效；只能截图或走官方 API。</li>
+<li><strong>多标签页 / 弹窗</strong>：显式切换上下文。</li>
+<li><strong>真实设备</strong>：模拟器不是真机；需要云设备农场。</li>
+</ul>
+<h3>法律与合规边界</h3>
+<ul>
+<li><strong>测试数据</strong>：优先合成；真实数据必须脱敏，且不得写入报告。</li>
+<li><strong>生产环境</strong>：默认只读；写操作必须在测试环境并有回滚。</li>
+<li><strong>凭证</strong>：测试账号、token、storage state 不得进仓库或对话。</li>
+<li><strong>ToS / robots</strong>：只测授权范围。</li>
+<li><strong>频率</strong>：遵守限速；高频自动化有封禁与法律风险。</li>
+</ul>
+<h3>测试分层边界</h3>
+<div class="table-wrap"><table><thead><tr><th>层</th><th>适合工具</th><th>E2E 是否适用</th></tr></thead><tbody>
+<tr><td>单元</td><td>测试框架</td><td>不适用</td></tr>
+<tr><td>接口 / 集成</td><td>HTTP / 契约测试</td><td>通常不适用</td></tr>
+<tr><td>E2E</td><td>Playwright Test</td><td>适用，只覆盖关键旅程</td></tr>
+<tr><td>探索</td><td>Playwright MCP</td><td>适用，产出转成 E2E 用例</td></tr>
+</tbody></table></div>
+<p>不要用 E2E 替代单元 / 接口测试；不要为了覆盖率数字把所有路径都做成 E2E。</p>
+<h3>运行边界</h3>
+<ul>
+<li><strong>Headless vs headed</strong>：调试用 headed，CI 用 headless，并记录差异。</li>
+<li><strong>视口 / 字体 / OS</strong>：固定，否则截图 diff 全是噪声。</li>
+<li><strong>浏览器版本</strong>：固定并记录。</li>
+<li><strong>并行度</strong>：受账号、数据、端口约束；先串行验证稳定性。</li>
+<li><strong>Flaky</strong>：隔离并修复；重试只用于临时止血。</li>
+</ul>
+<h3>何时换路线</h3>
+<div class="table-wrap"><table><thead><tr><th>场景</th><th>更合适的路线</th></tr></thead><tbody>
+<tr><td>只验证业务规则</td><td>单元测试</td></tr>
+<tr><td>只验证服务契约</td><td>接口 / 集成测试</td></tr>
+<tr><td>只验证组件渲染</td><td>组件测试 / 视觉回归</td></tr>
+<tr><td>站点有官方 API</td><td>API 测试优先于浏览器</td></tr>
+<tr><td>需要真实设备兼容</td><td>云设备农场</td></tr>
+<tr><td>需要绕过风控</td><td>不做</td></tr>
+</tbody></table></div>
+<h2>7 条非显而易见的取舍</h2>
+<h3>旅程数量不是覆盖率</h3>
+<p>10 条 E2E 用例可能只覆盖了 2 个用户目标；100 条单页用例可能一个完整旅程都没走通。E2E 的覆盖单位是<strong>用户目标</strong>，不是页面或断言数量。先选关键旅程，再谈用例数。</p>
+<h3>失败证据要步骤级，不是最终断言级</h3>
+<p>“最后一步断言失败”通常无法定位问题：可能是登录态丢了、数据没写进去、异步没完成、选择器错了。E2E 必须保留<strong>失败步骤的 trace / 截图 / 日志</strong>，否则调试成本会把 E2E 的收益吃掉。</p>
+<h3>测试数据准备是旅程的一部分</h3>
+<p>很多团队用 UI 一步步造数据，结果 E2E 既慢又脆。更可靠的是：用 API / fixture 预置数据，E2E 只验证目标旅程。测试数据准备不是“前置杂务”，而是 E2E 设计的一部分。</p>
+<h3>E2E 测集成，不测业务规则</h3>
+<p>业务规则（金额计算、权限矩阵、边界值）应下沉到单元 / 接口测试。E2E 只验证“集成后用户目标是否完成”。把规则塞进 E2E，会让失败定位变成灾难。</p>
+<h3>Flaky 是产品信号，不只是测试噪音</h3>
+<p>Flaky 往往暴露真实的竞态、超时、状态泄漏或环境不稳。把它当“测试问题”重试掉，会掩盖产品缺陷。正确做法是隔离、记录 flaky 率、定位根因；重试只用于临时止血。</p>
+<h3>并行的瓶颈是共享状态，不是 CPU</h3>
+<p>E2E 并行失败通常不是机器不够，而是共享账号、数据库、端口、测试数据。先隔离数据与账号，再提高并行度；否则并行只会让失败更随机。</p>
+<h3>“旅程通过”与“用户目标达成”差两级</h3>
+<p>旅程通过只证明“当前断言下步骤都成功”；用户目标达成还需要：步骤覆盖了关键分支、失败能被捕捉、结果能回溯到需求。用户选型时应看旅程定义与失败证据，不是看一次绿色运行。</p>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>来源</th><th>来源 URL</th><th>抓取时间</th><th>许可证</th><th>置信度</th></tr></thead><tbody>
+<tr><td>单步旅程 MCP 闭环</td><td>Skill Attest 本地实测</td><td>—</td><td>2026-12-13</td><td>自有记录</td><td>verified</td></tr>
+<tr><td>Playwright Test 1 条用例、164 ms</td><td>本地实测</td><td>—</td><td>2026-12-13</td><td>自有记录</td><td>verified</td></tr>
+<tr><td>三引擎运行（175 / 587 / 308 ms）</td><td>本地实测</td><td>—</td><td>2026-12-13</td><td>自有记录</td><td>verified</td></tr>
+<tr><td>Excel 结果表与公式回读</td><td><code>excel-mcp-server</code> 2.5.3 实测</td><td>https://github.com/haris-musa/excel-mcp-server</td><td>2026-12-13</td><td>MIT（仓库声明）</td><td>verified（行为）/ claimed（许可证）</td></tr>
+<tr><td>SVG 报告（2,059 字节）</td><td><code>@ryuk3nd0/echarts-mcp</code> 1.0.0 实测</td><td>https://www.npmjs.com/package/@ryuk3nd0/echarts-mcp</td><td>2026-12-13</td><td>Apache-2.0（包声明）</td><td>verified（行为）/ claimed（许可证）</td></tr>
+<tr><td>Playwright Test 用法</td><td>Playwright 官方文档</td><td>https://playwright.dev/docs/test-intro</td><td>2026-12-13</td><td>Apache-2.0</td><td>claimed</td></tr>
+<tr><td>宿主配置命令</td><td>microsoft/playwright-mcp README</td><td>https://github.com/microsoft/playwright-mcp</td><td>2026-12-13</td><td>Apache-2.0</td><td>claimed</td></tr>
+<tr><td>浏览器版本（Chrome 158 / Firefox 162 / WebKit 27.2 / Playwright 1.66）</td><td>本地运行观测</td><td>—</td><td>2026-12-13</td><td>自有记录</td><td>verified</td></tr>
+</tbody></table></div>
+<p>置信度标注：实测项 = verified；README / 文档项 = claimed。本页不含“已验证生产可用”类表述；跨页多步旅程、CI、视觉 diff、真实设备明确标注为未验证。</p>
+<h2>证据覆盖范围</h2>
+<ul>
+<li><strong>已完成</strong>：本地 fixture 的单步旅程（打开 → 点击 → 断言）在 Chromium channel 通过，<code>expected 1 / unexpected 0</code>，用例耗时 164 ms。</li>
+<li><strong>已完成</strong>：结果写入 Excel 并回读 <code>Total 1 / Passed 1 / Failed 0 / Pass rate 1</code>；生成 2,059 字节本地 SVG。</li>
+<li><strong>已完成</strong>：同一最小用例在 Chromium / Firefox / WebKit 各跑一次，记录约 175 / 587 / 308 ms。</li>
+<li><strong>未验证</strong>：跨页多步旅程、登录态传递、测试数据隔离、CI 分片、视觉 diff、真实设备。这些需要在你的环境复验，本页不把它们写成已完成。</li>
+</ul>
+<blockquote><p>本页是场景技能组合文章，不构成“生产可用”承诺。若你在自己的项目复验，请保留旅程定义、测试文件、执行命令、退出码、报告与失败步骤证据。</p></blockquote>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>SQL 查询与数据分析怎么组合：只读、聚合与图表 · Skill Attest 博客</title>
+    <meta name="description" content="让 AI 安全地查询本地 SQLite 并把结果变成图表。对比数据库类型、只读与写入、schema 发现、聚合口径、结果行数与图表衔接，附 15 类失败模式与六项证据清单。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/sql-analysis/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="SQL 查询与数据分析怎么组合：只读、聚合与图表 · Skill Attest 博客" />
+    <meta property="og:description" content="让 AI 安全地查询本地 SQLite 并把结果变成图表。对比数据库类型、只读与写入、schema 发现、聚合口径、结果行数与图表衔接，附 15 类失败模式与六项证据清单。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/sql-analysis/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/sql-analysis/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-14">2026-12-14</time><span class="tag">场景技能组合</span><span class="tag">SQL</span><span class="tag">数据分析</span><span class="tag">SQLite</span></p>
+    <h1>SQL 查询与数据分析怎么组合：只读、聚合与图表</h1>
+    <p class="blog-lede">让 AI 安全地查询本地 SQLite 并把结果变成图表。对比数据库类型、只读与写入、schema 发现、聚合口径、结果行数与图表衔接，附 15 类失败模式与六项证据清单。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>用户真正要的不是“让 AI 写一条 SQL”，而是三件事：</p>
+<ol>
+<li><strong>查询安全</strong>：不跑破坏性语句，不把整库拖出来；</li>
+<li><strong>口径可核对</strong>：聚合结果能对回原始数据；</li>
+<li><strong>结果能交付</strong>：查询结果能接上图表或报告，而不是停在终端里。</li>
+</ol>
+<blockquote><p>一句话：SQL 分析的核心不是“会写 SELECT”，而是<strong>在权限、口径与结果集约束下，把查询变成可核对的分析</strong>。</p></blockquote>
+<h2>前置条件</h2>
+<div class="table-wrap"><table><thead><tr><th>前置</th><th>说明</th><th>缺失时的表现</th></tr></thead><tbody>
+<tr><td>数据库类型</td><td>SQLite / Postgres / MySQL / 数仓，方言不同</td><td>SQL 语法或函数报错</td></tr>
+<tr><td>连接方式</td><td>本地文件 / 连接串 / MCP stdio / SSE</td><td>工具启动失败或权限拒绝</td></tr>
+<tr><td>权限</td><td>只读账号或只读连接；是否需要写</td><td>误写、误删、锁表</td></tr>
+<tr><td>schema</td><td>表、列、类型、主键、索引</td><td>猜字段，聚合口径错</td></tr>
+<tr><td>指标定义</td><td>paid / refunded / pending 等状态口径</td><td>同一指标多种算法</td></tr>
+<tr><td>结果集上限</td><td>行数、超时、内存</td><td>大查询拖垮宿主或超时</td></tr>
+<tr><td>证据出口</td><td>查询 SQL、参数、结果、数据库版本</td><td>只得到一张图，无法复查</td></tr>
+</tbody></table></div>
+<h2>推荐流程（已实测 SQLite → 图表）</h2>
+<p>以下流程在 2026-12-14 实测通过：<code>mcp-sqlite</code> 建表 → 写入 12 行 → 聚合 → ECharts MCP 校验 → 渲染 SVG。数据库类型仅 SQLite。</p>
+<ol>
+<li><strong>确认数据库与权限</strong>：只读优先；需要写入时先备份，并限制在测试库。</li>
+<li><strong>发现 schema</strong>：用 <code>list_tables</code> / <code>get_table_schema</code> 看列、类型与主键；不要凭表名猜字段。</li>
+<li><strong>写查询</strong>：先过滤、再聚合；显式列出列，不用 <code>SELECT *</code> 交付。</li>
+<li><strong>限制结果集</strong>：加 <code>LIMIT</code>、时间范围或聚合；避免把明细全量拉回。</li>
+<li><strong>核对口径</strong>：对关键汇总做一次独立计算（原始行相加或第二条 SQL）。</li>
+<li><strong>交接结果</strong>：把结果作为结构化 JSON 传给图表 / 报告；检查字段名与类型。</li>
+<li><strong>留证</strong>：记录数据库路径、版本、SQL、参数、结果行数、聚合值与输出文件。</li>
+</ol>
+<p>实测记录：</p>
+<ul>
+<li><code>mcp-sqlite</code>（<code>npx -y mcp-sqlite</code>）8 个工具；建 <code>sales(id, region, channel, amount, status)</code>，写入 12 行。</li>
+<li>聚合返回 <code>华东 paid 3200 / 华北 paid 1200 refunded 400 pending 300 / 华南 paid 2600 refunded 450 pending 600</code>。</li>
+<li>合计核对：paid 7000 / refunded 850 / pending 900，与 12 行原始数据独立相加一致。</li>
+<li>ECharts <code>validate_echart_option</code> 返回 <code>valid: true</code>；<code>render_echart</code> 输出 7,509 字节 SVG，仅含 W3C 命名空间 URI，无远程资源。</li>
+<li>局限：只覆盖 SQLite；Postgres/MySQL/数仓、权限、锁、方言、大数据量未验证。</li>
+</ul>
+<h2>5 个对比维度</h2>
+<h3>SQLite vs Postgres / MySQL / 数仓</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>SQLite</th><th>Postgres / MySQL</th><th>数仓</th></tr></thead><tbody>
+<tr><td>部署</td><td>单文件，零服务</td><td>需要实例与账号</td><td>托管集群</td></tr>
+<tr><td>权限</td><td>文件系统权限</td><td>角色 / 行级权限</td><td>项目 / 数据集权限</td></tr>
+<tr><td>并发</td><td>单写者为主</td><td>多用户并发</td><td>高并发、批处理</td></tr>
+<tr><td>方言</td><td>接近标准，函数较少</td><td>各有扩展</td><td>强扩展、列式</td></tr>
+<tr><td>适合</td><td>本地分析、原型、单机报表</td><td>业务库、事务</td><td>大规模分析</td></tr>
+</tbody></table></div>
+<p>SQLite 适合“本地文件 + 单用户 + 中小数据”；企业数据大多在 Postgres/MySQL/数仓。选型时先确认数据库类型，再谈 MCP。</p>
+<h3>只读 vs 可写</h3>
+<p>只读是默认安全线：AI 可以查、可以聚合，但不能 <code>UPDATE</code> / <code>DELETE</code> / <code>DROP</code>。需要写入时：</p>
+<ul>
+<li>用测试库或副本；</li>
+<li>写前备份，写后读回；</li>
+<li>禁止无 <code>WHERE</code> 的更新/删除；</li>
+<li>记录影响行数。</li>
+</ul>
+<p>“能连上”不等于“该给写权限”。</p>
+<h3>schema 发现 vs 猜字段</h3>
+<p><code>list_tables</code> / <code>get_table_schema</code> 是最便宜的校验。猜字段的代价是：列名错、类型错、聚合口径错、图表空。正确顺序是 schema → 查询 → 结果核对，而不是查询 → 报错 → 再猜。</p>
+<h3>明细 vs 聚合</h3>
+<p>明细适合排查单条记录；聚合适合回答业务问题。把明细全量拉回宿主再让模型汇总，既慢又容易错。能在 SQL 里聚合的，不要交给 LLM 心算。</p>
+<h3>查询结果 vs 图表交付</h3>
+<p>查询成功不等于图表正确。字段名、类型、空值、排序、单位、时间范围都会影响图表。交接时至少检查：</p>
+<ul>
+<li>结果字段与 series 一一对应；</li>
+<li>数值类型不是字符串；</li>
+<li>空值与 0 区分；</li>
+<li>排序与标签一致；</li>
+<li>图表标题写明口径与时间范围。</li>
+</ul>
+<h2>失败模式与验证方法</h2>
+<p>SQL 分析失败按六层拆：<strong>环境、权限、schema、数据、结果、编排</strong>。标 <code>[实测]</code> 的来自 2026-12-14 的本地验证，其余为 SQL 工程通用经验，需在目标数据库复验。</p>
+<div class="table-wrap"><table><thead><tr><th>层次</th><th>失败模式</th><th>典型现象</th><th>根因</th><th>检测方法</th><th>缓解 / 验证</th></tr></thead><tbody>
+<tr><td>环境</td><td>数据库文件不存在</td><td>启动报错 / 空库</td><td>路径错 / 未初始化</td><td><code>db_info</code></td><td>确认路径；建库 <code>[实测]</code></td></tr>
+<tr><td>环境</td><td>方言不兼容</td><td>函数/语法报错</td><td>SQLite 与 Postgres 差异</td><td>看错误信息</td><td>按目标库改写；记录方言</td></tr>
+<tr><td>环境</td><td>连接串泄露</td><td>凭证出现在日志</td><td>把连接串当参数打印</td><td>检查日志</td><td>用环境变量；不记录凭证</td></tr>
+<tr><td>权限</td><td>误写 / 误删</td><td>数据丢失</td><td>给了写权限</td><td>检查影响行数</td><td>只读账号；备份；<code>WHERE</code> 必填</td></tr>
+<tr><td>权限</td><td>锁表 / 超时</td><td>查询阻塞</td><td>长事务 / 大查询</td><td>看锁与执行计划</td><td>限流；超时；离线副本</td></tr>
+<tr><td>schema</td><td>列名猜错</td><td>报错 / 空结果</td><td>未查 schema</td><td><code>get_table_schema</code></td><td>先发现再查询 <code>[实测]</code></td></tr>
+<tr><td>schema</td><td>类型错配</td><td>数值当文本</td><td>列类型 / 导入格式</td><td>看结果类型</td><td>显式 <code>CAST</code>；清洗导入</td></tr>
+<tr><td>schema</td><td>多表口径不一致</td><td>汇总对不上</td><td>状态枚举不同</td><td>对源表分组计数</td><td>统一口径；字典表</td></tr>
+<tr><td>数据</td><td>NULL 参与聚合</td><td>合计偏小</td><td><code>SUM</code> 忽略 NULL</td><td>对比 <code>COUNT(*)</code></td><td><code>COALESCE</code>；标注空值</td></tr>
+<tr><td>数据</td><td>重复行</td><td>金额翻倍</td><td>缺唯一键 / JOIN 放大</td><td>去重前后计数</td><td><code>DISTINCT</code>；先查粒度</td></tr>
+<tr><td>数据</td><td>时区 / 日期边界</td><td>日报错位</td><td>时间戳无时区</td><td>查边界日数据</td><td>统一 UTC / 业务时区</td></tr>
+<tr><td>结果</td><td>全量明细拖回</td><td>宿主卡顿 / 超时</td><td>没有 <code>LIMIT</code></td><td>看结果行数</td><td>聚合 / 分页 <code>[实测]</code></td></tr>
+<tr><td>结果</td><td>JSON 交接丢类型</td><td>图表空 / 字符串</td><td>文本序列化</td><td>检查字段类型</td><td>显式 schema；校验 <code>[实测]</code></td></tr>
+<tr><td>编排</td><td>SQL 注入</td><td>参数被拼接</td><td>字符串拼接</td><td>审查查询构造</td><td>参数化；白名单</td></tr>
+<tr><td>编排</td><td>图表与查询不一致</td><td>图对但数错</td><td>字段错配 / 过滤条件不同</td><td>对照 SQL 与 option</td><td>同源结果；抽样核对 <code>[实测]</code></td></tr>
+</tbody></table></div>
+<h3>最小证据清单</h3>
+<p>每次 SQL 分析必须六选六：</p>
+<ol>
+<li>数据库类型、路径 / 连接标识与版本；</li>
+<li>权限（只读 / 可写）与账号范围；</li>
+<li>实际执行的 SQL 与参数；</li>
+<li>结果行数与关键聚合值；</li>
+<li>独立核对结果（原始行相加或第二条查询）；</li>
+<li>下游交付物（图表 / 报告）与字段映射。</li>
+</ol>
+<p>缺任意一项，“查出来了”就只是本地结果，不是可复查的分析。</p>
+<h2>适用边界与“不建议”</h2>
+<h3>技术边界</h3>
+<ul>
+<li><strong>数据库类型</strong>：SQLite 路线不能直接套到 Postgres/MySQL；方言、权限、锁都不同。</li>
+<li><strong>大数据量</strong>：先聚合 / 分页；不要全量拉回宿主。</li>
+<li><strong>复杂 JOIN</strong>：多表粒度不一致会放大行数；先确认粒度再 JOIN。</li>
+<li><strong>写入</strong>：生产库默认只读；写入走测试库或事务 + 备份。</li>
+<li><strong>实时性</strong>：本地文件是快照；实时数据需要连接生产只读副本或数仓。</li>
+<li><strong>权限</strong>：MCP 连接账号的权限就是 AI 的权限；不要用管理员账号。</li>
+</ul>
+<h3>法律与合规边界</h3>
+<ul>
+<li><strong>PII / 财务数据</strong>：只查授权数据；结果脱敏；不写入日志。</li>
+<li><strong>凭证</strong>：连接串、密码、Token 不放聊天、不进仓库、不打印。</li>
+<li><strong>数据驻留</strong>：远程数据库 / 远程 MCP 会把数据传输到第三方；本地优先。</li>
+<li><strong>审计</strong>：保留查询 SQL 与访问记录；敏感表限制列级权限。</li>
+</ul>
+<h3>结果与验证边界</h3>
+<div class="table-wrap"><table><thead><tr><th>验证层</th><th>方法</th><th>适用</th></tr></thead><tbody>
+<tr><td>连通</td><td><code>db_info</code> / 简单 <code>SELECT 1</code></td><td>每次连接</td></tr>
+<tr><td>schema</td><td><code>list_tables</code> / <code>get_table_schema</code></td><td>新库 / 新表</td></tr>
+<tr><td>口径</td><td>分组计数 / 独立相加</td><td>每个聚合</td></tr>
+<tr><td>结果集</td><td>行数 / <code>LIMIT</code> / 超时</td><td>每次查询</td></tr>
+<tr><td>交付</td><td>字段映射 / 图表对照</td><td>图表 / 报告</td></tr>
+</tbody></table></div>
+<p>不要只用“SQL 没报错”作为成功标准。</p>
+<h3>运行边界</h3>
+<ul>
+<li><strong>只读优先</strong>：默认只读连接。</li>
+<li><strong>参数化</strong>：不拼接用户输入。</li>
+<li><strong>限行 / 超时</strong>：默认 <code>LIMIT</code> 与查询超时。</li>
+<li><strong>备份</strong>：写入前备份；写后读回。</li>
+<li><strong>版本</strong>：记录数据库与 MCP 版本。</li>
+</ul>
+<h3>何时换路线</h3>
+<div class="table-wrap"><table><thead><tr><th>场景</th><th>更合适的路线</th></tr></thead><tbody>
+<tr><td>生产业务库</td><td>只读副本 / 数仓</td></tr>
+<tr><td>大规模分析</td><td>DuckDB / 数仓</td></tr>
+<tr><td>多人协作</td><td>托管数据库 + 权限体系</td></tr>
+<tr><td>只需要表格</td><td>CSV / Excel</td></tr>
+<tr><td>实时看板</td><td>BI 工具 / 流式管道</td></tr>
+</tbody></table></div>
+<h2>7 条非显而易见的取舍</h2>
+<h3>SQLite 供给多，但企业数据不在 SQLite</h3>
+<p>SQLite MCP 生态最丰富，启动最轻；但企业数据大多在 Postgres/MySQL/数仓。选型时先问“数据在哪”，再问“哪个 MCP 星多”。SQLite 适合本地分析与原型，不适合替代业务库。</p>
+<h3>只读不是限制，是默认安全线</h3>
+<p>给 AI 写权限会让一次错误查询变成数据事故。默认只读、写入走副本或事务 + 备份，比事后恢复便宜得多。</p>
+<h3>能在 SQL 里聚合的，不要交给 LLM 心算</h3>
+<p>把明细拉回宿主让模型汇总，既慢又容易在长上下文里算错。SQL 的 <code>GROUP BY</code> 是可复查的；模型的“心算”不是。</p>
+<h3>NULL 会让合计悄悄偏小</h3>
+<p><code>SUM</code> 忽略 NULL，<code>COUNT(column)</code> 也不计 NULL；用 <code>COUNT(*)</code> 对照才能发现缺口。财务/订单分析里，这类偏差往往比语法错误更危险。</p>
+<h3>JOIN 放大行数是最常见的“数错了”</h3>
+<p>多表粒度不一致时，JOIN 会产生重复行，金额翻倍。先确认主键与粒度，再 JOIN；必要时先聚合子查询。</p>
+<h3>查询结果与图表之间还有一层 schema</h3>
+<p>SQL 返回的列名、类型、排序、空值，都会影响图表。跨工具交接时必须显式映射字段，不能假设“列名一样”。</p>
+<h3>“查出来了”与“可复查”差两级</h3>
+<p>查出来只证明这次查询成功；可复查还需要 SQL、参数、数据库版本、权限、结果行数与独立核对。用户选型时应看证据链，不是看一次查询演示。</p>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>来源</th><th>来源 URL</th><th>抓取时间</th><th>许可证</th><th>置信度</th></tr></thead><tbody>
+<tr><td><code>mcp-sqlite</code> 8 工具 / 12 行聚合</td><td>Skill Attest 本地实测</td><td>https://www.npmjs.com/package/mcp-sqlite</td><td>2026-12-14</td><td>MIT（包声明）</td><td>verified（行为）/ claimed（许可证）</td></tr>
+<tr><td>ECharts MCP 1.0.0 SVG 7,509 字节</td><td>本地实测</td><td>https://www.npmjs.com/package/@ryuk3nd0/echarts-mcp</td><td>2026-12-14</td><td>Apache-2.0（包声明）</td><td>verified（行为）</td></tr>
+<tr><td>聚合合计 7000 / 850 / 900</td><td>本地实测，独立相加</td><td>—</td><td>2026-12-14</td><td>自有记录</td><td>verified</td></tr>
+<tr><td>SQLite 与 Postgres 差异</td><td>SQLite / PostgreSQL 文档</td><td>https://www.sqlite.org/；https://www.postgresql.org/docs/</td><td>2026-12-14</td><td>各自条款</td><td>claimed</td></tr>
+<tr><td><code>SUM</code> / <code>COUNT</code> 的 NULL 语义</td><td>SQL 标准 / 各数据库文档</td><td>https://www.sqlite.org/lang_aggfunc.html</td><td>2026-12-14</td><td>公共文档</td><td>claimed</td></tr>
+</tbody></table></div>
+<p>置信度标注：实测项 = verified；README / 文档项 = claimed。本页不含“已验证生产可用”类表述；Postgres/MySQL/数仓、权限、锁、大数据量明确标注为未验证。</p>
+<h2>证据覆盖范围</h2>
+<ul>
+<li><strong>已完成</strong>：<code>mcp-sqlite</code> 建 <code>sales</code> 表、写入 12 行、按 region 聚合，返回 3 行；独立相加核对 paid 7000 / refunded 850 / pending 900。</li>
+<li><strong>已完成</strong>：ECharts MCP 校验 option 通过，渲染 7,509 字节 SVG，无远程资源引用。</li>
+<li><strong>未验证</strong>：Postgres/MySQL/数仓、真实业务权限、锁与并发、大数据量、生产只读副本、SQL 注入防护的实际拦截。这些需要在你的环境复验，本页不把它们写成已完成。</li>
+</ul>
+<blockquote><p>本页是场景技能组合文章，不构成“生产可用”承诺。若你在自己的项目复验，请保留数据库类型与版本、权限、SQL 与参数、结果行数、独立核对值与下游字段映射。</p></blockquote>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

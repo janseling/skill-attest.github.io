@@ -1,0 +1,268 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>场景 × 技能栈总览：59 个场景的证据分层与选型入口 · Skill Attest 博客</title>
+    <meta name="description" content="把 59 个合格场景放进同一张矩阵：21 个已验证场景页、23 个 CP-A/B 文档级页面、15 个 CP-C 约束型页面。给出按证据等级选型的规则、10 个高置信组合、10 个需先验证的组合、12 类矩阵误用失败模式与证据边界。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/matrix-scenario-skill-stacks/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="场景 × 技能栈总览：59 个场景的证据分层与选型入口 · Skill Attest 博客" />
+    <meta property="og:description" content="把 59 个合格场景放进同一张矩阵：21 个已验证场景页、23 个 CP-A/B 文档级页面、15 个 CP-C 约束型页面。给出按证据等级选型的规则、10 个高置信组合、10 个需先验证的组合、12 类矩阵误用失败模式与证据边界。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/matrix-scenario-skill-stacks/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/matrix-scenario-skill-stacks/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">内容矩阵</span><span class="tag">场景技能组合</span><span class="tag">场景总览</span><span class="tag">证据等级</span><span class="tag">MCP</span></p>
+    <h1>场景 × 技能栈总览：59 个场景的证据分层与选型入口</h1>
+    <p class="blog-lede">把 59 个合格场景放进同一张矩阵：21 个已验证场景页、23 个 CP-A/B 文档级页面、15 个 CP-C 约束型页面。给出按证据等级选型的规则、10 个高置信组合、10 个需先验证的组合、12 类矩阵误用失败模式与证据边界。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>这是第一个内容矩阵，也是 59 个场景技能组合页的总览入口。它不替代任何单场景页，而是回答四个问题：</p>
+<ol>
+<li><strong>有哪些场景</strong>：59 个合格场景分别对应哪篇博客、属于哪个领域；</li>
+<li><strong>证据到什么程度</strong>：哪些是已验证（L3.5/L4、T），哪些只是文档级（CP-A/B，L2、H、未实测），哪些是供给不足的约束型页面（CP-C）；</li>
+<li><strong>怎么选</strong>：按证据等级给出选型规则，而不是按热度或星级拍脑袋；</li>
+<li><strong>哪里会翻车</strong>：矩阵误用比单工具误用更常见，先列出失败模式与验证动作。</li>
+</ol>
+<blockquote><p>一句话：这张矩阵是导航与判断层。它告诉你“先看哪篇、能信到什么程度、还差哪一步验证”，不替你做端到端实测。</p></blockquote>
+<h2>维度与读法</h2>
+<p>矩阵的每一行是一个场景，列定义如下：</p>
+<div class="table-wrap"><table><thead><tr><th>列</th><th>含义</th><th>读法</th></tr></thead><tbody>
+<tr><td>#</td><td>M9.8 §10 的 59 场景编号</td><td>与供给抽样表一一对应，便于回溯</td></tr>
+<tr><td>场景</td><td>中文场景名</td><td>搜索意图的入口</td></tr>
+<tr><td>博客 slug</td><td>对应已发布页面（相对链接）</td><td>点进去看该场景的详细证据与步骤</td></tr>
+<tr><td>领域</td><td>软件工程 / 测试 / 数据 / 业务 / 内容 / 科研 / 产品 / 法律</td><td>用于领域配额与横向对比</td></tr>
+<tr><td>供给层或 CP 类别</td><td>A/B（已发布）或 CP-A / CP-B / CP-C</td><td>供给强度与发布类别</td></tr>
+<tr><td>证据口径</td><td>已验证 / 文档级 / 供给审计</td><td>决定你能信到什么程度</td></tr>
+<tr><td>核心锚点或说明</td><td>主要技能锚点或该场景的关键判断</td><td>选型的第一落点</td></tr>
+</tbody></table></div>
+<p>证据口径分三档，务必区分：</p>
+<ul>
+<li><strong>已验证（L3.5/L4 · T）</strong>：21 个场景（20 篇博客，A12 科研助手与 A13 文献综述合并）在 2026-12-15/16 发布，页面内有本地或宿主端实测记录与读回证据。</li>
+<li><strong>文档级（CP-A/B，L2 · H · 未实测）</strong>：23 个场景按覆盖发布例外发布，证据来自公开仓库 README/配置快照，组合为假设（H），<strong>未在本机或宿主端到端实测</strong>。</li>
+<li><strong>供给审计（CP-C，L2 · 未达标）</strong>：15 个场景 D2/D3 供给不足，页面是约束型指南，明确“当前不建议直接采用”与替代路线。</li>
+</ul>
+<p>日期口径：供给抽样为 2026-12-11 快照，A/B 证据包为 2026-12-12，审计与覆盖发布为 2026-12-16。任何“最新”判断都应以这些快照为准，不要当成实时数据。</p>
+<h2>59 场景矩阵总览</h2>
+<p>下表覆盖全部 59 个场景。A12 科研助手与 A13 文献综述共用 <code>research-literature-review</code>，分列两行以便按搜索意图检索。</p>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>场景</th><th>博客 slug</th><th>领域</th><th>供给层或 CP 类别</th><th>证据口径</th><th>核心锚点或说明</th></tr></thead><tbody>
+<tr><td>1</td><td>系统设计</td><td><a href="../system-design/">system-design</a></td><td>软件工程</td><td>B（已发布）</td><td>已验证 L3.5 · T</td><td>UML 时序 + AWS 架构校验/生成</td></tr>
+<tr><td>2</td><td>采购管理</td><td><a href="../procurement/">procurement</a></td><td>业务运营</td><td>CP-B</td><td>文档级 L2 · H · 未实测</td><td>ERPNext、SAP 接口；采购专用流程弱</td></tr>
+<tr><td>3</td><td>UI 设计</td><td><a href="../ui-design/">ui-design</a></td><td>产品/设计</td><td>CP-A</td><td>文档级 L2 · H · 未实测</td><td>Figma MCP；读取/Token/受控修改</td></tr>
+<tr><td>4</td><td>用户研究</td><td><a href="../user-research/">user-research</a></td><td>产品/设计</td><td>CP-B</td><td>文档级 L2 · H · 未实测</td><td>survey-mcp；仅覆盖问卷，访谈缺口</td></tr>
+<tr><td>5</td><td>财务分析</td><td><a href="../financial-analysis/">financial-analysis</a></td><td>业务/财务</td><td>CP-A</td><td>文档级 L2 · H · 未实测</td><td>data-mcp、yahoo-finance；数据新鲜度待验</td></tr>
+<tr><td>6</td><td>库存管理</td><td><a href="../inventory-management/">inventory-management</a></td><td>业务/供应链</td><td>CP-C</td><td>供给审计 L2 · 未达标</td><td>仅 test-inventory；替代流程与自建条件</td></tr>
+<tr><td>7</td><td>发票管理</td><td><a href="../invoice-management/">invoice-management</a></td><td>业务/财务</td><td>B（已发布）</td><td>已验证 L3.5 · T</td><td>JSON→单页 PDF→pypdf 读回</td></tr>
+<tr><td>8</td><td>增长分析</td><td><a href="../growth-analytics/">growth-analytics</a></td><td>产品/增长</td><td>CP-C</td><td>供给审计 L2 · 未达标</td><td>仅 posthog 低星；指标口径与工具边界</td></tr>
+<tr><td>9</td><td>市场调研</td><td><a href="../market-research/">market-research</a></td><td>产品/增长</td><td>CP-B</td><td>文档级 L2 · H · 未实测</td><td>financekit、competlab；与竞品调研区分</td></tr>
+<tr><td>10</td><td>数据可视化</td><td><a href="../data-visualization/">data-visualization</a></td><td>数据</td><td>B（已发布）</td><td>已验证 L3.5 · T</td><td>Chart.js/Vega；ECharts SVG 读回</td></tr>
+<tr><td>11</td><td>数据建模</td><td><a href="../data-modeling/">data-modeling</a></td><td>数据</td><td>CP-A</td><td>文档级 L2 · H · 未实测</td><td>dbt-mcp；测试/文档/血缘 vs 图建模</td></tr>
+<tr><td>12</td><td>智能客服</td><td><a href="../customer-service/">customer-service</a></td><td>业务/客服</td><td>CP-A</td><td>文档级 L2 · H · 未实测</td><td>Zendesk、Jitbit、Intercom；OAuth/沙箱</td></tr>
+<tr><td>13</td><td>PPT 制作</td><td><a href="../ppt-creation/">ppt-creation</a></td><td>内容/办公</td><td>A（已发布）</td><td>已验证 L3.5 · T</td><td>python-pptx 文件型读回</td></tr>
+<tr><td>14</td><td>客户成功</td><td><a href="../customer-success/">customer-success</a></td><td>业务/客服</td><td>CP-A</td><td>文档级 L2 · H · 未实测</td><td>Twenty CRM、SuiteCRM；字段映射</td></tr>
+<tr><td>15</td><td>文档生成</td><td><a href="../document-generation/">document-generation</a></td><td>内容/办公</td><td>CP-C</td><td>供给审计 L2 · 未达标</td><td>复核后仅 docgen-mcp；模板替代</td></tr>
+<tr><td>16</td><td>售后支持</td><td><a href="../after-sales-support/">after-sales-support</a></td><td>业务/客服</td><td>CP-B</td><td>文档级 L2 · H · 未实测</td><td>SmartCustomerSupport、Invgate；退货/RMA</td></tr>
+<tr><td>17</td><td>物流优化</td><td><a href="../logistics-optimization/">logistics-optimization</a></td><td>业务/供应链</td><td>CP-B</td><td>文档级 L2 · H · 未实测</td><td>shippingrates；仅运费，路线/仓储缺口</td></tr>
+<tr><td>18</td><td>销售培训</td><td><a href="../sales-training/">sales-training</a></td><td>业务运营</td><td>CP-C</td><td>供给审计 L2 · 未达标</td><td>零可信候选；人工+内容路线</td></tr>
+<tr><td>19</td><td>自动化测试</td><td><a href="../automated-testing/">automated-testing</a></td><td>测试</td><td>A（已发布）</td><td>已验证 L4 · T</td><td>Playwright MCP；L3 工具 schema</td></tr>
+<tr><td>20</td><td>单元测试</td><td><a href="../unit-testing/">unit-testing</a></td><td>测试</td><td>CP-B</td><td>文档级 L2 · H · 未实测</td><td>pytest MCP、court-jester；生成+执行+覆盖率</td></tr>
+<tr><td>21</td><td>跨境电商</td><td><a href="../cross-border-ecommerce/">cross-border-ecommerce</a></td><td>业务运营</td><td>CP-A</td><td>文档级 L2 · H · 未实测</td><td>Shopify；开发店、读写边界与履约</td></tr>
+<tr><td>22</td><td>SQL 查询与数据分析</td><td><a href="../sql-analysis/">sql-analysis</a></td><td>数据</td><td>B（已发布）</td><td>已验证 L3.5 · T</td><td>sqlite-mcp；SQLite→ECharts</td></tr>
+<tr><td>23</td><td>供应链管理</td><td><a href="../supply-chain-management/">supply-chain-management</a></td><td>业务/供应链</td><td>CP-C</td><td>供给审计 L2 · 未达标</td><td>供给不足；拆入采购/物流/库存</td></tr>
+<tr><td>24</td><td>接口测试</td><td><a href="../api-testing/">api-testing</a></td><td>测试</td><td>A（已发布）</td><td>已验证 L3.5 · T</td><td>Postman MCP；OpenAPI/Auth/Flow</td></tr>
+<tr><td>25</td><td>电商运营</td><td><a href="../ecommerce-operations/">ecommerce-operations</a></td><td>业务运营</td><td>CP-A</td><td>文档级 L2 · H · 未实测</td><td>Shopify；指标口径、离线 CSV 与多店</td></tr>
+<tr><td>26</td><td>Excel 自动化</td><td><a href="../excel-automation/">excel-automation</a></td><td>内容/办公</td><td>A（已发布）</td><td>已验证 L3.5 · T</td><td>excel-mcp；读写+公式+报表</td></tr>
+<tr><td>27</td><td>科研助手</td><td><a href="../research-literature-review/">research-literature-review</a></td><td>科研</td><td>A（已发布，合并）</td><td>已验证 L3.5 · T（arXiv-only）</td><td>arxiv、ZotPilot；检索+PDF+笔记</td></tr>
+<tr><td>28</td><td>数据库设计</td><td><a href="../database-design/">database-design</a></td><td>数据</td><td>CP-C</td><td>供给审计 L2 · 未达标</td><td>仅 erdl；Schema 评审路线</td></tr>
+<tr><td>29</td><td>代码审查</td><td><a href="../code-review/">code-review</a></td><td>软件工程</td><td>CP-B</td><td>文档级 L2 · H · 未实测</td><td>code-review、go-ultimate；模型 Key 缺口</td></tr>
+<tr><td>30</td><td>学术写作</td><td><a href="../academic-writing/">academic-writing</a></td><td>科研</td><td>B（已发布）</td><td>已验证 L3.5 · T</td><td>arXiv 抽取 + Tectonic + pypdf 读回</td></tr>
+<tr><td>31</td><td>文献综述</td><td><a href="../research-literature-review/">research-literature-review</a></td><td>科研</td><td>A（已发布，合并）</td><td>已验证 L3.5 · T（arXiv-only）</td><td>arxiv、literature-review；综述流程</td></tr>
+<tr><td>32</td><td>会议纪要</td><td><a href="../meeting-notes/">meeting-notes</a></td><td>内容/办公</td><td>CP-B</td><td>文档级 L2 · H · 未实测</td><td>parakeet、Luna；ASR 依赖</td></tr>
+<tr><td>33</td><td>代码重构</td><td><a href="../code-refactoring/">code-refactoring</a></td><td>软件工程</td><td>B（已发布）</td><td>已验证 L3.5 · T</td><td>ast-grep + 测试</td></tr>
+<tr><td>34</td><td>数据库性能优化</td><td><a href="../database-performance/">database-performance</a></td><td>数据</td><td>CP-C</td><td>供给审计 L2 · 未达标</td><td>仅 dbatools；测量先行</td></tr>
+<tr><td>35</td><td>公文写作</td><td><a href="../official-writing/">official-writing</a></td><td>内容/办公</td><td>CP-C</td><td>供给审计 L2 · 未达标</td><td>误判复核；格式/合规边界</td></tr>
+<tr><td>36</td><td>代码补全</td><td><a href="../code-completion/">code-completion</a></td><td>软件工程</td><td>CP-C</td><td>供给审计 L2 · 未达标</td><td>Tabby 是终端控制，非补全；IDE 边界</td></tr>
+<tr><td>37</td><td>数据库迁移</td><td><a href="../database-migration/">database-migration</a></td><td>数据</td><td>CP-C</td><td>供给审计 L2 · 未达标</td><td>迁移/回滚组合缺失</td></tr>
+<tr><td>38</td><td>翻译与本地化</td><td><a href="../translation-localization/">translation-localization</a></td><td>内容/办公</td><td>CP-B</td><td>文档级 L2 · H · 未实测</td><td>Lara、Folio；翻译+术语+文件本地化</td></tr>
+<tr><td>39</td><td>架构评审</td><td><a href="../architecture-review/">architecture-review</a></td><td>软件工程</td><td>CP-B</td><td>文档级 L2 · H · 未实测</td><td>AWS 网络架构评审；偏 AWS</td></tr>
+<tr><td>40</td><td>合规与隐私审计</td><td><a href="../compliance-privacy-audit/">compliance-privacy-audit</a></td><td>法律/合规</td><td>B（已发布）</td><td>已验证 L3.5 · T</td><td>脱敏+法规+代码扫描</td></tr>
+<tr><td>41</td><td>E2E 测试</td><td><a href="../e2e-testing/">e2e-testing</a></td><td>测试</td><td>A（已发布）</td><td>已验证 L4 · T</td><td>Playwright；端到端更聚焦</td></tr>
+<tr><td>42</td><td>爬虫与数据采集</td><td><a href="../web-scraping/">web-scraping</a></td><td>数据</td><td>B（已发布）</td><td>已验证 L4 · T（抽取侧）</td><td>svipall、agent-scraper；抓取+抽取+存储</td></tr>
+<tr><td>43</td><td>向量数据库选型</td><td><a href="../vector-db-selection/">vector-db-selection</a></td><td>数据</td><td>B（已发布）</td><td>已验证 L3.5 · T</td><td>Pinecone、Qdrant；本地 Qdrant 评测</td></tr>
+<tr><td>44</td><td>日志分析与故障排查</td><td><a href="../log-analysis/">log-analysis</a></td><td>软件工程</td><td>CP-B</td><td>文档级 L2 · H · 未实测</td><td>observability-mcp；真实后端缺口</td></tr>
+<tr><td>45</td><td>企业知识管理</td><td><a href="../enterprise-knowledge-management/">enterprise-knowledge-management</a></td><td>内容/办公</td><td>CP-B</td><td>文档级 L2 · H · 未实测</td><td>advanced-memory、know-ops；权限/治理</td></tr>
+<tr><td>46</td><td>知识库建设</td><td><a href="../knowledge-base/">knowledge-base</a></td><td>内容/办公</td><td>B（已发布）</td><td>已验证 L3.5 · T</td><td>knowledge-base、outline；本地 FAISS</td></tr>
+<tr><td>47</td><td>浏览器自动化</td><td><a href="../browser-automation/">browser-automation</a></td><td>测试</td><td>A（已发布）</td><td>已验证 L4 · T</td><td>openchrome、puppeteer；首个 Tier A 候选</td></tr>
+<tr><td>48</td><td>论文检索与综述</td><td><a href="../paper-search-review/">paper-search-review</a></td><td>科研</td><td>CP-B</td><td>文档级 L2 · H · 未实测</td><td>arxiv；多源检索与引用链</td></tr>
+<tr><td>49</td><td>表格处理与报表</td><td><a href="../spreadsheet-reporting/">spreadsheet-reporting</a></td><td>内容/办公</td><td>CP-B</td><td>文档级 L2 · H · 未实测</td><td>spreadsheet-mcp；与 Excel 自动化区分</td></tr>
+<tr><td>50</td><td>税务筹划</td><td><a href="../tax-planning/">tax-planning</a></td><td>业务/财务</td><td>B（已发布）</td><td>已验证 L3.5 · T</td><td>美国个人税确定性引擎 + fail closed</td></tr>
+<tr><td>51</td><td>跨浏览器兼容测试</td><td><a href="../cross-browser-testing/">cross-browser-testing</a></td><td>测试</td><td>A（已发布）</td><td>已验证 L4+L3.5 · T</td><td>Playwright 多引擎</td></tr>
+<tr><td>52</td><td>AI 代码生成</td><td><a href="../ai-code-generation/">ai-code-generation</a></td><td>软件工程</td><td>CP-C</td><td>供给审计 L2 · 未达标</td><td>误判复核；生成后验证</td></tr>
+<tr><td>53</td><td>合同条款审查</td><td><a href="../contract-review/">contract-review</a></td><td>法律/合规</td><td>CP-A</td><td>文档级 L2 · H · 未实测</td><td>legal-mcp；合同解析、辖区与人工复核</td></tr>
+<tr><td>54</td><td>用户体验优化</td><td><a href="../ux-optimization/">ux-optimization</a></td><td>产品/设计</td><td>CP-C</td><td>供给审计 L2 · 未达标</td><td>仅 accessibility 低星；可用性测试路线</td></tr>
+<tr><td>55</td><td>竞品调研</td><td><a href="../competitor-research/">competitor-research</a></td><td>产品/增长</td><td>CP-C</td><td>供给审计 L2 · 未达标</td><td>与市场调研共享供给、合并边界</td></tr>
+<tr><td>56</td><td>依赖升级与漏洞修复</td><td><a href="../dependency-upgrade/">dependency-upgrade</a></td><td>软件工程</td><td>CP-C</td><td>供给审计 L2 · 未达标</td><td>Renovate/Dependabot 非 MCP 边界</td></tr>
+<tr><td>57</td><td>设计稿转代码</td><td><a href="../design-to-code/">design-to-code</a></td><td>产品/设计</td><td>CP-A</td><td>文档级 L2 · H · 未实测</td><td>Figma；Token 一致性、组件与截图 diff</td></tr>
+<tr><td>58</td><td>提示词工程优化</td><td><a href="../prompt-optimization/">prompt-optimization</a></td><td>产品/增长</td><td>A（已发布）</td><td>已验证 L3.5 · T</td><td>版本化 + 20 条评估集回归</td></tr>
+<tr><td>59</td><td>工单处理</td><td><a href="../ticket-handling/">ticket-handling</a></td><td>业务/客服</td><td>CP-C</td><td>供给审计 L2 · 未达标</td><td>与智能客服/售后支持区分</td></tr>
+</tbody></table></div>
+<h2>如何用这个矩阵做选型</h2>
+<p>选型的第一原则是<strong>先看证据等级，再看场景匹配</strong>。同样叫“智能客服”，已验证页面和文档级页面的可信度完全不同。</p>
+<h3>规则一：已验证 Tier A 候选优先</h3>
+<p>如果场景在“证据口径”列是“已验证 L3.5/L4 · T”，说明页面内有本地或宿主端实测与读回证据。这类场景可以直接进入选型短名单，但仍需在你的环境复验一次。典型：浏览器自动化、自动化测试、E2E 测试、跨浏览器兼容测试、Excel 自动化、数据可视化、SQL 查询与数据分析、接口测试、PPT 制作、合规与隐私审计、向量数据库选型、知识库建设、系统设计、发票管理、提示词工程优化、学术写作、税务筹划、代码重构、爬虫与数据采集、科研助手/文献综述。</p>
+<h3>规则二：CP-A/B 只做文档级候选</h3>
+<p>“文档级 L2 · H · 未实测”意味着能力来自公开 README/配置快照，组合是假设。这类场景只能作为候选，必须先做最小验证（沙箱、只读 token、demo 文件）再决定是否采用。典型：UI 设计、财务分析、数据建模、智能客服、客户成功、跨境电商、电商运营、合同条款审查、设计稿转代码（CP-A）；采购管理、用户研究、市场调研、售后支持、物流优化、单元测试、代码审查、会议纪要、翻译与本地化、架构评审、日志分析、企业知识管理、表格处理与报表、论文检索与综述（CP-B）。</p>
+<h3>规则三：CP-C 先看约束与替代路线</h3>
+<p>“供给审计 L2 · 未达标”意味着 D2/D3 供给不足，页面本身就不推荐直接采用技能。这类场景应先读替代流程与自建条件，而不是找“哪个工具最好”。典型：库存管理、增长分析、文档生成、销售培训、供应链管理、数据库设计、数据库性能优化、公文写作、代码补全、数据库迁移、AI 代码生成、用户体验优化、竞品调研、依赖升级与漏洞修复、工单处理。</p>
+<h3>规则四：合并场景按搜索意图分流</h3>
+<p>A12 科研助手与 A13 文献综述共用 <code>research-literature-review</code>；售后支持与智能客服、企业知识管理与知识库建设、论文检索与综述与文献综述、表格处理与报表与 Excel 自动化、竞品调研与市场调研存在重叠。选型时先确认你要的是“检索/综述/工单/报表”中的哪一种意图，再进对应页面，避免在同一锚点上重复评估。</p>
+<h2>10 个高置信组合</h2>
+<p>以下组合来自已验证页面，证据等级为 L3.5/L4 · T。组合仍建议在你的环境复验，但方向已被实测支撑。</p>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>组合</th><th>证据</th><th>适用</th></tr></thead><tbody>
+<tr><td>1</td><td>浏览器自动化 + 自动化测试 + E2E 测试</td><td>L4 · T（Playwright 路线）</td><td>真实浏览器任务与端到端回归</td></tr>
+<tr><td>2</td><td>跨浏览器兼容测试</td><td>L4+L3.5 · T</td><td>多引擎一致性验证</td></tr>
+<tr><td>3</td><td>Excel 自动化 + 数据可视化</td><td>L3.5 · T（ECharts SVG 读回）</td><td>表格读写到图表产出</td></tr>
+<tr><td>4</td><td>SQL 查询与数据分析 + 数据可视化</td><td>L3.5 · T（SQLite→ECharts）</td><td>查询到可视化闭环</td></tr>
+<tr><td>5</td><td>爬虫与数据采集 + 浏览器自动化</td><td>L4 · T（抽取侧）</td><td>抓取、抽取与结构化存储</td></tr>
+<tr><td>6</td><td>接口测试</td><td>L3.5 · T（OpenAPI/Auth/Flow）</td><td>集合、环境与断言</td></tr>
+<tr><td>7</td><td>PPT 制作</td><td>L3.5 · T（python-pptx 读回）</td><td>大纲到幻灯片导出</td></tr>
+<tr><td>8</td><td>合规与隐私审计</td><td>L3.5 · T（脱敏+法规+代码扫描）</td><td>扫描、报告与修复</td></tr>
+<tr><td>9</td><td>向量数据库选型</td><td>L3.5 · T（本地 Qdrant 评测）</td><td>两家可比与本地评测</td></tr>
+<tr><td>10</td><td>知识库建设</td><td>L3.5 · T（本地 FAISS 索引）</td><td>建库、检索与维护</td></tr>
+</tbody></table></div>
+<h2>10 个需要先验证的组合</h2>
+<p>以下组合来自 CP-A/B 文档级页面，证据为 L2 · H · 未实测。采用前必须补最小验证。</p>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>组合</th><th>证据</th><th>先验证什么</th></tr></thead><tbody>
+<tr><td>1</td><td>UI 设计 + 设计稿转代码</td><td>CP-A · L2</td><td>Figma 读写冒烟、Token 一致性、截图 diff</td></tr>
+<tr><td>2</td><td>财务分析</td><td>CP-A · L2</td><td>3 个 ticker 交叉校验、数据源新鲜度</td></tr>
+<tr><td>3</td><td>数据建模</td><td>CP-A · L2</td><td>dbt demo 跑通、测试与血缘</td></tr>
+<tr><td>4</td><td>智能客服 + 售后支持</td><td>CP-A/B · L2</td><td>Zendesk 沙箱、只读 token、草稿回复</td></tr>
+<tr><td>5</td><td>客户成功</td><td>CP-A · L2</td><td>CRM 沙箱、字段映射与健康度</td></tr>
+<tr><td>6</td><td>跨境电商 + 电商运营</td><td>CP-A · L2</td><td>Shopify 开发店、读写边界、指标口径</td></tr>
+<tr><td>7</td><td>合同条款审查</td><td>CP-A · L2</td><td>demo 合同解析、辖区与人工复核</td></tr>
+<tr><td>8</td><td>采购管理</td><td>CP-B · L2</td><td>ERP 接口、审批链与供应商流程</td></tr>
+<tr><td>9</td><td>代码审查</td><td>CP-B · L2</td><td>模型 Key、仓库级上下文</td></tr>
+<tr><td>10</td><td>会议纪要</td><td>CP-B · L2</td><td>ASR 依赖、摘要与说话人分离</td></tr>
+</tbody></table></div>
+<h2>失败模式与验证</h2>
+<p>矩阵误用比单工具误用更常见。下表列出 12 类典型失败模式。</p>
+<div class="table-wrap"><table><thead><tr><th>失败模式</th><th>表现</th><th>如何验证或缓解</th></tr></thead><tbody>
+<tr><td>把 CP 文档级当已验证</td><td>直接上线，未做沙箱或读回</td><td>先看“证据口径”列；CP 页面必须补最小验证</td></tr>
+<tr><td>用热度代替供给判断</td><td>选热度高但供给弱的场景</td><td>对照供给层；采购管理热度第 2 但供给弱</td></tr>
+<tr><td>合并场景重复评估</td><td>同一锚点反复选型</td><td>按搜索意图分流，先确认意图再进页面</td></tr>
+<tr><td>跨宿主直接套配置</td><td>在 A 宿主可用，B 宿主失败</td><td>逐宿主复验；区分 claimed / verified</td></tr>
+<tr><td>忽略 OAuth/沙箱前置</td><td>中途 401 或跳登录</td><td>先确认只读 token 与沙箱可用</td></tr>
+<tr><td>把共享锚点当独立证据</td><td>Playwright/Figma/Shopify/arxiv 被当成多份证据</td><td>同一锚点只算一份，按场景意图区分</td></tr>
+<tr><td>用 C 类场景硬凑组合</td><td>低星工具拼成“方案”</td><td>CP-C 先读替代流程与自建条件</td></tr>
+<tr><td>只看锚点不看角色分工</td><td>组合内功能重复堆叠</td><td>明确检索/执行/校验分工</td></tr>
+<tr><td>忽略数据新鲜度</td><td>财务/行情数据过期</td><td>标注快照日期，交叉校验</td></tr>
+<tr><td>把 L2 星级当质量结论</td><td>高星即推荐</td><td>星级只是线索，需能力证据</td></tr>
+<tr><td>忽略权限与数据边界</td><td>越权读写或泄露</td><td>先定权限边界与回执摘要</td></tr>
+<tr><td>把矩阵排名当产品背书</td><td>把“高置信”读成“官方推荐”</td><td>矩阵是判断层，不是背书</td></tr>
+</tbody></table></div>
+<h2>证据边界与不建议使用</h2>
+<p>这张矩阵<strong>不能证明</strong>以下事情：</p>
+<ul>
+<li>不能证明 CP-A/B 场景在真实宿主里可用；它们只是文档级候选。</li>
+<li>不能证明 CP-C 场景“没有工具”；只说明当前供给抽样未达 D2/D3 门槛。</li>
+<li>不能替代单场景页的步骤、前置条件与失败模式；矩阵只做导航。</li>
+<li>不能把星级、热度或“高置信”当成质量结论或产品背书。</li>
+<li>不能保证快照之后仍然成立；供给与版本会变化，需按日期复核。</li>
+</ul>
+<p>不建议使用的情形：需要端到端生产验证时，不要只看矩阵；涉及敏感数据、合规或财务口径时，先读对应场景页的数据边界；供给不足的 CP-C 场景，不要为了“凑齐 59 个”而强行采用低星工具。</p>
+<h2>非显而易见取舍</h2>
+<ol>
+<li><strong>覆盖发布不等于验证通过</strong>：59 个场景全部发布，但证据分三档；把“已发布”读成“已验证”是最常见的误读。</li>
+<li><strong>合并场景减少重复，但牺牲搜索意图</strong>：A12/A13 合并省了一篇高度重复的文章，代价是“科研助手”和“文献综述”两个意图挤在一页。</li>
+<li><strong>强锚点跨场景复用，但同质化风险高</strong>：Playwright、Figma、Shopify、arxiv 各自支撑多个场景，复用降低采集成本，但内容必须差异化，否则就是复制粘贴。</li>
+<li><strong>热度高不等于优先</strong>：采购管理热度排第 2，却因供给弱只能做 CP-B；自动化测试热度第 19，却是首批 Tier A。</li>
+<li><strong>C 类不建工具页，反而更适合约束型内容</strong>：库存、增长、销售培训等供给不足场景，写“替代路线与自建条件”比硬推工具更有价值。</li>
+<li><strong>文档级页面能导航，但不能替代本地验证</strong>：CP 页面把“该看什么、该验什么”讲清楚，真正的可用性仍要在你的环境里跑一遍。</li>
+<li><strong>双语一致的成本换覆盖速度</strong>：zh/en 信息量等价需要额外编辑成本，但换来的是两个语种索引的完整覆盖。</li>
+</ol>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>来源</th><th>内容</th><th>快照/日期</th><th>置信度与口径</th></tr></thead><tbody>
+<tr><td>M9.8 §10</td><td>59 场景供给抽样、A/B/C 分层</td><td>2026-12-11</td><td>桌面研究，claimed；非最终 D2 数据</td></tr>
+<tr><td>M9.9</td><td>A 类 19 场景证据包</td><td>2026-12-12</td><td>文档级 + 部分实测；逐场景标注</td></tr>
+<tr><td>M9.10</td><td>B 类 25 场景证据包</td><td>2026-12-12</td><td>文档级；D4–D6 待验</td></tr>
+<tr><td>M9.24</td><td>场景准入审计（21 发布 / 23 阻塞 / 15 C）</td><td>2026-12-16</td><td>审计记录；发布门禁口径</td></tr>
+<tr><td>M9.35</td><td>全场景覆盖与 CP 类别</td><td>2026-12-16</td><td>覆盖发布例外；CP-A/B/C 定义</td></tr>
+<tr><td>已发布场景页</td><td>21 场景 / 20 篇的实测与读回</td><td>2026-12-15/16</td><td>已验证 L3.5/L4 · T</td></tr>
+</tbody></table></div>
+<blockquote><p>口径提醒：M9.24 早于 38 篇 CP 页面；按 M9.35，59 个场景现已全部发布（21 已验证 + 23 CP-A/B + 15 CP-C）。本页不把 CP 页面写成已验证。</p></blockquote>
+<h2>延伸阅读</h2>
+<ul>
+<li><a href="../matrix-host-scenario/">宿主 × 场景矩阵</a>：8 类宿主与场景的兼容差异。</li>
+<li><a href="../matrix-role-host/">角色 × 宿主矩阵</a>：7 类角色的推荐组合与权限冲突。</li>
+<li><a href="../matrix-constraint-solution/">约束 × 方案矩阵</a>：本地、只读、无 Key、低预算等约束下的路线。</li>
+<li><a href="../matrix-skill-alternatives/">技能替代与组合矩阵</a>：同场景替代路线与切换成本。</li>
+<li><a href="../matrix-failure-mode/">失败模式 × 排查矩阵</a>：症状到验证与缓解。</li>
+<li><a href="../matrix-data-boundary/">数据边界 × 场景矩阵</a>：本地/模型/远程 MCP/OAuth/敏感数据。</li>
+<li><a href="../matrix-evidence-level/">证据等级 × 场景矩阵</a>：L1–L4 与 H-T-G 的诚实分级。</li>
+<li><a href="../matrix-workflow-bundle/">多技能工作流矩阵</a>：2–4 技能链与断点降级。</li>
+<li><a href="../matrix-industry-scenario/">行业 × 场景矩阵</a>：行业优先级与合规差异。</li>
+<li><a href="../browser-automation/">浏览器自动化怎么选</a>：首个 Tier A 候选的实测路线。</li>
+<li><a href="../automated-testing/">自动化测试怎么落地</a>：Playwright 路线的端到端证据。</li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

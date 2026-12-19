@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How to make architecture review governable: review checklists, AWS bias, and multi-view cross-checks · Skill Attest Blog</title>
+    <meta name="description" content="A document-level look at the architecture-review skill stack: AWS network architecture review&#39;s resilience scoring, AWS architecture diagrams, MagicReview&#39;s local review, and the &quot;discover resources, then score, then diagram&quot; order. This is L2 document evidence and a combination hypothesis, focused on review checklists, AWS bias, and multi-view governance, with 12 failure modes and a local verification checklist." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/architecture-review/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="How to make architecture review governable: review checklists, AWS bias, and multi-view cross-checks · Skill Attest Blog" />
+    <meta property="og:description" content="A document-level look at the architecture-review skill stack: AWS network architecture review&#39;s resilience scoring, AWS architecture diagrams, MagicReview&#39;s local review, and the &quot;discover resources, then score, then diagram&quot; order. This is L2 document evidence and a combination hypothesis, focused on review checklists, AWS bias, and multi-view governance, with 12 failure modes and a local verification checklist." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/architecture-review/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/architecture-review/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">architecture review</span><span class="tag">review checklist</span><span class="tag">AWS</span><span class="tag">MCP</span></p>
+    <h1>How to make architecture review governable: review checklists, AWS bias, and multi-view cross-checks</h1>
+    <p class="blog-lede">A document-level look at the architecture-review skill stack: AWS network architecture review&#39;s resilience scoring, AWS architecture diagrams, MagicReview&#39;s local review, and the &quot;discover resources, then score, then diagram&quot; order. This is L2 document evidence and a combination hypothesis, focused on review checklists, AWS bias, and multi-view governance, with 12 failure modes and a local verification checklist.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>What users really want is not &quot;an architecture diagram&quot; but four things:</p>
+<ol>
+<li><strong>Review has a checklist</strong>: resilience, security, cost, and operability are checked item by item, not nodded through on instinct;</li>
+<li><strong>Conclusions have a basis</strong>: scores and risks come from real resources or explicit rules, not a generic LLM opinion;</li>
+<li><strong>Multiple views agree</strong>: network topology, deployment, and data-flow views can be cross-checked;</li>
+<li><strong>Governance is traceable</strong>: review records, improvement items, and owners feed into follow-up tracking.</li>
+</ol>
+<blockquote><p>In one sentence: the core of architecture review is not &quot;drawing diagrams&quot; but <strong>turning review into a governable process with checklists, real resources, and multiple views</strong>.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>What happens when missing</th></tr></thead><tbody>
+<tr><td>Review scope</td><td>System boundary, change scope, concerns</td><td>Review sprawls, conclusions incomparable</td></tr>
+<tr><td>Review checklist</td><td>Resilience/security/cost/operability items</td><td>Only &quot;does it look right&quot; is discussed</td></tr>
+<tr><td>Resource discovery</td><td>Cloud read-only credentials, regions, resource inventory</td><td>Scoring based on assumptions, not real resources</td></tr>
+<tr><td>Multiple views</td><td>Network topology, deployment, data flow</td><td>A single view misses dependencies</td></tr>
+<tr><td>Scoring rules</td><td>Resilience/risk scoring criteria</td><td>Scores are unexplainable</td></tr>
+<tr><td>Review record</td><td>Issues, improvements, owners, due dates</td><td>No one follows up after review</td></tr>
+<tr><td>Data boundary</td><td>Whether the architecture contains sensitive info</td><td>Topology leaks</td></tr>
+</tbody></table></div>
+<h2>Recommended flow and verification order</h2>
+<p>The flow below is a <strong>combination hypothesis (H)</strong> assembled from public README/config snapshots dated 2026-12-12. Steps marked &quot;document-level&quot; are supported only by repository docs; steps marked &quot;needs local verification&quot; must be rerun in your environment.</p>
+<ol>
+<li><strong>Set scope and checklist</strong>: define the boundary, concerns, and check items (needs local verification).</li>
+<li><strong>Discover resources</strong>: the AWS network architecture review README claims it can read real resources and score resilience (document-level, not locally verified).</li>
+<li><strong>Topology and scoring</strong>: generate topology and a risk list by rule, recording the scoring criteria (document-level, not locally verified).</li>
+<li><strong>Diagram</strong>: the AWS architecture diagram tool generates a diagram (document-level, not locally verified).</li>
+<li><strong>Multi-view cross-check</strong>: compare network topology, deployment diagram, and real resources item by item (needs local verification).</li>
+<li><strong>Review meeting</strong>: discuss item by item against the checklist, record issues and improvements (needs local verification).</li>
+<li><strong>Track</strong>: map improvements to owners and due dates, feeding the next review (needs local verification).</li>
+</ol>
+<blockquote><p>Order matters: <strong>discover resources, then score, then diagram</strong>. Diagram first and the picture drifts from the real environment.</p></blockquote>
+<h2>5 comparison dimensions</h2>
+<h3>Review checklist vs free discussion</h3>
+<div class="table-wrap"><table><thead><tr><th>Mode</th><th>Coverage</th><th>Reproducible</th><th>Risk</th></tr></thead><tbody>
+<tr><td>Checklist-driven</td><td>High, item by item</td><td>High</td><td>Outdated checklist</td></tr>
+<tr><td>Free discussion</td><td>Low, experience-dependent</td><td>Low</td><td>Missed items</td></tr>
+<tr><td>Checklist + expert judgment</td><td>Highest</td><td>Medium</td><td>Needs maintenance</td></tr>
+</tbody></table></div>
+<p>Judgment: the value of architecture review is the checklist; without it, the review becomes &quot;whoever is loudest wins&quot;.</p>
+<h3>AWS-specific vs general architecture</h3>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>AWS-specific tools</th><th>General review</th></tr></thead><tbody>
+<tr><td>Resource discovery</td><td>Can read real AWS resources (docs)</td><td>Must build your own</td></tr>
+<tr><td>Scoring rules</td><td>Built-in resilience scoring (docs)</td><td>Must customize</td></tr>
+<tr><td>Coverage</td><td>AWS only</td><td>Cross-cloud/hybrid</td></tr>
+<tr><td>Risk</td><td>Non-AWS components missed</td><td>Inconsistent rules</td></tr>
+</tbody></table></div>
+<p>Judgment: AWS-specific tools are strong in AWS environments but miss cross-cloud/hybrid components; general review needs a self-built checklist and rules.</p>
+<h3>Real resources vs documented description</h3>
+<div class="table-wrap"><table><thead><tr><th>Basis</th><th>Accuracy</th><th>Cost</th><th>Risk</th></tr></thead><tbody>
+<tr><td>Real resources (read-only creds)</td><td>High</td><td>Needs permissions</td><td>Insufficient permissions/missed regions</td></tr>
+<tr><td>Document/diagram description</td><td>Low</td><td>Low</td><td>Drifts from real environment</td></tr>
+<tr><td>Both cross-checked</td><td>Highest</td><td>High</td><td>Needs human comparison</td></tr>
+</tbody></table></div>
+<p>Judgment: scoring should be based on real resources; documented descriptions are supplementary, not the sole basis for scoring.</p>
+<h3>Single view vs multiple views</h3>
+<div class="table-wrap"><table><thead><tr><th>Mode</th><th>Coverage</th><th>Maintenance</th><th>Risk</th></tr></thead><tbody>
+<tr><td>Single view</td><td>Low</td><td>Low</td><td>Missed dependencies</td></tr>
+<tr><td>Multiple views</td><td>High</td><td>High</td><td>Views disagree</td></tr>
+<tr><td>Multiple views + cross-check</td><td>Highest</td><td>Highest</td><td>Needs process support</td></tr>
+</tbody></table></div>
+<p>Judgment: network, deployment, and data flow are different concerns; multiple views must be cross-checked, or each is drawn in isolation.</p>
+<h3>Scoring vs human judgment</h3>
+<div class="table-wrap"><table><thead><tr><th>Mode</th><th>Explainable</th><th>Coverage</th><th>Risk</th></tr></thead><tbody>
+<tr><td>Automated scoring (docs)</td><td>Medium, depends on rule transparency</td><td>High</td><td>Opaque rules</td></tr>
+<tr><td>Human judgment</td><td>High</td><td>Low</td><td>Subjective</td></tr>
+<tr><td>Scoring + human review</td><td>Highest</td><td>High</td><td>High cost</td></tr>
+</tbody></table></div>
+<p>Judgment: scoring is a trigger, not a conclusion; when rules are opaque, the score is only a starting point for discussion.</p>
+<h2>Failure modes and validation</h2>
+<p>Architecture-review failures split into six layers: <strong>environment, permissions, resources, scoring, views, governance</strong>. This page is CP-B, so every item needs revalidation in the target environment; &quot;document-level&quot; only means the repository README describes it.</p>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Failure mode</th><th>Typical symptom</th><th>Root cause</th><th>Detection method</th><th>Mitigation / verification</th></tr></thead><tbody>
+<tr><td>Environment</td><td>Tool/dependency missing</td><td>Review will not start</td><td>Package or boto3 not installed</td><td>Read startup log</td><td>Preinstall dependencies</td></tr>
+<tr><td>Permissions</td><td>Read-only creds insufficient</td><td>Resources partially read</td><td>IAM permissions too narrow</td><td>Read error response</td><td>Least-privilege read-only</td></tr>
+<tr><td>Permissions</td><td>Missed regions</td><td>Some resources unscored</td><td>Only some regions queried</td><td>Compare with region list</td><td>Scan all regions</td></tr>
+<tr><td>Resources</td><td>Resources disagree with diagram</td><td>Diagram has a service, resources do not</td><td>Diagram not synced</td><td>Cross-check</td><td>Generate diagram from resources</td></tr>
+<tr><td>Resources</td><td>Non-AWS components missed</td><td>External systems excluded</td><td>Tool covers AWS only</td><td>Compare with system list</td><td>Add external annotations</td></tr>
+<tr><td>Scoring</td><td>Opaque rules</td><td>Score unexplainable</td><td>Scoring logic not published</td><td>Spot-check scores</td><td>Record rule version</td></tr>
+<tr><td>Scoring</td><td>Score treated as conclusion</td><td>High score = secure</td><td>Over-trusting the score</td><td>Human review</td><td>Score as trigger only</td></tr>
+<tr><td>Views</td><td>Single view misses dependencies</td><td>Data flow not drawn</td><td>Only network diagram used</td><td>Multi-view check</td><td>Add deployment/data flow</td></tr>
+<tr><td>Views</td><td>Multiple views disagree</td><td>Topology contradicts deployment</td><td>Each drawn in isolation</td><td>Item-by-item comparison</td><td>Cross-check checklist</td></tr>
+<tr><td>Governance</td><td>No review record</td><td>Improvements lost</td><td>No tracking</td><td>Check records</td><td>Issue→owner→due date</td></tr>
+<tr><td>Governance</td><td>No follow-up after review</td><td>Issues recur</td><td>No closure</td><td>Retrospective</td><td>Feed into next review</td></tr>
+<tr><td>Governance</td><td>Sensitive topology leaks</td><td>Architecture diagram public</td><td>Not redacted</td><td>Inspect artifacts</td><td>Redact/restrict distribution</td></tr>
+</tbody></table></div>
+<h3>Minimal evidence checklist</h3>
+<p>Every &quot;agent architecture review&quot; run should keep: review scope and checklist, resource discovery scope (account/region), scoring rules and version, multi-view artifacts, issues and improvements, owners and due dates, and the data-boundary decision. If any item is missing, &quot;review done&quot; is just a meeting that happened.</p>
+<h2>Evidence checklist and boundaries</h2>
+<p>Status values: verified / claimed / unverified. This page is CP-B and has <strong>no verified items</strong>; claimed means public README/config snapshot (2026-12-12), and unverified means it needs a local rerun.</p>
+<div class="table-wrap"><table><thead><tr><th>Item</th><th>Evidence level</th><th>Status</th><th>Notes</th></tr></thead><tbody>
+<tr><td>AWS network architecture review offers resilience scoring/13 tools</td><td>L2 docs</td><td>claimed</td><td>README description, not executed locally</td></tr>
+<tr><td>AWS architecture diagram tool</td><td>L2 docs</td><td>claimed</td><td>README description, not executed locally</td></tr>
+<tr><td>MagicReview local review/MCP</td><td>L2 docs</td><td>claimed</td><td>README description, not executed locally</td></tr>
+<tr><td>Host lists</td><td>L2 docs</td><td>claimed</td><td>Config examples, not host end-to-end</td></tr>
+<tr><td>Chain &quot;discover→score→diagram→review&quot; works</td><td>H hypothesis</td><td>unverified</td><td>Needs local integration</td></tr>
+<tr><td>Scoring-rule transparency</td><td>—</td><td>unverified</td><td>Needs source/doc reading</td></tr>
+<tr><td>Multi-view consistency</td><td>—</td><td>unverified</td><td>Needs a cross-check experiment</td></tr>
+<tr><td>Cross-cloud/hybrid coverage</td><td>—</td><td>unverified</td><td>Docs cover AWS only</td></tr>
+</tbody></table></div>
+<p>Boundary: this page does not claim any tool is &quot;verified&quot;, &quot;production-ready&quot;, or &quot;host end-to-end ready&quot;; the AWS bias and cross-cloud gap need local revalidation.</p>
+<h2>When not to use it and alternative routes</h2>
+<ul>
+<li><strong>Do not treat architecture review as a security audit</strong>: it does not replace penetration testing/compliance audits.</li>
+<li><strong>Do not trust automated scoring alone</strong>: when rules are opaque, the score is only a starting point.</li>
+<li><strong>Do not use AWS-specific tools directly for cross-cloud</strong>: non-AWS components get missed.</li>
+<li><strong>Do not review without follow-up</strong>: without owners and due dates, issues recur.</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>Situation</th><th>More suitable route</th></tr></thead><tbody>
+<tr><td>AWS network architecture</td><td>AWS-specific review tool + human review</td></tr>
+<tr><td>Cross-cloud/hybrid</td><td>General checklist + self-built resource discovery</td></tr>
+<tr><td>Security audit needed</td><td>Dedicated security audit/penetration testing</td></tr>
+<tr><td>Cost review needed</td><td>Cost-management tools + architecture checklist</td></tr>
+<tr><td>Governance closure needed</td><td>Review records + issue-tracking system</td></tr>
+</tbody></table></div>
+<h2>Non-obvious trade-offs</h2>
+<h3>The checklist matters more than the tool</h3>
+<p>Tools can discover resources and score, but the value of review is the checklist: resilience, security, cost, and operability checked item by item. Without a checklist, tool output is just data.</p>
+<h3>AWS bias is both capability and blind spot</h3>
+<p>AWS-specific tools are strong in AWS environments but miss cross-cloud/hybrid components. Before using them, confirm the architecture is entirely on AWS; otherwise add external components.</p>
+<h3>Scoring is a trigger, not a conclusion</h3>
+<p>Automated scoring quickly locates risk, but when rules are opaque the score is unexplainable. Treat scoring as a discussion starting point; human review is the conclusion.</p>
+<h3>Multiple views must be cross-checked</h3>
+<p>Network, deployment, and data flow drawn in isolation easily contradict. The value of multiple views is cross-checking, not the number of diagrams.</p>
+<h3>Governance closure decides review value</h3>
+<p>Without owners and due dates after review, issues recur. Feeding improvements into tracking is what makes review meaningful.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Fetched</th><th>Confidence</th></tr></thead><tbody>
+<tr><td>AWS network review / AWS diagram / MagicReview tool descriptions and hosts</td><td>M9.10 §2 B15 (GitHub README snapshot)</td><td>2026-12-12</td><td>claimed (L2 docs)</td></tr>
+<tr><td>Chain and order</td><td>M9.10 §2 B15 D5 (H)</td><td>2026-12-12</td><td>unverified (hypothesis)</td></tr>
+<tr><td>Failure-mode layers</td><td>General architecture-review engineering experience + M9.10</td><td>2026-12-12</td><td>unverified (needs local rerun)</td></tr>
+</tbody></table></div>
+<h2>Further reading</h2>
+<ul>
+<li><a href="../system-design/">How to make system design reviewable</a>: the flow from requirements to models and diagrams.</li>
+<li><a href="../code-review/">How to make code review actionable</a>: splitting code-level review from architecture-level review.</li>
+<li><a href="../compliance-privacy-audit/">How to make compliance and privacy audits traceable</a>: compliance and evidence-chain validation after review.</li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

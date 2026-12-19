@@ -1,0 +1,213 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How to make procurement checkable: external tenders, internal ERP, and approval drafts · Skill Attest Blog</title>
+    <meta name="description" content="Use a regional tender MCP to search public procurement, then an ERP MCP to verify suppliers, materials, and purchase orders, and finally generate an approval draft. This page explains the chain under document-level evidence (L2) and a combination hypothesis (H), covering wrong region coverage, ERP field mismatches, FX and tax, and missing approval chains, plus a checklist you must revalidate locally." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/procurement/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="How to make procurement checkable: external tenders, internal ERP, and approval drafts · Skill Attest Blog" />
+    <meta property="og:description" content="Use a regional tender MCP to search public procurement, then an ERP MCP to verify suppliers, materials, and purchase orders, and finally generate an approval draft. This page explains the chain under document-level evidence (L2) and a combination hypothesis (H), covering wrong region coverage, ERP field mismatches, FX and tax, and missing approval chains, plus a checklist you must revalidate locally." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/procurement/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/procurement/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">procurement</span><span class="tag">ERP</span><span class="tag">tenders</span><span class="tag">MCP</span></p>
+    <h1>How to make procurement checkable: external tenders, internal ERP, and approval drafts</h1>
+    <p class="blog-lede">Use a regional tender MCP to search public procurement, then an ERP MCP to verify suppliers, materials, and purchase orders, and finally generate an approval draft. This page explains the chain under document-level evidence (L2) and a combination hypothesis (H), covering wrong region coverage, ERP field mismatches, FX and tax, and missing approval chains, plus a checklist you must revalidate locally.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>Procurement is not &quot;ask an AI to search for a supplier&quot;. What actually needs solving is four things:</p>
+<ol>
+<li><strong>External information is accurate</strong>: search public tenders, suppliers, and procurement notices within a specific region/industry, not generic web search;</li>
+<li><strong>Internal data matches</strong>: map external line items to ERP suppliers, material codes, currencies, and purchase orders, so &quot;found it but cannot order&quot; does not happen;</li>
+<li><strong>Pricing and compliance are checkable</strong>: price, FX, tax, and approval rules can be verified item by item, not just a single total;</li>
+<li><strong>Approval material can be generated</strong>: turn search results, ERP checks, and price comparisons into a submittable approval draft with sources kept.</li>
+</ol>
+<blockquote><p>In one sentence: the core of procurement is not &quot;find a tool&quot;, but <strong>chaining external tenders, internal ERP, and the approval process into a checkable, traceable combination</strong>.</p></blockquote>
+<p>This page follows the Coverage Published (CP-B) convention: evidence comes from public repo READMEs and config docs (L2), a combination hypothesis (H), and an editorial draft (A). <strong>It was not tested end-to-end locally or in a host</strong>; below we clearly separate document-level capability from steps you must verify in your own environment first.</p>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>What happens when missing</th></tr></thead><tbody>
+<tr><td>Procurement region</td><td>Country or region for tender/supplier search</td><td>Irrelevant region or empty results</td></tr>
+<tr><td>Target ERP</td><td>ERPNext, ECOUNT, or another system and version</td><td>Cannot verify suppliers or purchase orders</td></tr>
+<tr><td>Supplier master</td><td>Existing supplier master data and codes</td><td>External suppliers cannot map to internal records</td></tr>
+<tr><td>Material codes</td><td>Mapping between internal material codes and external items</td><td>Pricing and ordering do not line up</td></tr>
+<tr><td>Currency and FX convention</td><td>Procurement currency, FX source, effective date</td><td>Price comparisons are not comparable</td></tr>
+<tr><td>Approval rules</td><td>Amount thresholds, approval chain, compliance checks</td><td>Draft cannot be submitted or skips approval</td></tr>
+<tr><td>Auth and permissions</td><td>ERP API key, regional portal access</td><td>Calls rejected or read-only public data</td></tr>
+<tr><td>Data boundary</td><td>Which data may leave the machine, which must stay local</td><td>Sensitive procurement data leaks</td></tr>
+</tbody></table></div>
+<h2>Recommended flow and verification order</h2>
+<p>At the document level the chain is &quot;external tender search → internal ERP check → pricing/compliance → approval draft&quot;. <strong>Document-level capability</strong> means actions the repo README/config examples claim to support; <strong>needs local verification</strong> means steps you must run and record in your own environment. Do not conflate the two.</p>
+<ol>
+<li><strong>Define the procurement need</strong>: region, category, quantity, budget, timing, and compliance requirements; this anchors all later search and checks.</li>
+<li><strong>Search external tenders/suppliers</strong>: use a regional tender MCP (e.g., Russia zakupki, Canada tenders) to pull public procurement info; first confirm region coverage matches your need.</li>
+<li><strong>Check internal ERP</strong>: use an ERP MCP (e.g., ERPNext, ECOUNT) to query supplier master data, material codes, and purchase history; map external items to internal codes.</li>
+<li><strong>Pricing and compliance check</strong>: unify currency and FX convention, verify price, tax, and compliance items one by one; do not compare only totals.</li>
+<li><strong>Generate approval draft</strong>: assemble search sources, ERP check results, and pricing conclusions into approval material, labeling the source of every number.</li>
+<li><strong>Human review before submission</strong>: procurement/finance reviews supplier mapping, currency, and tax before approval; this chain does not auto-order or auto-pay.</li>
+<li><strong>Keep evidence</strong>: save search queries, ERP responses, the pricing table, FX source, and approval draft version.</li>
+</ol>
+<blockquote><p>Suggested verification order: first verify &quot;regional search returns relevant results&quot;, then &quot;ERP can find the matching supplier/material&quot;, and only then &quot;pricing and approval draft&quot;. If any step fails, the later combination does not hold.</p></blockquote>
+<h2>5 comparison dimensions</h2>
+<h3>Regional tender coverage vs generic ERP</h3>
+<div class="table-wrap"><table><thead><tr><th>Route</th><th>Coverage focus</th><th>Typical tools (document-level)</th><th>Main gap</th></tr></thead><tbody>
+<tr><td>Regional tender MCP</td><td>Public procurement in a specific country/region</td><td>zakupki (Russia), Canada Tenders (Canada)</td><td>Single region only; item taxonomies differ</td></tr>
+<tr><td>Generic ERP MCP</td><td>Internal suppliers/POs/materials</td><td>ERPNext (131★), ECOUNT (Korea)</td><td>Weak procurement-specific flow; generic ERP</td></tr>
+</tbody></table></div>
+<p>Judgment: these two solve different problems—one looks outward for information, the other inward for data. Treating them as &quot;either/or&quot; is a common mistake; real procurement often needs both, and the hard part of the combination is item mapping, not the tools themselves.</p>
+<h3>External tender search vs internal ERP check</h3>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>External tender search</th><th>Internal ERP check</th></tr></thead><tbody>
+<tr><td>Data source</td><td>Public procurement portals</td><td>Company-owned master data</td></tr>
+<tr><td>Freshness</td><td>Updates with notices</td><td>Updates with internal maintenance</td></tr>
+<tr><td>Cost of failure</td><td>Wrong region/category</td><td>Wrong supplier/material mapping</td></tr>
+<tr><td>Verification</td><td>Spot-check notice source</td><td>Spot-check supplier and material codes</td></tr>
+</tbody></table></div>
+<p>Judgment: external search &quot;looking right&quot; does not mean it can land, and internal checks &quot;finding it&quot; does not mean the external info is valid. Cross-verify: use the external notice&#39;s items to find matching codes in ERP; if not found, stop and investigate instead of forcing a match.</p>
+<h3>Procurement flow depth: search vs order vs approval</h3>
+<div class="table-wrap"><table><thead><tr><th>Flow stage</th><th>Covered at document level</th><th>Note</th></tr></thead><tbody>
+<tr><td>Tender/supplier search</td><td>Partially</td><td>Regional tools operate in silos</td></tr>
+<tr><td>Supplier/material check</td><td>Partially</td><td>Depends on ERP field completeness</td></tr>
+<tr><td>Pricing comparison</td><td>Build yourself</td><td>Tools rarely provide it directly</td></tr>
+<tr><td>Order/payment</td><td>Not covered</td><td>This chain explicitly does not auto-order</td></tr>
+<tr><td>Approval draft</td><td>Build yourself</td><td>Assembled by LLM/template, not native</td></tr>
+</tbody></table></div>
+<p>Judgment: current supply concentrates on &quot;search&quot; and &quot;check&quot;, while the middle pricing step and the final approval draft must be orchestrated yourself. Treating &quot;can search&quot; as &quot;can procure&quot; is over-promising; this page honestly marks flow depth as &quot;partial / build yourself / not covered&quot;.</p>
+<h3>Auth and data boundary</h3>
+<div class="table-wrap"><table><thead><tr><th>Tool type</th><th>Auth (document-level)</th><th>Data boundary note</th></tr></thead><tbody>
+<tr><td>ERPNext MCP</td><td>API key</td><td>Internal procurement data; watch egress scope</td></tr>
+<tr><td>ECOUNT MCP</td><td>Session/key</td><td>Same as above</td></tr>
+<tr><td>Regional tender MCP</td><td>Mostly public data</td><td>Public info, but still verify source</td></tr>
+</tbody></table></div>
+<p>Judgment: the ERP side involves internal company data, so auth and data boundaries are more sensitive than the tender side. Before launch, decide which fields may go to the model and which must stay local; do not send internal supplier prices and contract terms to an uncontrolled remote service.</p>
+<h3>Compliance and audit trail</h3>
+<p>Judgment: procurement is a strong-audit scenario. Tools can search and check, but &quot;why this supplier, which day&#39;s FX, whether the approval chain is complete&quot; must be traceable. Document-level tools usually do not provide audit logs, so record queries, responses, and decision rationale in an outer layer; otherwise you cannot reconstruct what happened.</p>
+<h2>Failure modes and validation</h2>
+<p>The table splits failures into five layers: <strong>region, ERP, amount, process, compliance</strong>. All items are document-level inferences or general procurement-engineering experience and <strong>must be revalidated in the target environment</strong>; they are not test results.</p>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Failure mode</th><th>Typical symptom</th><th>Root cause</th><th>Detection method</th><th>Mitigation / verification</th></tr></thead><tbody>
+<tr><td>Region</td><td>Wrong region coverage</td><td>Irrelevant country/category returned</td><td>Tool covers a single region</td><td>Spot-check notice source and region</td><td>Confirm region before searching</td></tr>
+<tr><td>Region</td><td>Inconsistent item taxonomy</td><td>External items do not map to internal codes</td><td>Different classification systems</td><td>Sample mapping</td><td>Build an item mapping table</td></tr>
+<tr><td>ERP</td><td>Wrong supplier mapping</td><td>External supplier does not match internal record</td><td>Missing or duplicate master data</td><td>Spot-check supplier code</td><td>Human review of mapping</td></tr>
+<tr><td>ERP</td><td>Material code mismatch</td><td>Pricing and ordering do not line up</td><td>Different coding systems</td><td>Compare material tables</td><td>Maintain a code crosswalk</td></tr>
+<tr><td>ERP</td><td>Missing fields</td><td>Empty or incomplete query results</td><td>ERP fields not maintained</td><td>Check returned fields</td><td>Fill master data first</td></tr>
+<tr><td>Amount</td><td>Inconsistent FX convention</td><td>Price comparisons not comparable</td><td>Different FX source/date</td><td>Check FX source</td><td>Unify FX and effective date</td></tr>
+<tr><td>Amount</td><td>Tax convention confusion</td><td>Tax-inclusive/exclusive mixed</td><td>Tax rate and convention not unified</td><td>Verify tax line by line</td><td>Unify tax-inclusive convention</td></tr>
+<tr><td>Process</td><td>Missing approval chain</td><td>Draft cannot be submitted</td><td>Approval rules not included</td><td>Compare against approval rules</td><td>Complete the approval chain</td></tr>
+<tr><td>Process</td><td>Unauthorized ordering</td><td>Accidental order/payment</td><td>Tool has excessive write permission</td><td>Check write permissions</td><td>Read-only + human ordering</td></tr>
+<tr><td>Compliance</td><td>Data egress</td><td>Internal prices/contracts leak</td><td>Sent to remote service</td><td>Check data flow</td><td>Process sensitive data locally</td></tr>
+<tr><td>Compliance</td><td>Untraceable source</td><td>Cannot reconstruct search basis</td><td>Queries and responses not recorded</td><td>Check evidence</td><td>Save queries and sources</td></tr>
+<tr><td>Compliance</td><td>Cross-border misjudgment</td><td>Wrong jurisdiction rules applied</td><td>Tool does not judge compliance</td><td>Human check against regulations</td><td>Explicitly no cross-border compliance</td></tr>
+</tbody></table></div>
+<h2>Evidence checklist and boundaries</h2>
+<div class="table-wrap"><table><thead><tr><th>Item</th><th>Status</th><th>Note</th></tr></thead><tbody>
+<tr><td>ERPNext MCP supports supplier/PO queries</td><td>claimed</td><td>From README/config docs, not tested</td></tr>
+<tr><td>zakupki covers Russian government procurement</td><td>claimed</td><td>From repo description, not tested</td></tr>
+<tr><td>Canada Tenders covers Canadian government procurement</td><td>claimed</td><td>From repo description, not tested</td></tr>
+<tr><td>ECOUNT covers Korean ERP</td><td>claimed</td><td>From repo description, not tested</td></tr>
+<tr><td>Chain &quot;tender → ERP → pricing → approval&quot; is feasible</td><td>unverified</td><td>Combination hypothesis (H), not integrated</td></tr>
+<tr><td>Region/ERP field mapping can be automated</td><td>unverified</td><td>Requires a local mapping table</td></tr>
+<tr><td>FX/tax convention can be auto-unified</td><td>unverified</td><td>Requires outer-layer rules</td></tr>
+<tr><td>Approval draft can be submitted directly</td><td>unverified</td><td>Requires human review</td></tr>
+<tr><td>Host end-to-end (L4)</td><td>unverified</td><td>Not claimed here</td></tr>
+<tr><td>Real tool execution (L3.5)</td><td>unverified</td><td>Not claimed here</td></tr>
+</tbody></table></div>
+<blockquote><p>Boundary: all tool capabilities on this page are document-level (L2) evidence, the combination is a hypothesis (H), and the draft is editorial (A). <strong>There is no L3.5/L4 testing and no host end-to-end verification</strong>; any &quot;verified/production-ready&quot; phrasing does not apply to this page.</p></blockquote>
+<h2>Not recommended and when to switch routes</h2>
+<ul>
+<li><strong>Do not treat this chain as an automated procurement system</strong>: it does not auto-order, auto-pay, or judge cross-border compliance; humans and existing systems must do those.</li>
+<li><strong>Do not force multi-region needs onto a single regional tool</strong>: regional tools operate in silos; for multiple regions, integrate each or fall back to manual search.</li>
+<li><strong>Do not skip ERP checks and compare prices directly</strong>: however low the external price, it cannot land if it does not map to an internal supplier/material.</li>
+<li><strong>Do not send internal prices and contracts to a remote service</strong>: confirm the data boundary first.</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>Situation</th><th>More suitable route</th></tr></thead><tbody>
+<tr><td>Only internal PO management needed</td><td>Single ERP MCP + manual search</td></tr>
+<tr><td>Only external tender filtering needed</td><td>Regional tender MCP + Excel comparison</td></tr>
+<tr><td>Full procure-to-pay needed</td><td>Existing ERP/procurement system; MCP as assist only</td></tr>
+<tr><td>Cross-border compliance judgment</td><td>Legal/compliance humans + specialized systems</td></tr>
+</tbody></table></div>
+<h2>Non-obvious trade-offs</h2>
+<h3>Procurement is a three-part combination, not a single tool</h3>
+<p>Many assume &quot;find a procurement MCP&quot; solves it, but the supply reality is: external tenders, internal ERP, and approval are covered by different tools, with no general procurement suite. The value is in chaining the three and keeping the mapping correct, not in finding the &quot;strongest single tool&quot;.</p>
+<h3>High popularity does not mean general supply</h3>
+<p>ERPNext has 131★ and looks like a &quot;general procurement&quot; anchor, but it is a general ERP with weak procurement-specific flow. What is popular is the ERP platform, not the procurement process; treating a general ERP as a procurement suite overestimates capability.</p>
+<h3>Item mapping is hidden cost</h3>
+<p>External tender items and internal material codes almost never align automatically. The real work in this chain is building and maintaining the mapping table, not calling tools; if the mapping is wrong, everything downstream is wrong.</p>
+<h3>FX and tax are prerequisites for comparison</h3>
+<p>If quotes from different sources differ in currency, FX date, or tax convention, the comparison conclusion is wrong. Tools usually do not unify conventions for you; define the rules in an outer layer before comparing.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Source URL</th><th>Fetched</th><th>License</th><th>Confidence</th></tr></thead><tbody>
+<tr><td>ERPNext MCP (131★)</td><td>M9.10 desktop research</td><td>https://github.com/rakeshgangwar/erpnext-mcp-server</td><td>2026-12-12</td><td>MIT (per repo)</td><td>claimed</td></tr>
+<tr><td>zakupki (6★)</td><td>M9.10 desktop research</td><td>https://github.com/atomno-mcp/mcp-zakupki</td><td>2026-12-12</td><td>MIT (per repo)</td><td>claimed</td></tr>
+<tr><td>ECOUNT MCP (6★)</td><td>M9.10 desktop research</td><td>https://github.com/cobbleai/mcp-server-ecount</td><td>2026-12-12</td><td>MIT (per repo)</td><td>claimed</td></tr>
+<tr><td>Canada Tenders (2★)</td><td>M9.10 desktop research</td><td>https://github.com/pipeworx-io/mcp-canada-tenders</td><td>2026-12-12</td><td>MIT (per repo)</td><td>claimed</td></tr>
+<tr><td>Combination hypothesis and failure modes</td><td>M9.10 §2 B2</td><td>See M9.10</td><td>2026-12-12</td><td>—</td><td>unverified (H)</td></tr>
+</tbody></table></div>
+<p>Confidence annotations: README/doc and desktop-research items = claimed; combination and flow = unverified (H). This page contains no &quot;verified/production-ready/enterprise-grade&quot; phrasing.</p>
+<h2>Further reading</h2>
+<ul>
+<li><a href="../customer-service/">How to make customer service checkable</a>: another &quot;external system + internal knowledge + human confirmation&quot; chain; compare its read/write boundaries.</li>
+<li><a href="../knowledge-base/">How to make a knowledge base maintainable</a>: procurement approvals often need internal policies and past contracts; see its retrieval and citation practices.</li>
+<li><a href="../excel-automation/">How to automate Excel without corrupting the workbook</a>: pricing tables and approval drafts often live in spreadsheets; see its read-back and single-writer principles.</li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

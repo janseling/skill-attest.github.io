@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How to make spreadsheet processing and reporting checkable: report assembly, validation, and reconciliation · Skill Attest Blog</title>
+    <meta name="description" content="The point of reporting is not reading and writing cells but assembling multi-source data into a checkable report: consistent definitions, recomputable totals, cross-table reconciliation, and format/formula fidelity. Compares local XLSX vs Google Sheets, writing values vs formulas, single-table vs multi-source, generation vs reconciliation, plus 11 failure modes and an evidence checklist. Document-level evidence (L2); revalidate locally." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/spreadsheet-reporting/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="How to make spreadsheet processing and reporting checkable: report assembly, validation, and reconciliation · Skill Attest Blog" />
+    <meta property="og:description" content="The point of reporting is not reading and writing cells but assembling multi-source data into a checkable report: consistent definitions, recomputable totals, cross-table reconciliation, and format/formula fidelity. Compares local XLSX vs Google Sheets, writing values vs formulas, single-table vs multi-source, generation vs reconciliation, plus 11 failure modes and an evidence checklist. Document-level evidence (L2); revalidate locally." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/spreadsheet-reporting/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/spreadsheet-reporting/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">spreadsheet processing</span><span class="tag">reporting</span><span class="tag">MCP</span></p>
+    <h1>How to make spreadsheet processing and reporting checkable: report assembly, validation, and reconciliation</h1>
+    <p class="blog-lede">The point of reporting is not reading and writing cells but assembling multi-source data into a checkable report: consistent definitions, recomputable totals, cross-table reconciliation, and format/formula fidelity. Compares local XLSX vs Google Sheets, writing values vs formulas, single-table vs multi-source, generation vs reconciliation, plus 11 failure modes and an evidence checklist. Document-level evidence (L2); revalidate locally.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>What users really want is not &quot;write data into a spreadsheet&quot; but four things:</p>
+<ol>
+<li><strong>Consistent definitions</strong>: the same metric uses the same definition across tables and sources, instead of each computing its own;</li>
+<li><strong>Recomputable totals</strong>: subtotals, totals, and shares can be independently recomputed and checked, not copied;</li>
+<li><strong>Cross-table reconciliation</strong>: detail and summary, source and report line up, and differences are explainable;</li>
+<li><strong>Format and formula fidelity</strong>: after writing back, formulas, formats, and merged cells are not broken.</li>
+</ol>
+<blockquote><p>In one sentence: the core of spreadsheet processing and reporting is not &quot;reading and writing cells&quot;, but <strong>assembling multi-source data into a report with consistent definitions, recomputable totals, and cross-table reconciliation</strong>.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>What happens when missing</th></tr></thead><tbody>
+<tr><td>Data source</td><td>CSV/XLSX/Google Sheets path or ID</td><td>No data to assemble</td></tr>
+<tr><td>Fields and definitions</td><td>Column names, types, metric definitions, units</td><td>Inconsistent definitions, totals do not add up</td></tr>
+<tr><td>Report template</td><td>Headers, grouping, summary rows, format</td><td>Layout broken or items missing</td></tr>
+<tr><td>Formula strategy</td><td>Which are formulas, which are values</td><td>Read back cached or uncomputed values</td></tr>
+<tr><td>Reconciliation key</td><td>Matching key between detail and summary</td><td>Cannot reconcile</td></tr>
+<tr><td>Permissions</td><td>File/sheet read-write permissions</td><td>Writes rejected or over-privileged</td></tr>
+</tbody></table></div>
+<h2>Recommended flow and verification order</h2>
+<p>The following flow is a <strong>combination hypothesis (H)</strong> derived from public repo READMEs and config docs (snapshot 2026-12-12), <strong>not executed locally</strong>. Document-level capability and steps that need local verification are marked separately.</p>
+<ol>
+<li><strong>Define definitions and fields first</strong> (document-level: can read CSV/XLSX/Sheets): unify column names, types, metric definitions, and units.</li>
+<li><strong>Read the structure</strong> (document-level: can view/filter/sort): confirm headers, grouping, and summary-row positions.</li>
+<li><strong>Clean and compute</strong> (needs local verification): dedupe, type conversion, compute subtotals and totals by definition.</li>
+<li><strong>Assemble the report</strong> (document-level: can write back/export): write by template, preserving formulas and formats.</li>
+<li><strong>Independently recompute totals</strong> (needs local verification): use deterministic computation to check subtotals, totals, and shares.</li>
+<li><strong>Cross-table reconciliation</strong> (needs local verification): match detail and summary by reconciliation key, explain differences.</li>
+<li><strong>Read-back validation</strong> (needs local verification): read back values + formulas + structure, confirm nothing is broken.</li>
+</ol>
+<p><strong>Steps that need local verification</strong> (not executed here): formula recomputation, merged cells, date formats, cross-table references, Google Sheets OAuth, concurrent writes, and large-table performance.</p>
+<h2>5 comparison dimensions</h2>
+<h3>Local XLSX vs Google Sheets</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Local XLSX</th><th>Google Sheets</th></tr></thead><tbody>
+<tr><td>Data location</td><td>Local file</td><td>Cloud</td></tr>
+<tr><td>Permissions</td><td>Filesystem</td><td>OAuth/Service Account</td></tr>
+<tr><td>Fit</td><td>Local reports, batch</td><td>Collaboration, cross-device</td></tr>
+</tbody></table></div>
+<p>Local XLSX keeps data on-machine, fitting batch and sensitive data; Google Sheets is convenient for collaboration but needs OAuth and cloud permissions. The two have different formula engines and permission models; do not apply one set of write assumptions to both.</p>
+<h3>Writing values vs writing formulas</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Writing values</th><th>Writing formulas</th></tr></thead><tbody>
+<tr><td>Maintainability</td><td>Poor, loses calculation relationships</td><td>Good, preserves relationships</td></tr>
+<tr><td>Read-back</td><td>Directly readable</td><td>May read cached/uncomputed values</td></tr>
+<tr><td>Fit</td><td>One-off snapshot</td><td>Maintainable report</td></tr>
+</tbody></table></div>
+<p>Write formulas when the report must be maintainable; when immediate readability is needed, write formulas then trigger recomputation, or write values alongside and annotate. Read back in both value and formula modes.</p>
+<h3>Single table vs multi-source assembly</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Single table</th><th>Multi-source assembly</th></tr></thead><tbody>
+<tr><td>Complexity</td><td>Low</td><td>High, needs definition alignment</td></tr>
+<tr><td>Risk</td><td>Small</td><td>Definition/unit/timing mismatch</td></tr>
+<tr><td>Fit</td><td>Simple reports</td><td>Cross-system reports</td></tr>
+</tbody></table></div>
+<p>Multi-source assembly is the real reporting scenario, but the cost is mismatched definitions, units, and timing; unify definitions and define a reconciliation key first, otherwise &quot;assembly&quot; just stitches mismatched data together.</p>
+<h3>Generation vs reconciliation</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Generating a report</th><th>Reconciliation</th></tr></thead><tbody>
+<tr><td>Goal</td><td>Produce a readable report</td><td>Prove the numbers add up</td></tr>
+<tr><td>Evidence</td><td>Report file</td><td>Reconciliation table and difference notes</td></tr>
+<tr><td>Fit</td><td>Delivery</td><td>Finance/audit</td></tr>
+</tbody></table></div>
+<p>Generating a report only proves &quot;a file was produced&quot;; reconciliation proves &quot;the numbers add up&quot;. Finance and audit scenarios must reconcile, not just check that report generation succeeded.</p>
+<h3>Document-level capability vs local verification</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Document-level (this page)</th><th>Local verification (self-verify)</th></tr></thead><tbody>
+<tr><td>Evidence</td><td>README/config snapshot</td><td>Actual read/write results</td></tr>
+<tr><td>Formulas</td><td>Unverified</td><td>Must trigger recomputation and read back</td></tr>
+<tr><td>Conclusion</td><td>Combination hypothesis</td><td>Checkable report</td></tr>
+</tbody></table></div>
+<p>This page only reaches document level (L2); formula recomputation, format fidelity, and reconciliation must be revalidated in your environment. Do not treat a README as verified.</p>
+<h2>Failure modes and validation</h2>
+<p>Spreadsheet-processing and reporting failures split into six layers: <strong>data, definitions, formulas, format, reconciliation, orchestration</strong>. This page is document-level evidence; items marked <code>[doc]</code> come from README/config, the rest are general reporting-engineering experience and need local revalidation.</p>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Failure mode</th><th>Typical symptom</th><th>Root cause</th><th>Detection method</th><th>Mitigation / verification</th></tr></thead><tbody>
+<tr><td>Data</td><td>Source file missing/wrong path</td><td>Read failure</td><td>Wrong path or ID</td><td>Check path/ID</td><td>Pin path and validate <code>[doc]</code></td></tr>
+<tr><td>Data</td><td>Type error</td><td>Numbers become text/dates shift</td><td>Cell format/locale</td><td>Read back types</td><td>Explicit format and unified locale</td></tr>
+<tr><td>Data</td><td>Duplicate rows</td><td>Totals too large</td><td>Not deduped</td><td>Check duplicates by unique key</td><td>Dedupe before summarizing</td></tr>
+<tr><td>Definitions</td><td>Inconsistent units</td><td>Totals off by 1000×</td><td>Mixing yuan/thousand-yuan</td><td>Check units</td><td>Unify units and assert</td></tr>
+<tr><td>Formulas</td><td>Formula not recomputed</td><td>Read back 0/old value</td><td>Engine not triggered/cache</td><td>Read values + formulas</td><td>Trigger recomputation or write values with annotation</td></tr>
+<tr><td>Formulas</td><td>Reference misalignment</td><td>Wrong totals</td><td>Relative references shift by row</td><td>Independent computation comparison</td><td>Absolute references/named ranges</td></tr>
+<tr><td>Format</td><td>Merged cells</td><td>Write fails/only top-left written</td><td>Merge-region restriction</td><td>Read back structure</td><td>Avoid writing merged regions</td></tr>
+<tr><td>Format</td><td>Wrong date format</td><td>Dates display oddly</td><td>Format/locale</td><td>Read back format</td><td>Explicit date format</td></tr>
+<tr><td>Reconciliation</td><td>Detail vs summary mismatch</td><td>Unexplainable difference</td><td>Definition/timing/missing items</td><td>Match by reconciliation key</td><td>Build reconciliation table and explain differences</td></tr>
+<tr><td>Reconciliation</td><td>Broken cross-table reference</td><td>Summary missing data</td><td>Table name/range changed</td><td>Check references</td><td>Named ranges + validation</td></tr>
+<tr><td>Orchestration</td><td>Concurrent writes to same sheet</td><td>Overwrite/corruption</td><td>Multiple processes without lock</td><td>Check lock/version</td><td>Single-writer + backup</td></tr>
+</tbody></table></div>
+<h3>Minimal evidence checklist</h3>
+<p>Every report generation must have all six items:</p>
+<ol>
+<li>Data source (path/ID) and tool version;</li>
+<li>Field, definition, and unit definitions;</li>
+<li>Report template and write range;</li>
+<li>Independently recomputed expected totals/shares;</li>
+<li>Read-back values + formulas + structure;</li>
+<li>Reconciliation table and difference notes (if applicable).</li>
+</ol>
+<p>If any item is missing, &quot;the report was generated&quot; is just a file existing, not a checkable report.</p>
+<h2>Evidence list and boundaries</h2>
+<div class="table-wrap"><table><thead><tr><th>Item</th><th>Source</th><th>Status</th></tr></thead><tbody>
+<tr><td><code>dudegladiator/spreadsheet-mcp</code> (19★, MIT, 2026-09-22, Google Sheets)</td><td>M9.10 B22 README snapshot</td><td>claimed</td></tr>
+<tr><td><code>ZephyrDeng/spreadsheet-mcp</code> (12★, MIT, 2026-10-20, CSV/XLSX)</td><td>M9.10 B22 README snapshot</td><td>claimed</td></tr>
+<tr><td><code>antonpk1/spreadsheet-mcp-app</code> (2★, MIT, 2026-02-24, streaming app)</td><td>M9.10 B22 README snapshot</td><td>claimed</td></tr>
+<tr><td>Documented hosts (Claude Desktop, Cursor, Cline)</td><td>M9.10 B22 config docs</td><td>claimed</td></tr>
+<tr><td>Combination order (read→clean→compute→chart→write→validate)</td><td>M9.10 B22 D5</td><td>unverified (H)</td></tr>
+<tr><td>Formula recomputation, format fidelity, reconciliation, concurrency</td><td>Not executed here</td><td>unverified</td></tr>
+<tr><td>Host end-to-end (L4) and real tool execution (L3.5)</td><td>Not executed here</td><td>unverified</td></tr>
+</tbody></table></div>
+<p>This page contains no &quot;verified/production-ready/enterprise-grade&quot; phrasing; all tool capability is document-level (L2), the combination is a hypothesis (H), and the draft is editorial (A).</p>
+<h2>Not recommended and when to switch routes</h2>
+<ul>
+<li><strong>Need macros/VBA</strong>: most spreadsheet libraries cannot safely preserve or execute macros; switch routes for macro workbooks.</li>
+<li><strong>Multi-user real-time collaboration</strong>: the local-file route does not fit; use Google Sheets/cloud spreadsheet APIs.</li>
+<li><strong>Strong reconciliation/audit requirements</strong>: need a dedicated reconciliation process and evidence, not just successful report generation.</li>
+<li><strong>Sensitive data</strong>: prefer local; for cloud, confirm data residency and permissions.</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>Situation</th><th>More suitable route</th></tr></thead><tbody>
+<tr><td>Local batch reports</td><td>Local XLSX route + independent recomputation</td></tr>
+<tr><td>Multi-user collaboration</td><td>Google Sheets/cloud spreadsheet API</td></tr>
+<tr><td>Financial reconciliation</td><td>Reconciliation process + difference notes</td></tr>
+</tbody></table></div>
+<h2>Non-obvious trade-offs</h2>
+<h3>The point of reporting is reconciliation, not generation</h3>
+<p>Generating a report only proves &quot;a file was produced&quot;; reconciliation proves &quot;the numbers add up&quot;. Finance and audit scenarios must reconcile, otherwise even a beautiful report cannot be delivered.</p>
+<h3>Heavy overlap with Excel automation; differentiation is reporting and collaboration</h3>
+<p>This page overlaps heavily with Excel automation (A11): A11 solves &quot;safely read and write workbooks&quot;, this page solves &quot;multi-source assembly, validation, and reconciliation&quot;. Without reporting/reconciliation needs, merge into A11; with cross-source reporting and collaboration needs, this page&#39;s assembly and reconciliation dimensions are the differentiated value.</p>
+<h3>The main cost of multi-source assembly is definition alignment</h3>
+<p>The real difficulty of multi-source reporting is not writing but aligning definitions, units, and timing; without unifying definitions first, the assembled report just stitches mismatched data together.</p>
+<h3>Writing formulas is maintainable, but read-back may return cached values</h3>
+<p>Writing formulas preserves calculation relationships, but read-back may return cached or uncomputed values; the right approach is to trigger recomputation after writing formulas, or write values alongside and annotate, reading back in both value and formula modes.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Source URL</th><th>Fetched</th><th>License</th><th>Confidence</th></tr></thead><tbody>
+<tr><td><code>dudegladiator/spreadsheet-mcp</code> 19★ / Google Sheets</td><td>M9.10 B22</td><td>See M9.10 §2 B22</td><td>2026-12-12</td><td>MIT (per repo)</td><td>claimed</td></tr>
+<tr><td><code>ZephyrDeng/spreadsheet-mcp</code> 12★ / CSV+XLSX</td><td>M9.10 B22</td><td>See M9.10 §2 B22</td><td>2026-12-12</td><td>MIT (per repo)</td><td>claimed</td></tr>
+<tr><td><code>antonpk1/spreadsheet-mcp-app</code> 2★ / streaming app</td><td>M9.10 B22</td><td>See M9.10 §2 B22</td><td>2026-12-12</td><td>MIT (per repo)</td><td>claimed</td></tr>
+<tr><td>Combination order and comparison dimensions</td><td>M9.10 B22 D5/D6</td><td>See M9.10 §2 B22</td><td>2026-12-12</td><td>—</td><td>unverified (H)</td></tr>
+</tbody></table></div>
+<p>Confidence annotations: README/config items = claimed; combination and draft = unverified (H)/editorial (A). This page contains no tested items.</p>
+<h2>Further reading</h2>
+<ul>
+<li><a href="../excel-automation/">How to automate Excel without breaking the workbook</a>: the locally tested route for safely reading and writing workbooks; the merge-boundary counterpart of this page.</li>
+<li><a href="../sql-analysis/">How to make SQL query and data analysis checkable</a>: query and result validation, comparable to report reconciliation.</li>
+<li><a href="../data-visualization/">How to make data visualization checkable</a>: consistency between report charts and visualization.</li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

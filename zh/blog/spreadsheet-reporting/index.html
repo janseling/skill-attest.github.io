@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>表格处理与报表怎么做得可复核：报表组装、校验与对账 · Skill Attest 博客</title>
+    <meta name="description" content="报表的重点不是读写单元格，而是把多源数据组装成可复核的报表：口径一致、合计可重算、跨表可对账、格式与公式保真。对比本地 XLSX 与 Google Sheets、写值与写公式、单表与多源、生成与对账，附 11 类失败模式与证据清单。文档级证据（L2），需本地复验。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/spreadsheet-reporting/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="表格处理与报表怎么做得可复核：报表组装、校验与对账 · Skill Attest 博客" />
+    <meta property="og:description" content="报表的重点不是读写单元格，而是把多源数据组装成可复核的报表：口径一致、合计可重算、跨表可对账、格式与公式保真。对比本地 XLSX 与 Google Sheets、写值与写公式、单表与多源、生成与对账，附 11 类失败模式与证据清单。文档级证据（L2），需本地复验。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/spreadsheet-reporting/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/spreadsheet-reporting/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">场景技能组合</span><span class="tag">表格处理</span><span class="tag">报表</span><span class="tag">MCP</span></p>
+    <h1>表格处理与报表怎么做得可复核：报表组装、校验与对账</h1>
+    <p class="blog-lede">报表的重点不是读写单元格，而是把多源数据组装成可复核的报表：口径一致、合计可重算、跨表可对账、格式与公式保真。对比本地 XLSX 与 Google Sheets、写值与写公式、单表与多源、生成与对账，附 11 类失败模式与证据清单。文档级证据（L2），需本地复验。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>用户真正要的不是“把数据写进表格”，而是四件事：</p>
+<ol>
+<li><strong>口径一致</strong>：同一指标在不同表、不同来源用同一口径，而不是各算各的；</li>
+<li><strong>合计可重算</strong>：小计、合计、占比能被独立重算并核对，而不是照抄；</li>
+<li><strong>跨表可对账</strong>：明细与汇总、源表与报表能对上，差异可解释；</li>
+<li><strong>格式与公式保真</strong>：写回后公式、格式、合并单元格不被破坏。</li>
+</ol>
+<blockquote><p>一句话：表格处理与报表的核心不是“读写单元格”，而是<strong>把多源数据组装成口径一致、合计可重算、跨表可对账的报表</strong>。</p></blockquote>
+<h2>前置条件</h2>
+<div class="table-wrap"><table><thead><tr><th>前置</th><th>说明</th><th>缺失时的表现</th></tr></thead><tbody>
+<tr><td>数据源</td><td>CSV/XLSX/Google Sheets 路径或 ID</td><td>无数据可组装</td></tr>
+<tr><td>字段与口径</td><td>列名、类型、指标定义、单位</td><td>口径不一致，合计对不上</td></tr>
+<tr><td>报表模板</td><td>表头、分组、汇总行、格式</td><td>版式错乱或漏项</td></tr>
+<tr><td>公式策略</td><td>哪些是公式、哪些是值</td><td>读回缓存值或未计算值</td></tr>
+<tr><td>对账键</td><td>明细与汇总的匹配键</td><td>无法对账</td></tr>
+<tr><td>备份</td><td>写前复制或版本控制</td><td>无法回滚</td></tr>
+</tbody></table></div>
+<h2>推荐流程与验证顺序</h2>
+<p>以下流程是<strong>组合假设（H）</strong>，来自公开仓库 README 与配置文档（快照 2026-12-12），<strong>未在本地执行</strong>。文档级能力与需要本地验证的步骤分开标注。</p>
+<ol>
+<li><strong>先定口径与字段</strong>（文档级：可读 CSV/XLSX/Sheets）：统一列名、类型、指标定义与单位。</li>
+<li><strong>读结构</strong>（文档级：可查看/筛选/排序）：确认表头、分组与汇总行位置。</li>
+<li><strong>清洗与计算</strong>（需本地验证）：去重、类型转换、按口径计算小计与合计。</li>
+<li><strong>组装报表</strong>（文档级：可写回/导出）：按模板写入，保留公式与格式。</li>
+<li><strong>独立重算合计</strong>（需本地验证）：用确定性计算核对小计、合计、占比。</li>
+<li><strong>跨表对账</strong>（需本地验证）：用对账键匹配明细与汇总，解释差异。</li>
+<li><strong>读回校验</strong>（需本地验证）：读回值 + 公式 + 结构，确认未被破坏。</li>
+</ol>
+<p><strong>需要本地验证的步骤</strong>（本页未执行）：公式重算、合并单元格、日期格式、跨表引用、Google Sheets OAuth、并发写入、大表性能。</p>
+<h2>5 个对比维度</h2>
+<h3>本地 XLSX vs Google Sheets</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>本地 XLSX</th><th>Google Sheets</th></tr></thead><tbody>
+<tr><td>数据位置</td><td>本机文件</td><td>云端</td></tr>
+<tr><td>权限</td><td>文件系统</td><td>OAuth/Service Account</td></tr>
+<tr><td>适合</td><td>本地报表、批量</td><td>协作、跨设备</td></tr>
+</tbody></table></div>
+<p>本地 XLSX 数据不出机，适合批量与敏感数据；Google Sheets 协作方便，但需 OAuth 与云端权限。两条路线公式引擎与权限模型不同，不能混用同一套写入假设。</p>
+<h3>写值 vs 写公式</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>写值</th><th>写公式</th></tr></thead><tbody>
+<tr><td>可维护</td><td>差，丢失计算关系</td><td>好，保留关系</td></tr>
+<tr><td>读回</td><td>直接可读</td><td>可能读到缓存/未计算值</td></tr>
+<tr><td>适合</td><td>一次性快照</td><td>可维护报表</td></tr>
+</tbody></table></div>
+<p>报表需要可维护时写公式；需要立即可读时写公式后触发重算，或同时写值并标注。读回时区分值与公式两种模式。</p>
+<h3>单表 vs 多源组装</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>单表</th><th>多源组装</th></tr></thead><tbody>
+<tr><td>复杂度</td><td>低</td><td>高，需对齐口径</td></tr>
+<tr><td>风险</td><td>小</td><td>口径/单位/时点不一致</td></tr>
+<tr><td>适合</td><td>简单报表</td><td>跨系统报表</td></tr>
+</tbody></table></div>
+<p>多源组装是报表的真实场景，但代价是口径、单位与时点不一致；必须先统一口径并定义对账键，否则“组装”只是把对不上的数据拼在一起。</p>
+<h3>生成 vs 对账</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>生成报表</th><th>对账</th></tr></thead><tbody>
+<tr><td>目标</td><td>产出可读报表</td><td>证明数字对得上</td></tr>
+<tr><td>证据</td><td>报表文件</td><td>对账表与差异说明</td></tr>
+<tr><td>适合</td><td>交付</td><td>财务/审计</td></tr>
+</tbody></table></div>
+<p>生成报表只证明“产出了文件”，对账才证明“数字对得上”。财务与审计场景必须做对账，而不是只看报表生成成功。</p>
+<h3>文档级能力 vs 本地验证</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>文档级（本页）</th><th>本地验证（需自验）</th></tr></thead><tbody>
+<tr><td>证据</td><td>README/配置快照</td><td>实际读写结果</td></tr>
+<tr><td>公式</td><td>未验证</td><td>需触发重算并读回</td></tr>
+<tr><td>结论</td><td>组合假设</td><td>可复核报表</td></tr>
+</tbody></table></div>
+<p>本页只到文档级（L2）；公式重算、格式保真与对账必须在你的环境复验，不能把 README 当已验证。</p>
+<h2>失败模式与验证</h2>
+<p>表格处理与报表失败按六层拆：<strong>数据、口径、公式、格式、对账、编排</strong>。本页为文档级证据，标 <code>[文档]</code> 的来自 README/配置，其余为报表工程通用经验，需在本地复验。</p>
+<div class="table-wrap"><table><thead><tr><th>层次</th><th>失败模式</th><th>典型现象</th><th>根因</th><th>检测方法</th><th>缓解 / 验证</th></tr></thead><tbody>
+<tr><td>数据</td><td>源文件缺失/路径错</td><td>读取失败</td><td>路径或 ID 错</td><td>检查路径/ID</td><td>固定路径并校验 <code>[文档]</code></td></tr>
+<tr><td>数据</td><td>类型错误</td><td>数字变文本/日期错位</td><td>单元格格式/locale</td><td>读回类型</td><td>显式格式并统一 locale</td></tr>
+<tr><td>口径</td><td>指标定义不一致</td><td>同指标不同值</td><td>各源口径不同</td><td>对照定义</td><td>统一口径文档</td></tr>
+<tr><td>口径</td><td>单位不一致</td><td>合计差 1000 倍</td><td>元/千元混用</td><td>核对单位</td><td>统一单位并断言</td></tr>
+<tr><td>公式</td><td>公式未重算</td><td>读回 0/旧值</td><td>引擎未触发/缓存</td><td>读值+读公式</td><td>触发重算或写值标注</td></tr>
+<tr><td>公式</td><td>引用错位</td><td>汇总值不对</td><td>相对引用随行变</td><td>独立计算比对</td><td>绝对引用/命名区域</td></tr>
+<tr><td>格式</td><td>合并单元格</td><td>写入失败/只写左上</td><td>合并区限制</td><td>读回结构</td><td>避免写合并区</td></tr>
+<tr><td>格式</td><td>日期格式错</td><td>日期显示异常</td><td>格式/locale</td><td>读回格式</td><td>显式日期格式</td></tr>
+<tr><td>对账</td><td>明细与汇总不符</td><td>差异无法解释</td><td>口径/时点/漏项</td><td>对账键匹配</td><td>建对账表并解释差异</td></tr>
+<tr><td>对账</td><td>跨表引用断</td><td>汇总缺数</td><td>表名/范围变</td><td>检查引用</td><td>命名区域+校验</td></tr>
+<tr><td>编排</td><td>并发写同一表</td><td>覆盖/损坏</td><td>多进程无锁</td><td>检查锁/版本</td><td>单写者+备份</td></tr>
+</tbody></table></div>
+<h3>最小证据清单</h3>
+<p>每次报表生成必须六项齐备：</p>
+<ol>
+<li>数据源（路径/ID）与工具版本；</li>
+<li>字段、口径、单位定义；</li>
+<li>报表模板与写入范围；</li>
+<li>独立重算的合计/占比预期值；</li>
+<li>读回的值 + 公式 + 结构；</li>
+<li>对账表与差异说明（如适用）。</li>
+</ol>
+<p>缺任意一项，“报表生成了”就只是文件存在，不是可复核的报表。</p>
+<h2>证据清单与边界</h2>
+<div class="table-wrap"><table><thead><tr><th>项目</th><th>来源</th><th>状态</th></tr></thead><tbody>
+<tr><td><code>dudegladiator/spreadsheet-mcp</code>（19★，MIT，2026-09-22，Google Sheets）</td><td>M9.10 B22 README 快照</td><td>claimed</td></tr>
+<tr><td><code>ZephyrDeng/spreadsheet-mcp</code>（12★，MIT，2026-10-20，CSV/XLSX）</td><td>M9.10 B22 README 快照</td><td>claimed</td></tr>
+<tr><td><code>antonpk1/spreadsheet-mcp-app</code>（2★，MIT，2026-02-24，流式 App）</td><td>M9.10 B22 README 快照</td><td>claimed</td></tr>
+<tr><td>文档化宿主（Claude Desktop、Cursor、Cline）</td><td>M9.10 B22 配置文档</td><td>claimed</td></tr>
+<tr><td>组合顺序（读→清洗→计算→图表→写回→校验）</td><td>M9.10 B22 D5</td><td>未验证（H）</td></tr>
+<tr><td>公式重算、格式保真、对账、并发</td><td>本页未执行</td><td>未验证</td></tr>
+<tr><td>宿主端到端（L4）与真实工具执行（L3.5）</td><td>本页未执行</td><td>未验证</td></tr>
+</tbody></table></div>
+<p>本页不含“已验证/生产可用/企业级”表述；所有工具能力为文档级（L2），组合为假设（H），成稿为编辑稿（A）。</p>
+<h2>不建议使用与换路线</h2>
+<ul>
+<li><strong>需要宏/VBA</strong>：多数表格库不能安全保留或执行宏，改宏工作簿应换路线。</li>
+<li><strong>多人实时协作</strong>：本地文件路线不适合，改用 Google Sheets/云表格 API。</li>
+<li><strong>强对账/审计要求</strong>：需专门对账流程与证据，不能只看报表生成成功。</li>
+<li><strong>敏感数据</strong>：本地优先；云端需确认数据驻留与权限。</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>场景</th><th>更合适的路线</th></tr></thead><tbody>
+<tr><td>本地批量报表</td><td>本地 XLSX 路线 + 独立重算</td></tr>
+<tr><td>多人协作</td><td>Google Sheets/云表格 API</td></tr>
+<tr><td>财务对账</td><td>对账流程 + 差异说明</td></tr>
+</tbody></table></div>
+<h2>非显而易见的取舍</h2>
+<h3>报表的重点是对账，不是生成</h3>
+<p>生成报表只证明“产出了文件”，对账才证明“数字对得上”。财务与审计场景必须做对账，否则报表再漂亮也无法交付。</p>
+<h3>与 Excel 自动化高度重叠，差异化在报表与协作</h3>
+<p>本页与 Excel 自动化（A11）高度重叠：A11 解决“安全读写工作簿”，本页解决“多源组装、校验与对账”。没有报表/对账需求时合并到 A11；有跨源报表与协作需求时，本页的组装与对账维度才是差异化价值。</p>
+<h3>多源组装的主要成本是口径对齐</h3>
+<p>多源报表的真实难点不是写入，而是口径、单位与时点对齐；不先统一口径，组装出来的报表只是把对不上的数据拼在一起。</p>
+<h3>写公式可维护，但读回可能拿到缓存值</h3>
+<p>写公式保留计算关系，但读回时可能拿到缓存或未计算值；正确做法是写公式后触发重算，或同时写值并标注，读回时区分值与公式。</p>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>来源</th><th>来源 URL</th><th>抓取时间</th><th>许可证</th><th>置信度</th></tr></thead><tbody>
+<tr><td><code>dudegladiator/spreadsheet-mcp</code> 19★ / Google Sheets</td><td>M9.10 B22</td><td>见 M9.10 §2 B22</td><td>2026-12-12</td><td>MIT（仓库声明）</td><td>claimed</td></tr>
+<tr><td><code>ZephyrDeng/spreadsheet-mcp</code> 12★ / CSV+XLSX</td><td>M9.10 B22</td><td>见 M9.10 §2 B22</td><td>2026-12-12</td><td>MIT（仓库声明）</td><td>claimed</td></tr>
+<tr><td><code>antonpk1/spreadsheet-mcp-app</code> 2★ / 流式 App</td><td>M9.10 B22</td><td>见 M9.10 §2 B22</td><td>2026-12-12</td><td>MIT（仓库声明）</td><td>claimed</td></tr>
+<tr><td>组合顺序与对比维度</td><td>M9.10 B22 D5/D6</td><td>见 M9.10 §2 B22</td><td>2026-12-12</td><td>—</td><td>未验证（H）</td></tr>
+</tbody></table></div>
+<p>置信度标注：README/配置项 = claimed；组合与成稿 = 未验证（H）/编辑稿（A）。本页不含实测项。</p>
+<h2>延伸阅读</h2>
+<ul>
+<li><a href="../excel-automation/">Excel 自动化怎么写才不把工作簿写坏</a>：安全读写工作簿的本地实测路线，本页的合并边界对象。</li>
+<li><a href="../sql-analysis/">SQL 查询与数据分析怎么做才可复核</a>：查询与结果校验，可与报表对账对照。</li>
+<li><a href="../data-visualization/">数据可视化怎么做才可复核</a>：报表图表与可视化的一致性。</li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

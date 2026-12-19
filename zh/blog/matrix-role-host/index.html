@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>角色 × 宿主矩阵：7 类角色在 7 类宿主上的推荐组合与权限边界 · Skill Attest 博客</title>
+    <meta name="description" content="把 7 类角色（软件工程、QA/测试、数据分析、产品/设计、业务运营、财务/法务、科研/内容）与 7 类宿主（Claude Code、Claude Desktop、Cursor、VS Code、Windsurf、Cline、通用 MCP）放进同一张矩阵。给出每格推荐场景与技能、主要风险、组合判断、权限/凭证冲突、12 类失败模式与证据边界；区分已验证（L4）与文档级（L2/CP）。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/matrix-role-host/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="角色 × 宿主矩阵：7 类角色在 7 类宿主上的推荐组合与权限边界 · Skill Attest 博客" />
+    <meta property="og:description" content="把 7 类角色（软件工程、QA/测试、数据分析、产品/设计、业务运营、财务/法务、科研/内容）与 7 类宿主（Claude Code、Claude Desktop、Cursor、VS Code、Windsurf、Cline、通用 MCP）放进同一张矩阵。给出每格推荐场景与技能、主要风险、组合判断、权限/凭证冲突、12 类失败模式与证据边界；区分已验证（L4）与文档级（L2/CP）。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/matrix-role-host/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/matrix-role-host/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">内容矩阵</span><span class="tag">角色 × 宿主</span><span class="tag">权限边界</span><span class="tag">宿主兼容</span><span class="tag">MCP</span></p>
+    <h1>角色 × 宿主矩阵：7 类角色在 7 类宿主上的推荐组合与权限边界</h1>
+    <p class="blog-lede">把 7 类角色（软件工程、QA/测试、数据分析、产品/设计、业务运营、财务/法务、科研/内容）与 7 类宿主（Claude Code、Claude Desktop、Cursor、VS Code、Windsurf、Cline、通用 MCP）放进同一张矩阵。给出每格推荐场景与技能、主要风险、组合判断、权限/凭证冲突、12 类失败模式与证据边界；区分已验证（L4）与文档级（L2/CP）。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>同一个技能，换一个角色、换一个宿主，结论可能完全不同。软件工程师要的是本地可复现的代码改造，QA 要的是真实浏览器里的确定性断言，财务/法务要的是本地确定性计算加人工复核。这张矩阵回答四个问题：</p>
+<ol>
+<li><strong>谁在用</strong>：7 类角色各自最常落到哪些场景，而不是“所有场景都推荐”；</li>
+<li><strong>在哪用</strong>：7 类宿主对同一场景的文档化支持与已验证程度不同，不能直接套配置；</li>
+<li><strong>怎么配</strong>：每个角色 × 宿主格子给出一个推荐场景与技能锚点，并标注主要风险；</li>
+<li><strong>哪里会翻车</strong>：角色权限、共享凭证、写操作与 PII 边界，是矩阵误用的高发区。</li>
+</ol>
+<blockquote><p>一句话：这张矩阵是“角色 → 场景 → 宿主”的导航与判断层。它告诉你先看哪篇、能信到什么程度、权限边界在哪，不替你做端到端实测。</p></blockquote>
+<h2>维度与读法</h2>
+<p>矩阵的行是角色，列是宿主。两列定义都要先读清楚，否则会把“文档写了”当成“已经能用”。</p>
+<h3>7 类角色</h3>
+<div class="table-wrap"><table><thead><tr><th>角色</th><th>典型任务</th><th>主要落点</th></tr></thead><tbody>
+<tr><td>软件工程师</td><td>改代码、评审、接口、架构、日志</td><td>代码重构、系统设计、接口测试、代码审查</td></tr>
+<tr><td>QA / 测试</td><td>回归、E2E、跨浏览器、接口断言</td><td>自动化测试、E2E 测试、跨浏览器兼容测试</td></tr>
+<tr><td>数据分析</td><td>查询、聚合、图表、建模、检索</td><td>SQL 查询、数据可视化、数据建模、向量库</td></tr>
+<tr><td>产品 / 设计</td><td>设计稿、原型、调研、提示词</td><td>UI 设计、设计稿转代码、用户研究、提示词工程</td></tr>
+<tr><td>业务运营</td><td>客服、订单、采购、物流、电商</td><td>智能客服、客户成功、跨境电商、采购管理</td></tr>
+<tr><td>财务 / 法务</td><td>税务、发票、财务、合同、合规</td><td>税务筹划、发票管理、合同条款审查、合规审计</td></tr>
+<tr><td>科研 / 内容</td><td>检索、综述、写作、翻译、纪要</td><td>科研助手、学术写作、翻译与本地化、会议纪要</td></tr>
+</tbody></table></div>
+<h3>7 类宿主</h3>
+<div class="table-wrap"><table><thead><tr><th>宿主</th><th>形态</th><th>读法</th></tr></thead><tbody>
+<tr><td>Claude Code</td><td>终端 / CLI 代理</td><td>本批次唯一有 L4 实测的宿主（Playwright 路线）</td></tr>
+<tr><td>Claude Desktop</td><td>桌面应用</td><td>文档化宿主覆盖最广，多为 L2</td></tr>
+<tr><td>Cursor</td><td>IDE</td><td>文档化宿主覆盖广，配置走 <code>mcp.json</code></td></tr>
+<tr><td>VS Code</td><td>IDE</td><td>文档化宿主，部分场景有一键安装</td></tr>
+<tr><td>Windsurf</td><td>IDE</td><td>文档化宿主，覆盖中等</td></tr>
+<tr><td>Cline</td><td>IDE 扩展</td><td>文档化宿主，覆盖中等</td></tr>
+<tr><td>通用 MCP</td><td>stdio / HTTP 服务</td><td>无宿主专属配置，靠标准 <code>mcpServers</code> 接入</td></tr>
+</tbody></table></div>
+<h3>角色 ≠ 权限边界</h3>
+<p>这是本页最重要的一条读法：<strong>角色描述的是“谁在做什么任务”，不是“能访问什么数据”</strong>。同一个“数据分析”角色，可能只该拿只读副本，也可能被临时授权写测试库；同一个“业务运营”角色，客服工单和订单写回是两种权限。角色决定推荐组合，权限必须单独按最小授权、只读优先、写操作人工审批来定。把角色当成权限，是越权和数据事故的起点。</p>
+<h3>证据口径</h3>
+<ul>
+<li><strong>已验证（L4）</strong>：仅 Playwright 路线在 Claude Code 宿主完成真实任务（Chromium）；Firefox/WebKit 为 L3.5。</li>
+<li><strong>已验证（L3.5）</strong>：本地 stdio 真实工具执行，未接入宿主会话，如 SQLite、Excel、arXiv、ast-grep、税务引擎。</li>
+<li><strong>文档级（L2 / CP）</strong>：能力来自公开 README/配置快照，组合为假设（H），<strong>未在本机或宿主端到端实测</strong>。</li>
+</ul>
+<p>日期口径：供给抽样 2026-12-11，A/B 证据包 2026-12-12，审计与覆盖发布 2026-12-16。任何“最新”判断都以这些快照为准。</p>
+<h2>角色 × 宿主矩阵</h2>
+<p>下表每格给出一个推荐场景与技能锚点（相对链接），并标注该角色的主要风险。格子里的“L4 / L3.5 / CP”是证据口径，不是质量排名。</p>
+<div class="table-wrap"><table><thead><tr><th>角色</th><th>Claude Code</th><th>Claude Desktop</th><th>Cursor</th><th>VS Code</th><th>Windsurf</th><th>Cline</th><th>通用 MCP</th><th>主要风险</th></tr></thead><tbody>
+<tr><td>软件工程师</td><td><a href="../code-refactoring/">代码重构</a> · ast-grep（L3.5）</td><td><a href="../system-design/">系统设计</a> · UML/AWS（L3.5）</td><td><a href="../code-review/">代码审查</a> · code-review（CP-B）</td><td><a href="../api-testing/">接口测试</a> · cocax（L3.5）</td><td><a href="../architecture-review/">架构评审</a> · AWS（CP-B）</td><td><a href="../dependency-upgrade/">依赖升级</a> · Renovate（CP-C）</td><td><a href="../log-analysis/">日志分析</a> · observability（CP-B）</td><td>写权限、仓库级上下文、模型 Key</td></tr>
+<tr><td>QA / 测试</td><td><a href="../automated-testing/">自动化测试</a> · Playwright（L4）</td><td><a href="../e2e-testing/">E2E 测试</a> · Playwright（L4）</td><td><a href="../cross-browser-testing/">跨浏览器测试</a> · Playwright（L4+L3.5）</td><td><a href="../api-testing/">接口测试</a> · cocax（L3.5）</td><td><a href="../unit-testing/">单元测试</a> · ureport（CP-B）</td><td><a href="../browser-automation/">浏览器自动化</a> · Playwright（L4）</td><td><a href="../web-scraping/">爬虫与数据采集</a> · Playwright 抽取（L4）</td><td>登录态/风控、flaky、把会话当 CI</td></tr>
+<tr><td>数据分析</td><td><a href="../sql-analysis/">SQL 查询</a> · mcp-sqlite（L3.5）</td><td><a href="../data-visualization/">数据可视化</a> · ECharts（L3.5）</td><td><a href="../data-modeling/">数据建模</a> · dbt（CP-A）</td><td><a href="../vector-db-selection/">向量数据库选型</a> · Qdrant（L3.5）</td><td><a href="../knowledge-base/">知识库建设</a> · FAISS（L3.5）</td><td><a href="../spreadsheet-reporting/">表格处理与报表</a> · spreadsheet（CP-B）</td><td><a href="../excel-automation/">Excel 自动化</a> · excel-mcp（L3.5）</td><td>只读/写权限、PII、方言与口径</td></tr>
+<tr><td>产品 / 设计</td><td><a href="../prompt-optimization/">提示词工程优化</a> · claude-prompts（L3.5）</td><td><a href="../ui-design/">UI 设计</a> · Figma（CP-A）</td><td><a href="../design-to-code/">设计稿转代码</a> · Figma（CP-A）</td><td><a href="../user-research/">用户研究</a> · survey（CP-B）</td><td><a href="../market-research/">市场调研</a> · competlab（CP-B）</td><td><a href="../competitor-research/">竞品调研</a> · financekit（CP-C）</td><td><a href="../ppt-creation/">PPT 制作</a> · python-pptx（L3.5）</td><td>Figma 写权限/误改、Token 一致性</td></tr>
+<tr><td>业务运营</td><td><a href="../customer-service/">智能客服</a> · Zendesk（CP-A）</td><td><a href="../customer-success/">客户成功</a> · Twenty CRM（CP-A）</td><td><a href="../cross-border-ecommerce/">跨境电商</a> · Shopify（CP-A）</td><td><a href="../ecommerce-operations/">电商运营</a> · Shopify（CP-A）</td><td><a href="../after-sales-support/">售后支持</a> · Jitbit（CP-B）</td><td><a href="../procurement/">采购管理</a> · ERPNext（CP-B）</td><td><a href="../logistics-optimization/">物流优化</a> · shippingrates（CP-B）</td><td>OAuth/沙箱、写回订单、多店口径</td></tr>
+<tr><td>财务 / 法务</td><td><a href="../tax-planning/">税务筹划</a> · irs-taxpayer（L3.5）</td><td><a href="../financial-analysis/">财务分析</a> · yahoo-finance（CP-A）</td><td><a href="../invoice-management/">发票管理</a> · invoice-mcp（L3.5）</td><td><a href="../compliance-privacy-audit/">合规与隐私审计</a> · PrivacyScrubber（L3.5）</td><td><a href="../contract-review/">合同条款审查</a> · legal-mcp（CP-A）</td><td><a href="../procurement/">采购管理</a> · ERPNext（CP-B）</td><td><a href="../invoice-management/">发票管理</a> · invoice-mcp（L3.5）</td><td>PII/凭证、非专业建议、辖区/年度</td></tr>
+<tr><td>科研 / 内容</td><td><a href="../academic-writing/">学术写作</a> · arxiv-latex（L3.5）</td><td><a href="../research-literature-review/">科研助手/文献综述</a> · arxiv（L3.5）</td><td><a href="../paper-search-review/">论文检索与综述</a> · arxiv（CP-B）</td><td><a href="../translation-localization/">翻译与本地化</a> · Lara（CP-B）</td><td><a href="../meeting-notes/">会议纪要</a> · parakeet（CP-B）</td><td><a href="../official-writing/">公文写作</a> · word-mcp（CP-C）</td><td><a href="../document-generation/">文档生成</a> · docgen（CP-C）</td><td>引用幻觉、版权/PII、ASR 依赖</td></tr>
+</tbody></table></div>
+<p>读表要点：</p>
+<ul>
+<li><strong>同一角色跨宿主，证据等级会变</strong>。QA 在 Claude Code 是 L4，在 Windsurf 的单元测试只有 CP-B；不能把一格的结论平移到另一格。</li>
+<li><strong>CP-C 格子不是“推荐工具”，而是“先读替代路线”</strong>。依赖升级、竞品调研、公文写作、文档生成当前供给不足，格子给的是入口，不是背书。</li>
+<li><strong>通用 MCP 列是兜底</strong>。没有宿主专属配置时，标准 <code>mcpServers</code> 能接入，但权限、日志与更新都要自己管。</li>
+</ul>
+<h2>角色场景组合建议</h2>
+<p>矩阵给的是单格入口，真实工作往往要组合。以下判断都基于已发布页面的证据口径，采用前仍建议在你的环境复验。</p>
+<h3>判断一：软件工程师优先“本地工作流 + 测试运行器”</h3>
+<p>代码重构（ast-grep，L3.5）与自动化测试（Playwright，L4）是工程师最稳的组合：结构化重写负责改，测试运行器负责确定性验证。关键不是“改得快”，而是改完能跑测试。把 MCP 会话当 CI 用，是最常见的成本误判。</p>
+<h3>判断二：QA 只信“浏览器 L4 已验证”的那部分</h3>
+<p>自动化测试、E2E 测试、浏览器自动化在 Claude Code 达到 L4（Chromium）；跨浏览器测试的 Firefox/WebKit 只有 L3.5。QA 选型时应把“Chromium 已验证”和“多引擎未编排”分开写进验收标准，不要把三引擎截图当成完整回归。</p>
+<h3>判断三：数据分析走“SQLite → ECharts”本地闭环</h3>
+<p>SQL 查询（mcp-sqlite，L3.5）到数据可视化（ECharts SVG，L3.5）是已验证的本地链路，数据不出机。但它只覆盖 SQLite；企业数据多在 Postgres/MySQL/数仓，方言、权限、锁都未验证。先问“数据在哪”，再问“哪个 MCP 星多”。</p>
+<h3>判断四：产品/设计先处理 Figma 桥接的写权限风险</h3>
+<p>UI 设计与设计稿转代码都是 CP-A 文档级，Figma 桥接可读写设计文件。风险不在“能不能连”，而在“误改设计稿”和“Token 一致性未验证”。采用前先做只读冒烟、备份文件、截图 diff，再考虑受控写入。</p>
+<h3>判断五：财务/法务坚持“本地确定性 + 人工复核”</h3>
+<p>税务筹划（irs-taxpayer，L3.5）有本地 CLI、fail closed 与 0600 权限，适合敏感事实；合同条款审查（CP-A）只做问题识别与引用，最终由律师签字。这两类角色的共同底线是：工具出数、人做判断，不把估算当建议。</p>
+<h3>判断六：科研/内容先锁“单源 + 引用回源”</h3>
+<p>科研助手/文献综述是 arXiv-only 的 L3.5 链路，学术写作是 arXiv 抽取 + 本地编译。它们能加速检索与排版，但引用格式、多源查重、非英文文献都未验证；结论必须回原文核对，预印本不能当同行评议。</p>
+<h2>权限、凭证、共享与冲突</h2>
+<p>角色矩阵最容易出事的地方不是选错工具，而是权限与凭证。以下规则按“最小授权、只读优先、写操作人工审批”展开。</p>
+<h3>角色权限要单独定义</h3>
+<ul>
+<li><strong>只读优先</strong>：数据分析、科研、财务分析默认只读；需要写入时走测试库或副本。</li>
+<li><strong>写操作分级</strong>：代码重构改本地文件、业务运营写回订单、法务改合同，是三种不同风险，不能共用一个“可写”开关。</li>
+<li><strong>最小授权</strong>：MCP 连接账号的权限就是 AI 的权限；不要用管理员账号接 MCP。</li>
+<li><strong>人工审批</strong>：订单写回、合同红线、税务申报、生产库写入，必须有人工确认节点。</li>
+</ul>
+<h3>凭证共享与冲突</h3>
+<ul>
+<li><strong>每用户 OAuth vs 共享 token</strong>：智能客服类工具里，有的走每用户 OAuth（如 Zendesk 的 per-user token 路线），有的走共享 API token；共享 token 会让“谁操作的”无法追溯。</li>
+<li><strong>跨角色复用凭证</strong>：工程师和运营共用同一个 Shopify/CRM token，会把两类权限混在一起；应按角色拆凭证。</li>
+<li><strong>凭证不进对话/日志/仓库</strong>：连接串、storage state、cookie、token 等同凭证，不写进页面、日志或提交记录。</li>
+<li><strong>宿主差异</strong>：同一凭证在 Claude Code 与 Cursor 的存储位置不同，迁移时要重新确认作用域，不要直接复制配置文件。</li>
+</ul>
+<h3>PII 与数据边界</h3>
+<ul>
+<li><strong>敏感事实走本地</strong>：税务、合同、财务、客服工单含 PII 时，优先本地 CLI 或本地模型，确认 MCP 客户端与模型是否处理参数。</li>
+<li><strong>回执只存摘要</strong>：审计与回执记录路径、哈希、状态，不存正文与凭证。</li>
+<li><strong>远程 MCP 的数据流向</strong>：远程 HTTP MCP 会把数据发到第三方；本地优先，远程需先确认数据驻留与合规。</li>
+</ul>
+<h2>失败模式与验证</h2>
+<p>角色 × 宿主矩阵的误用比单工具误用更隐蔽。下表列出 12 类典型失败模式。</p>
+<div class="table-wrap"><table><thead><tr><th>失败模式</th><th>表现</th><th>如何验证或缓解</th></tr></thead><tbody>
+<tr><td>把角色当权限</td><td>给“数据分析”角色开了写权限</td><td>角色与权限分开定义；默认只读</td></tr>
+<tr><td>跨宿主直接套配置</td><td>在 Cursor 可用，换 Claude Desktop 失败</td><td>逐宿主复验；区分 claimed / verified</td></tr>
+<tr><td>把 L2 文档当已验证</td><td>直接上线，未做沙箱或读回</td><td>看证据口径列；CP 页面先补最小验证</td></tr>
+<tr><td>共享凭证无法追溯</td><td>出事后不知道谁操作的</td><td>按角色拆凭证；优先每用户 OAuth</td></tr>
+<tr><td>写操作无人工审批</td><td>订单/合同/生产库被直接改</td><td>写操作设人工确认节点</td></tr>
+<tr><td>把 MCP 会话当 CI</td><td>每次回归都跑模型会话，慢且贵</td><td>会话探索、CI 跑确定性测试</td></tr>
+<tr><td>多引擎截图当完整回归</td><td>Chromium 过了就以为全过</td><td>记录引擎与版本；Firefox/WebKit 单独验收</td></tr>
+<tr><td>只读副本当生产库</td><td>查询结果与线上不一致</td><td>标注数据快照时间与来源</td></tr>
+<tr><td>把 CP-C 当推荐工具</td><td>用低星工具硬凑方案</td><td>CP-C 先读替代路线与自建条件</td></tr>
+<tr><td>忽略 OAuth/沙箱前置</td><td>中途 401 或跳登录</td><td>先确认只读 token 与沙箱可用</td></tr>
+<tr><td>凭证进日志/对话</td><td>token、连接串出现在记录里</td><td>用环境变量；回执只存摘要</td></tr>
+<tr><td>把矩阵格子当产品背书</td><td>把“推荐”读成“官方认证”</td><td>矩阵是判断层，不是背书</td></tr>
+</tbody></table></div>
+<h3>最小验证清单</h3>
+<p>每个角色 × 宿主组合在采用前，至少确认：</p>
+<ol>
+<li>该宿主对该场景是文档化（L2）还是已验证（L3.5/L4）；</li>
+<li>连接账号的权限范围（只读/可写）与凭证归属；</li>
+<li>一次真实任务的最小闭环与读回证据；</li>
+<li>写操作是否有人工审批与备份；</li>
+<li>数据是否含 PII，是否需要本地路线。</li>
+</ol>
+<p>缺任意一项，“这个角色能用”就只是文档结论。</p>
+<h2>不建议使用 / 换路线</h2>
+<p>这张矩阵<strong>不能证明</strong>以下事情：</p>
+<ul>
+<li>不能证明 CP-A/B 场景在真实宿主里可用；它们只是文档级候选。</li>
+<li>不能证明 CP-C 场景“没有工具”；只说明当前供给抽样未达门槛。</li>
+<li>不能替代单场景页的前置条件、步骤与失败模式；矩阵只做导航。</li>
+<li>不能把“推荐格子”当成产品背书或安全认证。</li>
+<li>不能保证快照之后仍然成立；宿主与技能版本会变化。</li>
+</ul>
+<p>不建议使用的情形与换路线：</p>
+<div class="table-wrap"><table><thead><tr><th>情形</th><th>更合适的路线</th></tr></thead><tbody>
+<tr><td>需要端到端生产验证</td><td>读对应场景页并本地复验，不只看矩阵</td></tr>
+<tr><td>涉及敏感 PII / 财务 / 法务</td><td>先读数据边界；本地 CLI + 人工复核</td></tr>
+<tr><td>供给不足的 CP-C 场景</td><td>读替代流程与自建条件，不硬推低星工具</td></tr>
+<tr><td>需要多引擎/真实设备兼容</td><td>云设备农场，不用单宿主截图代替</td></tr>
+<tr><td>需要绕过风控或登录墙</td><td>不做；这是边界不是需求</td></tr>
+<tr><td>需要确定性回归</td><td>CI + 测试运行器，不用 MCP 会话</td></tr>
+</tbody></table></div>
+<h2>非显而易见取舍</h2>
+<ol>
+<li><strong>角色越细，矩阵越有用，但维护成本越高</strong>：7 类角色已经能覆盖大多数选型，再细分会让每格证据变薄；角色是导航维度，不是组织架构。</li>
+<li><strong>同一技能跨角色复用，权限却必须拆开</strong>：Playwright、Figma、Shopify 各自服务多个角色，复用降低采集成本，但凭证与写权限不能跟着复用。</li>
+<li><strong>宿主覆盖广不等于每格都验证过</strong>：Claude Desktop 文档化覆盖最广，但多数是 L2；Claude Code 覆盖窄一些，却是唯一有 L4 的宿主。</li>
+<li><strong>只读优先会牺牲一部分自动化</strong>：默认只读让写操作多一步人工审批，换来的是数据事故概率下降；这笔账在财务/法务/运营上几乎总是划算。</li>
+<li><strong>CP-C 格子写“入口”比写“推荐”更诚实</strong>：供给不足的场景，给出替代路线比硬凑工具更有价值，也更不容易误导。</li>
+<li><strong>通用 MCP 列是兜底，不是首选</strong>：标准 <code>mcpServers</code> 能接入任何宿主，但权限、日志、更新都要自己管，适合没有专属配置时使用。</li>
+<li><strong>双语一致的成本换覆盖速度</strong>：zh/en 信息量等价需要额外编辑成本，但换来两个语种索引的完整覆盖。</li>
+</ol>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>来源</th><th>内容</th><th>快照/日期</th><th>置信度与口径</th></tr></thead><tbody>
+<tr><td>M9.8 §3</td><td>角色 × 宿主页面类型与准入门槛</td><td>2026-12-11</td><td>准入模型；D2 ≥6、D3 ≥3 核心</td></tr>
+<tr><td>M9.9</td><td>A 类 19 场景的 D4 宿主兼容</td><td>2026-12-12</td><td>文档级 L2 + 部分 L3.5/L4；逐场景标注</td></tr>
+<tr><td>M9.10</td><td>B 类 25 场景的 D4 宿主兼容</td><td>2026-12-12</td><td>文档级；D4–D6 待验</td></tr>
+<tr><td>M9.24</td><td>场景准入审计（21 发布 / 23 阻塞 / 15 C）</td><td>2026-12-16</td><td>审计记录；发布门禁口径</td></tr>
+<tr><td>M9.35</td><td>全场景覆盖与 CP 类别</td><td>2026-12-16</td><td>覆盖发布例外；CP-A/B/C 定义</td></tr>
+<tr><td>已发布场景页</td><td>21 场景 / 20 篇的实测与读回</td><td>2026-12-15/16</td><td>已验证 L3.5/L4 · T</td></tr>
+</tbody></table></div>
+<blockquote><p>口径提醒：本页的“宿主支持”多数来自 README/配置快照（claimed），只有 Playwright 路线在 Claude Code 达到 L4（verified）。不要把文档化宿主写成已验证。</p></blockquote>
+<h2>延伸阅读</h2>
+<ul>
+<li><a href="../matrix-scenario-skill-stacks/">场景 × 技能栈总览</a>：59 个场景的证据分层与选型入口。</li>
+<li><a href="../matrix-host-scenario/">宿主 × 场景矩阵</a>：8 类宿主与场景的兼容差异。</li>
+<li><a href="../matrix-constraint-solution/">约束 × 方案矩阵</a>：本地、只读、无 Key、低预算等约束下的路线。</li>
+<li><a href="../matrix-skill-alternatives/">技能替代与组合矩阵</a>：同场景替代路线与切换成本。</li>
+<li><a href="../matrix-failure-mode/">失败模式 × 排查矩阵</a>：症状到验证与缓解。</li>
+<li><a href="../matrix-data-boundary/">数据边界 × 场景矩阵</a>：本地/模型/远程 MCP/OAuth/敏感数据。</li>
+<li><a href="../matrix-evidence-level/">证据等级 × 场景矩阵</a>：L1–L4 与 H-T-G 的诚实分级。</li>
+<li><a href="../matrix-workflow-bundle/">多技能工作流矩阵</a>：2–4 技能链与断点降级。</li>
+<li><a href="../matrix-industry-scenario/">行业 × 场景矩阵</a>：行业优先级与合规差异。</li>
+<li><a href="../api-testing/">接口测试怎么落地</a>：OpenAPI/鉴权/流程的本地证据。</li>
+<li><a href="../browser-automation/">浏览器自动化怎么选</a>：首个 Tier A 候选的实测路线。</li>
+<li><a href="../tax-planning/">税务筹划怎么做到确定性可复核</a>：本地引擎与 fail-closed 边界。</li>
+<li><a href="../contract-review/">合同条款审查怎么做得可追溯</a>：条款抽取、法源与人工复核。</li>
+<li><a href="../ppt-creation/">PPT 制作怎么组合</a>：文件型创建与读回。</li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

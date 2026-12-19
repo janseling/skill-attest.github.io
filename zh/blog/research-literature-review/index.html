@@ -1,0 +1,254 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>科研阅读与文献综述怎么做才不编造引用 · Skill Attest 博客</title>
+    <meta name="description" content="用 arXiv MCP 检索、筛选、读全文并核对引用。对比单源与多源、摘要与全文、相关性与日期排序、自动摘要与人工筛选、本地与云端笔记，附 15 类失败模式与六项证据清单。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/research-literature-review/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="科研阅读与文献综述怎么做才不编造引用 · Skill Attest 博客" />
+    <meta property="og:description" content="用 arXiv MCP 检索、筛选、读全文并核对引用。对比单源与多源、摘要与全文、相关性与日期排序、自动摘要与人工筛选、本地与云端笔记，附 15 类失败模式与六项证据清单。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/research-literature-review/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/research-literature-review/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-14">2026-12-14</time><span class="tag">场景技能组合</span><span class="tag">科研助手</span><span class="tag">文献综述</span><span class="tag">arXiv</span></p>
+    <h1>科研阅读与文献综述怎么做才不编造引用</h1>
+    <p class="blog-lede">用 arXiv MCP 检索、筛选、读全文并核对引用。对比单源与多源、摘要与全文、相关性与日期排序、自动摘要与人工筛选、本地与云端笔记，附 15 类失败模式与六项证据清单。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>用户真正要的不是“让 AI 写一段文献综述”，而是三件事：</p>
+<ol>
+<li><strong>找得到</strong>：检索式与筛选标准可复现，不是凭感觉挑几篇；</li>
+<li><strong>读得懂</strong>：结论能回到原文，不是只看摘要或模型转述；</li>
+<li><strong>引得对</strong>：作者、年份、标题、链接能核对，不编造引用。</li>
+</ol>
+<blockquote><p>一句话：科研阅读与综述的核心不是“生成一段文字”，而是<strong>用可复现的检索与筛选协议，产出能回源的笔记和引用</strong>。</p></blockquote>
+<h2>前置条件</h2>
+<div class="table-wrap"><table><thead><tr><th>前置</th><th>说明</th><th>缺失时的表现</th></tr></thead><tbody>
+<tr><td>研究问题</td><td>一句话说明要回答什么</td><td>检索式发散，综述没有主线</td></tr>
+<tr><td>数据源</td><td>arXiv / 多源数据库 / 本地 Zotero</td><td>覆盖不足或重复</td></tr>
+<tr><td>纳入/排除标准</td><td>时间、分类、语言、方法、人群</td><td>选择性偏差</td></tr>
+<tr><td>引用格式</td><td>BibTeX / APA / GB/T 7714</td><td>引用混乱</td></tr>
+<tr><td>PDF 存储</td><td>本地目录、命名规则、哈希</td><td>无法回源</td></tr>
+<tr><td>限流与配额</td><td>arXiv 请求间隔、LLM/翻译配额</td><td>429 / 中断</td></tr>
+<tr><td>人工复核</td><td>谁筛、谁核对引用</td><td>把自动结果当结论</td></tr>
+</tbody></table></div>
+<h2>推荐流程（已实测 arXiv 单源）</h2>
+<p>以下流程在 2026-12-14 实测通过：arXiv MCP 搜索 → 摘要 → 内置下载失败 → <code>curl</code> + PyMuPDF 抽取 → 元数据对照。多源检索与自动压缩未验证。</p>
+<ol>
+<li><strong>写研究问题与协议</strong>：先定纳入/排除标准，再写检索式。</li>
+<li><strong>检索</strong>：用字段前缀（<code>ti:</code> / <code>abs:</code> / <code>cat:</code>）与日期范围；记录 query、分类、日期、排序。</li>
+<li><strong>去重与初筛</strong>：按标题/摘要筛，记录每篇的纳入/排除理由。</li>
+<li><strong>读全文</strong>：至少对关键论文读全文；摘要片段不能支撑结论。</li>
+<li><strong>抽证据</strong>：记录页码/章节、原句、样本、方法、局限。</li>
+<li><strong>核对引用</strong>：标题、作者、年份、版本、URL 与原文首页对照。</li>
+<li><strong>留证</strong>：保存检索日志、筛选表、PDF 哈希、引用核对结果。</li>
+</ol>
+<p>实测记录：</p>
+<ul>
+<li><code>arxiv-mcp-server</code> 0.8.2（<code>uvx arxiv-mcp-server</code>）19 个工具。</li>
+<li><code>search_papers</code>：query <code>&quot;retrieval augmented generation&quot;</code>，categories <code>[&quot;cs.CL&quot;]</code>，date_from <code>2024-01-01</code>，max_results 8，sort_by date，abstract_mode snippet → 返回 8 篇（2026-12-09/10）。</li>
+<li><code>get_abstract</code>（2612.17109）：标题、2 位作者、完整摘要、<code>cs.CL</code>、发布日期、PDF URL。</li>
+<li><code>download_paper</code> 返回错误：<code>HTML version not available and PDF conversion requires the pdf extra: pip install arxiv-mcp-server[pdf]</code>。</li>
+<li>替代：<code>curl</code> 下载 PDF（288,261 字节）→ PyMuPDF 抽取 7 页、24,046 字符；首页标题/作者与 MCP 元数据一致。</li>
+<li>局限：只验证 arXiv 单源；多源查重、质量评估、自动压缩、Zotero/Notion、非英文 PDF、付费期刊未验证。</li>
+</ul>
+<h3>初筛表示例（8 篇）</h3>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>arXiv ID</th><th>标题要点</th><th>类型</th><th>初筛</th></tr></thead><tbody>
+<tr><td>1</td><td>2612.17109</td><td>RAG 用于德语 YouTube 正面表达识别</td><td>领域应用</td><td>纳入（方法可迁移）</td></tr>
+<tr><td>2</td><td>2612.16984</td><td>Coding Agent 构建搜索引擎的基准</td><td>邻接</td><td>排除（非 RAG 综述主线）</td></tr>
+<tr><td>3</td><td>2612.16054</td><td>本地 RAG 的四层神经符号架构</td><td>方法/架构</td><td>纳入（架构对比）</td></tr>
+<tr><td>4</td><td>2612.15075</td><td>保险问答的图证据检索</td><td>领域应用</td><td>纳入（证据检索）</td></tr>
+<tr><td>5</td><td>2612.14996</td><td>多轮 GraphRAG 的动态证据记忆</td><td>方法/架构</td><td>纳入（多轮检索）</td></tr>
+<tr><td>6</td><td>2612.14920</td><td>阿拉伯语雇佣合同合规审查 + RAG</td><td>领域应用</td><td>纳入（合规应用）</td></tr>
+<tr><td>7</td><td>2612.14857</td><td>信息抽取增强 RAG 用于手术风险工具</td><td>领域应用</td><td>纳入（IE + RAG）</td></tr>
+<tr><td>8</td><td>2612.14597</td><td>RAG 回归测试的请求复用</td><td>评测/回归</td><td>纳入（评测）</td></tr>
+</tbody></table></div>
+<p>初筛只说明“按标题/摘要值得读全文”，不是最终纳入；最终纳入必须读全文并记录理由。</p>
+<h2>5 个对比维度</h2>
+<h3>单源（arXiv）vs 多源数据库</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>arXiv 单源</th><th>多源（Semantic Scholar / PubMed / 期刊库）</th></tr></thead><tbody>
+<tr><td>覆盖</td><td>预印本为主</td><td>预印本 + 同行评议 + 领域库</td></tr>
+<tr><td>获取</td><td>开放 PDF/HTML</td><td>可能需要订阅 / API Key</td></tr>
+<tr><td>质量</td><td>未经同行评议</td><td>质量层次不一</td></tr>
+<tr><td>重复</td><td>版本少</td><td>跨库重复与版本冲突</td></tr>
+<tr><td>适合</td><td>快速扫描、方法预印本</td><td>系统综述、临床/政策结论</td></tr>
+</tbody></table></div>
+<p>arXiv 适合“先看最新方法”，不适合“替代同行评议”。涉及临床、法律、政策结论时，必须补领域数据库并标注证据等级。</p>
+<h3>摘要 / 片段 vs 全文</h3>
+<p>摘要用于初筛，全文用于结论。摘要片段会被截断（<code>… [truncated]</code>），且作者不会把局限全写在摘要里。任何进入综述的结论，都应能指到全文的章节或页码。</p>
+<h3>相关性排序 vs 日期排序</h3>
+<p>相关性排序适合“找核心论文”；日期排序适合“看最新进展”。实测按日期返回 8 篇最新论文，但其中 1 篇是邻接主题。综述必须先定排序策略，并记录为什么这样排。</p>
+<h3>自动摘要 / 压缩 vs 人工筛选</h3>
+<p>自动摘要能省 Token，但会丢细微差别、样本量、局限与反例。系统综述的核心是纳入/排除协议与人工复核，不是摘要速度。压缩只适合做初筛辅助，不适合替代全文判断。</p>
+<h3>本地 PDF / 笔记 vs 云端 Zotero / Notion</h3>
+<p>本地路线数据不出机，适合敏感研究；云端协作方便，但需确认数据驻留与权限。无论哪条路线，引用核对都必须回源。</p>
+<h2>失败模式与验证方法</h2>
+<p>科研阅读与综述失败按六层拆：<strong>检索、筛选、全文、引用、工具、编排</strong>。标 <code>[实测]</code> 的来自 2026-12-14 的本地验证，其余为科研信息工程通用经验，需在目标领域复验。</p>
+<div class="table-wrap"><table><thead><tr><th>层次</th><th>失败模式</th><th>典型现象</th><th>根因</th><th>检测方法</th><th>缓解 / 验证</th></tr></thead><tbody>
+<tr><td>检索</td><td>检索式过宽</td><td>结果大量无关</td><td>未限定字段/分类/日期</td><td>抽查标题相关率</td><td>加 <code>ti:</code>/<code>abs:</code>/<code>cat:</code>；记录 query <code>[实测]</code></td></tr>
+<tr><td>检索</td><td>只用一个源</td><td>覆盖不足</td><td>只看 arXiv</td><td>对照领域数据库</td><td>多源检索；标注覆盖</td></tr>
+<tr><td>检索</td><td>按日期排序当相关</td><td>核心论文漏掉</td><td>排序策略错</td><td>对比相关性排序</td><td>先相关后日期 <code>[实测]</code></td></tr>
+<tr><td>检索</td><td>限流 / 429</td><td>请求中断</td><td>请求过密</td><td>看状态码</td><td>间隔/退避；缓存 <code>[实测]</code></td></tr>
+<tr><td>筛选</td><td>无纳入标准</td><td>选择性偏差</td><td>凭感觉挑</td><td>检查筛选表</td><td>先写协议；双人复核</td></tr>
+<tr><td>筛选</td><td>只看摘要</td><td>结论过度</td><td>摘要不含局限</td><td>抽读全文</td><td>关键论文读全文 <code>[实测]</code></td></tr>
+<tr><td>筛选</td><td>版本/重复未处理</td><td>同一论文算两篇</td><td>arXiv 版本 / 跨库重复</td><td>按 ID/DOI 去重</td><td>版本号 + 去重表</td></tr>
+<tr><td>全文</td><td>内置下载失败</td><td>只有摘要</td><td>缺 PDF extra / 无 HTML</td><td>看错误信息</td><td>安装 extra 或 <code>curl</code> + 解析 <code>[实测]</code></td></tr>
+<tr><td>全文</td><td>PDF 版式错乱</td><td>表格/公式丢失</td><td>双栏、扫描件、字体</td><td>对照页面/原文</td><td>换 HTML 版；人工核对</td></tr>
+<tr><td>全文</td><td>非英文论文</td><td>翻译失真</td><td>机器翻译</td><td>对照原文关键句</td><td>标注翻译；人工复核</td></tr>
+<tr><td>引用</td><td>编造引用</td><td>文献不存在</td><td>模型幻觉</td><td>逐条检索标题/DOI</td><td>回源核对；拒绝无法核实的条目</td></tr>
+<tr><td>引用</td><td>元数据错</td><td>作者/年份/会议错</td><td>预印本与正式版差异</td><td>对照首页/DBLP</td><td>记录版本；核对 DOI <code>[实测]</code></td></tr>
+<tr><td>引用</td><td>断章取义</td><td>结论与原文不符</td><td>只看摘要/二手转述</td><td>回原文上下文</td><td>引用原句 + 页码</td></tr>
+<tr><td>工具</td><td>摘要片段被当全文</td><td>结论缺局限</td><td><code>abstract_mode=snippet</code></td><td>看 <code>is_truncated</code></td><td>读全文；标注截断 <code>[实测]</code></td></tr>
+<tr><td>编排</td><td>无检索/筛选日志</td><td>无法复现</td><td>没记录过程</td><td>检查日志</td><td>保存 query/日期/筛选理由</td></tr>
+</tbody></table></div>
+<h3>最小证据清单</h3>
+<p>每篇进入综述的论文必须六选六：</p>
+<ol>
+<li>arXiv ID / DOI 与版本；</li>
+<li>标题、作者、年份、来源；</li>
+<li>检索式与命中日期；</li>
+<li>纳入/排除理由；</li>
+<li>全文证据位置（章节/页码/原句）；</li>
+<li>引用核对结果（标题/作者/年份/URL）。</li>
+</ol>
+<p>缺任意一项，“这篇论文支持这个结论”就只是转述，不是可回源的证据。</p>
+<h2>适用边界与“不建议”</h2>
+<h3>技术边界</h3>
+<ul>
+<li><strong>单源覆盖</strong>：arXiv 不能替代 PubMed、IEEE、ACM、Web of Science 等领域库。</li>
+<li><strong>PDF 解析</strong>：双栏、扫描件、公式、表格可能失真；关键结论回原文。</li>
+<li><strong>非英文</strong>：机器翻译可能改变术语；引用时标注翻译并核对原文。</li>
+<li><strong>自动压缩</strong>：会丢样本量、局限、反例；只用于初筛。</li>
+<li><strong>大规模下载</strong>：遵守 arXiv 限流与使用条款；不批量抓取。</li>
+<li><strong>付费墙</strong>：不绕过；通过机构订阅或作者版获取。</li>
+</ul>
+<h3>学术与合规边界</h3>
+<ul>
+<li><strong>预印本不等于同行评议</strong>：结论要标注证据等级。</li>
+<li><strong>不伪造引用</strong>：无法核实的条目直接删除，不“补一个看起来像的”。</li>
+<li><strong>不把自动综述当系统综述</strong>：系统综述需要协议注册、双人筛选、质量评估。</li>
+<li><strong>PII / 伦理</strong>：涉及人类受试者数据时，遵守伦理与隐私要求。</li>
+<li><strong>版权</strong>：引用短句并标注；不整篇复制受版权保护的正文。</li>
+</ul>
+<h3>验证边界</h3>
+<div class="table-wrap"><table><thead><tr><th>验证层</th><th>方法</th><th>适用</th></tr></thead><tbody>
+<tr><td>检索可复现</td><td>query + 日期 + 分类</td><td>每次检索</td></tr>
+<tr><td>筛选可解释</td><td>纳入/排除理由</td><td>每篇</td></tr>
+<tr><td>全文可回源</td><td>章节/页码/原句</td><td>每个结论</td></tr>
+<tr><td>引用可核对</td><td>标题/作者/年份/DOI</td><td>每条引用</td></tr>
+<tr><td>覆盖可说明</td><td>数据源与时间范围</td><td>每篇综述</td></tr>
+</tbody></table></div>
+<p>不要只用“模型说这篇支持”作为成功标准。</p>
+<h3>运行边界</h3>
+<ul>
+<li><strong>限流</strong>：arXiv 约 3 秒间隔；失败退避。</li>
+<li><strong>缓存</strong>：PDF 与元数据本地缓存；记录版本。</li>
+<li><strong>版本</strong>：arXiv 版本号（v1/v2）要保留。</li>
+<li><strong>存储</strong>：PDF 命名含 ID/版本；保留哈希。</li>
+<li><strong>人工复核</strong>：关键结论与引用必须人工核对。</li>
+</ul>
+<h3>何时换路线</h3>
+<div class="table-wrap"><table><thead><tr><th>场景</th><th>更合适的路线</th></tr></thead><tbody>
+<tr><td>系统综述 / Meta 分析</td><td>PRISMA 协议 + 多源数据库 + 双人筛选</td></tr>
+<tr><td>临床 / 政策结论</td><td>领域数据库 + 证据分级</td></tr>
+<tr><td>只看最新方法</td><td>arXiv 相关性/日期排序</td></tr>
+<tr><td>需要引用管理</td><td>Zotero / BibTeX</td></tr>
+<tr><td>付费文献</td><td>机构订阅 / 作者版</td></tr>
+</tbody></table></div>
+<h2>7 条非显而易见的取舍</h2>
+<h3>检索式是综述的“方法”部分</h3>
+<p>没有检索式、日期范围、分类与筛选标准的综述，无法复现，也无法判断偏差。先写协议，再让 AI 检索；否则只是“让模型找几篇”。</p>
+<h3>摘要够用来筛选，不够用来下结论</h3>
+<p>摘要片段会被截断，且作者不会把样本量、局限、反例都写进去。关键论文必须读全文；综述里的每个结论都要能指到章节或页码。</p>
+<h3>日期排序会奖励“新”，不一定奖励“相关”</h3>
+<p>实测按日期返回 8 篇最新论文，其中 1 篇是邻接主题。综述应先定“相关性优先还是时间优先”，并记录理由；不要默认最新就是最重要。</p>
+<h3>内置下载失败不是死路</h3>
+<p><code>arxiv-mcp-server</code> 未装 <code>[pdf]</code> extra 时 <code>download_paper</code> 会失败；这不是“论文不可读”，而是依赖缺失。可以安装 extra，或用 <code>curl</code> + 本地 PDF 解析替代，但要记录路线差异。</p>
+<h3>引用幻觉比内容错误更危险</h3>
+<p>内容错误还能讨论，编造的引用会让整篇综述失去可信度。每条引用都要能检索到标题/作者/DOI；核不实就删，不要“补一个像的”。</p>
+<h3>自动压缩省 Token，但会丢“反例”</h3>
+<p>压缩摘要往往保留主结论，丢掉样本量、局限、失败条件。系统综述的价值在纳入/排除与质量评估，不在摘要速度。</p>
+<h3>预印本不是同行评议</h3>
+<p>arXiv 适合快速看方法，不适合替代领域数据库。涉及临床、法律、政策结论时，必须补同行评议文献并标注证据等级。</p>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>来源</th><th>来源 URL</th><th>抓取时间</th><th>许可证</th><th>置信度</th></tr></thead><tbody>
+<tr><td>arXiv 8 篇检索结果</td><td>Skill Attest 本地实测</td><td>https://arxiv.org/</td><td>2026-12-14</td><td>arXiv 条款</td><td>verified（行为）</td></tr>
+<tr><td>2612.17109 摘要/元数据</td><td><code>arxiv-mcp-server</code> 0.8.2</td><td>https://arxiv.org/abs/2612.17109</td><td>2026-12-14</td><td>arXiv 条款</td><td>verified（行为）</td></tr>
+<tr><td><code>download_paper</code> 缺 pdf extra 失败</td><td>本地实测</td><td>https://www.npmjs.com/package/arxiv-mcp-server</td><td>2026-12-14</td><td>Apache-2.0（包声明）</td><td>verified（行为）</td></tr>
+<tr><td>PDF 7 页 / 24,046 字符</td><td>本地实测（curl + PyMuPDF）</td><td>https://arxiv.org/pdf/2612.17109v1</td><td>2026-12-14</td><td>arXiv 条款</td><td>verified</td></tr>
+<tr><td>PRISMA / 系统综述方法</td><td>PRISMA 指南</td><td>http://www.prisma-statement.org/</td><td>2026-12-14</td><td>公共文档</td><td>claimed</td></tr>
+<tr><td>arXiv API 限流口径</td><td>arXiv API 文档</td><td>https://info.arxiv.org/help/api/tou.html</td><td>2026-12-14</td><td>公共文档</td><td>claimed</td></tr>
+</tbody></table></div>
+<p>置信度标注：实测项 = verified；文档项 = claimed。本页不含“已验证生产可用”类表述；多源检索、质量评估、自动压缩、Zotero/Notion、非英文 PDF、付费期刊明确标注为未验证。</p>
+<h2>证据覆盖范围</h2>
+<ul>
+<li><strong>已完成</strong>：arXiv MCP 按 <code>&quot;retrieval augmented generation&quot;</code> + <code>cs.CL</code> + 2024 起检索，返回 8 篇（2026-12-09/10），生成初筛表。</li>
+<li><strong>已完成</strong>：<code>get_abstract</code> 返回 2612.17109 的标题、2 位作者、完整摘要、分类、日期与 PDF URL。</li>
+<li><strong>已完成</strong>：复现内置 <code>download_paper</code> 因缺 <code>[pdf]</code> extra 失败；<code>curl</code> + PyMuPDF 抽取 7 页 / 24,046 字符，首页标题/作者与元数据一致。</li>
+<li><strong>未验证</strong>：多源查重、质量评估、自动压缩、Zotero/Notion 集成、非英文 PDF、付费期刊、双人筛选与 PRISMA 全流程。这些需要在你的领域复验，本页不把它们写成已完成。</li>
+</ul>
+<blockquote><p>本页是场景技能组合文章，不构成“生产可用”承诺。若你在自己的项目复验，请保留检索式、日期、分类、筛选理由、全文证据位置、PDF 版本与引用核对结果。</p></blockquote>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

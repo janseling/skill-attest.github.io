@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How to make prompt optimization regressable: versioning, a 20-case evaluation set, and a strict output contract · Skill Attest Blog</title>
+    <meta name="description" content="Use a local prompt MCP to manage prompt versions and run a v1→v2 regression on a 20-case synthetic ticket set: compare JSON parse rate, enum compliance, and exact-match rate (0/20 → 20/20). Covers argument validation, version history/diff, %clean modifier placement, reasoning-model output budget, and cloud-model data boundaries, plus 15 failure modes and a six-item evidence checklist." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/prompt-optimization/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="How to make prompt optimization regressable: versioning, a 20-case evaluation set, and a strict output contract · Skill Attest Blog" />
+    <meta property="og:description" content="Use a local prompt MCP to manage prompt versions and run a v1→v2 regression on a 20-case synthetic ticket set: compare JSON parse rate, enum compliance, and exact-match rate (0/20 → 20/20). Covers argument validation, version history/diff, %clean modifier placement, reasoning-model output budget, and cloud-model data boundaries, plus 15 failure modes and a six-item evidence checklist." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/prompt-optimization/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/prompt-optimization/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">prompt engineering</span><span class="tag">evaluation</span><span class="tag">regression</span><span class="tag">MCP</span></p>
+    <h1>How to make prompt optimization regressable: versioning, a 20-case evaluation set, and a strict output contract</h1>
+    <p class="blog-lede">Use a local prompt MCP to manage prompt versions and run a v1→v2 regression on a 20-case synthetic ticket set: compare JSON parse rate, enum compliance, and exact-match rate (0/20 → 20/20). Covers argument validation, version history/diff, %clean modifier placement, reasoning-model output budget, and cloud-model data boundaries, plus 15 failure modes and a six-item evidence checklist.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>What users really want is not &quot;changed the prompt and it feels better&quot; but three things:</p>
+<ol>
+<li><strong>Versioned prompts</strong>: every change has a version number, change summary, and comparable diff, and can be rolled back;</li>
+<li><strong>Regressable results</strong>: before/after run on the same evaluation set, same model parameters, and same metrics instead of impressions;</li>
+<li><strong>A stable output contract</strong>: category/priority enums, JSON fields, and casing are stable so downstream can parse instead of guessing.</li>
+</ol>
+<blockquote><p>In one sentence: the core of prompt optimization is not &quot;writing more impressively&quot;, but <strong>treating prompts like code: versioning, a fixed evaluation set, quantified regression, and explicit boundaries</strong>.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>What happens when missing</th></tr></thead><tbody>
+<tr><td>Prompt library/workspace</td><td>Local workspace directory exists and is writable</td><td>MCP fails to start or has nowhere to write</td></tr>
+<tr><td>Task and label taxonomy</td><td>Closed enums and definitions for category, priority, etc.</td><td>Model emits free-form labels, impossible to compare</td></tr>
+<tr><td>Evaluation set</td><td>Fixed inputs + expected outputs (synthetic, redacted)</td><td>After a change you can only &quot;feel&quot; it is better</td></tr>
+<tr><td>Model and parameters</td><td>Explicit model name/version, temperature, seed, output budget</td><td>Results are not comparable</td></tr>
+<tr><td>Output contract</td><td>Fields, enums, casing, whether Markdown is allowed</td><td>Downstream parsing fails</td></tr>
+<tr><td>Version and audit</td><td>Version history, diff, change notes</td><td>Cannot roll back or locate a regression</td></tr>
+<tr><td>Data boundary</td><td>Whether evaluation inputs may be sent to a cloud model</td><td>Real tickets/PII leak</td></tr>
+</tbody></table></div>
+<h2>Recommended flow (tested local prompt-library + evaluation-regression route)</h2>
+<p>The following flow passed local testing on 2026-12-16: <code>claude-prompts</code> 5.1.1 created and versioned prompts, <code>prompt_engine</code> rendered them, and 20 synthetic tickets were sent through the local Ollama endpoint to <code>deepseek-v4.1-flash:1017-cloud</code> (temperature 0, seed 42), comparing v1 and v2 on JSON parse rate, enum compliance, and exact-match rate. <strong>Only one classification task, one model, and 20 synthetic samples were tested; cross-host hook differences, gate enforcement, multi-step chains, and real production data were not verified.</strong></p>
+<ol>
+<li><strong>Define the task and closed labels</strong>: specify <code>category</code> (billing/technical/account/shipping) and <code>priority</code> (low/medium/high/urgent) and the definition of each label.</li>
+<li><strong>Prepare a fixed evaluation set</strong>: this page uses 20 synthetic support tickets with expected labels; real projects should redact data and avoid fitting prompts to the eval set as training data.</li>
+<li><strong>Create prompt v1</strong>: use <code>resource_manager</code> to <code>validate</code> then <code>create</code>; record the returned version number and write receipt.</li>
+<li><strong>Render and run the baseline</strong>: render the prompt with <code>prompt_engine</code> in <code>%clean</code> mode (modifiers first), run all 20 cases with the same model parameters, and record every raw output and metric.</li>
+<li><strong>Analyze failures and revise</strong>: v1 produced many free-form labels (e.g., Billing, Bug, Critical) and inconsistent casing; v2 adds enum definitions, priority rules, and a strict JSON output contract.</li>
+<li><strong>Update the version and run regression</strong>: <code>resource_manager</code> <code>update</code> saves version 2; <code>history</code> lists versions and <code>compare</code> shows the diff; rerun the same eval set and model parameters.</li>
+<li><strong>Keep evidence</strong>: version numbers, diff, evaluation set, per-case results, summary metrics, model/parameters, and data-boundary confirmation. Do not claim optimization when metrics do not improve.</li>
+</ol>
+<p>Tested records:</p>
+<ul>
+<li><strong>Install and startup</strong>: <code>claude-prompts</code> 5.1.1 installed locally via npm (required <code>--legacy-peer-deps</code> to resolve a peer dependency conflict); the <code>MCP_WORKSPACE</code> directory must exist before startup (otherwise it refuses to start). The server exposes 3 tools: <code>prompt_engine</code>, <code>system_control</code>, <code>resource_manager</code>; the initial workspace lists 52 bundled prompts.</li>
+<li><strong>Creating v1</strong>: <code>resource_manager</code> <code>validate</code> checked the draft first (returning <code>valid: true</code> and a normalized id), then <code>create</code>. The id <code>ticket-triage-eval</code> was normalized to <code>ticket_triage_eval</code>; creation returned version 1, a write receipt (<code>prompt.yaml</code>, <code>user-message.md</code>), and refresh status <code>loaded</code>. Inspecting afterward with the hyphenated old id returned <code>Prompt not found</code>; the normalized underscore id must be used.</li>
+<li><strong>v1 template</strong>: <code>Classify this support ticket.\n\nTicket: {{ ticket }}\n\nReturn JSON with fields category and priority.</code>, declaring only <code>ticket</code> as a required string (minimum length 5).</li>
+<li><strong>Rendering and argument validation</strong>: <code>%clean &gt;&gt;ticket_triage_eval ticket=&quot;...&quot;</code> returns a clean user prompt; omitting <code>ticket</code> returns <code>isError: true</code> with <code>Argument validation failed: ticket: Value must contain at least 5 characters</code>. Putting <code>%clean</code> at the end of the command (<code>&gt;&gt;ticket_triage_eval ... %clean</code>) still injected the CAGEERF framework instructions; modifiers must come first.</li>
+<li><strong>Evaluation harness</strong>: 20 synthetic support tickets cover 4 categories and 4 priorities; each was rendered via <code>prompt_engine</code>, sent to the local Ollama endpoint (<code>http://127.0.0.1:11434/api/generate</code>, model <code>deepseek-v4.1-flash:1017-cloud</code>, <code>temperature=0</code>, <code>seed=42</code>, <code>num_predict=400</code>), then parsed and compared with expected labels.</li>
+<li><strong>v1 baseline results</strong>: 19 of 20 outputs parsed as JSON, but enum compliance was <strong>0/20</strong> and exact match <strong>0/20</strong>; categories were mostly free-form labels like <code>Billing</code>, <code>Bug</code>, <code>Account Access</code>, <code>Returns &amp; Replacements</code>, and priorities included <code>Critical</code>—neither casing nor enums matched the contract.</li>
+<li><strong>Output-budget trap</strong>: with <code>num_predict=100</code> on the first run, the reasoning model&#39;s thinking consumed the budget and 14 of 20 <code>response</code> fields were empty (only 6/20 parseable); raising <code>num_predict</code> to 400 eliminated empty responses. Before evaluating, confirm that &quot;empty output&quot; is not being mistaken for poor model capability.</li>
+<li><strong>v2 revision</strong>: <code>resource_manager update</code> saved version 2, returning <code>Version 2 saved</code> with a <code>+18 additions, -5 deletions</code> summary; the template added definitions for 4 categories and 4 priorities, edge rules (e.g., security incident/all-tenant outage → urgent; duplicate charge/cannot log in/paid order damaged → high), and a strict JSON contract (lowercase enums only, no Markdown). <code>history</code> lists v1/v2 timestamps and summaries, <code>compare(from_version=1, to_version=2)</code> returns a unified diff, and <code>compare</code> without version numbers returns a clear error.</li>
+<li><strong>v2 regression results</strong>: JSON parse <strong>20/20</strong>, enum compliance <strong>20/20</strong>, exact match <strong>20/20</strong> (category 20/20, priority 20/20), on the same evaluation set and model parameters.</li>
+<li><strong>Limitations</strong>: only one model and one task; each configuration ran once (temperature 0); cross-host hook/framework differences, quality-gate enforcement, multi-step chains, prompt injection, real-ticket redaction, and human review were not tested; the cloud model means evaluation inputs are sent to the model provider.</li>
+</ul>
+<h2>5 comparison dimensions</h2>
+<h3>Prompt-library MCP vs local Markdown + Git</h3>
+<p>Local Markdown + Git is portable with mature diff and review, but lacks runtime argument validation, template rendering, and prompt discovery; <code>claude-prompts</code> provides versions, rendering, argument validation, and diff, but introduces a workspace directory, tool conventions, and package dependencies. Real projects often combine &quot;MCP for runtime assets + Git for repository audit&quot; rather than choosing one.</p>
+<h3>Single-version prompt vs versioning + regression</h3>
+<p>Keeping only the current prompt is simplest, but a bad change cannot be rolled back and there is no answer to &quot;why is this version better&quot;. Versioning + a fixed evaluation set turns &quot;feels better&quot; into comparable metrics; the v1→v2 difference here is explicit in enum compliance and exact match, not tone preference.</p>
+<h3>Subjective review vs fixed eval-set metrics</h3>
+<p>Subjective review suits open-ended writing; classification/extraction/structured-output tasks should first look at parse rate, enum compliance, and exact match. Metrics are not the goal: if the eval set leaks into the prompt or only contains 20 easy samples, 100% does not mean generalization; keep hard samples and human spot checks.</p>
+<h3>Inline arguments vs inputs/script-passed arguments</h3>
+<p>Inline <code>ticket=&quot;...&quot;</code> in the command is intuitive for short single renders; long text, quotes/newlines, and array/object arguments are more prone to escaping problems. Batch evaluation should render per case from structured inputs via a script and record both the command and raw input; this evaluation generated inline arguments from a script and saved every raw output.</p>
+<h3>Framework injection vs clean mode</h3>
+<p>By default <code>prompt_engine</code> injects CAGEERF framework guidance, useful for complex tasks needing structured thinking; when evaluating a classification contract, extra framework text can change the output format, so <code>%clean</code> is used to get only the template body. Modifiers must lead; misplaced modifiers keep the injection and are easy to miss.</p>
+<h2>Failure modes and validation methods</h2>
+<p>Prompt-engineering failures split into six layers: <strong>environment, contract, evaluation, model, version, data</strong>. Items marked <code>[tested]</code> come from the 2026-12-16 local verification; the rest are general prompt-engineering experience and need revalidation in the target environment.</p>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Failure mode</th><th>Typical symptom</th><th>Root cause</th><th>Detection method</th><th>Mitigation / verification</th></tr></thead><tbody>
+<tr><td>Environment</td><td>npm peer-dependency conflict</td><td>Install fails</td><td>Incompatible peer versions</td><td>Check npm logs</td><td><code>--legacy-peer-deps</code> or pin versions <code>[tested]</code></td></tr>
+<tr><td>Environment</td><td>Workspace directory missing</td><td>MCP refuses to start</td><td><code>MCP_WORKSPACE</code> points at nonexistent path</td><td>Check startup error</td><td>Create directory before startup <code>[tested]</code></td></tr>
+<tr><td>Environment</td><td>Hyphenated id not found</td><td><code>Prompt not found</code></td><td>Id normalized to underscores</td><td>Inspect returned id</td><td>Use normalized id <code>[tested]</code></td></tr>
+<tr><td>Contract</td><td>Closed enums undefined</td><td>Outputs Billing/Bug/Critical</td><td>Prompt only names fields</td><td>Check schema compliance</td><td>Define enums, casing, output format <code>[tested]</code></td></tr>
+<tr><td>Contract</td><td>Markdown around JSON</td><td>JSON parse fails</td><td>Code fences not forbidden</td><td>Parser error</td><td>State &quot;JSON only, no Markdown&quot; <code>[tested]</code></td></tr>
+<tr><td>Evaluation</td><td>Output budget consumed by thinking</td><td>Empty response</td><td><code>num_predict</code> too small</td><td>Count empty responses</td><td>Raise budget and record empty rate <code>[tested]</code></td></tr>
+<tr><td>Evaluation</td><td>Metric definitions unclear</td><td>&quot;Accuracy&quot; not comparable</td><td>Parse/enum/exact not separated</td><td>Fix metric definitions</td><td>Record three metrics separately <code>[tested]</code></td></tr>
+<tr><td>Evaluation</td><td>Sample too small/overfit</td><td>100% but poor generalization</td><td>Only 20 easy samples</td><td>Hold-out set/hard samples</td><td>Expand samples + human spot checks</td></tr>
+<tr><td>Evaluation</td><td>Model version drift</td><td>Same prompt gets worse</td><td>Model/provider updated</td><td>Record model version/date</td><td>Pin model version and rerun regression</td></tr>
+<tr><td>Model</td><td>Required argument missing</td><td>Argument validation error</td><td><code>ticket</code> not passed</td><td>Check <code>isError</code> and error text</td><td>Validate arguments before call <code>[tested]</code></td></tr>
+<tr><td>Model</td><td>Modifier in wrong position</td><td>Framework text still injected</td><td><code>%clean</code> not first</td><td>Inspect rendered output</td><td>Put modifiers first <code>[tested]</code></td></tr>
+<tr><td>Version</td><td>Update lacks description</td><td>Diff cannot be explained</td><td>Version description missing</td><td>Check history/compare</td><td>Write change reason and eval result <code>[tested]</code></td></tr>
+<tr><td>Version</td><td>Compare parameters missing</td><td>compare errors</td><td>from/to version not passed</td><td>Check error message</td><td>Pass both version numbers <code>[tested]</code></td></tr>
+<tr><td>Data</td><td>Real tickets sent to cloud model</td><td>PII leaks</td><td>Production data used for eval</td><td>Audit data source and endpoint</td><td>Synthetic/redacted data + local model <code>[tested]</code></td></tr>
+<tr><td>Data</td><td>Secrets/customer names in prompt</td><td>Asset leak</td><td>Written directly into template</td><td>Repo scanning</td><td>Inject via variables; never store sensitive values</td></tr>
+</tbody></table></div>
+<h3>Minimal evidence checklist</h3>
+<p>Every claim of &quot;prompt optimization&quot; must have all six items present:</p>
+<ol>
+<li>Prompt library/tool and version (workspace, run mode);</li>
+<li>Version record (version number, change summary, diff);</li>
+<li>Fixed evaluation set (inputs, expected labels, sample count, source and redaction note);</li>
+<li>Model and parameters (model name/version, temperature, seed, output budget, endpoint ownership);</li>
+<li>Before/after metrics (JSON parse rate, enum compliance, exact-match rate, with per-case raw outputs);</li>
+<li>Data boundary and unverified items (whether sent to cloud, cross-host differences, gates/chains, human review).</li>
+</ol>
+<p>If any item is missing, &quot;optimized the prompt&quot; is only a subjective judgment.</p>
+<h2>Applicable boundaries and &quot;not recommended&quot;</h2>
+<h3>Technical boundaries</h3>
+<ul>
+<li><strong>Task scope</strong>: only short-text classification over 4 categories × 4 priorities; open-ended writing, long-document summarization, code generation, and multi-turn dialogue were not verified.</li>
+<li><strong>Model scope</strong>: only one model, <code>deepseek-v4.1-flash:1017-cloud</code>; changing model, version, or provider requires rerunning regression.</li>
+<li><strong>Sampling and statistics</strong>: temperature 0, one run over 20 samples, no repeated sampling or confidence intervals; 100% does not equal production-distribution accuracy.</li>
+<li><strong>Hosts and hooks</strong>: only local stdio and a local Ollama endpoint were tested; hook/framework injection differences across Claude Desktop/Cursor/VS Code/OpenCode were not verified.</li>
+<li><strong>Gates and chains</strong>: no quality gates were configured and no multi-step chain was executed; gate enforcement and chain context propagation were not verified.</li>
+<li><strong>Workspace layout</strong>: resources live under workspace <code>resources/prompts/&lt;category&gt;/&lt;id&gt;/</code> as YAML/Markdown; export to native skills was not verified.</li>
+</ul>
+<h3>Compliance and security boundaries</h3>
+<ul>
+<li><strong>Data egress</strong>: this test used a cloud model with synthetic tickets; real customer tickets, PII, or internal prompts should not be sent to an unconfirmed cloud model.</li>
+<li><strong>Prompt assets</strong>: prompts may contain business rules and proprietary knowledge; review for keys, internal URLs, or customer names before committing.</li>
+<li><strong>Eval-set leakage</strong>: do not put the eval set into the prompt as examples and still report the same set as a hold-out; separate dev and validation sets.</li>
+<li><strong>Untrusted model output</strong>: prompt optimization does not prevent prompt injection; keep user content separated from system instructions and validate output.</li>
+</ul>
+<h3>Verification boundaries</h3>
+<div class="table-wrap"><table><thead><tr><th>Verification layer</th><th>Method</th><th>Applies to</th></tr></thead><tbody>
+<tr><td>Version</td><td>history/compare and diff</td><td>Every change</td></tr>
+<tr><td>Arguments</td><td>Missing/invalid length validation</td><td>Every argument change</td></tr>
+<tr><td>Rendering</td><td>Check <code>%clean</code> output</td><td>Every template change</td></tr>
+<tr><td>Evaluation</td><td>Fixed-set per-case output + three metrics</td><td>Every prompt/model change</td></tr>
+<tr><td>Contract</td><td>JSON parse and enum validation</td><td>Structured-output tasks</td></tr>
+<tr><td>Data</td><td>Endpoint and input-source audit</td><td>Every evaluation</td></tr>
+</tbody></table></div>
+<p>Do not use &quot;it reads clearer&quot; as the success criterion.</p>
+<h3>Operating boundaries</h3>
+<ul>
+<li><strong>Set the eval set before changing the prompt</strong>; without a baseline there is no way to judge improvement.</li>
+<li><strong>Pin model, parameters, and endpoint</strong>; record model version and evaluation date.</li>
+<li><strong>Count empty outputs separately from parse failures</strong>; give reasoning models enough output budget.</li>
+<li><strong>Put modifiers first</strong>; inspect actual rendered text, not just template source.</li>
+<li><strong>Write change notes and metrics for every update</strong>; keep diff and per-case outputs.</li>
+<li><strong>Use synthetic or redacted data</strong>; confirm data classification before sending to a cloud model.</li>
+</ul>
+<h3>When to switch routes</h3>
+<div class="table-wrap"><table><thead><tr><th>Situation</th><th>More suitable route</th></tr></thead><tbody>
+<tr><td>Only simple template reuse needed</td><td>Local Markdown + Git + application-layer rendering</td></tr>
+<tr><td>Cloud prompt CMS and collaboration needed</td><td>Hosted library such as PromptHouse (evaluate data flow)</td></tr>
+<tr><td>Compound tools/multi-MCP orchestration needed</td><td>Composition tools such as mcpn</td></tr>
+<tr><td>Automated model evaluation needed</td><td>Dedicated eval framework + LLM-as-judge + human spot checks</td></tr>
+<tr><td>Host-level hook/framework distribution</td><td>Native host skills/plugins + cross-host regression</td></tr>
+<tr><td>Highly privacy-sensitive</td><td>Local model + local prompt library, no data leaves the machine</td></tr>
+</tbody></table></div>
+<h2>7 non-obvious trade-offs</h2>
+<h3>The evaluation set matters more than the prompt library</h3>
+<p><code>claude-prompts</code> stores templates, manages versions, and diffs, but without a fixed 20-case eval set and explicit metrics, &quot;version 2&quot; is just another piece of text. The key to v1→v2 here is not the library itself but having labels and a baseline first, then turning failures (free-form labels, casing, missing enums) into v2 contract rules.</p>
+<h3>An insufficient output budget masquerades as &quot;a worse model&quot;</h3>
+<p>On the first v1 run with <code>num_predict=100</code>, most responses were empty and it looked like the model could not do the task; raising it to 400 removed empty responses. Reasoning-model evaluation must separate <strong>empty output, parse failure, and label error</strong>, otherwise infrastructure problems are misread as prompt-quality problems.</p>
+<h3>Closed enums belong in both the prompt and the validator</h3>
+<p>v1 outputs like <code>Billing</code>, <code>Bug</code>, and <code>Critical</code> are not unintelligible, but they violate downstream enum and casing contracts. Defining enums in the prompt is step one; schema validation in the eval harness is step two; both are required.</p>
+<h3>Modifier placement is a hidden switch</h3>
+<p>Putting <code>%clean</code> at the end of the command still injects CAGEERF framework guidance; only placing it first yields a clean template. Such syntax differences do not error—they silently change the model input. Always inspect the actual rendered text.</p>
+<h3>Version diffs need humans to explain them</h3>
+<p><code>update</code> automatically records +18/-5 and a file diff, and <code>compare</code> shows template changes; but &quot;why this change&quot; and &quot;post-change metrics&quot; are not recorded automatically. Version history without change notes is archaeology, not an audit or rollback basis.</p>
+<h3>A cloud model makes evaluation itself a data-egress point</h3>
+<p>Evaluation sets are often treated as &quot;test data&quot; whose privacy is overlooked, yet they contain business information too. This test used synthetic tickets with a cloud model; real-ticket evaluation must either redact data or switch to a local model, otherwise the prompt-optimization step becomes a leak outside the compliance section.</p>
+<h3>100% is a regression pass, not a generalization claim</h3>
+<p>v2 scoring 20/20 on 20 synthetic samples only proves <strong>regression passed on a fixed set and fixed model</strong>. To extend, add more diverse/hard samples, a hold-out set, and human spot checks; do not present 20/20 as a production accuracy promise.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Source URL</th><th>Fetched</th><th>License</th><th>Confidence</th></tr></thead><tbody>
+<tr><td><code>claude-prompts</code> 5.1.1 / 3 tools / 52 bundled prompts</td><td>Skill Attest local testing</td><td>https://www.npmjs.com/package/claude-prompts</td><td>2026-12-16</td><td>Per npm package declaration</td><td>verified (behavior) / claimed (license)</td></tr>
+<tr><td>Prompt create/version 1/write receipt/id normalization</td><td>Local testing</td><td>https://github.com/minipuft/claude-prompts-mcp</td><td>2026-12-16</td><td>MIT (M9.9 desktop research)</td><td>verified (behavior) / claimed (license)</td></tr>
+<tr><td>v1 20-case eval: parseable 19/20, schema 0/20, exact 0/20</td><td>Local testing</td><td>—</td><td>2026-12-16</td><td>Synthetic data</td><td>verified</td></tr>
+<tr><td>Version 2 update + history/compare diff</td><td>Local testing</td><td>https://github.com/minipuft/claude-prompts-mcp</td><td>2026-12-16</td><td>Synthetic data</td><td>verified</td></tr>
+<tr><td>v2 20-case eval: parse/schema/exact 20/20</td><td>Local testing</td><td>—</td><td>2026-12-16</td><td>Synthetic data</td><td>verified</td></tr>
+<tr><td>Model <code>deepseek-v4.1-flash:1017-cloud</code> and local Ollama endpoint</td><td>Local testing</td><td>http://127.0.0.1:11434</td><td>2026-12-16</td><td>Per model/service terms</td><td>verified (behavior) / claimed (terms)</td></tr>
+<tr><td>Core skill desktop research (claude-prompts etc.)</td><td>M9.9 §A19</td><td>—</td><td>2026-12-12</td><td>Per repo declarations</td><td>claimed</td></tr>
+</tbody></table></div>
+<p>Confidence annotations: tested items = verified; README/doc and desktop-research items = claimed. This page contains no &quot;production-ready/enterprise-grade&quot; phrasing; cross-host hooks, gate enforcement, multi-step chains, real data, and open-ended tasks are explicitly marked unverified.</p>
+<h2>Evidence coverage</h2>
+<ul>
+<li><strong>Completed</strong>: installed and started <code>claude-prompts</code> 5.1.1 locally, verified workspace requirement, 3 tools, and 52 bundled prompts; created v1 via <code>validate</code>/<code>create</code> with a write receipt and version number; verified id normalization, required-argument validation, and <code>%clean</code> placement difference.</li>
+<li><strong>Completed</strong>: ran the v1 baseline on a 20-case synthetic ticket eval set (JSON parseable 19/20, enum compliance 0/20, exact 0/20); found and recorded empty responses caused by insufficient output budget.</li>
+<li><strong>Completed</strong>: used <code>update</code> to produce version 2 (enum/priority definitions + strict JSON contract), verified version records and diff via <code>history</code>/<code>compare</code>; reran on the same eval set and model parameters for 20/20 parseable, 20/20 schema compliance, 20/20 exact match.</li>
+<li><strong>Unverified</strong>: other models/versions and repeated sampling, more task types and hard samples, cross-host hook/framework behavior, quality-gate enforcement, multi-step chain context propagation, prompt-injection protection, skills export, real-ticket redaction, and human review. These need revalidation in your environment; this page does not write them as done.</li>
+</ul>
+<blockquote><p>This page is a scenario-skill-stack article and does not constitute a &quot;prompt optimization guarantees results&quot; commitment. If you revalidate in your own project, keep the tool version, version numbers and diff, eval-set and label provenance, model/parameters/endpoint, per-case raw outputs and before/after metrics, plus confirmation of whether data is sent to a cloud model.</p></blockquote>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

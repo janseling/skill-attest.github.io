@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Making contract clause review traceable: clause extraction, legal-source lookup, and human review · Skill Attest Blog</title>
+    <meta name="description" content="Combine legal-mcp-family tools (Mahender22, agentic-ops, JamesANZ, ayunis) into a &quot;contract intake → clause extraction → legal-source lookup → risk list → summary/redline suggestions → human lawyer review&quot; chain. This page is document-level evidence (L2) plus a combination hypothesis (H), emphasizing jurisdiction, citation traceability, and privacy boundaries, with 12 failure modes and a local verification checklist." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/contract-review/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Making contract clause review traceable: clause extraction, legal-source lookup, and human review · Skill Attest Blog" />
+    <meta property="og:description" content="Combine legal-mcp-family tools (Mahender22, agentic-ops, JamesANZ, ayunis) into a &quot;contract intake → clause extraction → legal-source lookup → risk list → summary/redline suggestions → human lawyer review&quot; chain. This page is document-level evidence (L2) plus a combination hypothesis (H), emphasizing jurisdiction, citation traceability, and privacy boundaries, with 12 failure modes and a local verification checklist." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/contract-review/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/contract-review/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">contract clause review</span><span class="tag">legal-source lookup</span><span class="tag">human review</span><span class="tag">MCP</span></p>
+    <h1>Making contract clause review traceable: clause extraction, legal-source lookup, and human review</h1>
+    <p class="blog-lede">Combine legal-mcp-family tools (Mahender22, agentic-ops, JamesANZ, ayunis) into a &quot;contract intake → clause extraction → legal-source lookup → risk list → summary/redline suggestions → human lawyer review&quot; chain. This page is document-level evidence (L2) plus a combination hypothesis (H), emphasizing jurisdiction, citation traceability, and privacy boundaries, with 12 failure modes and a local verification checklist.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>What contract review really wants is not &quot;let the model read the contract once&quot; but four things:</p>
+<ol>
+<li><strong>Extract clauses completely</strong>: pull key clauses (liability, indemnity, termination, jurisdiction, confidentiality, etc.) from PDF/DOCX without omissions;</li>
+<li><strong>Traceable legal sources</strong>: every risk maps to a checkable statute/case, not a citation the model invented;</li>
+<li><strong>Clear jurisdiction</strong>: state which jurisdiction applies; do not force cross-jurisdiction complex deals into one framework;</li>
+<li><strong>Human review as backstop</strong>: the final conclusion is signed by a lawyer; the tool only does &quot;issue identification + citation&quot;, not legal advice.</li>
+</ol>
+<blockquote><p>In one sentence: the core of contract clause review is not &quot;automatically giving legal advice&quot;, but <strong>making clauses, legal sources, and the risk list traceable and reviewable within clear jurisdiction and disclaimer boundaries</strong>.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>What happens when missing</th></tr></thead><tbody>
+<tr><td>Contract file</td><td>PDF/DOCX, parseable</td><td>Parse failure or clause omission</td></tr>
+<tr><td>Jurisdiction</td><td>Applicable law and venue</td><td>Wrong legal source, invalid conclusion</td></tr>
+<tr><td>Risk-list template</td><td>Clause types and thresholds to check</td><td>Key clauses missed</td></tr>
+<tr><td>Legal-source access</td><td>Statute/case library or API</td><td>Cannot give checkable citations</td></tr>
+<tr><td>Contract ID and hash</td><td>Unique identifier and version</td><td>Cannot trace which version was reviewed</td></tr>
+<tr><td>Redaction requirement</td><td>PII/trade-secret handling</td><td>Privacy leak</td></tr>
+<tr><td>Reviewer</td><td>A qualified lawyer</td><td>Treating tool output as legal advice</td></tr>
+<tr><td>Disclaimer</td><td>Explicitly not legal advice</td><td>Misuse risk</td></tr>
+</tbody></table></div>
+<h2>Recommended flow and verification order</h2>
+<p>Below, &quot;document-level capability&quot; and &quot;steps that need local verification&quot; are separated. <strong>Document-level capability comes from repo READMEs (L2 snapshot 2026-12-12); the combination chain is a hypothesis (H); this page was not tested end-to-end locally or in a host.</strong></p>
+<p><strong>Document-level capability (README provides config/commands)</strong></p>
+<ol>
+<li>Selection: <code>Mahender22/legal-mcp</code> (69★, MIT, 2026-11-22, US case law, citations, Clio, PACER, Claude Desktop/Code, Cursor, Windsurf, pip); <code>agentic-ops/legal-mcp</code> (43★, AGPL-3.0, 2026-12-08, legal workflows, stdio/SSE/HTTP, Claude/Cursor/Codex); <code>JamesANZ/us-legal-mcp</code> (39★, MIT, 2026-11-19, US legislation/case law, Cursor/Claude Desktop, npx, no key); <code>ayunis-core/ayunis-legal-mcp</code> (91★, MIT, 2026-11-08, German legal code, Docker/HTTP).</li>
+<li>Configure per docs: Mahender provides <code>claude mcp add legal-mcp</code> + Claude Desktop JSON; us-legal provides Cursor deeplink/npx; agentic-ops provides <code>python main.py --transport stdio</code>; ayunis provides Docker Compose.</li>
+<li>Auth: case-law/PACER/Clio API key; ayunis needs Ollama; us-legal key optional.</li>
+</ol>
+<p><strong>Steps that need local verification (not executed here)</strong></p>
+<ol>
+<li>Parse the contract: convert PDF/DOCX to searchable text; record the parser and failed pages.</li>
+<li>Extract clauses: extract key clauses per the risk-list template, annotate clause location (page/paragraph).</li>
+<li>Look up legal sources: search statutes/cases by jurisdiction; record source and version.</li>
+<li>Annotate risks: each risk maps to clause + legal source + risk level.</li>
+<li>Generate summary/redline suggestions: give revision direction, but label &quot;suggestion, not legal advice&quot;.</li>
+<li>Human review: the lawyer checks citations and clauses item by item and signs off.</li>
+<li>Negative cases: wrong jurisdiction, citation hallucination, clause omission, format parse failure, privacy leak; record symptoms and fixes.</li>
+</ol>
+<h2>5 comparison dimensions</h2>
+<h3>Jurisdiction: US vs Germany vs cross-jurisdiction</h3>
+<p>The four repos cover different jurisdictions: Mahender and us-legal lean US, ayunis leans Germany, agentic-ops leans generic workflows. Cross-jurisdiction complex deals should not be forced into a single legal source.</p>
+<div class="table-wrap"><table><thead><tr><th>Tool</th><th>Jurisdiction focus</th><th>Suitable for</th></tr></thead><tbody>
+<tr><td>Mahender22/legal-mcp</td><td>US case law/Clio/PACER</td><td>US contracts</td></tr>
+<tr><td>JamesANZ/us-legal-mcp</td><td>US legislation/case law</td><td>US legal-source lookup</td></tr>
+<tr><td>ayunis-core/ayunis-legal-mcp</td><td>German legal code</td><td>German contracts</td></tr>
+<tr><td>agentic-ops/legal-mcp</td><td>Generic legal workflows</td><td>Process orchestration</td></tr>
+</tbody></table></div>
+<p>Judgment: determine jurisdiction first, then choose the tool; cross-jurisdiction deals should be searched per jurisdiction and integrated by a human.</p>
+<h3>Legal-source authority: case library vs generic LLM</h3>
+<p>Legal MCP is strong on legal sources; a generic LLM is strong on parsing but prone to citation hallucination. The risk list must cite checkable sources.</p>
+<div class="table-wrap"><table><thead><tr><th>Source</th><th>Advantage</th><th>Risk</th></tr></thead><tbody>
+<tr><td>Legal MCP (statutes/cases)</td><td>Traceable</td><td>Limited jurisdiction coverage</td></tr>
+<tr><td>Generic LLM</td><td>Strong parsing</td><td>Citation hallucination</td></tr>
+</tbody></table></div>
+<p>Judgment: parsing can use a generic LLM; citations must go back to a legal MCP or official source for verification.</p>
+<h3>Clause coverage: template-driven vs free extraction</h3>
+<p>Template-driven ensures key clauses are not missed; free extraction is flexible but prone to omissions.</p>
+<div class="table-wrap"><table><thead><tr><th>Approach</th><th>Advantage</th><th>Risk</th></tr></thead><tbody>
+<tr><td>Template-driven</td><td>Controllable coverage</td><td>Misses if template incomplete</td></tr>
+<tr><td>Free extraction</td><td>Flexible</td><td>Omissions, not comparable</td></tr>
+</tbody></table></div>
+<p>Judgment: use template-driven as the baseline and free extraction as a supplement.</p>
+<h3>Citation traceability: item-by-item check vs trusting output</h3>
+<p>Citation hallucination is a high-risk failure in legal scenarios. Every citation must trace back to the original text.</p>
+<div class="table-wrap"><table><thead><tr><th>Practice</th><th>Result</th><th>Suitable for</th></tr></thead><tbody>
+<tr><td>Item-by-item citation check</td><td>Trustworthy</td><td>Formal review</td></tr>
+<tr><td>Trusting model output</td><td>High risk</td><td>Not recommended</td></tr>
+</tbody></table></div>
+<p>Judgment: formal review must check item by item and keep source links and versions.</p>
+<h3>Privacy: local/redacted vs upload to third party</h3>
+<p>Contracts often contain PII and trade secrets. Uploading to an untrusted service is the main risk.</p>
+<div class="table-wrap"><table><thead><tr><th>Approach</th><th>Risk</th><th>Suitable for</th></tr></thead><tbody>
+<tr><td>Local/controlled environment</td><td>Low</td><td>Sensitive contracts</td></tr>
+<tr><td>Upload to third party</td><td>High</td><td>Redact first</td></tr>
+</tbody></table></div>
+<p>Judgment: prefer local or controlled environments for sensitive contracts; redact first when necessary.</p>
+<h2>Failure modes and validation</h2>
+<p>Contract review failures split into six layers: <strong>parsing, clauses, legal sources, citations, privacy, review</strong>. The table below is document-level and general experience; all must be revalidated in the target environment.</p>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Failure mode</th><th>Typical symptom</th><th>Root cause</th><th>Detection method</th><th>Mitigation / verification</th></tr></thead><tbody>
+<tr><td>Parsing</td><td>Format parse failure</td><td>Missing/garbled text</td><td>Scanned PDF/complex layout</td><td>Check parsed text</td><td>Switch parser or OCR</td></tr>
+<tr><td>Parsing</td><td>Clause location lost</td><td>Cannot locate</td><td>Page/paragraph not kept</td><td>Check location annotation</td><td>Keep page/paragraph</td></tr>
+<tr><td>Clauses</td><td>Key clause omitted</td><td>Liability/termination missed</td><td>Incomplete template</td><td>Compare against template</td><td>Extend template and spot-check</td></tr>
+<tr><td>Clauses</td><td>Clause misread</td><td>Risk misjudged</td><td>Semantic ambiguity</td><td>Human review</td><td>Lawyer confirmation</td></tr>
+<tr><td>Legal source</td><td>Wrong jurisdiction</td><td>Inapplicable citation</td><td>Wrong law applied</td><td>Check jurisdiction</td><td>Determine jurisdiction first</td></tr>
+<tr><td>Legal source</td><td>Outdated source</td><td>Citation invalid</td><td>Not updated</td><td>Check version</td><td>Record source version</td></tr>
+<tr><td>Citation</td><td>Citation hallucination</td><td>Statute does not exist</td><td>Model fabrication</td><td>Item-by-item check</td><td>Go back to official source</td></tr>
+<tr><td>Citation</td><td>Citation-clause mismatch</td><td>Mismatched pairing</td><td>Mapping error</td><td>Item-by-item compare</td><td>Bind clause to source</td></tr>
+<tr><td>Privacy</td><td>Unredacted upload</td><td>Data leak</td><td>Uploaded to third party</td><td>Review upload target</td><td>Local/redact</td></tr>
+<tr><td>Privacy</td><td>Missing contract hash</td><td>Cannot trace</td><td>Version not recorded</td><td>Check hash</td><td>Record contract ID/hash</td></tr>
+<tr><td>Review</td><td>Output treated as legal advice</td><td>Misuse</td><td>No disclaimer</td><td>Check disclaimer</td><td>State not legal advice</td></tr>
+<tr><td>Review</td><td>No lawyer sign-off</td><td>Unclear responsibility</td><td>Review skipped</td><td>Check sign-off</td><td>Lawyer sign-off backstop</td></tr>
+</tbody></table></div>
+<h2>Evidence checklist and boundaries</h2>
+<p>This page is CP-A: public repo README/config doc snapshot (L2), combination hypothesis (H), editorial draft (A). <strong>None of it is local or host end-to-end testing.</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Item</th><th>Content</th><th>Status</th></tr></thead><tbody>
+<tr><td>Four repos exist with stars/licenses</td><td>Mahender 69★, agentic-ops 43★ (AGPL-3.0), us-legal 39★, ayunis 91★</td><td>claimed (README snapshot 2026-12-12)</td></tr>
+<tr><td>Jurisdiction coverage</td><td>US (Mahender/us-legal), Germany (ayunis), generic (agentic-ops)</td><td>claimed (README)</td></tr>
+<tr><td>Host config commands</td><td><code>claude mcp add</code>, Cursor deeplink, <code>python main.py</code>, Docker Compose</td><td>claimed (README)</td></tr>
+<tr><td>Combination chain (parse→extract→lookup→review)</td><td>Hypothesis</td><td>unverified (H)</td></tr>
+<tr><td>Real contract clause extraction</td><td>Not executed</td><td>unverified</td></tr>
+<tr><td>Jurisdiction/disclaimer validation</td><td>Not executed</td><td>unverified</td></tr>
+<tr><td>Item-by-item citation check</td><td>Not executed</td><td>unverified</td></tr>
+<tr><td>Host end-to-end (L4)</td><td>Not executed</td><td>unverified</td></tr>
+</tbody></table></div>
+<p>Must be verified locally before launch: clause-extraction completeness on redacted contracts, jurisdiction legal-source applicability, item-by-item citation checks, privacy boundaries, and the lawyer review process.</p>
+<h2>Not recommended and when to switch routes</h2>
+<ul>
+<li><strong>Do not provide legal advice</strong>: the tool only does issue identification and citation; the lawyer owns the conclusion.</li>
+<li><strong>Do not handle cross-jurisdiction complex deals</strong>: search per jurisdiction and integrate by a human.</li>
+<li><strong>Do not upload unredacted contracts to untrusted services</strong>: redact first or process locally.</li>
+<li><strong>Do not treat model citations as authoritative</strong>: check item by item against official sources.</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>Situation</th><th>More suitable route</th></tr></thead><tbody>
+<tr><td>US contracts</td><td>Mahender22 or us-legal + lawyer review</td></tr>
+<tr><td>German contracts</td><td>ayunis + lawyer review</td></tr>
+<tr><td>Generic workflows</td><td>agentic-ops + human review</td></tr>
+<tr><td>Only clause extraction needed</td><td>Contract-specific LLM + risk list + human</td></tr>
+</tbody></table></div>
+<h2>Non-obvious trade-offs</h2>
+<h3>Legal MCP is strong on legal sources, weak on contract parsing</h3>
+<p>The value of legal MCP is traceable statutes/cases, but contract parsing is often not its strength. Separate &quot;parsing&quot; and &quot;citation&quot;: parse with general capability, cite back to legal MCP.</p>
+<h3>Citation hallucination is the top risk in legal scenarios</h3>
+<p>The model may fabricate non-existent statutes. Formal review must check citations item by item and keep sources and versions, rather than trusting output.</p>
+<h3>Jurisdiction decides everything</h3>
+<p>The same contract can yield opposite conclusions in different jurisdictions. Determine jurisdiction first, then choose tools and legal sources; handle cross-jurisdiction deals per jurisdiction.</p>
+<h3>Tool output is not legal advice</h3>
+<p>The page must state &quot;issue identification + citation&quot;, with final sign-off by a lawyer. Treating tool output as legal advice is misuse.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Source URL</th><th>Fetched</th><th>License</th><th>Confidence</th></tr></thead><tbody>
+<tr><td>Mahender22/legal-mcp 69★</td><td>M9.9 A17</td><td>https://github.com/Mahender22/legal-mcp</td><td>2026-12-12</td><td>MIT (per repo)</td><td>claimed</td></tr>
+<tr><td>agentic-ops/legal-mcp 43★</td><td>M9.9 A17</td><td>https://github.com/agentic-ops/legal-mcp</td><td>2026-12-12</td><td>AGPL-3.0 (per repo)</td><td>claimed</td></tr>
+<tr><td>JamesANZ/us-legal-mcp 39★</td><td>M9.9 A17</td><td>https://github.com/JamesANZ/us-legal-mcp</td><td>2026-12-12</td><td>MIT (per repo)</td><td>claimed</td></tr>
+<tr><td>ayunis-core/ayunis-legal-mcp 91★</td><td>M9.9 A17</td><td>https://github.com/ayunis-core/ayunis-legal-mcp</td><td>2026-12-12</td><td>MIT (per repo)</td><td>claimed</td></tr>
+<tr><td>Combination chain and failure modes</td><td>M9.9 A17 D5/D6</td><td>See M9.9 §2 A17</td><td>2026-12-12</td><td>—</td><td>unverified (H)</td></tr>
+</tbody></table></div>
+<p>Confidence annotations: README/doc items = claimed; combination chain and local behavior = unverified. This page contains no &quot;production-ready/verified&quot; phrasing.</p>
+<h2>Further reading</h2>
+<ul>
+<li><a href="../compliance-privacy-audit/">Compliance and privacy audit: data boundaries and redaction</a></li>
+<li><a href="../knowledge-base/">Knowledge base: retrieval and traceable citations</a></li>
+<li><a href="../system-design/">System design: multi-component composition and boundaries</a></li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

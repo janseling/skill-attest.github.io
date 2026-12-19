@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>日志分析与故障排查怎么做得可核对：跨信号关联、时间窗与根因假设 · Skill Attest 博客</title>
+    <meta name="description" content="用可观测性 MCP 把告警、指标、日志与追踪串成一条可复核的排查链。覆盖多后端字段冲突、时间窗错位、基数爆炸、权限与凭证、基准不是服务器等边界，附 11 类失败模式与证据清单。文档级证据（L2），需在真实后端复验。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/log-analysis/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="日志分析与故障排查怎么做得可核对：跨信号关联、时间窗与根因假设 · Skill Attest 博客" />
+    <meta property="og:description" content="用可观测性 MCP 把告警、指标、日志与追踪串成一条可复核的排查链。覆盖多后端字段冲突、时间窗错位、基数爆炸、权限与凭证、基准不是服务器等边界，附 11 类失败模式与证据清单。文档级证据（L2），需在真实后端复验。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/log-analysis/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/log-analysis/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">场景技能组合</span><span class="tag">日志分析</span><span class="tag">可观测性</span><span class="tag">MCP</span></p>
+    <h1>日志分析与故障排查怎么做得可核对：跨信号关联、时间窗与根因假设</h1>
+    <p class="blog-lede">用可观测性 MCP 把告警、指标、日志与追踪串成一条可复核的排查链。覆盖多后端字段冲突、时间窗错位、基数爆炸、权限与凭证、基准不是服务器等边界，附 11 类失败模式与证据清单。文档级证据（L2），需在真实后端复验。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>用户真正要的不是“让 AI 查一下日志”，而是四件事：</p>
+<ol>
+<li><strong>定位到具体对象</strong>：在故障期间说清是哪个服务、哪次变更、哪个依赖导致异常，而不是给一段泛泛的日志摘要；</li>
+<li><strong>跨信号关联</strong>：把告警、指标、日志、追踪放在同一时间窗与同一服务名下对照，而不是各查各的；</li>
+<li><strong>可复核</strong>：每个结论能回到原始查询与原始数据，时间线与假设可被第二个人重放；</li>
+<li><strong>边界清楚</strong>：明确这是文档级能力，真实后端、字段映射与权限都需要在本机或宿主端验证。</li>
+</ol>
+<blockquote><p>一句话：日志分析的核心不是“自然语言问日志”，而是<strong>在同一时间窗内把多信号关联起来，并让根因假设可被原始查询复核</strong>。</p></blockquote>
+<h2>前置条件</h2>
+<div class="table-wrap"><table><thead><tr><th>前置</th><th>说明</th><th>缺失时的表现</th></tr></thead><tbody>
+<tr><td>可观测性后端</td><td>Prometheus/Loki/Elasticsearch/SkyWalking 等至少一个可用</td><td>无数据可查，只能空转</td></tr>
+<tr><td>服务拓扑</td><td>服务名、依赖关系、实例与版本</td><td>无法判断影响面与上下游</td></tr>
+<tr><td>时间窗</td><td>故障起止时间与时区</td><td>查错窗口，结论对不上</td></tr>
+<tr><td>凭证与权限</td><td>后端账号、Bearer/API Key、只读范围</td><td>查询被拒或越权</td></tr>
+<tr><td>查询语言</td><td>PromQL/LogQL/ES DSL 等基本语法</td><td>只能靠模型猜查询</td></tr>
+<tr><td>追踪标识</td><td>trace ID / span 关联字段</td><td>日志与追踪接不上</td></tr>
+</tbody></table></div>
+<h2>推荐流程与验证顺序</h2>
+<p>以下流程是<strong>组合假设（H）</strong>，来自公开仓库 README 与配置文档（快照 2026-12-12），<strong>未在真实后端执行</strong>。文档级能力与需要本地验证的步骤分开标注。</p>
+<ol>
+<li><strong>先看告警与指标</strong>（文档级：Prometheus 类后端可查指标）：确认异常发生的时间窗、受影响服务与关键指标拐点。</li>
+<li><strong>再查日志</strong>（文档级：Loki/ES 类后端可查日志）：用同一时间窗与服务名过滤，找错误码、异常堆栈与变更记录。</li>
+<li><strong>再看追踪</strong>（文档级：SkyWalking 类后端可查链路）：用 trace ID 把慢调用与错误串起来，定位到具体依赖。</li>
+<li><strong>形成根因假设</strong>：把“哪个服务/变更/依赖”写成可证伪的假设，而不是结论。</li>
+<li><strong>回到原始查询验证</strong>：用后端原生查询重放，确认假设成立；不成立就回到第 2 步。</li>
+<li><strong>记录时间线与证据</strong>：保存查询语句、时间窗、命中样本与结论，供复盘与第二人复核。</li>
+</ol>
+<p><strong>需要本地验证的步骤</strong>（本页未执行）：真实后端字段映射、时间精度对齐、基数与限流、凭证权限、跨后端 trace ID 一致性、宿主端到端配置。</p>
+<h2>5 个对比维度</h2>
+<h3>单一后端 vs 多后端</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>单一后端 MCP</th><th>多后端组合</th></tr></thead><tbody>
+<tr><td>覆盖</td><td>只有日志或只有指标</td><td>日志 + 指标 + 追踪</td></tr>
+<tr><td>字段一致性</td><td>内部一致</td><td>不同后端字段/时间精度冲突</td></tr>
+<tr><td>复杂度</td><td>低</td><td>高，需统一时间窗与服务名</td></tr>
+</tbody></table></div>
+<p>多后端覆盖更多信号，但代价是字段与时间精度不一致；先统一时间窗、服务名与 trace ID 再关联。</p>
+<h3>日志 vs 指标 vs 追踪</h3>
+<div class="table-wrap"><table><thead><tr><th>信号</th><th>擅长回答</th><th>局限</th></tr></thead><tbody>
+<tr><td>指标</td><td>何时、哪个服务、拐点多大</td><td>不含具体错误文本</td></tr>
+<tr><td>日志</td><td>具体错误、堆栈、变更记录</td><td>量大、基数高、易被采样</td></tr>
+<tr><td>追踪</td><td>调用链、慢在哪一跳</td><td>依赖埋点与采样率</td></tr>
+</tbody></table></div>
+<p>三者互补：指标定位时间窗与服务，日志给具体错误，追踪给调用链；只查一种信号容易片面。</p>
+<h3>自然语言查询 vs 查询模板/原始查询</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>自然语言查询</th><th>查询模板/原始查询</th></tr></thead><tbody>
+<tr><td>上手</td><td>快</td><td>需懂 PromQL/LogQL/DSL</td></tr>
+<tr><td>可复核</td><td>难，模型可能改写语义</td><td>可重放、可对照</td></tr>
+<tr><td>风险</td><td>幻觉查询、漏条件</td><td>写错语法但可调试</td></tr>
+<tr><td>适合</td><td>探索</td><td>复盘与证据留存</td></tr>
+</tbody></table></div>
+<p>日志 MCP 的价值是“跨信号关联”，不是“把自然语言变成查询”。关键结论必须落到可重放的原始查询上。</p>
+<h3>文档级能力 vs 真实后端验证</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>文档级（本页）</th><th>真实后端（需自验）</th></tr></thead><tbody>
+<tr><td>证据</td><td>README/配置快照</td><td>实际查询结果</td></tr>
+<tr><td>字段映射</td><td>未验证</td><td>需逐后端核对</td></tr>
+<tr><td>结论</td><td>组合假设</td><td>可复核时间线</td></tr>
+</tbody></table></div>
+<p>本页只到文档级（L2）；真实后端的字段、权限与限流必须在你的环境复验，不能把 README 当已验证。</p>
+<h3>本地/自托管 vs 云托管可观测性</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>本地/自托管</th><th>云托管</th></tr></thead><tbody>
+<tr><td>数据位置</td><td>自控</td><td>供应商</td></tr>
+<tr><td>权限</td><td>自建 RBAC</td><td>供应商 IAM</td></tr>
+<tr><td>适合</td><td>敏感数据、可控栈</td><td>快速接入、弹性</td></tr>
+</tbody></table></div>
+<p>数据敏感或需完全自控时选自托管；追求接入速度选云托管。无论哪条路线，可复核性都取决于原始查询是否留存。</p>
+<h2>失败模式与验证</h2>
+<p>日志分析失败按六层拆：<strong>环境、时间、字段、查询、权限、编排</strong>。本页为文档级证据，标 <code>[文档]</code> 的来自 README/配置，其余为可观测性工程通用经验，需在真实后端复验。</p>
+<div class="table-wrap"><table><thead><tr><th>层次</th><th>失败模式</th><th>典型现象</th><th>根因</th><th>检测方法</th><th>缓解 / 验证</th></tr></thead><tbody>
+<tr><td>环境</td><td>后端不可达</td><td>查询超时/连接失败</td><td>地址、网络或服务未起</td><td>先 ping/健康检查</td><td>确认后端与网络 <code>[文档]</code></td></tr>
+<tr><td>环境</td><td>基准被当服务器</td><td>以为能查日志</td><td><code>observability-mcp-bench</code> 只是评测资料</td><td>看仓库定位</td><td>只作评测参考，不当后端 <code>[文档]</code></td></tr>
+<tr><td>时间</td><td>时间窗错位</td><td>查不到故障时段</td><td>时区/起止时间错</td><td>对照告警时间</td><td>统一时区与窗口</td></tr>
+<tr><td>时间</td><td>跨后端精度不一致</td><td>日志与追踪对不上</td><td>毫秒/秒精度不同</td><td>抽样比对时间戳</td><td>统一精度再关联</td></tr>
+<tr><td>字段</td><td>服务名不一致</td><td>过滤为空</td><td>各后端命名不同</td><td>对照拓扑与标签</td><td>建服务名映射表</td></tr>
+<tr><td>字段</td><td>trace ID 缺失</td><td>日志接不上追踪</td><td>未埋点或采样丢弃</td><td>抽查 trace 字段</td><td>补埋点/提高采样</td></tr>
+<tr><td>查询</td><td>自然语言被改写</td><td>结果偏离意图</td><td>模型改写查询语义</td><td>对照原始查询</td><td>关键结论用原始查询重放</td></tr>
+<tr><td>查询</td><td>基数爆炸</td><td>查询超时/费用飙升</td><td>高基数标签聚合</td><td>看查询计划/耗时</td><td>收窄标签与时间窗</td></tr>
+<tr><td>权限</td><td>凭证缺失/过期</td><td>401/403</td><td>Key 过期或范围不足</td><td>看错误码</td><td>最小只读账号并轮换</td></tr>
+<tr><td>权限</td><td>越权查询</td><td>访问未授权服务</td><td>权限过宽</td><td>审计查询范围</td><td>按服务/环境隔离权限</td></tr>
+<tr><td>编排</td><td>无时间线与证据</td><td>无法复盘</td><td>未记录查询与样本</td><td>检查留存</td><td>保存查询、窗口、样本</td></tr>
+</tbody></table></div>
+<h3>最小证据清单</h3>
+<p>每次故障排查必须六项齐备：</p>
+<ol>
+<li>后端与工具（及版本、连接方式）；</li>
+<li>故障时间窗与时区；</li>
+<li>受影响服务名与拓扑范围；</li>
+<li>各信号的原始查询语句与命中样本；</li>
+<li>根因假设与验证结果（成立/不成立）；</li>
+<li>时间线与复盘结论。</li>
+</ol>
+<p>缺任意一项，“定位到了”就只是模型的一段描述，不是可复核的排查记录。</p>
+<h2>证据清单与边界</h2>
+<div class="table-wrap"><table><thead><tr><th>项目</th><th>来源</th><th>状态</th></tr></thead><tbody>
+<tr><td><code>ThoTischner/observability-mcp</code>（8★，Apache-2.0，2026-12-09）</td><td>M9.10 B19 README 快照</td><td>claimed</td></tr>
+<tr><td><code>blue-sky-exist/observability-mcp</code>（9★，MIT，2026-08-10）</td><td>M9.10 B19 README 快照</td><td>claimed</td></tr>
+<tr><td><code>SigNoz/observability-mcp-bench</code>（11★，AGPL-3.0）是基准非服务器</td><td>M9.10 B19 README 快照</td><td>claimed</td></tr>
+<tr><td>文档化宿主（Claude Desktop/Code、Cursor、Windsurf）</td><td>M9.10 B19 配置文档</td><td>claimed</td></tr>
+<tr><td>组合顺序（告警→指标→日志→追踪→假设→验证）</td><td>M9.10 B19 D5</td><td>未验证（H）</td></tr>
+<tr><td>真实后端字段映射、时间精度、权限、限流</td><td>本页未执行</td><td>未验证</td></tr>
+<tr><td>宿主端到端（L4）与真实工具执行（L3.5）</td><td>本页未执行</td><td>未验证</td></tr>
+</tbody></table></div>
+<p>本页不含“已验证/生产可用/企业级”表述；所有工具能力为文档级（L2），组合为假设（H），成稿为编辑稿（A）。</p>
+<h2>不建议使用与换路线</h2>
+<ul>
+<li><strong>没有可观测性后端</strong>：不要用日志 MCP 硬凑；先接入 Prometheus/Loki/ES 等，否则无数据可查。</li>
+<li><strong>需要替代 SRE 判断</strong>：MCP 只辅助关联与检索，不替代值班工程师的根因判断与变更决策。</li>
+<li><strong>无日志/无埋点系统</strong>：先补埋点与日志，再谈分析。</li>
+<li><strong>合规要求强隔离</strong>：跨环境查询需按服务/环境隔离权限，不要用一个宽权限账号打通所有环境。</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>场景</th><th>更合适的路线</th></tr></thead><tbody>
+<tr><td>只有单一后端</td><td>单后端 MCP + 人工关联</td></tr>
+<tr><td>临时排查、无 MCP</td><td>grep/CLI + 后端原生查询</td></tr>
+<tr><td>强合规隔离</td><td>按环境/服务分权 + 审计</td></tr>
+</tbody></table></div>
+<h2>非显而易见的取舍</h2>
+<h3>核心是跨信号关联，不是自然语言查询</h3>
+<p>日志 MCP 的真正价值是把告警、指标、日志、追踪放进同一时间窗对照；如果只把它当“自然语言查日志”，会低估字段对齐与时间精度的工作量。页面应给查询模板，而不是只给一句“问 AI”。</p>
+<h3>多后端覆盖更广，但字段冲突是主要成本</h3>
+<p>不同后端的服务名、标签、时间精度往往不一致；关联前必须先建映射表并统一精度，否则“关联”只是把两份对不上的数据摆在一起。</p>
+<h3>基准不是服务器</h3>
+<p><code>observability-mcp-bench</code> 是评测资料，不是可查询的后端；把它当服务器会得到“能装不能用”的错觉。选型时先分清“服务器”和“基准”。</p>
+<h3>权限既是安全也是排查前提</h3>
+<p>排查常需要跨服务、跨环境查询，但宽权限账号本身是风险；正确做法是最小只读账号 + 按需临时提权 + 审计，而不是长期全开。</p>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>来源</th><th>来源 URL</th><th>抓取时间</th><th>许可证</th><th>置信度</th></tr></thead><tbody>
+<tr><td><code>ThoTischner/observability-mcp</code> 8★ / 多后端</td><td>M9.10 B19</td><td>见 M9.10 §2 B19</td><td>2026-12-12</td><td>Apache-2.0（仓库声明）</td><td>claimed</td></tr>
+<tr><td><code>blue-sky-exist/observability-mcp</code> 9★ / ES+SkyWalking</td><td>M9.10 B19</td><td>见 M9.10 §2 B19</td><td>2026-12-12</td><td>MIT（仓库声明）</td><td>claimed</td></tr>
+<tr><td><code>SigNoz/observability-mcp-bench</code> 11★ / 基准非服务器</td><td>M9.10 B19</td><td>见 M9.10 §2 B19</td><td>2026-12-12</td><td>AGPL-3.0（仓库声明）</td><td>claimed</td></tr>
+<tr><td>组合顺序与失败模式</td><td>M9.10 B19 D5/D6</td><td>见 M9.10 §2 B19</td><td>2026-12-12</td><td>—</td><td>未验证（H）</td></tr>
+</tbody></table></div>
+<p>置信度标注：README/配置项 = claimed；组合与成稿 = 未验证（H）/编辑稿（A）。本页不含实测项。</p>
+<h2>延伸阅读</h2>
+<ul>
+<li><a href="../knowledge-base/">知识库建设怎么做得可维护</a>：检索与引用链路的可维护性，可与日志检索对照。</li>
+<li><a href="../sql-analysis/">SQL 查询与数据分析怎么做才可复核</a>：查询可复核与结果校验的通用方法。</li>
+<li><a href="../vector-db-selection/">向量数据库选型怎么做得可验证</a>：多后端选型与验证思路可迁移到可观测性后端。</li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How to make log analysis and troubleshooting checkable: cross-signal correlation, time windows, and root-cause hypotheses · Skill Attest Blog</title>
+    <meta name="description" content="Use observability MCPs to chain alerts, metrics, logs, and traces into a reviewable troubleshooting path. Covers multi-backend field conflicts, time-window misalignment, cardinality explosions, permissions and credentials, and the fact that a benchmark is not a server, plus 11 failure modes and an evidence checklist. Document-level evidence (L2); revalidate against a real backend." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/log-analysis/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="How to make log analysis and troubleshooting checkable: cross-signal correlation, time windows, and root-cause hypotheses · Skill Attest Blog" />
+    <meta property="og:description" content="Use observability MCPs to chain alerts, metrics, logs, and traces into a reviewable troubleshooting path. Covers multi-backend field conflicts, time-window misalignment, cardinality explosions, permissions and credentials, and the fact that a benchmark is not a server, plus 11 failure modes and an evidence checklist. Document-level evidence (L2); revalidate against a real backend." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/log-analysis/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/log-analysis/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">log analysis</span><span class="tag">observability</span><span class="tag">MCP</span></p>
+    <h1>How to make log analysis and troubleshooting checkable: cross-signal correlation, time windows, and root-cause hypotheses</h1>
+    <p class="blog-lede">Use observability MCPs to chain alerts, metrics, logs, and traces into a reviewable troubleshooting path. Covers multi-backend field conflicts, time-window misalignment, cardinality explosions, permissions and credentials, and the fact that a benchmark is not a server, plus 11 failure modes and an evidence checklist. Document-level evidence (L2); revalidate against a real backend.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>What users really want is not &quot;have the AI look at the logs&quot; but four things:</p>
+<ol>
+<li><strong>Pinpoint the object</strong>: during an incident, say which service, which change, or which dependency caused the anomaly, instead of returning a generic log summary;</li>
+<li><strong>Correlate across signals</strong>: compare alerts, metrics, logs, and traces in the same time window and under the same service name, instead of querying each in isolation;</li>
+<li><strong>Make it reviewable</strong>: every conclusion traces back to the original query and raw data, and the timeline and hypothesis can be replayed by a second person;</li>
+<li><strong>State the boundary</strong>: make clear this is document-level capability, and that the real backend, field mapping, and permissions must be verified locally or in the host.</li>
+</ol>
+<blockquote><p>In one sentence: the core of log analysis is not &quot;asking logs in natural language&quot;, but <strong>correlating multiple signals within one time window and making the root-cause hypothesis reviewable against the original queries</strong>.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>What happens when missing</th></tr></thead><tbody>
+<tr><td>Observability backend</td><td>At least one of Prometheus/Loki/Elasticsearch/SkyWalking available</td><td>No data to query, only spinning</td></tr>
+<tr><td>Service topology</td><td>Service names, dependencies, instances, versions</td><td>Cannot judge blast radius or upstream/downstream</td></tr>
+<tr><td>Time window</td><td>Incident start/end and timezone</td><td>Query the wrong window, conclusions do not match</td></tr>
+<tr><td>Credentials and permissions</td><td>Backend account, Bearer/API key, read-only scope</td><td>Queries rejected or over-privileged</td></tr>
+<tr><td>Query language</td><td>Basic PromQL/LogQL/ES DSL syntax</td><td>Can only guess queries via the model</td></tr>
+<tr><td>Trace identifiers</td><td>trace ID / span correlation fields</td><td>Logs and traces cannot be joined</td></tr>
+</tbody></table></div>
+<h2>Recommended flow and verification order</h2>
+<p>The following flow is a <strong>combination hypothesis (H)</strong> derived from public repo READMEs and config docs (snapshot 2026-12-12), <strong>not executed against a real backend</strong>. Document-level capability and steps that need local verification are marked separately.</p>
+<ol>
+<li><strong>Start with alerts and metrics</strong> (document-level: Prometheus-style backends expose metrics): confirm the time window, affected services, and the inflection point of key metrics.</li>
+<li><strong>Then query logs</strong> (document-level: Loki/ES-style backends expose logs): filter by the same time window and service name, looking for error codes, stack traces, and change records.</li>
+<li><strong>Then look at traces</strong> (document-level: SkyWalking-style backends expose traces): use the trace ID to connect slow calls and errors and locate the specific dependency.</li>
+<li><strong>Form a root-cause hypothesis</strong>: write &quot;which service/change/dependency&quot; as a falsifiable hypothesis, not a conclusion.</li>
+<li><strong>Verify against the original query</strong>: replay with the backend&#39;s native query to confirm the hypothesis; if it fails, return to step 2.</li>
+<li><strong>Record the timeline and evidence</strong>: save query statements, time window, hit samples, and conclusions for retrospective and second-person review.</li>
+</ol>
+<p><strong>Steps that need local verification</strong> (not executed here): real-backend field mapping, time-precision alignment, cardinality and rate limits, credential permissions, whether trace IDs are consistent across backends, and host end-to-end configuration.</p>
+<h2>5 comparison dimensions</h2>
+<h3>Single backend vs multiple backends</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Single-backend MCP</th><th>Multi-backend combination</th></tr></thead><tbody>
+<tr><td>Coverage</td><td>Only logs or only metrics</td><td>Logs + metrics + traces</td></tr>
+<tr><td>Field consistency</td><td>Internally consistent</td><td>Different backends conflict on fields/time precision</td></tr>
+<tr><td>Complexity</td><td>Low</td><td>High; needs unified window and service name</td></tr>
+</tbody></table></div>
+<p>Multiple backends cover more signals, but the cost is inconsistent fields and time precision; unify the time window, service name, and trace ID before talking about correlation.</p>
+<h3>Logs vs metrics vs traces</h3>
+<div class="table-wrap"><table><thead><tr><th>Signal</th><th>Best at answering</th><th>Limitation</th></tr></thead><tbody>
+<tr><td>Metrics</td><td>When, which service, how big the inflection</td><td>No specific error text</td></tr>
+<tr><td>Logs</td><td>Specific errors, stacks, change records</td><td>High volume, high cardinality, easily sampled</td></tr>
+<tr><td>Traces</td><td>Call chain, which hop is slow</td><td>Depends on instrumentation and sampling rate</td></tr>
+</tbody></table></div>
+<p>The three are complementary: metrics first locate the window and service, logs give the specific error, traces give the call chain. Querying only one signal easily yields a one-sided conclusion.</p>
+<h3>Natural-language query vs query templates/original queries</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Natural-language query</th><th>Query templates/original queries</th></tr></thead><tbody>
+<tr><td>Onboarding</td><td>Fast</td><td>Requires PromQL/LogQL/DSL knowledge</td></tr>
+<tr><td>Reviewable</td><td>Hard; the model may rewrite semantics</td><td>Replayable and comparable</td></tr>
+<tr><td>Risk</td><td>Hallucinated queries, dropped conditions</td><td>Syntax errors but debuggable</td></tr>
+<tr><td>Fit</td><td>Exploration</td><td>Retrospective and evidence retention</td></tr>
+</tbody></table></div>
+<p>The value of a log MCP is &quot;cross-signal correlation&quot;, not &quot;turning natural language into queries&quot;. Key conclusions must land on replayable original queries.</p>
+<h3>Document-level capability vs real-backend verification</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Document-level (this page)</th><th>Real backend (self-verify)</th></tr></thead><tbody>
+<tr><td>Evidence</td><td>README/config snapshot</td><td>Actual query results</td></tr>
+<tr><td>Field mapping</td><td>Unverified</td><td>Must check per backend</td></tr>
+<tr><td>Conclusion</td><td>Combination hypothesis</td><td>Reviewable timeline</td></tr>
+</tbody></table></div>
+<p>This page only reaches document level (L2); real-backend fields, permissions, and rate limits must be revalidated in your environment. Do not treat a README as verified.</p>
+<h3>Local/self-hosted vs cloud-managed observability</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Local/self-hosted</th><th>Cloud-managed</th></tr></thead><tbody>
+<tr><td>Data location</td><td>Self-controlled</td><td>Vendor</td></tr>
+<tr><td>Permissions</td><td>Self-built RBAC</td><td>Vendor IAM</td></tr>
+<tr><td>Fit</td><td>Sensitive data, controlled stack</td><td>Fast onboarding, elasticity</td></tr>
+</tbody></table></div>
+<p>Choose self-hosted for sensitive data or full control; choose cloud-managed for onboarding speed. Either way, the reviewability of the troubleshooting path depends on whether the original queries are retained.</p>
+<h2>Failure modes and validation</h2>
+<p>Log-analysis failures split into six layers: <strong>environment, time, fields, query, permissions, orchestration</strong>. This page is document-level evidence; items marked <code>[doc]</code> come from README/config, the rest are general observability-engineering experience and need revalidation against a real backend.</p>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Failure mode</th><th>Typical symptom</th><th>Root cause</th><th>Detection method</th><th>Mitigation / verification</th></tr></thead><tbody>
+<tr><td>Environment</td><td>Backend unreachable</td><td>Query timeout/connection failure</td><td>Address, network, or service down</td><td>Ping/health check first</td><td>Confirm backend and network <code>[doc]</code></td></tr>
+<tr><td>Environment</td><td>Benchmark mistaken for a server</td><td>Expect to query logs</td><td><code>observability-mcp-bench</code> is only evaluation material</td><td>Check repo positioning</td><td>Use only as reference, not a backend <code>[doc]</code></td></tr>
+<tr><td>Time</td><td>Time-window misalignment</td><td>Cannot find the incident period</td><td>Timezone/start-end wrong</td><td>Compare with alert time</td><td>Unify timezone and window</td></tr>
+<tr><td>Time</td><td>Cross-backend precision mismatch</td><td>Logs and traces do not line up</td><td>Millisecond/second precision differs</td><td>Sample and compare timestamps</td><td>Unify precision before correlating</td></tr>
+<tr><td>Fields</td><td>Service-name mismatch</td><td>Filter returns empty</td><td>Backends name services differently</td><td>Compare topology and labels</td><td>Build a service-name mapping</td></tr>
+<tr><td>Fields</td><td>Missing trace ID</td><td>Logs cannot join traces</td><td>Not instrumented or sampled out</td><td>Sample trace fields</td><td>Add instrumentation/raise sampling</td></tr>
+<tr><td>Query</td><td>Natural language rewritten</td><td>Results drift from intent</td><td>Model rewrites query semantics</td><td>Compare with original query</td><td>Replay key conclusions with original queries</td></tr>
+<tr><td>Query</td><td>Cardinality explosion</td><td>Query timeout/cost spike</td><td>High-cardinality label aggregation</td><td>Check query plan/latency</td><td>Narrow labels and window</td></tr>
+<tr><td>Permissions</td><td>Missing/expired credentials</td><td>401/403</td><td>Key expired or scope insufficient</td><td>Check error code</td><td>Minimal read-only account and rotation</td></tr>
+<tr><td>Permissions</td><td>Over-privileged query</td><td>Access to unauthorized services</td><td>Permissions too broad</td><td>Audit query scope</td><td>Isolate permissions by service/environment</td></tr>
+<tr><td>Orchestration</td><td>No timeline or evidence</td><td>Cannot retrospect</td><td>Queries and samples not recorded</td><td>Check retention</td><td>Save queries, window, samples</td></tr>
+</tbody></table></div>
+<h3>Minimal evidence checklist</h3>
+<p>Every troubleshooting session must have all six items:</p>
+<ol>
+<li>Backend and tool (plus version and connection mode);</li>
+<li>Incident time window and timezone;</li>
+<li>Affected service names and topology scope;</li>
+<li>Original query statements and hit samples for each signal;</li>
+<li>Root-cause hypothesis and verification result (holds/does not hold);</li>
+<li>Timeline and retrospective conclusion.</li>
+</ol>
+<p>If any item is missing, &quot;located it&quot; is just a model description, not a reviewable troubleshooting record.</p>
+<h2>Evidence list and boundaries</h2>
+<div class="table-wrap"><table><thead><tr><th>Item</th><th>Source</th><th>Status</th></tr></thead><tbody>
+<tr><td><code>ThoTischner/observability-mcp</code> (8★, Apache-2.0, 2026-12-09)</td><td>M9.10 B19 README snapshot</td><td>claimed</td></tr>
+<tr><td><code>blue-sky-exist/observability-mcp</code> (9★, MIT, 2026-08-10)</td><td>M9.10 B19 README snapshot</td><td>claimed</td></tr>
+<tr><td><code>SigNoz/observability-mcp-bench</code> (11★, AGPL-3.0) is a benchmark, not a server</td><td>M9.10 B19 README snapshot</td><td>claimed</td></tr>
+<tr><td>Documented hosts (Claude Desktop/Code, Cursor, Windsurf)</td><td>M9.10 B19 config docs</td><td>claimed</td></tr>
+<tr><td>Combination order (alert→metrics→logs→traces→hypothesis→verify)</td><td>M9.10 B19 D5</td><td>unverified (H)</td></tr>
+<tr><td>Real-backend field mapping, time precision, permissions, rate limits</td><td>Not executed here</td><td>unverified</td></tr>
+<tr><td>Host end-to-end (L4) and real tool execution (L3.5)</td><td>Not executed here</td><td>unverified</td></tr>
+</tbody></table></div>
+<p>This page contains no &quot;verified/production-ready/enterprise-grade&quot; phrasing; all tool capability is document-level (L2), the combination is a hypothesis (H), and the draft is editorial (A).</p>
+<h2>Not recommended and when to switch routes</h2>
+<ul>
+<li><strong>No observability backend</strong>: do not force a log MCP; connect Prometheus/Loki/ES first, otherwise there is no data.</li>
+<li><strong>Replacing SRE judgment</strong>: the MCP only assists correlation and retrieval; it does not replace the on-call engineer&#39;s root-cause judgment or change decisions.</li>
+<li><strong>Systems without logs/instrumentation</strong>: add instrumentation and logs first, then analyze.</li>
+<li><strong>Strong compliance isolation</strong>: cross-environment queries need per-service/per-environment permissions; do not use one broad account to reach every environment.</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>Situation</th><th>More suitable route</th></tr></thead><tbody>
+<tr><td>Only a single backend</td><td>Single-backend MCP + manual correlation</td></tr>
+<tr><td>Ad-hoc troubleshooting, no MCP</td><td>grep/CLI + backend native queries</td></tr>
+<tr><td>Strong compliance isolation</td><td>Per-environment/service permissions + audit</td></tr>
+</tbody></table></div>
+<h2>Non-obvious trade-offs</h2>
+<h3>The core is cross-signal correlation, not natural-language query</h3>
+<p>The real value of a log MCP is putting alerts, metrics, logs, and traces into one time window for comparison; treating it as &quot;natural-language log search&quot; underestimates the field-alignment and time-precision work. The page should give query templates, not just &quot;ask the AI&quot;.</p>
+<h3>Multiple backends cover more, but field conflicts are the main cost</h3>
+<p>Different backends often disagree on service names, labels, and time precision; before correlating you must build a mapping and unify precision, otherwise &quot;correlation&quot; just places two mismatched datasets side by side.</p>
+<h3>A benchmark is not a server</h3>
+<p><code>observability-mcp-bench</code> is evaluation material, not a queryable backend; treating it as a server yields the illusion of &quot;installs but does not work&quot;. When selecting, distinguish &quot;server&quot; from &quot;benchmark&quot; first.</p>
+<h3>Permissions are both security and a troubleshooting prerequisite</h3>
+<p>Troubleshooting often needs cross-service, cross-environment queries, but a broad account is itself a risk; the right approach is a minimal read-only account + on-demand temporary elevation + audit, not permanently wide open.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Source URL</th><th>Fetched</th><th>License</th><th>Confidence</th></tr></thead><tbody>
+<tr><td><code>ThoTischner/observability-mcp</code> 8★ / multi-backend</td><td>M9.10 B19</td><td>See M9.10 §2 B19</td><td>2026-12-12</td><td>Apache-2.0 (per repo)</td><td>claimed</td></tr>
+<tr><td><code>blue-sky-exist/observability-mcp</code> 9★ / ES+SkyWalking</td><td>M9.10 B19</td><td>See M9.10 §2 B19</td><td>2026-12-12</td><td>MIT (per repo)</td><td>claimed</td></tr>
+<tr><td><code>SigNoz/observability-mcp-bench</code> 11★ / benchmark not server</td><td>M9.10 B19</td><td>See M9.10 §2 B19</td><td>2026-12-12</td><td>AGPL-3.0 (per repo)</td><td>claimed</td></tr>
+<tr><td>Combination order and failure modes</td><td>M9.10 B19 D5/D6</td><td>See M9.10 §2 B19</td><td>2026-12-12</td><td>—</td><td>unverified (H)</td></tr>
+</tbody></table></div>
+<p>Confidence annotations: README/config items = claimed; combination and draft = unverified (H)/editorial (A). This page contains no tested items.</p>
+<h2>Further reading</h2>
+<ul>
+<li><a href="../knowledge-base/">How to make a knowledge base maintainable</a>: retrieval and citation-chain maintainability, comparable to log retrieval.</li>
+<li><a href="../sql-analysis/">How to make SQL query and data analysis checkable</a>: general methods for query reviewability and result validation.</li>
+<li><a href="../vector-db-selection/">How to make vector database selection verifiable</a>: multi-backend selection and validation ideas transfer to observability backends.</li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

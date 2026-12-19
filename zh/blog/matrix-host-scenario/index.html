@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>宿主 × 场景矩阵：8 类宿主怎么接、能跑到哪一级 · Skill Attest 博客</title>
+    <meta name="description" content="把 Claude Code、Claude Desktop、Cursor、VS Code、Windsurf、Cline、Codex/CLI 与通用 MCP/HTTP 八类宿主，对照 12 个场景的接入方式、支持等级、认证与数据边界。区分文档级 L2 与本机实测 L4，附 14 类失败模式、选型判断与换路线条件。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/matrix-host-scenario/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="宿主 × 场景矩阵：8 类宿主怎么接、能跑到哪一级 · Skill Attest 博客" />
+    <meta property="og:description" content="把 Claude Code、Claude Desktop、Cursor、VS Code、Windsurf、Cline、Codex/CLI 与通用 MCP/HTTP 八类宿主，对照 12 个场景的接入方式、支持等级、认证与数据边界。区分文档级 L2 与本机实测 L4，附 14 类失败模式、选型判断与换路线条件。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/matrix-host-scenario/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/matrix-host-scenario/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">内容矩阵</span><span class="tag">宿主 × 场景</span><span class="tag">MCP</span><span class="tag">宿主兼容</span></p>
+    <h1>宿主 × 场景矩阵：8 类宿主怎么接、能跑到哪一级</h1>
+    <p class="blog-lede">把 Claude Code、Claude Desktop、Cursor、VS Code、Windsurf、Cline、Codex/CLI 与通用 MCP/HTTP 八类宿主，对照 12 个场景的接入方式、支持等级、认证与数据边界。区分文档级 L2 与本机实测 L4，附 14 类失败模式、选型判断与换路线条件。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>用户真正要回答的不是“哪个宿主最好”，而是三个更具体的问题：</p>
+<ol>
+<li><strong>这个场景在我的宿主里能不能接</strong>：是原生 MCP、插件、还是只能走通用 HTTP；</li>
+<li><strong>接上之后能跑到哪一级</strong>：是文档写了支持（L2），还是本机跑通（L3.5），还是在宿主里完成过真实任务（L4）；</li>
+<li><strong>数据和权限边界在哪</strong>：凭证放哪、数据会不会出境、写操作有没有人工门禁。</li>
+</ol>
+<blockquote><p>一句话：宿主 × 场景矩阵不是“宿主排行榜”，而是<strong>把“文档说支持”和“本机跑通”分开，再按场景给出接入与边界判断</strong>。</p></blockquote>
+<h2>维度与读法</h2>
+<h3>八类宿主</h3>
+<div class="table-wrap"><table><thead><tr><th>宿主</th><th>接入方式</th><th>典型配置位置</th></tr></thead><tbody>
+<tr><td>Claude Code</td><td>CLI <code>claude mcp add</code>，项目/用户级作用域</td><td>项目或用户级 MCP 配置</td></tr>
+<tr><td>Claude Desktop</td><td><code>mcpServers</code> JSON、扩展/MCPB</td><td>桌面应用配置</td></tr>
+<tr><td>Cursor</td><td><code>~/.cursor/mcp.json</code>、deeplink</td><td>用户级 JSON</td></tr>
+<tr><td>VS Code</td><td>一键安装 / <code>mcp.json</code>、Copilot</td><td>工作区或用户配置</td></tr>
+<tr><td>Windsurf</td><td>配置 JSON</td><td>用户级配置</td></tr>
+<tr><td>Cline</td><td>配置 JSON、多模型</td><td>扩展配置</td></tr>
+<tr><td>Codex/CLI</td><td>CLI recipe / 配置</td><td>终端配置</td></tr>
+<tr><td>通用 MCP/HTTP</td><td>任意 MCP 客户端，stdio/http/sse</td><td>客户端自定义</td></tr>
+</tbody></table></div>
+<h3>支持等级（沿用 M9.9/M9.11）</h3>
+<div class="table-wrap"><table><thead><tr><th>等级</th><th>含义</th><th>能证明什么</th></tr></thead><tbody>
+<tr><td>L2 文档级</td><td>README/配置文档写了该宿主，未在本机跑</td><td>只能证明“作者声称支持”</td></tr>
+<tr><td>L3.5 本地 stdio</td><td>本地 MCP 客户端经 stdio 调用真实工具，未接入宿主会话</td><td>证明“工具能执行”，不证明“宿主能编排”</td></tr>
+<tr><td>L4 宿主端到端</td><td>在真实宿主完成一次真实任务</td><td>证明“这个宿主 + 这个场景跑通过一次”</td></tr>
+<tr><td>— 未文档化</td><td>来源文档未列出该宿主</td><td>不代表不能用，只代表没有文档证据</td></tr>
+</tbody></table></div>
+<p><strong>诚实口径</strong>：只有 Playwright（浏览器自动化/自动化测试/E2E/跨浏览器/爬虫替代路线）、Excel、arXiv、SQLite、ECharts、ast-grep 等有本地实测；其余 D4 是 L2 文档级。CP-A/B 页面是覆盖发布，不是已验证，也不是生产可用。</p>
+<h2>宿主 × 场景矩阵</h2>
+<p>下表每行是一个场景，每列是一类宿主的支持等级。<code>L4</code> 表示该宿主有本机实测，<code>L3.5</code> 表示本地 stdio 跑通但未接入宿主，<code>L2</code> 表示仅文档级，<code>—</code> 表示来源未文档化。</p>
+<div class="table-wrap"><table><thead><tr><th>场景</th><th>Claude Code</th><th>Claude Desktop</th><th>Cursor</th><th>VS Code</th><th>Windsurf</th><th>Cline</th><th>Codex/CLI</th><th>通用 MCP/HTTP</th><th>认证 / 数据边界</th><th>备注</th></tr></thead><tbody>
+<tr><td><a href="../browser-automation/">浏览器自动化</a></td><td>L4</td><td>L2</td><td>L2</td><td>L2</td><td>L2</td><td>—</td><td>L2</td><td>L2</td><td>浏览器 profile/cookie；openchrome HTTP 需 token；本地无 Key</td><td>Playwright 替代路线 L4；openchrome/glance 未验证</td></tr>
+<tr><td><a href="../automated-testing/">自动化测试</a></td><td>L4</td><td>L2</td><td>L2</td><td>L2</td><td>L2</td><td>—</td><td>—</td><td>L2</td><td>本地无 Key；被测系统需测试账号</td><td>Playwright 官方；Chromium L4，Firefox/WebKit L3.5</td></tr>
+<tr><td><a href="../e2e-testing/">E2E 测试</a></td><td>L4</td><td>L2</td><td>L2</td><td>L2</td><td>L2</td><td>—</td><td>—</td><td>L2</td><td>测试账号/storage state；本地无 Key</td><td>单旅程 Chromium L4；多页/CI 未验证</td></tr>
+<tr><td><a href="../cross-browser-testing/">跨浏览器兼容测试</a></td><td>L4+L3.5</td><td>L2</td><td>L2</td><td>L2</td><td>L2</td><td>—</td><td>—</td><td>L2</td><td>本地无 Key；云设备农场未纳入</td><td>三引擎截图 L3.5；视觉 diff/CI 未验证</td></tr>
+<tr><td><a href="../web-scraping/">爬虫与数据采集</a></td><td>L4</td><td>L2</td><td>L2</td><td>L2</td><td>L2</td><td>L2</td><td>—</td><td>L2</td><td>svipall 本地；agent-scraper 远程；CleanedWeb/XRay 需 Key</td><td>Playwright 抽取侧 L4；svipall 未验证</td></tr>
+<tr><td><a href="../excel-automation/">Excel 自动化</a></td><td>L3.5</td><td>L2</td><td>L2</td><td>L2</td><td>—</td><td>—</td><td>—</td><td>L2</td><td>本地文件；<code>--allow-dir</code> 边界；无云端 Key</td><td>本地 stdio L3.5；宿主级 L4 未验证</td></tr>
+<tr><td><a href="../api-testing/">接口测试</a></td><td>L3.5</td><td>L2</td><td>L2</td><td>L2</td><td>L2</td><td>L2</td><td>—</td><td>L2</td><td>Postman Key/OAuth；目标 API 认证；远程/EU 区域差异</td><td>cocax 本地 L3.5；Postman 官方/远程 OAuth 未验证</td></tr>
+<tr><td><a href="../system-design/">系统设计</a></td><td>L3.5</td><td>L2</td><td>L2</td><td>L2</td><td>L2</td><td>L2</td><td>—</td><td>L2</td><td>本地无 Key；UML 远程 PlantUML 数据出境</td><td>本地 stdio L3.5；宿主未文档化；AWS 图元限定</td></tr>
+<tr><td><a href="../data-visualization/">数据可视化</a></td><td>L3.5</td><td>L2</td><td>L2</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L2</td><td>本地无 Key；AntV 远程数据出境；ECharts 本地</td><td>ECharts SVG 本地 L3.5；交互 HTML 需 CDN</td></tr>
+<tr><td><a href="../sql-analysis/">SQL 查询与数据分析</a></td><td>L3.5</td><td>L2</td><td>L2</td><td>—</td><td>—</td><td>—</td><td>—</td><td>L2</td><td>本地数据库文件；无 Key</td><td>仅 SQLite L3.5；Postgres/MySQL 未验证</td></tr>
+<tr><td><a href="../ui-design/">UI 设计</a></td><td>L2</td><td>L2</td><td>L2</td><td>L2</td><td>L2</td><td>L2</td><td>—</td><td>L2</td><td>Figma 账号 + 本地插件；无服务端 Key；<code>run_script</code> 默认关闭</td><td>文档级 L2；Figma 读写未实测</td></tr>
+<tr><td><a href="../design-to-code/">设计稿转代码</a></td><td>L2</td><td>L2</td><td>L2</td><td>L2</td><td>L2</td><td>L2</td><td>—</td><td>L2</td><td>Figma 插件/账号；代码仓库访问由宿主提供</td><td>文档级 L2；Token 一致性未验证</td></tr>
+</tbody></table></div>
+<h3>宿主画像：优势与风险</h3>
+<div class="table-wrap"><table><thead><tr><th>宿主</th><th>接入方式</th><th>优势</th><th>风险 / 边界</th><th>已验证证据</th></tr></thead><tbody>
+<tr><td>Claude Code</td><td>CLI <code>claude mcp add</code></td><td>本地 stdio 与 CLI 编排、脚本化</td><td>终端环境、权限需显式</td><td>Playwright L4（M9.11）</td></tr>
+<tr><td>Claude Desktop</td><td><code>mcpServers</code> JSON、扩展</td><td>桌面应用、插件生态</td><td>配置需重启、文件路径</td><td>文档级 L2</td></tr>
+<tr><td>Cursor</td><td><code>~/.cursor/mcp.json</code>、deeplink</td><td>IDE 内联、代码上下文</td><td>配置漂移、多项目</td><td>文档级 L2</td></tr>
+<tr><td>VS Code</td><td>一键安装 / <code>mcp.json</code></td><td>编辑器集成、调试</td><td>扩展版本差异</td><td>文档级 L2</td></tr>
+<tr><td>Windsurf</td><td>配置 JSON</td><td>IDE 集成</td><td>文档覆盖较窄</td><td>文档级 L2</td></tr>
+<tr><td>Cline</td><td>配置 JSON、多模型</td><td>开源扩展、多模型</td><td>配置/模型差异</td><td>文档级 L2</td></tr>
+<tr><td>Codex/CLI</td><td>CLI recipe</td><td>终端、脚本</td><td>文档覆盖窄、宿主差异</td><td>文档级 L2</td></tr>
+<tr><td>通用 MCP/HTTP</td><td>stdio/http/sse</td><td>任意客户端、远程 OAuth</td><td>数据出境、鉴权复杂</td><td>文档级 L2</td></tr>
+</tbody></table></div>
+<h2>场景选择规则与判断</h2>
+<h3>判断一：verified L4 与 documented L2 不是一回事</h3>
+<p>矩阵里 <code>L4</code> 和 <code>L2</code> 混排，最容易误读。<code>L4</code> 只说明“这个宿主 + 这个场景在本机跑通过一次”，不说明生产可用；<code>L2</code> 只说明“作者文档写了支持”，不说明能跑。选型时先看等级，再看备注里的缺口，不要因为一行全是 <code>L2</code> 就以为“都能用”。</p>
+<h3>判断二：远程 HTTP/OAuth 宿主 vs 本地 stdio</h3>
+<p>远程 MCP（Postman 官方、Zendesk OAuth、Lara 翻译）省配置、天然共享，但请求/响应经过第三方；本地 stdio（Excel、SQLite、ECharts、ast-grep）数据不出机，但要自己配路径、权限与版本。涉及内部 API、客户数据、未公开设计时默认本地；远程只用于可共享的公开/测试数据，并披露数据流向。</p>
+<h3>判断三：多宿主配置可移植 vs 单宿主深度</h3>
+<p><code>mcpServers</code> JSON 可以在多个宿主间复制，这是“配置层可移植”；但插件、hook、权限模型、文件路径、模型选择不可移植。团队小、要快速见效，先在一个宿主做深度（例如 Claude Code + 本地 stdio）；跨团队、要统一行为，再谈可移植，并接受“每个宿主仍需自己的冒烟”。</p>
+<h3>判断四：只读场景优先无 Key，写场景要人工门禁</h3>
+<p>财务、科研、系统设计这类只读场景，优先选无 Key、只读、本地路线；客服、电商、Excel 写回这类写场景，必须最小权限 + 人工确认 + 写后读回。宿主再方便，也不能替代“写操作前有人点头”。</p>
+<h3>判断五：宿主能力差异决定场景适配</h3>
+<p>Claude Code 强在 CLI 编排与本地 stdio；Cursor/VS Code 强在代码上下文与内联编辑；Claude Desktop 强在插件与桌面文件；通用 HTTP 强在远程共享。同一个场景在不同宿主里的“最佳路线”可能不同，矩阵只给支持等级，具体路线看场景页。</p>
+<h2>宿主接入 / 数据边界</h2>
+<h3>宿主级 MCP 配置</h3>
+<ul>
+<li><strong>Claude Code</strong>：<code>claude mcp add</code> 注册，区分项目级与用户级作用域；换目录后作用域不同会“失效”。</li>
+<li><strong>Claude Desktop / Cursor / VS Code / Windsurf / Cline</strong>：多为 <code>mcpServers</code> JSON 或一键安装；改完通常要重启或重载。</li>
+<li><strong>Codex/CLI</strong>：按 recipe 配置，文档覆盖较窄，需逐项核对。</li>
+<li><strong>通用 MCP/HTTP</strong>：stdio 本地进程，或 http/sse 远程端点；远程端点要确认鉴权与数据驻留。</li>
+</ul>
+<h3>本地插件</h3>
+<p>Figma bridge、PPT 扩展这类依赖本地插件/桌面应用：插件没运行，工具就连不上；同一时间通常只允许一个 bridge 进程。插件路线的“支持”是文档级，不等于本机跑通。</p>
+<h3>远程 OAuth</h3>
+<p>远程 MCP 用 OAuth 换便利：scope 要最小、token 按用户、过期要刷新。共享 admin token 快，但违反最小权限；每用户 OAuth 安全，但配置重。选型时把“认证模型”当成一等维度，而不是配置细节。</p>
+<h3>模型数据边界</h3>
+<p>宿主把工具结果送进模型上下文，这一步常被忽略：本地工具也可能把文件内容、查询结果、设计 Token 送进模型。敏感数据要么脱敏、要么走本地模型、要么明确不接受。回执只存摘要，不存原始敏感内容。</p>
+<h2>失败模式与验证</h2>
+<div class="table-wrap"><table><thead><tr><th>层次</th><th>失败模式</th><th>典型现象</th><th>检测方法</th><th>缓解 / 验证</th></tr></thead><tbody>
+<tr><td>配置</td><td>宿主未加载 MCP</td><td>工具列表为空</td><td><code>tools/list</code></td><td>重载/重启宿主；查日志</td></tr>
+<tr><td>配置</td><td>作用域错（项目 vs 用户）</td><td>换目录后失效</td><td>检查配置文件位置</td><td>固定作用域；记录路径</td></tr>
+<tr><td>配置</td><td>多宿主配置漂移</td><td>一个宿主能用、另一个不能</td><td>对比各宿主 JSON</td><td>单一来源生成配置</td></tr>
+<tr><td>鉴权</td><td>OAuth scope 不足</td><td>403</td><td>看 scope 与错误</td><td>最小权限重授权</td></tr>
+<tr><td>鉴权</td><td>token 过期</td><td>401</td><td>记录签发/过期时间</td><td>刷新机制；测试账号</td></tr>
+<tr><td>鉴权</td><td>共享 admin token</td><td>越权操作</td><td>审查作用域</td><td>每用户 token；读写分离</td></tr>
+<tr><td>数据边界</td><td>远程 MCP 数据出境</td><td>敏感数据到第三方</td><td>审查调用链与网络</td><td>换本地 stdio 或自托管</td></tr>
+<tr><td>数据边界</td><td>模型上下文含 PII</td><td>日志/对话泄露</td><td>搜索日志与对话</td><td>脱敏；本地模型；不回传</td></tr>
+<tr><td>宿主</td><td>插件未运行（Figma bridge）</td><td>连接失败</td><td>检查插件状态</td><td>启动插件；单进程</td></tr>
+<tr><td>宿主</td><td>文件路径/权限</td><td>permission denied</td><td>看错误信息</td><td>移入允许目录；绝对路径</td></tr>
+<tr><td>宿主</td><td>版本/二进制不匹配</td><td>executable not found</td><td>启动空白页</td><td>安装对应版本；记录版本</td></tr>
+<tr><td>编排</td><td>并发 profile 锁</td><td>第二个浏览器失败</td><td>启动错误</td><td>隔离 context；串行化</td></tr>
+<tr><td>证据</td><td>模型声称完成但无产物</td><td>对话说“已完成”</td><td>要求 read-back</td><td>无证据 = 未完成</td></tr>
+<tr><td>证据</td><td>把 L2 当 L4</td><td>页面写“支持”但没跑</td><td>对照证据等级</td><td>标注 claimed/verified</td></tr>
+</tbody></table></div>
+<h3>最小证据清单</h3>
+<p>每次“某宿主支持某场景”的结论，至少四选四：</p>
+<ol>
+<li>宿主与版本；</li>
+<li>接入方式（配置片段/命令，不含凭证）；</li>
+<li>一次真实调用的读回值或断言结果；</li>
+<li>证据等级（L2 / L3.5 / L4）与缺口。</li>
+</ol>
+<p>缺任意一项，就只能写成“文档级支持”，不能写成“已验证”。</p>
+<h2>不建议使用 / 换路线</h2>
+<div class="table-wrap"><table><thead><tr><th>情况</th><th>不建议</th><th>更合适的路线</th></tr></thead><tbody>
+<tr><td>只有 L2 文档、要上生产</td><td>直接当“已验证”用</td><td>先做最小冒烟，再决定</td></tr>
+<tr><td>敏感数据 + 远程 OAuth MCP</td><td>默认走远程</td><td>本地 stdio 或自托管</td></tr>
+<tr><td>多宿主团队要求一致行为</td><td>假设配置可移植</td><td>先固定一个宿主做深度</td></tr>
+<tr><td>写操作无人工门禁</td><td>自动写回</td><td>草稿 + 人工确认 + 写后读</td></tr>
+<tr><td>需要真实设备/浏览器兼容</td><td>用 MCP 模拟</td><td>云设备农场</td></tr>
+<tr><td>需要离线/内网</td><td>依赖远程渲染/API</td><td>本地渲染、本地模型</td></tr>
+</tbody></table></div>
+<h2>非显而易见的取舍</h2>
+<ol>
+<li><strong>文档化宿主 ≠ 已验证宿主</strong>：README 列 6 个宿主，不等于 6 个都跑通；每个宿主仍需自己的冒烟。</li>
+<li><strong>多宿主可移植是配置层幻觉</strong>：<code>mcpServers</code> JSON 可复制，但插件、hook、权限、文件路径不可移植。</li>
+<li><strong>远程 MCP 的便利是拿数据换的</strong>：OAuth 远程服务省配置，但请求/响应经过第三方。</li>
+<li><strong>宿主越“智能”，越容易掩盖失败</strong>：自动重试/自动选工具会让“没跑通”看起来像“跑通了”；证据要读回值。</li>
+<li><strong>本地 stdio 不是“更安全”的同义词</strong>：本地工具仍可读文件、跑脚本；<code>--allow-dir</code>、只读、最小权限才是边界。</li>
+<li><strong>单宿主深度 vs 多宿主广度是资源取舍</strong>：团队小先做单宿主深度；跨团队再谈可移植。</li>
+<li><strong>L2 页面仍有价值</strong>：文档级证据能帮读者排除明显不兼容的宿主，但不能替代本机验证。</li>
+</ol>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>来源文档</th><th>快照日期</th><th>置信度</th></tr></thead><tbody>
+<tr><td>M9.9 A 类 D4 宿主段</td><td>2026-12-12</td><td>claimed（文档级）</td></tr>
+<tr><td>M9.10 B 类 D4 宿主段</td><td>2026-12-12</td><td>claimed（文档级）</td></tr>
+<tr><td>M9.11 L4/L3.5 验证记录</td><td>2026-12-13</td><td>verified（本地实测）</td></tr>
+<tr><td>M9.24 场景准入审计</td><td>2026-12-16</td><td>claimed（审计）</td></tr>
+<tr><td>M9.35 覆盖发布口径</td><td>2026-12-16</td><td>policy</td></tr>
+<tr><td>已发布场景页（browser-automation 等）</td><td>2026-12-13~16</td><td>verified/claimed 混合</td></tr>
+</tbody></table></div>
+<p>置信度标注：本地实测 = verified；README/文档 = claimed。本页不含“生产可用/企业级”类表述；除 Playwright/Excel/arXiv/SQLite/ECharts/ast-grep 等本地实测项外，其余宿主支持均为文档级，需在你的环境复验。</p>
+<h2>延伸阅读</h2>
+<ul>
+<li><a href="../matrix-scenario-skill-stacks/">场景 × 技能栈总览矩阵</a></li>
+<li><a href="../matrix-role-host/">角色 × 宿主矩阵</a></li>
+<li><a href="../matrix-constraint-solution/">约束 × 方案矩阵</a></li>
+<li><a href="../matrix-skill-alternatives/">技能替代与组合矩阵</a></li>
+<li><a href="../matrix-failure-mode/">失败模式 × 排查矩阵</a></li>
+<li><a href="../matrix-data-boundary/">数据边界 × 场景矩阵</a></li>
+<li><a href="../matrix-evidence-level/">证据等级 × 场景矩阵</a></li>
+<li><a href="../matrix-workflow-bundle/">多技能工作流矩阵</a></li>
+<li><a href="../matrix-industry-scenario/">行业 × 场景矩阵</a></li>
+<li><a href="../browser-automation/">浏览器自动化：Playwright 与真实浏览器路线</a></li>
+<li><a href="../api-testing/">接口测试：OpenAPI、鉴权与写后读</a></li>
+<li><a href="../system-design/">系统设计：UML 时序与架构校验</a></li>
+<li><a href="../excel-automation/">Excel 自动化：读回、公式与单写者</a></li>
+<li><a href="../ui-design/">UI 设计：Figma 读取与受控修改</a></li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

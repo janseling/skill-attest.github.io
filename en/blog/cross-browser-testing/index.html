@@ -1,0 +1,269 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How to judge cross-browser testing: engine, brand, and real device are not the same thing · Skill Attest Blog</title>
+    <meta name="description" content="When the same page passes in Chromium but fails in Firefox or WebKit, how to tell whether it is an engine difference, font layout, timing, or a test written wrong. Compares engine vs brand, functional assertions vs visual diff, local engines vs real devices, and full matrix vs risk-driven, with 14 failure modes and a seven-item evidence checklist." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/cross-browser-testing/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="How to judge cross-browser testing: engine, brand, and real device are not the same thing · Skill Attest Blog" />
+    <meta property="og:description" content="When the same page passes in Chromium but fails in Firefox or WebKit, how to tell whether it is an engine difference, font layout, timing, or a test written wrong. Compares engine vs brand, functional assertions vs visual diff, local engines vs real devices, and full matrix vs risk-driven, with 14 failure modes and a seven-item evidence checklist." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/cross-browser-testing/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/cross-browser-testing/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-14">2026-12-14</time><span class="tag">Scenario skill stack</span><span class="tag">cross-browser testing</span><span class="tag">Playwright</span><span class="tag">browser engine</span></p>
+    <h1>How to judge cross-browser testing: engine, brand, and real device are not the same thing</h1>
+    <p class="blog-lede">When the same page passes in Chromium but fails in Firefox or WebKit, how to tell whether it is an engine difference, font layout, timing, or a test written wrong. Compares engine vs brand, functional assertions vs visual diff, local engines vs real devices, and full matrix vs risk-driven, with 14 failure modes and a seven-item evidence checklist.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>What users really want is not &quot;run three browsers&quot; but three things:</p>
+<ol>
+<li><strong>Tell engine apart from brand</strong>: Chromium is not Chrome, WebKit is not Safari;</li>
+<li><strong>Tell function apart from appearance</strong>: a failed behavior assertion and a visual diff are two different problems and must not be mixed;</li>
+<li><strong>Tell local emulation apart from real devices</strong>: an emulated engine catches some problems but cannot replace a real device.</li>
+</ol>
+<blockquote><p>In one line: the value of cross-browser testing is <strong>finding problems that appear only in a specific engine</strong>, not running the same case three times blindly.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>Behavior when missing</th></tr></thead><tbody>
+<tr><td>Engine list</td><td>Chromium / Firefox / WebKit; record the specific version</td><td>Cannot tell which version a difference comes from</td></tr>
+<tr><td>Browser source</td><td>Host Chrome channel, Playwright-downloaded browser, cloud device farm</td><td>Versions / fingerprints inconsistent, results not comparable</td></tr>
+<tr><td>Functional assertions</td><td>Each case has an explicit behavior assertion</td><td>Can only see &quot;the page opened&quot;</td></tr>
+<tr><td>Visual baseline</td><td>Baseline screenshots and thresholds for key pages / components</td><td>The diff is all noise or misses real differences</td></tr>
+<tr><td>Fixed environment</td><td>viewport, fonts, locale, timezone, device pixel ratio</td><td>Screenshots differ pixel by pixel</td></tr>
+<tr><td>Failure artifacts</td><td>Per-engine screenshots, traces, diff images</td><td>Only know it failed, not where the difference is</td></tr>
+</tbody></table></div>
+<h2>Recommended workflow (tested)</h2>
+<p>The workflow below was verified passing on 2026-12-13: the same fixture ran the same Playwright Test case on Chromium (host Chrome 158 channel), Firefox 162, and WebKit 27.2, with results tabulated per engine and a local SVG generated.</p>
+<ol>
+<li><strong>Define the case</strong>: write behavior assertions first (text / state after a click), not just screenshots.</li>
+<li><strong>Configure projects</strong>: one project per engine, recording <code>browserName</code> and version; Chromium can use the host Chrome channel or Playwright&#39;s bundled browser.</li>
+<li><strong>Run locally</strong>: <code>npx playwright test --reporter=json</code>; confirm each project&#39;s <code>expected / unexpected</code>.</li>
+<li><strong>Leave evidence per engine</strong>: on failure, save that engine&#39;s screenshot / trace; for visual tests, save the baseline and diff.</li>
+<li><strong>Tabulate results</strong>: write Excel per engine (status, duration, version), compute the pass rate and the slowest engine.</li>
+<li><strong>Generate a report</strong>: a local SVG comparing duration / pass rate per engine; do not merge the three engines into &quot;all green&quot;.</li>
+<li><strong>Expand the matrix by risk</strong>: add visual diff / real devices only for pages known to be engine-sensitive; do not build an infinite matrix.</li>
+</ol>
+<p>Test log:</p>
+<ul>
+<li>The same case passed on all three engines: <code>expected 3 / unexpected 0</code>.</li>
+<li>Duration: Chromium 175 ms, Firefox 587 ms, WebKit 308 ms; total 1,070 ms, Firefox slowest.</li>
+<li>Excel read-back: <code>Total 3 / Passed 3 / Failed 0 / Pass rate 1 / Slowest engine Firefox 162</code>.</li>
+<li>ECharts: a 3,841-byte local SVG with no remote references.</li>
+<li>Limitation: single case, local run; visual diff, CI matrix, and real devices were not verified.</li>
+</ul>
+<h2>5 comparison dimensions</h2>
+<h3>Engine vs brand: Chromium is not Chrome</h3>
+<div class="table-wrap"><table><thead><tr><th>Name</th><th>What it actually is</th><th>Common misjudgment</th></tr></thead><tbody>
+<tr><td>Chromium</td><td>Open-source browser core (Blink)</td><td>Assuming it equals Chrome&#39;s fonts / codecs / policies</td></tr>
+<tr><td>Chrome</td><td>A browser built on Chromium, with Google services and policies</td><td>Assuming local Chromium can reproduce Chrome differences</td></tr>
+<tr><td>Firefox</td><td>Gecko engine</td><td>Assuming it behaves the same as Chromium</td></tr>
+<tr><td>WebKit</td><td>Safari&#39;s core</td><td>Assuming WebKit equals iOS Safari</td></tr>
+</tbody></table></div>
+<p>Conclusion: <strong>record three layers of information: &quot;engine + version + source&quot;</strong>. Writing only &quot;Chrome passed&quot; is not enough to explain the problem; writing only &quot;WebKit failed&quot; is not enough to locate it.</p>
+<h3>Functional assertions vs visual diff</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Functional assertion</th><th>Visual diff</th></tr></thead><tbody>
+<tr><td>Answers</td><td>Is the behavior usable</td><td>Is the appearance consistent</td></tr>
+<tr><td>Meaning of failure</td><td>Logic / selector / timing problem</td><td>Layout / font / color / rendering problem</td></tr>
+<tr><td>Stability</td><td>Relatively high</td><td>Easily affected by fonts / anti-aliasing / dynamic content</td></tr>
+<tr><td>Tool</td><td>Playwright Test</td><td>Screenshot comparison / visual regression tooling</td></tr>
+</tbody></table></div>
+<p>A passing functional test does not mean the visuals are fine; a passing visual diff does not mean the interaction is usable. Report the two separately; they cannot substitute for each other.</p>
+<h3>Local engines vs real devices</h3>
+<p>Emulated engines cover most layout and JS behavior, but the following differences are exposed only by real devices:</p>
+<ul>
+<li>Mobile viewports, touch events, soft keyboards;</li>
+<li>iOS Safari&#39;s scrolling, forms, and video policies;</li>
+<li>Android Chrome&#39;s vendor customization and performance;</li>
+<li>Fonts, DPI, safe areas, system themes.</li>
+</ul>
+<p>Conclusion: local three engines are the <strong>first layer of screening</strong>; real devices / cloud device farms are the <strong>second layer of confirmation</strong>; do not treat local WebKit as iOS Safari.</p>
+<h3>Full matrix vs risk-driven</h3>
+<p>A full matrix (engine x viewport x device x theme) grows in cost quickly. Risk-driven is recommended:</p>
+<ol>
+<li>Chromium by default;</li>
+<li>Add Firefox / WebKit for pages known to be engine-sensitive;</li>
+<li>Add real devices for key mobile pages;</li>
+<li>Add baseline diff for visual-regression pages;</li>
+<li>Decide the remaining combinations by defect history and business impact.</li>
+</ol>
+<h3>Parallel vs serial: resource contention</h3>
+<p>Three engines in parallel is usually faster, but runs into CPU / memory, port, browser profile, and test-data contention. In testing, three engines in parallel with 3 workers took 1.8 s total; serial may be slower but more stable. Recommendations:</p>
+<ul>
+<li>Local development: three engines in parallel for fast feedback;</li>
+<li>CI: shard by engine, limit concurrency, keep failure artifacts;</li>
+<li>When resources are tight: locate serially first, then regress in parallel.</li>
+</ul>
+<h2>Failure modes and verification methods</h2>
+<p>Cross-browser failures split into six layers: <strong>environment, locating, state, network, evidence, orchestration</strong>. Items marked <code>[tested]</code> come from local verification on 2026-12-13; the rest are general Playwright engineering experience that needs re-verification on the target page.</p>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Failure mode</th><th>Typical symptom</th><th>Root cause</th><th>Detection method</th><th>Mitigation / verification</th></tr></thead><tbody>
+<tr><td>Environment</td><td>Treating Chromium as Chrome</td><td>Chromium passes, Chrome fails</td><td>Font / codec / policy differences</td><td>Record the engine and source</td><td>Re-verify with the target browser channel <code>[tested]</code></td></tr>
+<tr><td>Environment</td><td>Browser versions inconsistent</td><td>Passes locally, fails in CI</td><td>Playwright and the downloaded browser versions mismatch</td><td>Compare the versions on both sides</td><td>Lock versions; cache browsers <code>[tested]</code></td></tr>
+<tr><td>Environment</td><td>Treating WebKit as Safari</td><td>Local WebKit passes, iOS fails</td><td>Emulated engine vs real device differences</td><td>Re-verify on a real device / cloud device</td><td>Put key pages on real devices</td></tr>
+<tr><td>Locating</td><td>Engine-specific selector</td><td>One engine cannot find the element</td><td>DOM / rendering differences</td><td>Failing engine&#39;s screenshot + DOM</td><td>Semantic locating; avoid engine-specific hacks</td></tr>
+<tr><td>Locating</td><td>Viewport / device differences</td><td>Mobile elements obscured</td><td>Different layout breakpoints</td><td>Run across viewports</td><td>Fix the viewport; split cases by breakpoint</td></tr>
+<tr><td>State</td><td>locale / timezone differences</td><td>Date / currency formats inconsistent</td><td>Environment not fixed</td><td>Assert the formatted output</td><td>Fix locale / timezone</td></tr>
+<tr><td>State</td><td>Missing fonts</td><td>Text wraps / truncates</td><td>Different system fonts</td><td>Compare screenshots</td><td>Fix fonts / bundle fonts</td></tr>
+<tr><td>Network</td><td>CDN / third-party differences</td><td>A resource fails to load in one engine</td><td>Network policy / certificates</td><td>network logs</td><td>mock / block; limited retries</td></tr>
+<tr><td>Network</td><td>Animation / timing differences</td><td>An assertion times out in one engine</td><td>Different rendering / animation speed</td><td>trace timeline</td><td>Wait for the target state; disable animations</td></tr>
+<tr><td>Evidence</td><td>Only reporting &quot;WebKit failed&quot;</td><td>No screenshot / version</td><td>Engine and artifacts not recorded</td><td>Check the report fields</td><td>Keep screenshot / trace / version per engine</td></tr>
+<tr><td>Evidence</td><td>Visual diff noise</td><td>Every diff is red</td><td>Dynamic content / anti-aliasing / fonts</td><td>Inspect the diff region</td><td>Mask dynamic areas; thresholds; fixed environment</td></tr>
+<tr><td>Orchestration</td><td>CI matrix config drift</td><td>One engine did not run</td><td>matrix misconfigured / skipped</td><td>Check the CI matrix</td><td>List engines explicitly; do not skip on failure</td></tr>
+<tr><td>Orchestration</td><td>Parallel resource contention</td><td>Random failures with three engines in parallel</td><td>CPU / port / profile conflicts</td><td>Reduce parallelism to reproduce</td><td>Shard; limit concurrency</td></tr>
+<tr><td>Orchestration</td><td>Baseline drift</td><td>Everything diffs after a redesign</td><td>Baseline not updated / not reviewed</td><td>Baseline version record</td><td>Put the baseline into review; keep change records</td></tr>
+</tbody></table></div>
+<h3>Minimal evidence checklist</h3>
+<p>Every cross-engine case must score seven out of seven:</p>
+<ol>
+<li>Engine + browser version + source (channel / download / cloud device);</li>
+<li>Test file path;</li>
+<li>The command actually executed;</li>
+<li>Each engine&#39;s exit code and <code>expected / unexpected</code>;</li>
+<li>The failing engine&#39;s screenshot / trace / video;</li>
+<li>The visual test&#39;s baseline, diff image, and threshold;</li>
+<li>The runtime environment (viewport, locale, timezone, fonts).</li>
+</ol>
+<p>If any one item is missing, &quot;all three engines passed&quot; is just a narrative, not evidence.</p>
+<h2>Applicable boundaries and &quot;not recommended&quot;</h2>
+<h3>Technical boundaries</h3>
+<ul>
+<li><strong>Login walls</strong>: need a test account or storage state; if not available, state clearly that it is unsupported.</li>
+<li><strong>Anti-bot / CAPTCHA</strong>: test only authorized environments; do not bypass risk controls.</li>
+<li><strong>File upload / download</strong>: behavior differs a lot between engines; verify per engine.</li>
+<li><strong>Cross-origin iframe / shadow DOM / native dialogs</strong>: verify per site.</li>
+<li><strong>Canvas / WebGL / maps / video</strong>: rendering differs a lot; prefer real devices.</li>
+<li><strong>Multiple tabs / popups</strong>: switch context explicitly.</li>
+<li><strong>Real devices</strong>: an emulator is not a real device; iOS Safari / Android Chrome need a cloud device farm.</li>
+</ul>
+<h3>Legal and compliance boundaries</h3>
+<ul>
+<li><strong>Test data</strong>: prefer synthetic; scrub real data.</li>
+<li><strong>Production environment</strong>: read-only by default; write operations in the test environment.</li>
+<li><strong>Credentials</strong>: test accounts / tokens do not go into the repo or conversations.</li>
+<li><strong>ToS / robots</strong>: test only within the authorized scope.</li>
+<li><strong>Rate</strong>: respect rate limits.</li>
+</ul>
+<h3>Test-layering boundaries</h3>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Suitable tool</th><th>Does cross-browser apply</th></tr></thead><tbody>
+<tr><td>Unit</td><td>Test framework</td><td>Not applicable</td></tr>
+<tr><td>API / integration</td><td>HTTP / contract testing</td><td>Usually not applicable</td></tr>
+<tr><td>E2E</td><td>Playwright Test</td><td>Applies, key journeys</td></tr>
+<tr><td>Visual regression</td><td>Screenshot diff</td><td>Applies, key pages / components</td></tr>
+<tr><td>Exploratory</td><td>Playwright MCP</td><td>Applies, turn output into cases</td></tr>
+</tbody></table></div>
+<p>Do not use a cross-browser matrix to replace unit / API tests; do not run a full matrix just for coverage.</p>
+<h3>Runtime boundaries</h3>
+<ul>
+<li><strong>Headless vs headed</strong>: some engines behave differently headless; record the differences.</li>
+<li><strong>Viewport / fonts / OS</strong>: fix them, otherwise the visual diff is all noise.</li>
+<li><strong>Browser version</strong>: fix and record; upgrading equals changing the environment under test.</li>
+<li><strong>Parallelism</strong>: constrained by CPU / ports / profiles; locate serially first.</li>
+<li><strong>Baseline management</strong>: the baseline is an asset; changes must be reviewed, recorded, and rollback-able.</li>
+</ul>
+<h3>When to switch routes</h3>
+<div class="table-wrap"><table><thead><tr><th>Scenario</th><th>More suitable route</th></tr></thead><tbody>
+<tr><td>Only verifying business logic</td><td>Unit tests</td></tr>
+<tr><td>Only verifying API contracts</td><td>API tests</td></tr>
+<tr><td>Only verifying component appearance</td><td>Component tests / visual regression</td></tr>
+<tr><td>Need real mobile devices</td><td>Cloud device farm</td></tr>
+<tr><td>Need iOS Safari-specific behavior</td><td>Real device / cloud device</td></tr>
+<tr><td>Need to bypass risk controls</td><td>Do not do it</td></tr>
+</tbody></table></div>
+<h2>7 non-obvious tradeoffs</h2>
+<h3>A Chromium channel is not the Chromium engine</h3>
+<p>Running with <code>channel: &#39;chrome&#39;</code> runs the host Chrome, not the Chromium that Playwright downloaded; the two may differ in fonts, codecs, and policies. The report must state &quot;engine + browser + source&quot; clearly, otherwise &quot;Chromium passed&quot; cannot be reproduced.</p>
+<h3>WebKit is not Safari, and even less iOS Safari</h3>
+<p>Playwright&#39;s WebKit is a desktop WebKit build and cannot replace iOS Safari&#39;s scrolling, forms, video, and safe-area behavior. Treating a local WebKit pass as &quot;iOS is fine&quot; is the most common over-promise in cross-browser testing.</p>
+<h3>The enemy of visual diff is noise, not difference</h3>
+<p>Dynamic content, anti-aliasing, fonts, and animations make every diff red. Fix the environment first (viewport / fonts / locale / timezone), mask dynamic regions, set reasonable thresholds, and only then talk about &quot;finding differences&quot;. A visual diff without baseline management only produces false positives.</p>
+<h3>All three engines green is not cross-browser coverage</h3>
+<p>Three cases passing on three engines only proves those three behaviors under those three combinations; it does not represent other viewports, devices, systems, or networks. Cross-browser coverage is a <strong>risk matrix</strong>, not &quot;the number of engines&quot;.</p>
+<h3>Three engines in parallel is not necessarily faster</h3>
+<p>In testing, three engines in parallel with 3 workers took 1.8 s total; but parallelism contends for CPU, ports, profiles, and test data. When resources are tight or cases are heavy, serial may be more stable. The optimization order is: stabilize first, then parallelize.</p>
+<h3>The baseline is a product asset, not a test attachment</h3>
+<p>Once a visual baseline enters CI, it becomes a contract for &quot;expected appearance&quot;. Baseline changes must go through review, record the reason, and be rollback-able; otherwise casually updating the baseline during a redesign turns visual regression into a rubber stamp.</p>
+<h3>&quot;Can render&quot; and &quot;can use&quot; differ by two levels</h3>
+<p>A page opening and being screenshot-able in an engine does not mean the interaction is usable: touch, keyboard, scrolling, form validation, and media playback may all differ. Cross-browser testing must assert behavior, not just take screenshots.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Source URL</th><th>Fetched</th><th>License</th><th>Confidence</th></tr></thead><tbody>
+<tr><td>Three-engine run (3 passed / 0 failed)</td><td>Skill Attest local testing</td><td>—</td><td>2026-12-13</td><td>Own record</td><td>verified</td></tr>
+<tr><td>Three-engine duration (175 / 587 / 308 ms)</td><td>Local testing</td><td>—</td><td>2026-12-13</td><td>Own record</td><td>verified</td></tr>
+<tr><td>Firefox / WebKit screenshots (18 KB / 31 KB)</td><td>Local testing</td><td>—</td><td>2026-12-13</td><td>Own record</td><td>verified</td></tr>
+<tr><td>Excel result table and formula read-back</td><td><code>excel-mcp-server</code> 2.5.3 testing</td><td>https://github.com/haris-musa/excel-mcp-server</td><td>2026-12-13</td><td>MIT (repo declaration)</td><td>verified (behavior) / claimed (license)</td></tr>
+<tr><td>SVG report (3,841 bytes)</td><td><code>@ryuk3nd0/echarts-mcp</code> 1.0.0 testing</td><td>https://www.npmjs.com/package/@ryuk3nd0/echarts-mcp</td><td>2026-12-13</td><td>Apache-2.0 (package declaration)</td><td>verified (behavior) / claimed (license)</td></tr>
+<tr><td>Playwright projects usage</td><td>Playwright official docs</td><td>https://playwright.dev/docs/test-projects</td><td>2026-12-13</td><td>Apache-2.0</td><td>claimed</td></tr>
+<tr><td>Host configuration command</td><td>microsoft/playwright-mcp README</td><td>https://github.com/microsoft/playwright-mcp</td><td>2026-12-13</td><td>Apache-2.0</td><td>claimed</td></tr>
+<tr><td>Browser versions (Chrome 158 / Firefox 162 / WebKit 27.2 / Playwright 1.66)</td><td>Local run observation</td><td>—</td><td>2026-12-13</td><td>Own record</td><td>verified</td></tr>
+</tbody></table></div>
+<p>Confidence labels: tested items = verified; README / doc items = claimed. This page does not contain &quot;verified production-ready&quot; claims; visual diff, CI matrix, and real devices are explicitly marked as unverified.</p>
+<h2>Evidence coverage</h2>
+<ul>
+<li><strong>Done</strong>: the same fixture case ran once each on Chromium / Firefox / WebKit, all passing, <code>expected 3 / unexpected 0</code>.</li>
+<li><strong>Done</strong>: recorded durations 175 / 587 / 308 ms, total 1,070 ms; the Excel read-back&#39;s slowest engine is Firefox 162.</li>
+<li><strong>Done</strong>: generated a 3,841-byte local SVG with no remote references.</li>
+<li><strong>Done</strong>: three engines in parallel with 3 workers took about 1.8 s total.</li>
+<li><strong>Not verified</strong>: visual diff and baseline management, CI matrix, real iOS Safari / Android Chrome, multi-viewport matrix. These need re-verification in your environment; this page does not write them up as done.</li>
+</ul>
+<blockquote><p>This page is a scenario skill stack article and does not constitute a &quot;production-ready&quot; commitment. If you re-verify in your own project, keep the engine, version, source, test file, executed command, per-engine reports, and failure artifacts.</p></blockquote>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

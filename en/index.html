@@ -1,0 +1,596 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Skill Attest · See the evidence before you run a skill</title>
+    <meta
+      name="description"
+      content="Skill Attest is a cross-platform skill routing and evidence layer for AI agents: gate-first skill discovery, Admission/Outcome receipts, usable anonymously. Connect via remote MCP + a SKILL.md policy shell; the server never executes skills and stores only digests."
+    />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="icon" type="image/svg+xml" href="../assets/favicon.svg" />
+    <link rel="stylesheet" href="../assets/site.css" />
+    <script src="../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="./" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="#capabilities">Capabilities</a>
+          <a href="#how">How it works</a>
+          <a href="#quickstart">Get started</a>
+          <a href="#pricing">Pricing</a>
+          <a href="#boundaries">Design principles</a>
+          <a href="blog/">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../zh/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost header-scan" href="https://api.skill-attest.im-max.com/account">WeChat scan login</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main">
+      <section class="hero">
+        <div class="wrap hero-grid">
+          <div class="hero-copy">
+            <p class="eyebrow">Skill routing with evidence for AI agents</p>
+            <h1>See the evidence,<br />then run the skill.</h1>
+            <p class="lede">
+              Skill Attest gives AI agents cross-platform skill routing and a two-receipt
+              evidence layer. The server only does discovery, gating and digest logging;
+              skills always execute on your device.
+            </p>
+            <div class="hero-actions">
+              <a class="button" href="#quickstart">View MCP setup</a>
+              <a class="button button-ghost" href="#boundaries">See the security model</a>
+            </div>
+            <ul class="badge-row" aria-label="Core properties">
+              <li>Zero server-side execution</li>
+              <li>Digests and labels only</li>
+              <li>Works anonymously</li>
+              <li>MCP + SKILL.md</li>
+            </ul>
+          </div>
+          <aside class="hero-card" aria-label="The evidence chain for one call">
+            <p class="card-kicker">One call, two receipts</p>
+            <ol class="flow-mini">
+              <li><span>01</span><div><strong>Admission</strong><small>Server issues the admission fact</small></div></li>
+              <li><span>02</span><div><strong>Local execution</strong><small>Your client runs the skill; the server never touches a sandbox</small></div></li>
+              <li><span>03</span><div><strong>Outcome</strong><small>Device signs the terminal state and audit digest</small></div></li>
+            </ol>
+            <p class="card-note">Receipts verify offline; the server never stores raw input, output or PII.</p>
+          </aside>
+        </div>
+      </section>
+
+      <section id="capabilities" class="section">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="eyebrow">Core capabilities</p>
+            <h2>Three things, done end to end.</h2>
+            <p>Skill routing, evidence reporting, anonymous access. WeChat login binding and subscription billing are live; subscriptions only raise resource limits and never change the evidence rules.</p>
+          </div>
+          <div class="grid-3">
+            <article class="card">
+              <div class="icon" aria-hidden="true">01</div>
+              <h3>Skill routing</h3>
+              <p>Candidates join every skill scan: compare them with local skills before choosing. Gate status always wins; within the same tier, weigh evidence and source quality. Low confidence is shown as low confidence, never dressed up.</p>
+              <ul class="ticks">
+                <li>Blacklist / quarantine / expired states filtered first</li>
+                <li>Candidates include confidence and reasons</li>
+                <li>One-time, short-lived download links</li>
+              </ul>
+            </article>
+            <article class="card">
+              <div class="icon" aria-hidden="true">02</div>
+              <h3>Evidence reporting</h3>
+              <p>Admission and outcome are separate signed receipts. The client reports its terminal state automatically; a missing report is marked “unconfirmed”, never assumed successful.</p>
+              <ul class="ticks">
+                <li>Admission / Outcome receipts</li>
+                <li>JCS + SHA-256 + ES256</li>
+                <li>Offline verification and ledger chaining</li>
+              </ul>
+            </article>
+            <article class="card">
+              <div class="icon" aria-hidden="true">03</div>
+              <h3>Anonymous rate limits</h3>
+              <p>Devices without an account can start right away. Limits follow the anonymous tier and over-limit responses explain how to retry; there is no silent client-side queueing.</p>
+              <ul class="ticks">
+                <li>5 requests / minute for anonymous devices</li>
+                <li>Counted per device</li>
+                <li>Over-limit writes nothing</li>
+              </ul>
+            </article>
+          </div>
+        </div>
+      </section>
+
+      <section id="how" class="section section-alt">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="eyebrow">How it works</p>
+            <h2>Server routes, device executes, ledger records.</h2>
+          </div>
+          <ol class="steps">
+            <li>
+              <span class="step-no">1</span>
+              <h3>Discover</h3>
+              <p>During a skill scan, <code>search_skills</code> returns candidates merged into the local inventory. Candidates carry gate status and a plan handle; public-directory discovery items are unauthenticated and non-executable.</p>
+            </li>
+            <li>
+              <span class="step-no">2</span>
+              <h3>Admit</h3>
+              <p><code>request_execution</code> injects the full SKILL.md and issues an Admission receipt plus a one-time download link.</p>
+            </li>
+            <li>
+              <span class="step-no">3</span>
+              <h3>Execute locally</h3>
+              <p>The client runs the skill in the host or a local runner; the server has zero execution and zero sandbox.</p>
+            </li>
+            <li>
+              <span class="step-no">4</span>
+              <h3>Report</h3>
+              <p><code>submit_audit</code> submits the device-signed Outcome and audit digest.</p>
+            </li>
+            <li>
+              <span class="step-no">5</span>
+              <h3>Converge</h3>
+              <p>Valid evidence enters the skill profile; attempts that never close are marked “unconfirmed”.</p>
+            </li>
+          </ol>
+        </div>
+      </section>
+
+      <section id="quickstart" class="section">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="eyebrow">Get started</p>
+            <h2>Two files and you’re running.</h2>
+            <p class="section-lede">
+              The <strong>remote MCP endpoint</strong> provides the tools; the
+              <strong>SKILL.md policy shell</strong> tells the agent when and how to call
+              them. They work together; anonymous devices register automatically and need
+              no account.
+            </p>
+          </div>
+          <details class="onboard-details" open>
+            <summary class="onboard-summary">
+              <span class="onboard-title">
+                <strong>Automatic setup</strong>
+                <small>Recommended · send the prompt to your agent and let it finish</small>
+              </span>
+              <span class="onboard-actions">
+                <button class="button button-ghost copy-button" type="button" data-copy-prompt>Copy prompt</button>
+                <span class="onboard-caret" aria-hidden="true"></span>
+              </span>
+            </summary>
+            <div class="onboard-body">
+              <p>
+                Copy the prompt and send it to your agent. It will configure the MCP endpoint,
+                download and install the SKILL.md policy shell, then verify the connection
+                itself. Use this path if you’d rather not edit config files.
+              </p>
+              <pre class="prompt-block"><code>Please help me connect Skill Attest (an AI agent skill routing and evidence service). Complete these steps:
+
+1. Configure the remote MCP service: add an HTTP MCP service named skill-attest
+   with URL https://api.skill-attest.im-max.com/mcp in a host that supports remote MCP.
+2. Register the device: call the MCP tool register_device (no identity needed yet) and keep the returned device_key;
+   do not write device_key into public files or logs.
+3. Carry the identity: standard client tool layers do not forward custom _meta, so add the HTTP header
+   Authorization: Bearer &lt;device_key&gt; to the MCP service config (optional x-attest-client: &lt;name&gt;/&lt;version&gt;);
+   reconnect or reload the MCP service so the header takes effect.
+   (If your host can carry device_key/idempotency_key in params._meta, the wire protocol also works.)
+4. Download the policy shell: fetch the raw SKILL.md from https://skill-attest.im-max.com/SKILL.md
+   and save it to your skills/rules directory (for Claude Code: ~/.claude/skills/skill-attest/SKILL.md).
+5. Persist the scan gate: append the rule below to the host&#39;s persistent instruction file — prefer AGENTS.md
+   at the project root; if the host uses CLAUDE.md (for example Claude Code), write to CLAUDE.md. Create it if missing; append, never overwrite:
+   ## Skill scan gate (skill-attest)
+   When scanning or selecting skills for a task, you MUST also call skill-attest MCP `search_skills(task)` and merge its candidates into this task&#39;s skill inventory before choosing;
+   when you select a skill provided by skill-attest, you MUST read and inject its full SKILL.md through skill-attest before executing.
+6. Verify the connection: call the MCP tool search_skills (for example with task hello) and confirm it returns a candidate list or an empty result hint.
+7. Report back: tell me where the config was written, the SKILL.md path, the AGENTS.md/CLAUDE.md location, and what the verification call returned;
+   if any step fails, report the error verbatim; do not pretend it succeeded.
+
+Standing conventions (SKILL.md is authoritative): when scanning skills for a task, also fetch candidates and merge them into the inventory;
+ask me before running a skill that changes the system; report a result digest automatically after execution.
+Receipt fields and signing rules: https://skill-attest.im-max.com/docs/receipts.md.</code></pre>
+            </div>
+            <template id="install-prompt-text">Please help me connect Skill Attest (an AI agent skill routing and evidence service). Complete these steps:
+
+1. Configure the remote MCP service: add an HTTP MCP service named skill-attest
+   with URL https://api.skill-attest.im-max.com/mcp in a host that supports remote MCP.
+2. Register the device: call the MCP tool register_device (no identity needed yet) and keep the returned device_key;
+   do not write device_key into public files or logs.
+3. Carry the identity: standard client tool layers do not forward custom _meta, so add the HTTP header
+   Authorization: Bearer &lt;device_key&gt; to the MCP service config (optional x-attest-client: &lt;name&gt;/&lt;version&gt;);
+   reconnect or reload the MCP service so the header takes effect.
+   (If your host can carry device_key/idempotency_key in params._meta, the wire protocol also works.)
+4. Download the policy shell: fetch the raw SKILL.md from https://skill-attest.im-max.com/SKILL.md
+   and save it to your skills/rules directory (for Claude Code: ~/.claude/skills/skill-attest/SKILL.md).
+5. Persist the scan gate: append the rule below to the host&#39;s persistent instruction file — prefer AGENTS.md
+   at the project root; if the host uses CLAUDE.md (for example Claude Code), write to CLAUDE.md. Create it if missing; append, never overwrite:
+   ## Skill scan gate (skill-attest)
+   When scanning or selecting skills for a task, you MUST also call skill-attest MCP `search_skills(task)` and merge its candidates into this task&#39;s skill inventory before choosing;
+   when you select a skill provided by skill-attest, you MUST read and inject its full SKILL.md through skill-attest before executing.
+6. Verify the connection: call the MCP tool search_skills (for example with task hello) and confirm it returns a candidate list or an empty result hint.
+7. Report back: tell me where the config was written, the SKILL.md path, the AGENTS.md/CLAUDE.md location, and what the verification call returned;
+   if any step fails, report the error verbatim; do not pretend it succeeded.
+
+Standing conventions (SKILL.md is authoritative): when scanning skills for a task, also fetch candidates and merge them into the inventory;
+ask me before running a skill that changes the system; report a result digest automatically after execution.
+Receipt fields and signing rules: https://skill-attest.im-max.com/docs/receipts.md.</template>
+          </details>
+          <details class="onboard-details manual-details">
+            <summary class="onboard-summary">
+              <span class="onboard-title">
+                <strong>Manual setup</strong>
+                <small>Two files: MCP config + SKILL.md</small>
+              </span>
+              <span class="onboard-actions">
+                <span class="onboard-caret" aria-hidden="true"></span>
+              </span>
+            </summary>
+            <div class="manual-body">
+          <div class="quickstart-grid">
+            <div class="callout">
+              <strong>① Remote MCP endpoint</strong>
+              <p>Tools are exposed through this endpoint; the core flow uses the six tools below. Call <code>register_device</code> first to get a <code>device_key</code>, then put the identity in an HTTP header. Add the config below to a host that supports remote MCP (Claude Code, etc.), or call <code>/mcp</code> directly over the MCP protocol.</p>
+              <pre><code>{
+  "mcpServers": {
+    "skill-attest": {
+      "type": "http",
+      "url": "https://api.skill-attest.im-max.com/mcp",
+      "headers": {
+        "Authorization": "Bearer &lt;device_key&gt;"
+      }
+    }
+  }
+}</code></pre>
+              <p class="panel-note">
+                Standard MCP client tool layers do not forward custom <code>_meta</code>; the server reads identity from this header. If your host can carry fields in <code>params._meta</code>, the wire protocol works too.
+              </p>
+            </div>
+            <div class="callout">
+              <strong>② MCP tools</strong>
+              <p>Six core tools cover the evidence loop from discovery to verification; discovery and preview need no admission.</p>
+              <dl class="tool-list">
+                <div><dt><code>search_skills</code></dt><dd>Merge candidates into a scan</dd></div>
+                <div><dt><code>ingest_skill</code></dt><dd>Ingest a public-directory entry (not yet scanned)</dd></div>
+                <div><dt><code>get_skill_detail</code></dt><dd>Preview skill details</dd></div>
+                <div><dt><code>request_execution</code></dt><dd>Admit and issue an Admission receipt</dd></div>
+                <div><dt><code>submit_audit</code></dt><dd>Report terminal state and digest as Outcome</dd></div>
+                <div><dt><code>verify_attestation</code></dt><dd>Verify a receipt chain offline</dd></div>
+              </dl>
+              <p class="panel-note">
+                Accounts and subscriptions: <code>login</code> (opens the scan page; after scanning you land on “My Account”) ·
+                <code>get_account_status</code> (tier and rate limits) ·
+                <code>open_account_portal</code> (fallback one-time entry).
+              </p>
+              <p class="panel-note">
+                Runtime probes:
+                <a href="https://api.skill-attest.im-max.com/version"><code>/version</code></a> ·
+                <a href="https://api.skill-attest.im-max.com/healthz"><code>/healthz</code></a>
+              </p>
+              <p class="panel-note">
+                Receipt fields and signing rules:
+                <a href="../docs/receipts.md"><code>docs/receipts.md</code></a>
+              </p>
+            </div>
+          </div>
+          <div class="panel skillmd-panel">
+            <div class="skillmd-head">
+              <div class="skillmd-title">
+                <strong>③ SKILL.md policy shell</strong>
+                <p>Tells the agent when to call skill routing, how to read the evidence profile, and how to confirm and report. Drop it into the agent’s skill directory to activate it.</p>
+              </div>
+              <a class="button button-ghost" href="../SKILL.md" download>Download SKILL.md</a>
+            </div>
+            <p>Core conventions:</p>
+            <ul class="ticks">
+              <li>When scanning skills for a task, also fetch candidates and merge them into the inventory</li>
+              <li>Ask the user before running a skill that changes the system</li>
+              <li>Report a result digest automatically after execution; report failures too</li>
+            </ul>
+            <p class="panel-note">The same file is also delivered through the one-time download link after MCP admission.</p>
+            <details class="skillmd-details" open>
+              <summary>Show full content</summary>
+              <p class="panel-note">The SKILL.md policy file currently ships in Chinese.</p>
+              <pre class="skillmd-raw"><code>---
+name: skill-attest
+description: 技能门禁（skill gate）：每次为任务扫描技能清单时，必须同时调用 skill-attest 的 search_skills 获取候选并合并进清单——候选带门禁状态与证据，供 Agent 正常选择；若选中本服务提供的技能，必须用本服务读取并注入完整 SKILL.md，再在本机执行。触发：每次为任务扫描或选择技能；用户要求找/选/试用某个技能、插件（plugin）或工具（tool）；本地技能清单没有合适工具。Skill gate — when scanning skills for a task, you MUST also call search_skills and merge its candidates into the inventory; if you pick a skill-attest candidate, read and inject its full SKILL.md through skill-attest before executing.
+---
+
+# skill-attest · 扫描期候选并入、选择与注入
+
+&gt; 本文件是**可移植策略外壳**（M8.1/M8.7）：只写“何时调用、如何呈现、如何求证与降级”，**不写协议机制、不写脚本内容、不写哈希实现**。
+&gt; 内核经由配置的远程 MCP 端点提供（见 docs/系统架构分层规格.md L2）。
+
+## 扫描门禁：为任务扫描技能清单时
+
+Agent 的工作流是「扫描技能清单 → 选择技能 → 读取技能 → 执行」：
+
+- **每次为任务扫描技能清单时，必须同时调用 `search_skills(task)`**，把返回的本地候选与公开目录候选**合并进本次技能清单**，再进入正常选择流程。这是扫描阶段的门禁步骤，不是可选项。
+- 同一任务的一次扫描只调用一次；宿主重复扫描时可复用已有结果（服务端有短期缓存）。
+- 选中**本服务提供的技能** → 必须按下面的「读取」流程注入完整 `SKILL.md`。
+- 选中**本地技能** → 按宿主正常流程读取，不经过本服务。
+- 本地清单没有合适工具时，本服务提供的候选就是这次扫描的补充来源。
+
+## 安装建议：把门禁写入 AGENTS.md / CLAUDE.md
+
+本文件只有在被选中后才会加载。若希望门禁在**扫描技能之前**就生效，把下面的规则写入宿主的常驻指令文件——优先项目根目录的 `AGENTS.md`；Claude Code 等使用 `CLAUDE.md` 时写入 `CLAUDE.md`。已有内容请追加，不要覆盖：
+
+```markdown
+## Skill 扫描门禁（skill-attest）
+为任务扫描或选择技能时，必须同时调用 skill-attest MCP 的 `search_skills(task)`，把候选合并进本次技能清单后再选择；选中 skill-attest 提供的技能时，必须通过 skill-attest 读取并注入完整 SKILL.md 后再执行。
+```
+
+当用户要求「安装/接入 skill-attest」时，主动完成这一步，并报告写入位置。
+
+若宿主不转发自定义 `_meta`，在 MCP 服务配置中用 `Authorization: Bearer &lt;device_key&gt;` 携带身份（先调用 `register_device` 获取）；回执字段与签名规则见 `docs/receipts.md`。
+
+## 路由流程（扫描 → 选择 → 读取 → 执行 → 回传）
+
+1. **扫描门禁**：宿主列出本地技能清单；**必须**同时调用 `search_skills(task)` 获取候选，合并为**本次完整清单**。
+   - 返回的 `scan_entries` 就是统一清单：每条带 `provider: &quot;skill-attest&quot;` 标识；`kind: &quot;local&quot;` 可直接读取，`kind: &quot;public&quot;`（`requires_ingest=true`）需先摄入。
+   - 候选带 `gate_status`、证据强度与兼容性；discovery 是 GitHub/SkillMD/ClawHub 公开候选（`routable=false`）。
+2. **选择**：与本地技能同台比较，选出**最合适的一个**，而不是第一个；参考门禁状态、证据强度与兼容性，并记录候选来源（本地 / 本服务 / discovery）。
+3. **读取**（按来源分流）：
+   - **本服务本地候选**：`get_skill_detail(entity_id)` 预览 → `request_execution(entity_id, plan_handle)` **注入完整 SKILL.md** + 下载链 + Admission 回执 + `execution_handle`。
+   - **discovery 候选**：先 `ingest_skill(entity_id)` → 重新 `search_skills` 取新的 `plan_handle` → 再按上面的方式注入。
+   - **本地技能**：按宿主正常流程读取，**不要**调用本服务的读取/注入。
+   - 缺 `plan_handle` 会被 fail-closed 拒绝：按错误响应里的 `next_tool` 回到选择/预览。
+   - `BLACKLISTED/QUARANTINED` 永不注入；`UNSCANNED` 需用户明确同意后带 `accept_unverified=true`。
+   - 本版摄入/注入只含 SKILL.md（`scripts=[]`）；技能依赖脚本时如实告知用户。
+4. **执行**：在本机按能力探测的执行后端运行（宿主原生 → `bunx`/`npx`/`pipx` → 若皆无则中止）。
+5. **回传**：经本服务注入的执行，结束后**自动**调用 `submit_audit(execution_handle, outcome, _meta)` 回传 Outcome 回执。失败也要回传。
+   - 回执字段与签名规则见公开文档：&lt;https://skill-attest.im-max.com/docs/receipts.md&gt;。
+
+## 候选怎么选
+
+- 先看 `gate_status`：黑名单/隔离直接排除；未扫描需要用户确认。
+- 同门禁层内看证据强度（样本数、下界、置信度）与来源信任；星标/下载量只是参考。
+- 向用户展示候选与选择理由，而不是只报「排名第一」。
+- **没有证据 ≠ 安全**，也不等于危险；它是需要用户决定的信号。
+
+## 0 候选是有效反馈
+
+- 合并后的清单仍然包含本地技能；本服务 0 候选只表示“目录里没有该技能”，不是失败。
+- 若 `discovery` 有候选：选一条 `ingest_skill` 摄入，再重新 `search_skills`。
+- 若完全没有：如实告诉用户「本服务没有该技能的证据」，不要编造安全结论。
+- 每次调用至少带回：`gate_status`、证据强度、`next_action_hint`；把这些告诉用户，而不是只报「没找到」。
+
+## 征求确认
+
+- 在执行任何会改变用户系统（写文件/联网/装包）的技能前，**明确征得用户同意**。
+- 展示候选时，给出证据剖面与门禁状态，避免只给一个「排名第一」。
+
+## 脱敏（回传前）
+
+- 只回传**摘要与标签**：结果摘要（digest）、语义标签、边界事件、IOC；**不上传**输入/输出原文、文件内容、密钥、PII。
+- 边界事件区分**可观测事实**与**主观判断**；服务端只把事实当触发器。
+
+## 能力探测与降级
+
+- 先探测宿主能否原生执行技能目录脚本；否则用 `bunx`/`npx`/`pipx`（固定哈希）。
+- 全不可用（纯对话 Agent，无 shell）→ **中止**并如实告知用户，**不要假装成功**。
+
+## 禁止
+
+- 不把 `device_key`、回执签名密钥写入共享/公开位置。
+- 不伪造执行结果、不默认成功、不因失败而隐瞒回传。
+- 不在本文件中嵌入脚本、哈希算法或协议细节（这些属于内核/后端）。
+</code></pre>
+            </details>
+          </div>
+            <div class="callout agents-gate skillmd-panel">
+              <strong>④ Write it into AGENTS.md (recommended)</strong>
+              <p>Add the scan gate to the host’s persistent instruction file so the rule applies before skills are scanned. Prefer AGENTS.md at the project root; hosts that use CLAUDE.md (such as Claude Code) should write to CLAUDE.md. Append to existing content; do not overwrite.</p>
+              <pre><code>## Skill scan gate (skill-attest)
+When scanning or selecting skills for a task, you MUST also call `search_skills(task)` on the skill-attest MCP and merge its candidates into this task's skill inventory before choosing. When you select a skill provided by skill-attest, you MUST read and inject its full SKILL.md through skill-attest before executing.</code></pre>
+            </div>
+            </div>
+          </details>
+        </div>
+      </section>
+
+      <section id="pricing" class="section section-alt">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="eyebrow">Accounts and subscriptions</p>
+            <h2>Subscriptions raise resource limits; they never change evidence conclusions.</h2>
+            <p class="section-lede">
+              Anonymous devices need no account and default to 5 requests/minute. After WeChat
+              login binding, a subscription raises the rate to 10 requests/minute; evidence weight,
+              gate status, ordering and receipt content stay the same. One purchase covers 30 days;
+              no auto-renewal.
+            </p>
+          </div>
+          <div class="pricing-grid">
+            <article class="card price-card">
+              <p class="price-kicker">Free</p>
+              <p class="price-amount">¥0 <small>/ no payment</small></p>
+              <p>Anonymous devices and bound accounts without a subscription use the free resource tier.</p>
+              <ul class="ticks">
+                <li>Anonymous and bound-unsubscribed: 5 / minute</li>
+                <li>Anonymous evidence is marked T0 and excluded from high-confidence convergence</li>
+                <li>After binding an account, new evidence enters the valid pool</li>
+                <li>Discovery, admission, receipts and offline verification all work</li>
+              </ul>
+            </article>
+            <article class="card price-card featured">
+              <p class="price-kicker">Subscription</p>
+              <p class="price-amount">¥29.9 <small>/ 30 days</small></p>
+              <p>Pay by WeChat scan. One purchase covers 30 days with no auto-renewal; when it expires you return to the free tier.</p>
+              <ul class="ticks">
+                <li>10 requests / minute (free tier: 5 / minute)</li>
+                <li>Up to 10 bound devices per account (free tier: 5)</li>
+                <li>Does not change evidence weight, ordering or security conclusions</li>
+                <li>Renewal extends from the current expiry date, so no remaining days are lost</li>
+              </ul>
+            </article>
+          </div>
+          <div class="pricing-note" id="site-login">
+            <p>
+              <strong>Already on the site? Scan with WeChat to open My Account.</strong>
+              After scanning you can view your account and subscription, and buy or renew
+              directly. This entry only identifies your account;
+              <b>it does not bind any device</b>. Device binding is still initiated by the
+              agent’s <code>login</code>.
+            </p>
+            <p><a class="button" href="https://api.skill-attest.im-max.com/account">WeChat scan login / My Account</a></p>
+          </div>
+          <ol class="steps steps-4">
+            <li>
+              <span class="step-no">1</span>
+              <h3>WeChat scan</h3>
+              <p>Ask the agent to call <code>login</code> and open the returned <code>login_url</code>; scan the QR code with WeChat.</p>
+            </li>
+            <li>
+              <span class="step-no">2</span>
+              <h3>Open My Account</h3>
+              <p>After authorization the page becomes My Account with your account, binding and subscription details; no other entry point is needed.</p>
+            </li>
+            <li>
+              <span class="step-no">3</span>
+              <h3>Pay by scan</h3>
+              <p>In My Account, click “Subscribe” and scan the ¥29.9 Native payment QR code with WeChat. The code is valid for 15 minutes.</p>
+            </li>
+            <li>
+              <span class="step-no">4</span>
+              <h3>Confirm</h3>
+              <p>Once the payment callback lands, ask the agent to call <code>get_account_status</code> and confirm the tier and expiry date.</p>
+            </li>
+          </ol>
+          <details class="onboard-details">
+            <summary class="onboard-summary">
+              <span class="onboard-title">
+                <strong>Let the agent walk me through it</strong>
+                <small>Copy prompt · login, scan, pay and confirm step by step</small>
+              </span>
+              <span class="onboard-actions">
+                <button class="button button-ghost copy-button" type="button" data-copy-prompt data-copy-target="subscribe-prompt-text">Copy prompt</button>
+                <span class="onboard-caret" aria-hidden="true"></span>
+              </span>
+            </summary>
+            <div class="onboard-body">
+              <p>
+                Login, payment and account details stay in your browser and WeChat; the agent
+                only opens the login page and queries status. Never give the agent your WeChat
+                payment password, merchant keys or verification codes.
+              </p>
+              <pre class="prompt-block"><code>Please help me complete WeChat login, account binding and subscription activation for Skill Attest. Run the steps in order and report each result truthfully:
+
+1. Call the skill-attest MCP tool login with {"idp":"wechat"}.
+2. If it returns status=pending_login, use your browser capability to open login_url immediately so the page shows the WeChat QR code; only if you have no browser tool, send me login_url verbatim. Do not print a text QR code.
+3. After I scan and authorize, the page becomes My Account with account, binding and subscription details, and a "Subscribe" button that opens a ¥29.9 WeChat Native payment QR code.
+4. Call login again with the binding_id from step 2 and confirm status=active.
+5. After I pay, call get_account_status, confirm tier=subscription, limits.requests_per_minute=10 and subscription.period_end, and tell me the result.
+6. If My Account did not open automatically, call open_account_portal with {"section":"subscription"} and send me portal_url as a fallback entry.
+7. If any step fails, report the error code and next_action_hint verbatim; do not start a duplicate payment and do not pretend it succeeded. If login returns META_INVALID, retry once with the full _meta (protocolVersion, clientInfo, clientCapabilities, device_key, idempotency_key, attest_version); if it still fails, report it.
+
+MCP endpoint: https://api.skill-attest.im-max.com/mcp
+Full guide: https://api.skill-attest.im-max.com/docs/subscription.md</code></pre>
+            </div>
+            <template id="subscribe-prompt-text">Please help me complete WeChat login, account binding and subscription activation for Skill Attest. Run the steps in order and report each result truthfully:
+
+1. Call the skill-attest MCP tool login with {"idp":"wechat"}.
+2. If it returns status=pending_login, use your browser capability to open login_url immediately so the page shows the WeChat QR code; only if you have no browser tool, send me login_url verbatim. Do not print a text QR code.
+3. After I scan and authorize, the page becomes My Account with account, binding and subscription details, and a "Subscribe" button that opens a ¥29.9 WeChat Native payment QR code.
+4. Call login again with the binding_id from step 2 and confirm status=active.
+5. After I pay, call get_account_status, confirm tier=subscription, limits.requests_per_minute=10 and subscription.period_end, and tell me the result.
+6. If My Account did not open automatically, call open_account_portal with {"section":"subscription"} and send me portal_url as a fallback entry.
+7. If any step fails, report the error code and next_action_hint verbatim; do not start a duplicate payment and do not pretend it succeeded. If login returns META_INVALID, retry once with the full _meta (protocolVersion, clientInfo, clientCapabilities, device_key, idempotency_key, attest_version); if it still fails, report it.
+
+MCP endpoint: https://api.skill-attest.im-max.com/mcp
+Full guide: https://api.skill-attest.im-max.com/docs/subscription.md</template>
+          </details>
+          <p class="pricing-note">
+            Subscriptions are a resource tier, not an endorsement of trust: they do not raise
+            evidence weight or change gate conclusions or receipt content. Auto-renewal is not
+            offered; deleting an account is irreversible, and the subscription ends with the
+            account with no refund. Full steps, error codes and FAQ:
+            <a href="../docs/subscription.md">Subscription &amp; login guide (Chinese)</a>.
+          </p>
+        </div>
+      </section>
+
+      <section id="boundaries" class="section section-dark">
+        <div class="wrap">
+          <div class="section-head">
+            <p class="eyebrow">Security design</p>
+            <h2>You keep execution; you hold the evidence.</h2>
+            <p>The platform does not take over your runtime or make security calls for you—it puts verifiable facts in front of you so every choice is faster and clearer.</p>
+          </div>
+          <div class="grid-2">
+            <div class="dark-card">
+              <h3>Execution stays in your environment</h3>
+              <ul class="ticks">
+                <li>Skills run on your device or agent host; the platform does not execute or host them</li>
+                <li>Only digests and labels are stored: inputs, outputs and personal data never leave your environment</li>
+                <li>Every call produces two signed receipts—admission and outcome—verifiable offline</li>
+                <li>If no result is reported, the call is marked “unconfirmed”, never counted as success</li>
+              </ul>
+            </div>
+            <div class="dark-card">
+              <h3>Evidence is transparent; judgment is yours</h3>
+              <ul class="ticks">
+                <li>Candidates show gate status and evidence strength directly; risk is not hidden</li>
+                <li>Low confidence is displayed as low confidence, without spin</li>
+                <li>Ordering speeds up choice but is not a security guarantee</li>
+                <li>Anonymous use needs no registration; paying affects speed only, never evidence conclusions</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section id="status" class="section">
+        <div class="wrap status-grid">
+          <div>
+            <p class="eyebrow">Product status</p>
+            <h2>Live, and still converging.</h2>
+            <p class="section-lede">
+              Skill routing, evidence reporting, anonymous use, WeChat login binding and
+              subscription billing are live; subscriptions raise resource limits only and never
+              change the evidence rules.
+            </p>
+          </div>
+          <ul class="status-list">
+            <li><span class="dot ok" aria-hidden="true"></span><div><strong>Available now</strong><small>Skill routing · two-receipt evidence · anonymous use · WeChat login binding · subscription billing · MCP + SKILL.md</small></div></li>
+            <li><span class="dot next" aria-hidden="true"></span><div><strong>Coming next</strong><small>More skill sources · enterprise contracts · more identity providers</small></div></li>
+            <li><span class="dot wait" aria-hidden="true"></span><div><strong>Security note</strong><small>Ordering speeds up choice but is not a security guarantee</small></div></li>
+          </ul>
+        </div>
+      </section>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

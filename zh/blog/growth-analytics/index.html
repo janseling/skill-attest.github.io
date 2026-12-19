@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>增长分析为什么暂不建议直接采用技能：供给审计、指标口径与替代流程 · Skill Attest 博客</title>
+    <meta name="description" content="这是一篇约束型供给审计页，不是工具推荐。M9.8 供给审计（2026-12-11 快照）显示增长分析仅有 1 个可信候选 posthog(2★)，未达 D2/D3 门槛。本文说明需求与供给的错配、指标口径与工具边界、用 SQL/表格/浏览器分析的替代流程、5 个对比维度、失败模式与自建/补测条件，不声称任何本地或宿主验证。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/growth-analytics/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="增长分析为什么暂不建议直接采用技能：供给审计、指标口径与替代流程 · Skill Attest 博客" />
+    <meta property="og:description" content="这是一篇约束型供给审计页，不是工具推荐。M9.8 供给审计（2026-12-11 快照）显示增长分析仅有 1 个可信候选 posthog(2★)，未达 D2/D3 门槛。本文说明需求与供给的错配、指标口径与工具边界、用 SQL/表格/浏览器分析的替代流程、5 个对比维度、失败模式与自建/补测条件，不声称任何本地或宿主验证。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/growth-analytics/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/growth-analytics/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">场景技能组合</span><span class="tag">增长分析</span><span class="tag">约束型方案</span><span class="tag">数据分析</span><span class="tag">MCP</span></p>
+    <h1>增长分析为什么暂不建议直接采用技能：供给审计、指标口径与替代流程</h1>
+    <p class="blog-lede">这是一篇约束型供给审计页，不是工具推荐。M9.8 供给审计（2026-12-11 快照）显示增长分析仅有 1 个可信候选 posthog(2★)，未达 D2/D3 门槛。本文说明需求与供给的错配、指标口径与工具边界、用 SQL/表格/浏览器分析的替代流程、5 个对比维度、失败模式与自建/补测条件，不声称任何本地或宿主验证。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>增长分析是搜索热度高、但技能供给极弱的场景。这条页面不推荐任何工具，而是回答四个问题：</p>
+<ol>
+<li><strong>需求有多大</strong>：增长分析在 M9.8 供给抽样中的热度为 1500 万，属于产品/增长类的高需求场景；</li>
+<li><strong>供给为什么不够</strong>：可信候选只有 1 个（<code>posthog</code>，2★），低于场景页 D2 门槛（≥3 个可信技能）与 D3 门槛（≥2 个核心适配）；</li>
+<li><strong>不采用技能时怎么做</strong>：用 SQL、表格与浏览器分析搭一条口径清晰、可复核的替代流程；</li>
+<li><strong>什么时候才值得自建或补测</strong>：给出可执行的决策条件。</li>
+</ol>
+<blockquote><p>一句话：这条页面是“当前不建议直接采用 / 替代路线与自建条件”的约束型指南，不是经过验证的工具指南。M9.8 供给审计（2026-12-11 快照）判定增长分析为 C 类（供给不足），本页不声称任何本地或宿主端到端验证。</p></blockquote>
+<h2>前置条件</h2>
+<div class="table-wrap"><table><thead><tr><th>前置</th><th>说明</th><th>缺失时的表现</th></tr></thead><tbody>
+<tr><td>事件定义</td><td>每个事件的含义、触发时机、属性</td><td>同名事件口径不一，指标不可比</td></tr>
+<tr><td>用户标识</td><td>匿名 ID 与登录 ID 的映射规则</td><td>同一用户被算成多个，留存失真</td></tr>
+<tr><td>指标口径</td><td>活跃、留存、转化、漏斗的分子分母</td><td>不同报表数字打架</td></tr>
+<tr><td>时间窗口</td><td>自然日/滚动窗口、时区</td><td>跨时区对不齐</td></tr>
+<tr><td>数据源</td><td>埋点、订单、CRM 的边界与新鲜度</td><td>用过期数据下结论</td></tr>
+<tr><td>实验设计</td><td>分组、样本量、显著性口径</td><td>把噪声当增长</td></tr>
+<tr><td>输出与校验</td><td>指标定义文档、对账样例</td><td>只知道“图好看”，不知道对不对</td></tr>
+</tbody></table></div>
+<h2>为什么当前不建议直接采用</h2>
+<p>M9.8 §10 的供给抽样（2026-12-11）对增长分析的结论是：热度 1500 万，可信候选 1 个，核心候选示例为 <code>posthog</code>（2★），供给层判定为 <strong>C（供给不足）</strong>。这是桌面研究结论，标注为 claimed，未在本机或宿主端实测。</p>
+<div class="table-wrap"><table><thead><tr><th>审计项</th><th>门槛（M9.8 §2）</th><th>增长分析实测值</th><th>结论</th></tr></thead><tbody>
+<tr><td>D2 可信技能数量</td><td>场景页 ≥ 3</td><td>1（<code>posthog</code>，2★）</td><td>不达标</td></tr>
+<tr><td>D3 核心适配</td><td>≥ 2 个核心</td><td>仅 1 个候选</td><td>不达标</td></tr>
+<tr><td>D3 能力证据</td><td>≥ 1 个可核验证据</td><td>桌面研究未确认</td><td>未确认</td></tr>
+<tr><td>供给层判定</td><td>—</td><td>C（供给不足）</td><td>不投入</td></tr>
+</tbody></table></div>
+<p>判断要点：数量不足（1 个候选无法支撑组合页与降级路径）；质量存疑（<code>posthog</code> 仅 2★，桌面研究未确认事件定义/留存/漏斗/实验）；不虚构替代（本页不补充 M9.8 之外的仓库或星级，任何“还有 X 个工具”都需重新取数）。</p>
+<p>因此本页的定位是：<strong>先别把增长分析交给一个未验证的低星技能，改用口径清晰、可复核的通用流程，等供给或自建条件成熟再评估。</strong></p>
+<h2>可行的替代流程（通用工具，非技能推荐）</h2>
+<p>以下流程用 SQL、表格与浏览器分析完成，不依赖任何 MCP 技能，也不声称已在本机验证；它是可复制的工程做法，需在你的环境复验。</p>
+<ol>
+<li><strong>写指标定义文档</strong>：先定义活跃、留存、转化、漏斗的分子分母、时间窗口与时区，作为唯一口径来源。</li>
+<li><strong>导出事件数据</strong>：从埋点/数仓导出事件表（用户 ID、事件名、时间、属性）为 CSV 或直接查 SQL，记录导出时间。</li>
+<li><strong>统一用户标识</strong>：按映射规则把匿名 ID 归并到登录 ID，标记无法归并的比例。</li>
+<li><strong>计算核心指标</strong>：用 SQL 计算 DAU/WAU、次日/7 日留存、漏斗各步转化，公式写进查询而不是手算。</li>
+<li><strong>做对账样例</strong>：挑一个已知答案的小样本，手算与 SQL 结果比对，确认口径一致。</li>
+<li><strong>浏览器侧核对</strong>：用浏览器分析工具（如产品自带看板）交叉核对关键数字，记录差异与原因。</li>
+<li><strong>留证</strong>：保存指标定义、查询 SQL、对账样例、差异说明与结论。</li>
+</ol>
+<h2>5 个对比维度</h2>
+<h3>单一低星仓库 vs SQL/表格/浏览器流程</h3>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th><code>posthog</code>（2★，桌面研究）</th><th>SQL/表格/浏览器流程</th></tr></thead><tbody>
+<tr><td>可核对性</td><td>未确认输出结构</td><td>查询与公式可逐行复核</td></tr>
+<tr><td>口径控制</td><td>未确认</td><td>定义文档说了算</td></tr>
+<tr><td>维护成本</td><td>依赖单一仓库活跃度</td><td>依赖你自己的查询与文档</td></tr>
+<tr><td>风险</td><td>低星、覆盖不明</td><td>人为口径错误，但可审计</td></tr>
+</tbody></table></div>
+<p>判断：在供给不足时，通用流程的口径可控性优于一个覆盖未确认的低星技能。增长分析的核心是口径，不是自动化。</p>
+<h3>事件级明细 vs 预聚合指标</h3>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th>事件级明细</th><th>预聚合指标</th></tr></thead><tbody>
+<tr><td>灵活性</td><td>可重算任意口径</td><td>只能看已聚合的维度</td></tr>
+<tr><td>成本</td><td>存储与查询更重</td><td>查询快、存储省</td></tr>
+<tr><td>风险</td><td>明细缺失无法回溯</td><td>口径变更需重跑</td></tr>
+</tbody></table></div>
+<p>判断：口径还在演进时保留事件级明细，等口径稳定再预聚合；不要在没有明细的情况下接受一个黑盒指标。</p>
+<h3>留存/漏斗 vs 实验归因</h3>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th>留存/漏斗分析</th><th>实验归因</th></tr></thead><tbody>
+<tr><td>问题</td><td>用户是否回来、卡在哪一步</td><td>改动是否带来因果提升</td></tr>
+<tr><td>方法</td><td>队列、分步转化</td><td>随机分组、显著性</td></tr>
+<tr><td>风险</td><td>相关当因果</td><td>样本不足、多重比较</td></tr>
+</tbody></table></div>
+<p>判断：留存与漏斗是描述性分析，实验才是因果推断。不要把漏斗提升直接说成“增长”。</p>
+<h3>单产品 vs 多产品/多端</h3>
+<p>单产品的口径相对简单；多产品/多端要处理跨端用户归并、事件命名差异与时间对齐。M9.8 快照没有证据表明 <code>posthog</code> 覆盖这些，因此多端场景应默认自建口径层，而不是套用单产品模板。</p>
+<h3>桌面研究证据 vs 本地验证</h3>
+<p>本页所有供给事实来自 M9.8 §10 的桌面研究（2026-12-11），置信度为 claimed。它足以支撑“供给不足、暂不采用”的判断，但不足以支撑“某工具能正确处理留存/实验”。任何正向推荐都需要重新取数并做本地验证。</p>
+<h2>失败模式与验证</h2>
+<p>增长分析的失败按六层拆：<strong>事件、标识、口径、计算、归因、合规</strong>。下表为通用工程经验，需在目标环境复验；本页不含实测项。</p>
+<div class="table-wrap"><table><thead><tr><th>层次</th><th>失败模式</th><th>典型现象</th><th>根因</th><th>检测方法</th><th>缓解 / 验证</th></tr></thead><tbody>
+<tr><td>事件</td><td>事件重复上报</td><td>指标虚高</td><td>客户端重试无去重</td><td>检查事件唯一键</td><td>事件去重与幂等</td></tr>
+<tr><td>事件</td><td>事件缺失</td><td>漏斗某步骤降</td><td>埋点漏报</td><td>对比前后端日志</td><td>埋点校验与监控</td></tr>
+<tr><td>标识</td><td>匿名/登录未归并</td><td>留存偏低</td><td>映射规则缺失</td><td>统计未归并比例</td><td>建 ID 映射</td></tr>
+<tr><td>标识</td><td>跨端 ID 不一致</td><td>多端用户重复计</td><td>端间标识未打通</td><td>抽样核对</td><td>统一用户主键</td></tr>
+<tr><td>口径</td><td>活跃定义不一致</td><td>报表数字打架</td><td>分子分母不同</td><td>对照定义文档</td><td>单一口径来源</td></tr>
+<tr><td>口径</td><td>时区/窗口错位</td><td>跨日数据对不齐</td><td>时区未统一</td><td>检查时间字段</td><td>统一 UTC 与窗口</td></tr>
+<tr><td>计算</td><td>留存分母错</td><td>留存率异常</td><td>队列定义错误</td><td>手算小样本</td><td>对账样例</td></tr>
+<tr><td>计算</td><td>漏斗步骤顺序错</td><td>转化率失真</td><td>事件顺序未约束</td><td>检查序列逻辑</td><td>明确步骤与时间窗</td></tr>
+<tr><td>归因</td><td>相关当因果</td><td>误判增长来源</td><td>无对照组</td><td>检查实验设计</td><td>随机分组与显著性</td></tr>
+<tr><td>归因</td><td>样本不足</td><td>结论不稳定</td><td>提前看结果</td><td>计算所需样本量</td><td>预设样本与停止规则</td></tr>
+<tr><td>合规</td><td>真实用户数据外泄</td><td>PII 进入公开页</td><td>用真实数据做样例</td><td>检查样例与产物</td><td>只用合成/脱敏数据</td></tr>
+</tbody></table></div>
+<h3>最小证据清单</h3>
+<p>每次增长结论至少保留：指标定义文档、查询 SQL、对账样例、差异说明、实验设计（如适用）与结论。缺任意一项，“数字涨了”只是观察，不是可复核的增长结论。</p>
+<h2>证据清单与边界</h2>
+<div class="table-wrap"><table><thead><tr><th>证据项</th><th>来源</th><th>状态</th></tr></thead><tbody>
+<tr><td>热度 1500 万</td><td>M9.8 §10（2026-12-11）</td><td>claimed（桌面研究）</td></tr>
+<tr><td>可信候选 1 个、<code>posthog</code>(2★)</td><td>M9.8 §10（2026-12-11）</td><td>claimed（桌面研究）</td></tr>
+<tr><td>供给层 C（供给不足）</td><td>M9.8 §10 / M9.24 §5</td><td>claimed（审计结论）</td></tr>
+<tr><td>工具是否覆盖留存/漏斗/实验</td><td>未取数</td><td>未验证</td></tr>
+<tr><td>本地或宿主端到端</td><td>未执行</td><td>未验证</td></tr>
+</tbody></table></div>
+<p>边界：本页不声称任何工具可用、不声称任何本地或宿主验证、不补充 M9.8 之外的仓库或星级。它只支撑“当前供给不足、暂不直接采用”的判断。</p>
+<h2>什么条件下值得自建/补测</h2>
+<div class="table-wrap"><table><thead><tr><th>条件</th><th>判断</th><th>动作</th></tr></thead><tbody>
+<tr><td>单产品、指标少、口径稳定</td><td>通用流程足够</td><td>SQL + 定义文档 + 对账</td></tr>
+<tr><td>多产品/多端</td><td>通用流程吃力</td><td>自建口径层，先统一用户主键</td></tr>
+<tr><td>需要实验归因</td><td>方法要求高</td><td>先做实验设计，再谈工具</td></tr>
+<tr><td>出现 ≥3 个可信技能且 ≥2 个核心</td><td>供给达标</td><td>重新取数，做 D4/D5 验证后再评估</td></tr>
+<tr><td>有明确 ROI 且团队能维护</td><td>值得自建</td><td>先写验收标准与口径文档</td></tr>
+</tbody></table></div>
+<p>补测的正确做法是按 M9.8 §4 的替换规则重新取数，而不是直接写稿或直接上线。</p>
+<h2>非显而易见的取舍</h2>
+<p><strong>低星不等于不能用，但等于不能推荐。</strong> <code>posthog</code> 只有 2★，这不证明它差，只证明它缺少可核验的采用信号。在没有本地验证前，把它写成“推荐工具”就是把 claimed 当 verified。</p>
+<p><strong>增长分析的核心是口径，不是工具。</strong> 大多数“增长分析不准”来自事件定义不一致、用户标识未归并、时区错位，而不是工具不够强。先统一口径，再谈自动化。</p>
+<p><strong>漏斗提升不等于增长。</strong> 漏斗转化提升可能来自埋点变化、样本波动或选择偏差。没有对照实验，漏斗数字只能描述现状，不能证明因果。</p>
+<p><strong>预聚合会锁死口径。</strong> 预聚合指标查询快，但口径一变就要重跑；在口径未稳定时保留事件级明细，是给未来留退路。</p>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>来源</th><th>快照时间</th><th>置信度</th></tr></thead><tbody>
+<tr><td>增长分析热度 1500 万</td><td>M9.8 §10</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>可信候选 1 个、<code>posthog</code>(2★)</td><td>M9.8 §10</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>供给层 C（供给不足）</td><td>M9.8 §10 / M9.24 §5</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>D2/D3 门槛定义</td><td>M9.8 §2</td><td>2026-12-13</td><td>文档口径</td></tr>
+</tbody></table></div>
+<p>置信度说明：本页全部供给事实为桌面研究（claimed），不含本地或宿主实测；替代流程为通用工程做法，需在你的环境复验。</p>
+<h2>延伸阅读</h2>
+<ul>
+<li><a href="../sql-analysis/">SQL 查询与数据分析怎么做得可核对</a>：用 SQL 计算留存、漏斗与对账样例；</li>
+<li><a href="../data-visualization/">数据可视化怎么做得可核对</a>：把增长指标做成可复核的图表；</li>
+<li><a href="../excel-automation/">Excel 自动化怎么写才不把工作簿写坏</a>：小样本对账与表格口径校验。</li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

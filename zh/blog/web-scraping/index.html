@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>网页数据采集怎么做得可核查：抓取、结构化与合规边界 · Skill Attest 博客</title>
+    <meta name="description" content="用浏览器或采集 MCP 把公开网页变成可分析的结构化数据。对比静态与动态页面、本地与远程服务、快照与结构化抽取、单页与批量采集、合规与吞吐，附 14 类失败模式与六项证据清单。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/web-scraping/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="网页数据采集怎么做得可核查：抓取、结构化与合规边界 · Skill Attest 博客" />
+    <meta property="og:description" content="用浏览器或采集 MCP 把公开网页变成可分析的结构化数据。对比静态与动态页面、本地与远程服务、快照与结构化抽取、单页与批量采集、合规与吞吐，附 14 类失败模式与六项证据清单。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/web-scraping/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/web-scraping/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-14">2026-12-14</time><span class="tag">场景技能组合</span><span class="tag">爬虫</span><span class="tag">数据采集</span><span class="tag">Playwright</span></p>
+    <h1>网页数据采集怎么做得可核查：抓取、结构化与合规边界</h1>
+    <p class="blog-lede">用浏览器或采集 MCP 把公开网页变成可分析的结构化数据。对比静态与动态页面、本地与远程服务、快照与结构化抽取、单页与批量采集、合规与吞吐，附 14 类失败模式与六项证据清单。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>用户真正要的不是“抓下来一段 HTML”，而是三件事：</p>
+<ol>
+<li><strong>数据能分析</strong>：字段结构稳定，不是一坨需要再清洗的页面文本；</li>
+<li><strong>过程可核查</strong>：知道数据来自哪个 URL、什么时候抓的、用什么规则抽的；</li>
+<li><strong>边界可守住</strong>：不碰未授权内容、不抓 PII、不高频打扰目标站点。</li>
+</ol>
+<blockquote><p>一句话：采集的核心不是“能抓”，而是<strong>在合规与可维护的前提下，把网页变成可复查的结构化数据</strong>。</p></blockquote>
+<h2>前置条件</h2>
+<div class="table-wrap"><table><thead><tr><th>前置</th><th>说明</th><th>缺失时的表现</th></tr></thead><tbody>
+<tr><td>目标 URL / 查询</td><td>明确来源页面与搜索入口</td><td>抓错页面或范围失控</td></tr>
+<tr><td>robots / ToS</td><td>确认允许抓取的范围与频率</td><td>合规风险；被封禁</td></tr>
+<tr><td>数据结构 schema</td><td>要抽哪些字段、类型、必填项</td><td>字段漂移，结果不可用</td></tr>
+<tr><td>页面渲染方式</td><td>静态 HTML 还是需要 JS 渲染</td><td>抓到空壳页面</td></tr>
+<tr><td>限速与重试</td><td>请求间隔、并发上限、退避策略</td><td>403 / 验证码 / IP 封禁</td></tr>
+<tr><td>存储与校验</td><td>落地格式、去重键、抽样核对</td><td>重复数据、无法追溯</td></tr>
+<tr><td>证据出口</td><td>来源 URL、抓取时间、规则、原始哈希</td><td>只得到数据，无法复查</td></tr>
+</tbody></table></div>
+<h2>推荐流程（已实测单页抽取）</h2>
+<p>以下流程在 2026-12-13 用宿主 Playwright MCP 在真实 arXiv 摘要页走通：打开页面 → 可访问性快照 → 结构化抽取 → 读回校验。批量采集与反爬对抗未验证。</p>
+<ol>
+<li><strong>定义目标</strong>：先写清“要回答什么问题”，再决定抓哪些字段；不要先写爬虫再想用途。</li>
+<li><strong>检查边界</strong>：看 robots、ToS、登录要求与频率限制；不允许就不抓。</li>
+<li><strong>选择路线</strong>：静态页直接 HTTP；需要 JS / 登录 / 交互时用真实浏览器；公开数据且可接受出网时才考虑远程采集服务。</li>
+<li><strong>探索页面</strong>：用可访问性快照或 DOM 检查定位字段；记录选择器与页面状态。</li>
+<li><strong>结构化抽取</strong>：按字段读文本 / 属性，输出 JSON；不要把整页 HTML 当结果。</li>
+<li><strong>读回校验</strong>：抽样对照页面显示值；检查空值、重复、类型与数量。</li>
+<li><strong>留证与存储</strong>：记录来源 URL、抓取时间、规则版本、原始哈希；按去重键落地。</li>
+</ol>
+<p>实测记录：</p>
+<ul>
+<li>宿主 Playwright MCP 打开 <code>https://arxiv.org/abs/2005.11401</code>，抽出标题、作者、摘要与日期；作者数为 12，摘要与页面显示一致。</li>
+<li>本地 fixture 验证了导航 → 快照 → 点击 → 读回 <code>check passed</code> 的闭环。</li>
+<li><code>svipall</code> 2.9.0 的 npm postinstall 下载二进制失败；2.11.0 release 151 MB 未完成验证。</li>
+<li><code>agent-scraper-mcp</code> 是远程 HTTP 服务；<code>CleanedWeb</code> 需要 API Key；<code>XRay</code> 需要 Kyma API Key。本页未验证这些服务的抓取与反爬能力。</li>
+</ul>
+<h2>5 个对比维度</h2>
+<h3>静态 HTML vs 动态渲染</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>静态 HTML</th><th>动态渲染</th></tr></thead><tbody>
+<tr><td>获取方式</td><td>HTTP 请求 + 解析</td><td>真实浏览器 / 无头浏览器</td></tr>
+<tr><td>成本</td><td>低</td><td>高（启动、内存、时间）</td></tr>
+<tr><td>适用</td><td>服务端渲染页面、文档、列表页</td><td>SPA、懒加载、登录后页面</td></tr>
+<tr><td>风险</td><td>结构改版</td><td>渲染时序、风控、资源加载</td></tr>
+</tbody></table></div>
+<p>先用 HTTP 看返回内容；如果关键字段不在初始 HTML 里，再升级到浏览器。不要默认所有页面都需要浏览器。</p>
+<h3>本地采集 vs 远程采集服务</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>本地浏览器 / 本地工具</th><th>远程采集服务</th></tr></thead><tbody>
+<tr><td>数据位置</td><td>本机</td><td>发送到第三方</td></tr>
+<tr><td>合规</td><td>自己控制</td><td>需确认数据驻留与条款</td></tr>
+<tr><td>反爬</td><td>自己承担</td><td>服务方代管，边界不透明</td></tr>
+<tr><td>成本</td><td>机器与维护</td><td>按量计费</td></tr>
+<tr><td>适合</td><td>敏感数据、可控来源</td><td>公开数据、快速验证</td></tr>
+</tbody></table></div>
+<p>涉及客户数据、内部页面或未公开内容时，默认本地路线；远程服务只用于公开数据，并披露数据流向。</p>
+<h3>快照 / 整页 HTML vs 结构化抽取</h3>
+<p>快照适合探索和定位，整页 HTML 适合留档；但真正能分析的是<strong>按 schema 抽出的字段</strong>。直接让模型“看页面总结”会把抽取变成不可复现的叙述。正确顺序是：</p>
+<ol>
+<li>先定义字段；</li>
+<li>用选择器 / 可访问性角色读回；</li>
+<li>输出 JSON；</li>
+<li>抽样对照页面。</li>
+</ol>
+<h3>单页采集 vs 批量采集</h3>
+<p>单页抽取只证明“这条规则能跑”；批量采集才暴露分页、去重、限速、失败重试、schema 漂移与存储一致性。成本跳跃点不在页面数量，而在<strong>失败处理与数据一致性</strong>：</p>
+<ul>
+<li>单页：一次请求；</li>
+<li>10 页：仍接近线性；</li>
+<li>1000 页：需要队列、限速、断点续跑、去重与监控；</li>
+<li>跨站点：需要按站点配置规则与合规策略。</li>
+</ul>
+<h3>合规与吞吐：先守住边界，再谈规模</h3>
+<p>采集的吞吐上限不是技术，而是授权与礼貌：robots、ToS、频率、版权、PII。以下情况应直接停止或换官方 API：</p>
+<ul>
+<li>robots 明确禁止；</li>
+<li>需要登录且没有授权；</li>
+<li>页面含 PII 或受版权保护的整篇正文；</li>
+<li>需要绕过验证码、付费墙或风控；</li>
+<li>目标站点明确反对自动化访问。</li>
+</ul>
+<h2>失败模式与验证方法</h2>
+<p>采集失败按六层拆：<strong>环境、定位、数据、网络、证据、编排</strong>。标 <code>[实测]</code> 的来自 2026-12-13 的本地验证，其余为采集工程通用经验，需在目标站点复验。</p>
+<div class="table-wrap"><table><thead><tr><th>层次</th><th>失败模式</th><th>典型现象</th><th>根因</th><th>检测方法</th><th>缓解 / 验证</th></tr></thead><tbody>
+<tr><td>环境</td><td>页面需要 JS 渲染</td><td>抓到空壳 / 字段缺失</td><td>初始 HTML 无数据</td><td>对比浏览器渲染结果</td><td>升级到浏览器渲染 <code>[实测]</code></td></tr>
+<tr><td>环境</td><td>浏览器二进制缺失</td><td>启动报 executable not found</td><td>未安装对应浏览器</td><td>跑一次空白页导航</td><td>安装浏览器；记录版本 <code>[实测]</code></td></tr>
+<tr><td>环境</td><td>远程采集服务不可用</td><td>请求超时 / 报错</td><td>服务限流或故障</td><td>检查状态码</td><td>本地路线；有限重试</td></tr>
+<tr><td>定位</td><td>选择器随改版失效</td><td>字段为空 / 抓错元素</td><td>DOM 结构变化</td><td>抽样对照页面</td><td>语义定位；规则版本化</td></tr>
+<tr><td>定位</td><td>多条同名元素</td><td>抓到错误条目</td><td>选择器范围过宽</td><td>检查条目数量与顺序</td><td>限定 scope；按容器遍历</td></tr>
+<tr><td>定位</td><td>iframe / shadow DOM</td><td>主文档找不到字段</td><td>内容在子上下文</td><td>检查 frame / shadow root</td><td>frameLocator / 穿透 shadow root</td></tr>
+<tr><td>数据</td><td>字段类型不一致</td><td>日期 / 数字变文本</td><td>页面格式不统一</td><td>类型校验</td><td>显式解析；空值策略</td></tr>
+<tr><td>数据</td><td>去重键缺失</td><td>重复条目</td><td>无唯一 ID</td><td>统计重复率</td><td>用 URL / ID / 哈希去重</td></tr>
+<tr><td>数据</td><td>schema 漂移</td><td>新页面字段缺失</td><td>站点改版 / 多模板</td><td>监控空值率</td><td>规则版本化；告警</td></tr>
+<tr><td>网络</td><td>403 / 验证码</td><td>返回挑战页</td><td>频率 / 指纹触发</td><td>状态码与页面特征</td><td>停止并报告；降频；不绕风控</td></tr>
+<tr><td>网络</td><td>部分资源加载失败</td><td>页面结构残缺</td><td>第三方脚本 / 接口超时</td><td>network 日志</td><td>等待关键请求；屏蔽无关资源</td></tr>
+<tr><td>证据</td><td>只存结果不存来源</td><td>无法复查</td><td>没记录 URL / 时间 / 规则</td><td>检查数据行</td><td>每行带来源、时间、规则版本</td></tr>
+<tr><td>证据</td><td>把模型摘要当数据</td><td>数值与页面不一致</td><td>视觉 / 文本误读</td><td>对照读回值</td><td>结构化抽取；抽样核对</td></tr>
+<tr><td>编排</td><td>批量任务无断点</td><td>中断后重头再来</td><td>没有队列 / 状态</td><td>模拟中断</td><td>断点续跑；幂等写入</td></tr>
+<tr><td>编排</td><td>并发过高被限速</td><td>大批 429 / 403</td><td>未按站点限速</td><td>观察状态码分布</td><td>按域名限速；退避</td></tr>
+</tbody></table></div>
+<h3>最小证据清单</h3>
+<p>每次采集任务必须六选六：</p>
+<ol>
+<li>来源 URL / 查询与抓取时间；</li>
+<li>抓取方式（HTTP / 浏览器 / 远程服务）与工具版本；</li>
+<li>抽取规则或 schema 版本；</li>
+<li>输出字段与条数；</li>
+<li>抽样核对结果（至少 3 条对照页面）；</li>
+<li>robots / ToS 检查结论与限速配置。</li>
+</ol>
+<p>缺任意一项，“数据抓到了”就只是本地文件，不是可复查的结果。</p>
+<h2>适用边界与“不建议”</h2>
+<h3>技术边界</h3>
+<ul>
+<li><strong>登录墙</strong>：没有授权账号就不抓；storage state 等同凭证，必须加密保存。</li>
+<li><strong>反爬 / 验证码</strong>：不绕、不猜、不重试到被封；这是合规边界，不是技术难题。</li>
+<li><strong>动态渲染</strong>：SPA、懒加载、无限滚动需要浏览器与显式等待，成本更高。</li>
+<li><strong>文件下载</strong>：校验文件类型、大小与哈希；不要执行未知文件。</li>
+<li><strong>多站点</strong>：每个站点单独配置规则、限速与合规策略，不能一套规则通吃。</li>
+<li><strong>大规模采集</strong>：需要队列、去重、断点续跑与监控，不是单脚本能覆盖。</li>
+</ul>
+<h3>法律与合规边界</h3>
+<ul>
+<li><strong>robots / ToS</strong>：只抓允许范围；不允许就不抓。</li>
+<li><strong>版权</strong>：抽取事实与结构化字段，不整篇复制受版权保护的正文。</li>
+<li><strong>PII</strong>：不采集个人身份、联系方式、健康 / 财务等敏感信息；确需处理时脱敏并限制留存。</li>
+<li><strong>频率</strong>：遵守站点限速；高频访问是封禁与法律责任的双重风险。</li>
+<li><strong>数据驻留</strong>：远程采集服务会把数据送出本机，需确认条款与地域。</li>
+</ul>
+<h3>采集与验证边界</h3>
+<div class="table-wrap"><table><thead><tr><th>验证层</th><th>方法</th><th>适用</th></tr></thead><tbody>
+<tr><td>页面可访问</td><td>状态码 + 标题</td><td>每次请求</td></tr>
+<tr><td>字段存在</td><td>空值率</td><td>每个 schema</td></tr>
+<tr><td>字段正确</td><td>抽样对照页面</td><td>每批数据</td></tr>
+<tr><td>数量合理</td><td>条数 / 去重率</td><td>批量任务</td></tr>
+<tr><td>合规</td><td>robots / ToS 记录</td><td>每个站点</td></tr>
+</tbody></table></div>
+<p>不要只用“脚本跑完”作为成功标准。</p>
+<h3>运行边界</h3>
+<ul>
+<li><strong>限速</strong>：按域名设置并发与间隔；默认保守。</li>
+<li><strong>重试</strong>：只对瞬时错误重试；403 / 验证码不重试。</li>
+<li><strong>存储</strong>：原始响应与结构化结果分开；保留来源与时间。</li>
+<li><strong>规则版本</strong>：选择器 / schema 变更要留痕，旧数据可追溯。</li>
+<li><strong>监控</strong>：空值率、失败率、去重率异常时告警。</li>
+</ul>
+<h3>何时换路线</h3>
+<div class="table-wrap"><table><thead><tr><th>场景</th><th>更合适的路线</th></tr></thead><tbody>
+<tr><td>站点有官方 API</td><td>官方 API，优先于抓页面</td></tr>
+<tr><td>只需静态 HTML</td><td>HTTP 抓取，不必启动浏览器</td></tr>
+<tr><td>需要登录且无授权</td><td>不抓，或走官方导出</td></tr>
+<tr><td>公开数据且可出网</td><td>远程采集服务（披露）</td></tr>
+<tr><td>需要绕过风控</td><td>不做</td></tr>
+<tr><td>大规模 / 实时</td><td>数据供应商 / 官方数据管道</td></tr>
+</tbody></table></div>
+<h2>7 条非显而易见的取舍</h2>
+<h3>抓取容易，合规与结构化难</h3>
+<p>写一个 <code>fetch</code> 只要几行；难的是确认能不能抓、抓什么字段、字段变了怎么办。采集项目的失败大多不在“没抓到”，而在“抓了不该抓的”或“抓回来的数据不可用”。</p>
+<h3>整页 HTML 不是数据资产</h3>
+<p>保存整页 HTML 看起来“什么都没丢”，实际上把解析成本、存储成本和合规风险都留给了未来。能结构化的字段应尽早结构化，并保留来源以便复查。</p>
+<h3>远程采集服务把边界外包了</h3>
+<p>远程服务省去了浏览器与代理维护，但数据会离开本机，反爬策略也不透明。公开数据可以接受；客户数据、内部页面、未公开内容默认不应出网。</p>
+<h3>反爬不是功能需求</h3>
+<p>验证码、付费墙、登录墙、频率限制都是授权边界。把“绕过风控”写成需求，项目从技术问题变成了合规问题。正确做法是降频、换官方 API，或明确不支持。</p>
+<h3>去重键比抓取速度更重要</h3>
+<p>没有去重键的批量采集，会在第二次运行时制造重复数据，后续分析全部失真。先定义唯一 ID（URL、站点 ID、内容哈希），再谈并发。</p>
+<h3>schema 漂移是常态，不是异常</h3>
+<p>站点改版、A/B 测试、多模板都会让选择器失效。规则需要版本化、监控空值率，并保留旧版本以便回溯；不要假设一套选择器永远有效。</p>
+<h3>“抓到”与“可复查”差两级</h3>
+<p>抓到数据只证明这次请求成功；可复查还需要来源 URL、时间、规则版本、抽样对照与合规记录。用户选型时应看数据血缘，不是看一次抓取演示。</p>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>来源</th><th>来源 URL</th><th>抓取时间</th><th>许可证</th><th>置信度</th></tr></thead><tbody>
+<tr><td>arXiv 摘要页结构化抽取（12 位作者）</td><td>Skill Attest 本地实测</td><td>https://arxiv.org/abs/2005.11401</td><td>2026-12-13</td><td>页面元数据按 arXiv 条款</td><td>verified</td></tr>
+<tr><td>本地 fixture 导航 / 快照 / 点击 / 读回</td><td>本地实测</td><td>—</td><td>2026-12-13</td><td>自有记录</td><td>verified</td></tr>
+<tr><td><code>svipall</code> 2.9.0 postinstall 失败</td><td>本地实测</td><td>https://github.com/illien-dev/svipall</td><td>2026-12-13</td><td>AGPL-3.0（仓库声明）</td><td>verified（行为）</td></tr>
+<tr><td><code>agent-scraper-mcp</code> 远程 HTTP</td><td>README / 本地核查</td><td>https://github.com/aparajithn/agent-scraper-mcp</td><td>2026-12-13</td><td>MIT（仓库声明）</td><td>claimed</td></tr>
+<tr><td><code>CleanedWeb</code> API Key 流程</td><td>README</td><td>https://github.com/cleanedweb/cleanedweb-examples</td><td>2026-12-13</td><td>MIT（仓库声明）</td><td>claimed</td></tr>
+<tr><td>robots / ToS 合规口径</td><td>通用采集工程经验</td><td>—</td><td>2026-12-13</td><td>n/a</td><td>claimed</td></tr>
+</tbody></table></div>
+<p>置信度标注：实测项 = verified；README / 文档项 = claimed。本页不含“已验证生产可用”类表述；批量采集、反爬对抗、远程采集服务、登录站点明确标注为未验证。</p>
+<h2>证据覆盖范围</h2>
+<ul>
+<li><strong>已完成</strong>：宿主 Playwright MCP 打开真实 arXiv 摘要页，抽取标题、12 位作者、摘要与日期，并与页面显示一致。</li>
+<li><strong>已完成</strong>：本地 fixture 验证导航 → 快照 → 点击 → 读回 <code>check passed</code>。</li>
+<li><strong>已完成</strong>：<code>svipall</code> 2.9.0 的 npm postinstall 二进制下载失败；2.11.0 release 151 MB 未完成验证。</li>
+<li><strong>未验证</strong>：批量分页、去重与断点续跑、反爬 / 验证码、登录站点、远程采集服务的实际抓取质量、大规模限速与监控。这些需要在你的环境复验，本页不把它们写成已完成。</li>
+</ul>
+<blockquote><p>本页是场景技能组合文章，不构成“生产可用”承诺。若你在自己的项目复验，请保留来源 URL、抓取时间、抓取方式、规则版本、抽样核对与 robots / ToS 检查结论。</p></blockquote>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

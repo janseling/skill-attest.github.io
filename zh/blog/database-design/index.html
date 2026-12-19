@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>数据库设计为什么暂不建议直接采用技能组合：供给审计、Schema 评审路线与自建条件 · Skill Attest 博客</title>
+    <meta name="description" content="M9.8 供给审计（2026-12-11）显示数据库设计热度约 521 万，但可信候选仅 1 个（erdl 2★），D2/D3 未达标。本文是约束型供给审计页，不是工具推荐：说明为何不建议直接采用、如何用 ER 图/Schema diff/迁移评审/人工复核替代、5 个对比维度、12 类失败模式与自建/补测条件。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/database-design/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="数据库设计为什么暂不建议直接采用技能组合：供给审计、Schema 评审路线与自建条件 · Skill Attest 博客" />
+    <meta property="og:description" content="M9.8 供给审计（2026-12-11）显示数据库设计热度约 521 万，但可信候选仅 1 个（erdl 2★），D2/D3 未达标。本文是约束型供给审计页，不是工具推荐：说明为何不建议直接采用、如何用 ER 图/Schema diff/迁移评审/人工复核替代、5 个对比维度、12 类失败模式与自建/补测条件。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/database-design/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/database-design/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">场景技能组合</span><span class="tag">数据库设计</span><span class="tag">约束型方案</span><span class="tag">供给审计</span><span class="tag">MCP</span></p>
+    <h1>数据库设计为什么暂不建议直接采用技能组合：供给审计、Schema 评审路线与自建条件</h1>
+    <p class="blog-lede">M9.8 供给审计（2026-12-11）显示数据库设计热度约 521 万，但可信候选仅 1 个（erdl 2★），D2/D3 未达标。本文是约束型供给审计页，不是工具推荐：说明为何不建议直接采用、如何用 ER 图/Schema diff/迁移评审/人工复核替代、5 个对比维度、12 类失败模式与自建/补测条件。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>用户搜“数据库设计 技能 / MCP”时，真正要的是四件事：</p>
+<ol>
+<li><strong>知道供给真相</strong>：这个场景到底有没有可用技能，而不是被热度误导；</li>
+<li><strong>边界说得清</strong>：数据库设计包含概念建模、逻辑/物理设计、规范化、索引与约束，单一工具很难覆盖；</li>
+<li><strong>有替代路线</strong>：没有合格技能时，用 ER 图工具 + Schema diff + 迁移评审 + 人工复核也能跑通；</li>
+<li><strong>有自建/补测判据</strong>：什么条件下值得自己写或继续补测。</li>
+</ol>
+<blockquote><p>一句话：本页不是“推荐一个数据库设计 MCP”，而是<strong>用供给审计说明当前为什么不建议直接采用，并给出 Schema 评审与替代路线</strong>。</p></blockquote>
+<h2>前置条件</h2>
+<div class="table-wrap"><table><thead><tr><th>前置</th><th>说明</th><th>缺失时的表现</th></tr></thead><tbody>
+<tr><td>业务需求与实体清单</td><td>核心实体、关系、基数</td><td>模型缺实体或关系错</td></tr>
+<tr><td>命名与规范</td><td>表/列命名、大小写、保留字</td><td>迁移与查询易错</td></tr>
+<tr><td>主键与唯一约束</td><td>业务主键、代理键策略</td><td>重复数据无法约束</td></tr>
+<tr><td>外键与引用完整性</td><td>级联策略、删除规则</td><td>孤儿数据</td></tr>
+<tr><td>规范化目标</td><td>范式或反范式取舍</td><td>冗余与更新异常</td></tr>
+<tr><td>索引策略</td><td>查询模式、选择性</td><td>慢查询或写放大</td></tr>
+<tr><td>目标数据库</td><td>方言、版本、特性差异</td><td>DDL 不兼容</td></tr>
+<tr><td>迁移与回滚</td><td>版本化迁移、回滚脚本</td><td>变更不可逆</td></tr>
+</tbody></table></div>
+<h2>为什么当前不建议直接采用</h2>
+<p>M9.8 §10（2026-12-11）供给审计对“数据库设计”的结论是 <strong>C 类：供给不足</strong>。事实如下：</p>
+<ul>
+<li><strong>热度约 521 万</strong>（Bing 中文结果数代理值，D1 通过）；</li>
+<li><strong>可信候选仅 1 个</strong>：<code>erdl</code>（2★）；</li>
+<li><strong>供给层判定 C</strong>：D2（场景页最低 ≥3 个可信技能）与 D3（≥2 个核心适配）均未达标；</li>
+<li><strong>复核说明</strong>：供给不足。</li>
+</ul>
+<p>这意味着两件事。第一，数量严重不足：1 个候选远低于 D2 的 3 个门槛，无法组成“建模 / 校验 / 迁移”分工明确的组合（D5）。第二，质量存疑：D3 要求至少 2 个核心适配、至少 1 个有可核验能力证据，而 <code>erdl</code> 的适配度与证据都未在本轮审计中确认，2★ 也说明社区验证有限。</p>
+<p>因此本页<strong>不提供“推荐组合”</strong>，只提供约束、替代路线与自建判据。以上均为桌面研究（<code>gh search repos</code> 快照），标注为 claimed，<strong>未在本机或宿主端到端实测</strong>。</p>
+<h2>可行的替代流程</h2>
+<p>在没有合格技能时，数据库设计可以用通用工具与人工评审跑通：</p>
+<ol>
+<li><strong>概念建模</strong>：用 ER 图工具（如文本化 ER 描述 + 渲染）画出实体与关系，先对齐业务；</li>
+<li><strong>逻辑/物理设计</strong>：把实体落成 DDL，明确主键、外键、唯一约束、默认值与可空性；</li>
+<li><strong>Schema diff</strong>：用数据库自带的 schema 对比或迁移工具，比较目标与现状，生成变更脚本；</li>
+<li><strong>迁移评审</strong>：变更脚本走人工评审，检查锁表、回填、索引创建顺序与回滚；</li>
+<li><strong>索引与查询验证</strong>：用 <code>EXPLAIN</code> / 查询计划验证关键查询是否走索引；</li>
+<li><strong>留证</strong>：ER 图、DDL、diff、评审记录、<code>EXPLAIN</code> 输出与回滚脚本。</li>
+</ol>
+<h2>5 个对比维度</h2>
+<h3>概念建模 vs 物理设计</h3>
+<div class="table-wrap"><table><thead><tr><th>阶段</th><th>关注点</th><th>工具形态</th><th>判断</th></tr></thead><tbody>
+<tr><td>概念建模</td><td>实体、关系、基数</td><td>ER 图/文本描述</td><td>人工评审为主</td></tr>
+<tr><td>物理设计</td><td>DDL、约束、索引</td><td>数据库方言</td><td>需方言感知</td></tr>
+</tbody></table></div>
+<p>概念建模偏业务对齐，物理设计偏方言与性能。<code>erdl</code> 这类工具若只覆盖 ER 图，就无法替代物理设计与迁移评审。</p>
+<h3>自动生成 DDL vs 人工评审</h3>
+<div class="table-wrap"><table><thead><tr><th>路线</th><th>速度</th><th>风险</th><th>适用</th></tr></thead><tbody>
+<tr><td>自动生成 DDL</td><td>快</td><td>约束/索引可能缺失</td><td>初稿</td></tr>
+<tr><td>人工评审</td><td>慢</td><td>依赖经验</td><td>上线前必做</td></tr>
+</tbody></table></div>
+<p>自动生成适合出初稿，但主键、外键、唯一约束、索引与方言差异必须人工复核，不能直接上生产。</p>
+<h3>Schema diff vs 全量重建</h3>
+<div class="table-wrap"><table><thead><tr><th>方式</th><th>影响</th><th>风险</th><th>建议</th></tr></thead><tbody>
+<tr><td>Schema diff</td><td>增量变更</td><td>漏掉隐式依赖</td><td>默认</td></tr>
+<tr><td>全量重建</td><td>清空重建</td><td>数据丢失</td><td>仅测试环境</td></tr>
+</tbody></table></div>
+<p>生产环境用增量 diff，全量重建只用于测试或初始化。</p>
+<h3>桌面研究供给 vs 实际可用性</h3>
+<div class="table-wrap"><table><thead><tr><th>证据层</th><th>含义</th><th>本页状态</th></tr></thead><tbody>
+<tr><td>桌面研究（claimed）</td><td>仓库存在、星级、描述</td><td>有（M9.8 快照）</td></tr>
+<tr><td>文档级（L2）</td><td>README 给出配置/命令</td><td>未复核</td></tr>
+<tr><td>本地实测（verified）</td><td>本机跑通</td><td>未做</td></tr>
+</tbody></table></div>
+<p>1 个 2★ 候选只能说明“仓库存在”，不能说明“能设计你的 Schema”。本页不把 claimed 写成 verified。</p>
+<h3>自建轻量技能 vs 数据库原生工具</h3>
+<div class="table-wrap"><table><thead><tr><th>路线</th><th>成本</th><th>可控性</th><th>适用</th></tr></thead><tbody>
+<tr><td>自建轻量技能</td><td>中</td><td>高</td><td>流程固定、需自动化</td></tr>
+<tr><td>数据库原生工具</td><td>低</td><td>中</td><td>已有迁移/diff 能力</td></tr>
+<tr><td>人工评审</td><td>低</td><td>高</td><td>变更不频繁</td></tr>
+</tbody></table></div>
+<h2>失败模式与验证</h2>
+<div class="table-wrap"><table><thead><tr><th>层次</th><th>失败模式</th><th>典型现象</th><th>根因</th><th>检测方法</th><th>缓解 / 验证</th></tr></thead><tbody>
+<tr><td>供给</td><td>低星仓库停更</td><td>无法启动</td><td>维护不足</td><td>看最近提交</td><td>先做最小验证</td></tr>
+<tr><td>供给</td><td>关键词擦边</td><td>功能与设计无关</td><td>检索命中描述词</td><td>读 README</td><td>人工复核核心适配</td></tr>
+<tr><td>建模</td><td>实体/关系缺失</td><td>业务对不上</td><td>需求未梳理</td><td>对照需求清单</td><td>先做概念模型评审</td></tr>
+<tr><td>约束</td><td>缺主键/唯一约束</td><td>重复数据</td><td>设计遗漏</td><td>检查 DDL</td><td>显式约束</td></tr>
+<tr><td>约束</td><td>外键级联错</td><td>误删关联数据</td><td>级联策略未定</td><td>检查删除规则</td><td>明确级联/限制</td></tr>
+<tr><td>方言</td><td>DDL 不兼容</td><td>迁移失败</td><td>未考虑目标方言</td><td>在目标库试跑</td><td>方言感知生成</td></tr>
+<tr><td>索引</td><td>缺索引/索引冗余</td><td>慢查询或写放大</td><td>未按查询模式设计</td><td><code>EXPLAIN</code> 验证</td><td>按查询建索引</td></tr>
+<tr><td>迁移</td><td>锁表/长事务</td><td>线上阻塞</td><td>大表直接改</td><td>评估锁与耗时</td><td>在线变更/分批</td></tr>
+<tr><td>迁移</td><td>无回滚脚本</td><td>变更不可逆</td><td>只写正向迁移</td><td>检查回滚</td><td>成对迁移</td></tr>
+<tr><td>数据</td><td>回填错误</td><td>历史数据不一致</td><td>默认值/转换错</td><td>抽样比对</td><td>回填脚本 + 校验</td></tr>
+<tr><td>合规</td><td>真实数据进样例</td><td>PII 外泄</td><td>用生产数据做示例</td><td>检查样例</td><td>脱敏/合成数据</td></tr>
+<tr><td>验证</td><td>只信“生成成功”</td><td>约束缺失未发现</td><td>无评审</td><td>人工复核 + diff</td><td>上线前评审</td></tr>
+</tbody></table></div>
+<h2>证据清单与边界</h2>
+<div class="table-wrap"><table><thead><tr><th>项</th><th>状态</th><th>说明</th></tr></thead><tbody>
+<tr><td>热度约 521 万</td><td>claimed</td><td>M9.8 §10，Bing 中文结果数代理值</td></tr>
+<tr><td>可信候选 1 个（erdl 2★）</td><td>claimed</td><td>M9.8 §10</td></tr>
+<tr><td>供给层 C</td><td>claimed</td><td>D2/D3 未达标</td></tr>
+<tr><td>本机/宿主实测</td><td>未验证</td><td>本页未执行</td></tr>
+<tr><td>组合可行性（D5）</td><td>未验证</td><td>供给不足，未组组合</td></tr>
+</tbody></table></div>
+<p>边界：本页是约束型供给审计，不是工具评测；不声称任何仓库“可用/生产就绪”；不虚构版本、运行结果或基准。</p>
+<h2>什么条件下值得自建/补测</h2>
+<ul>
+<li><strong>Schema 变更频繁</strong>：每周多次迁移，自建 diff + 评审流水线摊薄成本；</li>
+<li><strong>多方言支持</strong>：需要同时支持多种数据库，自建可统一约束检查；</li>
+<li><strong>已有迁移工具</strong>：数据库原生 diff/迁移能力齐全，自建只是编排与校验；</li>
+<li><strong>补测触发</strong>：出现新的高星、核心适配候选，且 README 给出可复制配置，再按 D2/D3 复核；</li>
+<li><strong>不建议补测</strong>：仅关键词擦边、无工具列表、无维护迹象的仓库。</li>
+</ul>
+<h2>非显而易见取舍</h2>
+<h3>1 个候选不是“少一点”，是“不成组合”</h3>
+<p>D5 要求 2–4 个技能组成分工明确的组合。只有 1 个候选时，连“建模 + 校验”的两段式都凑不齐，谈不上组合可行性。</p>
+<h3>自动生成 DDL 的最大风险是“看起来对”</h3>
+<p>自动生成的 DDL 语法正确，但可能缺唯一约束、外键或索引。语法通过不等于设计正确，必须人工复核约束与索引。</p>
+<h3>Schema diff 会漏掉隐式依赖</h3>
+<p>diff 能发现表结构差异，但触发器、视图、存储过程、应用层假设等隐式依赖可能漏掉。变更前要显式列出这些依赖。</p>
+<h3>数据库原生工具常被低估</h3>
+<p>很多团队已有迁移与 diff 能力，却去追新技能。原生工具更贴近方言、更可控，往往是更稳的基线。</p>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>来源</th><th>来源 URL</th><th>抓取时间</th><th>许可证</th><th>置信度</th></tr></thead><tbody>
+<tr><td>热度约 521 万</td><td>M9.8 §10</td><td>见 M9.8 §10 第 28 行</td><td>2026-12-11</td><td>—</td><td>claimed</td></tr>
+<tr><td>可信候选 1 个（erdl 2★）</td><td>M9.8 §10</td><td>见 M9.8 §10 第 28 行</td><td>2026-12-11</td><td>仓库声明</td><td>claimed</td></tr>
+<tr><td>供给层 C</td><td>M9.8 §10</td><td>见 M9.8 §10 第 28 行</td><td>2026-12-11</td><td>—</td><td>claimed</td></tr>
+<tr><td>C 类不生成/需复核口径</td><td>M9.24 §5</td><td>见 M9.24 §5</td><td>2026-12-16</td><td>—</td><td>claimed</td></tr>
+</tbody></table></div>
+<p>置信度标注：桌面研究项 = claimed；本机/宿主实测 = 未验证。本页不含“生产可用/已验证”类表述。</p>
+<h2>延伸阅读</h2>
+<ul>
+<li><a href="../data-modeling/">数据建模：dbt 测试/文档/血缘 vs 图建模</a></li>
+<li><a href="../sql-analysis/">SQL 查询与数据分析：查询 + 分析 + 图表</a></li>
+<li><a href="../system-design/">系统设计：多组件组合与边界</a></li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

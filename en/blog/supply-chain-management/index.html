@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Why supply chain management is not recommended for direct adoption yet: supply audit, split routes, and build criteria · Skill Attest Blog</title>
+    <meta name="description" content="The M9.8 supply audit (2026-12-11) found supply chain management has about 6.9M heat but only 2 trusted candidates after review (supply-chain-mcp 5★, inventory 3★), failing D2/D3. This is a constraint/supply-audit page, not a tool recommendation: it explains why direct adoption is not advised, how to split into procurement/logistics/inventory, alternative workflows with SQL/spreadsheets/manual review, 5 comparison dimensions, 12 failure modes, and build/retest criteria." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/supply-chain-management/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Why supply chain management is not recommended for direct adoption yet: supply audit, split routes, and build criteria · Skill Attest Blog" />
+    <meta property="og:description" content="The M9.8 supply audit (2026-12-11) found supply chain management has about 6.9M heat but only 2 trusted candidates after review (supply-chain-mcp 5★, inventory 3★), failing D2/D3. This is a constraint/supply-audit page, not a tool recommendation: it explains why direct adoption is not advised, how to split into procurement/logistics/inventory, alternative workflows with SQL/spreadsheets/manual review, 5 comparison dimensions, 12 failure modes, and build/retest criteria." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/supply-chain-management/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/supply-chain-management/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">supply chain management</span><span class="tag">constraint solution</span><span class="tag">supply audit</span><span class="tag">MCP</span></p>
+    <h1>Why supply chain management is not recommended for direct adoption yet: supply audit, split routes, and build criteria</h1>
+    <p class="blog-lede">The M9.8 supply audit (2026-12-11) found supply chain management has about 6.9M heat but only 2 trusted candidates after review (supply-chain-mcp 5★, inventory 3★), failing D2/D3. This is a constraint/supply-audit page, not a tool recommendation: it explains why direct adoption is not advised, how to split into procurement/logistics/inventory, alternative workflows with SQL/spreadsheets/manual review, 5 comparison dimensions, 12 failure modes, and build/retest criteria.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>When users search &quot;supply chain management skills / MCP&quot;, what they really want is four things:</p>
+<ol>
+<li><strong>Demand matches supply</strong>: know whether usable skills actually exist for this scenario, instead of being misled by &quot;high heat&quot;;</li>
+<li><strong>Clear boundaries</strong>: supply chain spans procurement, logistics, and inventory, and a single skill rarely covers the whole chain;</li>
+<li><strong>An alternative route</strong>: when no qualified skill exists, ERP export + SQL + spreadsheets + manual review can still work;</li>
+<li><strong>Build/retest criteria</strong>: know when it is worth writing your own or continuing to retest, instead of blindly adopting a low-star repo.</li>
+</ol>
+<blockquote><p>In one sentence: this page is not &quot;recommend a supply chain MCP&quot;, but <strong>use a supply audit to explain why direct adoption is not advised now, and give split and alternative routes</strong>.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>What happens when missing</th></tr></thead><tbody>
+<tr><td>Master data</td><td>SKU, supplier, BOM, warehouse codes</td><td>Reconciliation does not line up; metrics distort</td></tr>
+<tr><td>Demand forecast convention</td><td>Forecast horizon, granularity, error tolerance</td><td>No basis for replenishment and inventory policy</td></tr>
+<tr><td>Inventory policy</td><td>Safety stock, reorder point, turnover target</td><td>Cannot judge stockouts vs overstock</td></tr>
+<tr><td>Logistics and carrier data</td><td>In-transit, lead time, freight, tracking numbers</td><td>Fulfillment checks lack evidence</td></tr>
+<tr><td>System access</td><td>Read-only export permission from ERP/OMS</td><td>Manual copying, error-prone</td></tr>
+<tr><td>Metric conventions</td><td>Definitions of turnover, stockout rate, fulfillment time</td><td>Conclusions not comparable</td></tr>
+<tr><td>Data redaction</td><td>Supplier and price data are sensitive</td><td>Compliance risk</td></tr>
+<tr><td>Compliance boundary</td><td>Whether bidding, contracts, tax are involved</td><td>Out-of-scope operations</td></tr>
+</tbody></table></div>
+<h2>Why direct adoption is not recommended now</h2>
+<p>The M9.8 §10 (2026-12-11) supply audit concludes <strong>Tier C: insufficient supply</strong> for supply chain management. The facts:</p>
+<ul>
+<li><strong>Heat about 6.9M</strong> (Bing Chinese result-count proxy, D1 passes);</li>
+<li><strong>3 trusted candidates in round one, 2 after review</strong>: <code>supply-chain-mcp</code> (5★), <code>inventory</code> (3★);</li>
+<li><strong>Supply tier C</strong>: both D2 (scenario page minimum ≥3 trusted skills) and D3 (≥2 core-fit) fail;</li>
+<li><strong>Review note</strong>: insufficient supply, split into procurement / logistics / inventory.</li>
+</ul>
+<p>This means two things. First, quantity is short: 2 candidates are below the D2 threshold of 3, and the star counts are very low, so they cannot form a combination with clear &quot;retrieve / execute / verify&quot; roles (D5). Second, quality is uncertain: D3 requires at least 2 core-fit skills and at least 1 with verifiable capability evidence, and neither candidate&#39;s fit nor evidence was confirmed in this audit round.</p>
+<p>So this page <strong>does not provide a &quot;recommended combination&quot;</strong>; it provides constraints, alternative routes, and build criteria. All of the above is desktop research (<code>gh search repos</code> snapshot), labeled claimed, and <strong>not tested end-to-end locally or in a host</strong>.</p>
+<h2>Feasible alternative workflows</h2>
+<p>Without a qualified skill, supply chain management can be split into three independent routes, each run with general tools:</p>
+<ol>
+<li><strong>Procurement</strong>: follow the <code>../procurement/</code> route, export purchase orders and supplier master data from ERP, and do price comparison, receiving, and reconciliation;</li>
+<li><strong>Logistics</strong>: follow the <code>../logistics-optimization/</code> route, use freight and in-transit data for lead-time and cost analysis;</li>
+<li><strong>Inventory</strong>: follow the <code>../inventory-management/</code> route, use inventory snapshots for turnover, stockout, and replenishment suggestions.</li>
+</ol>
+<p>General-tool alternative workflow (no dedicated skill required):</p>
+<ol>
+<li>Export read-only CSV from ERP/OMS (purchase orders, inventory snapshots, in-transit, receiving records);</li>
+<li>Use SQL for reconciliation and metric calculation (turnover, stockout rate, fulfillment time), with conventions written into the query rather than agreed verbally;</li>
+<li>Use spreadsheets for manual review and exception lists (overdue, negative stock, abnormal prices);</li>
+<li>When write-back is needed, go through manual approval, small scope, rollback-able, and record before/after values;</li>
+<li>Keep evidence: export files, SQL, metric results, exception lists, and approval records.</li>
+</ol>
+<h2>5 comparison dimensions</h2>
+<h3>Integrated supply chain suite vs split scenarios</h3>
+<div class="table-wrap"><table><thead><tr><th>Route</th><th>Coverage</th><th>Supply status (M9.8)</th><th>Judgment</th></tr></thead><tbody>
+<tr><td>Integrated supply chain skill</td><td>Procurement + logistics + inventory</td><td>Only 2 low-star candidates after review</td><td>Not recommended for direct adoption</td></tr>
+<tr><td>Split three scenarios</td><td>Independent each</td><td>Procurement/logistics are B, inventory is C</td><td>Evaluate per scenario</td></tr>
+</tbody></table></div>
+<p>&quot;Integration&quot; holds in business terms but not in skill supply: no candidate covers all three chains. Forcing a low-star repo as a &quot;full-chain solution&quot; mixes the failure modes of procurement, logistics, and inventory, making diagnosis hard.</p>
+<h3>Generic ERP interface vs supply-chain-specific skill</h3>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>Generic ERP interface</th><th>Supply-chain-specific skill</th></tr></thead><tbody>
+<tr><td>Coverage</td><td>Broad but shallow, needs orchestration</td><td>Narrow but possibly deeper</td></tr>
+<tr><td>Supply</td><td>Depends on whether your ERP has an API</td><td>Audit shows insufficient</td></tr>
+<tr><td>Risk</td><td>Large permissions, write-back needs approval</td><td>Low-star repo maintenance uncertain</td></tr>
+</tbody></table></div>
+<p>The generic ERP interface&#39;s advantage is &quot;you already have it&quot;; its downside is large permissions and the need to write orchestration and validation yourself. A dedicated skill is plug-and-play, but current supply does not support a recommendation.</p>
+<h3>Read-only analysis vs write-back execution</h3>
+<div class="table-wrap"><table><thead><tr><th>Action</th><th>Risk</th><th>Recommendation</th></tr></thead><tbody>
+<tr><td>Read-only export + SQL analysis</td><td>Low</td><td>Default starting point</td></tr>
+<tr><td>Small-scope write-back (replenishment, status)</td><td>Medium</td><td>Manual approval + rollback</td></tr>
+<tr><td>Batch price change / auto ordering</td><td>High</td><td>Not advised while supply is unverified</td></tr>
+</tbody></table></div>
+<p>Supply chain write-back directly affects procurement and fulfillment; while supply is unverified, do read-only analysis only, and route all write-back through manual approval.</p>
+<h3>Desktop-research supply vs actual usability</h3>
+<div class="table-wrap"><table><thead><tr><th>Evidence layer</th><th>Meaning</th><th>Status on this page</th></tr></thead><tbody>
+<tr><td>Desktop research (claimed)</td><td>Repo exists, stars, description</td><td>Present (M9.8 snapshot)</td></tr>
+<tr><td>Documentation-level (L2)</td><td>README gives config/commands</td><td>Not re-checked</td></tr>
+<tr><td>Local testing (verified)</td><td>Ran on this machine</td><td>Not done</td></tr>
+</tbody></table></div>
+<p>Stars and descriptions only show &quot;the repo exists&quot;, not &quot;it runs your supply chain process&quot;. This page does not write claimed as verified.</p>
+<h3>Self-built lightweight skill vs SaaS purchase</h3>
+<div class="table-wrap"><table><thead><tr><th>Route</th><th>Cost</th><th>Controllability</th><th>Fit</th></tr></thead><tbody>
+<tr><td>Self-built lightweight skill</td><td>Medium (dev + maintenance)</td><td>High</td><td>Stable process, sensitive data</td></tr>
+<tr><td>SaaS purchase</td><td>High (subscription)</td><td>Low</td><td>Need a mature full chain</td></tr>
+<tr><td>General tools + manual</td><td>Low</td><td>Medium</td><td>Validate demand first</td></tr>
+</tbody></table></div>
+<h2>Failure modes and validation</h2>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Failure mode</th><th>Typical symptom</th><th>Root cause</th><th>Detection method</th><th>Mitigation / verification</th></tr></thead><tbody>
+<tr><td>Supply</td><td>Low-star repo abandoned</td><td>Cannot start after install</td><td>Insufficient maintenance</td><td>Check recent commits and issues</td><td>Minimal validation before relying</td></tr>
+<tr><td>Supply</td><td>Keyword edge case</td><td>Function unrelated to supply chain</td><td>Search hit a description word</td><td>Read README and tool list</td><td>Manual core-fit review</td></tr>
+<tr><td>Data</td><td>Master data inconsistent</td><td>Reconciliation does not line up</td><td>SKU/supplier codes not unified</td><td>Sample comparison</td><td>Clean master data first</td></tr>
+<tr><td>Data</td><td>Stale inventory snapshot</td><td>Replenishment suggestions distort</td><td>Export time and convention unclear</td><td>Record export time</td><td>Fix snapshot time point</td></tr>
+<tr><td>Metric</td><td>Turnover convention differs</td><td>Conclusions not comparable</td><td>Different numerator/denominator</td><td>Hard-code SQL convention</td><td>Convention in query</td></tr>
+<tr><td>Process</td><td>Read and write mixed</td><td>Production data changed by mistake</td><td>Permissions not isolated</td><td>Check scope</td><td>Separate read/write</td></tr>
+<tr><td>Process</td><td>Batch write-back without approval</td><td>Errors amplified</td><td>No human gate</td><td>Audit change records</td><td>Small scope + approval</td></tr>
+<tr><td>Logistics</td><td>Missing in-transit data</td><td>Fulfillment time cannot be computed</td><td>Carrier data not connected</td><td>Check fields</td><td>Add data source</td></tr>
+<tr><td>Compliance</td><td>Supplier price leak</td><td>Sensitive info on public page</td><td>Real data used as sample</td><td>Inspect samples</td><td>Redacted data only</td></tr>
+<tr><td>Integration</td><td>Multi-system field mapping wrong</td><td>Quantity/amount misaligned</td><td>Similar field names, different meaning</td><td>Field mapping table</td><td>Explicit mapping + validation</td></tr>
+<tr><td>Scale</td><td>Large export times out</td><td>Task interrupted</td><td>No pagination/batching</td><td>Monitor duration</td><td>Batch + resume</td></tr>
+<tr><td>Validation</td><td>Trusting &quot;it ran&quot;</td><td>Wrong result unnoticed</td><td>No reconciliation</td><td>Independent recomputation</td><td>Sample reconciliation</td></tr>
+</tbody></table></div>
+<h2>Evidence checklist and boundaries</h2>
+<div class="table-wrap"><table><thead><tr><th>Item</th><th>Status</th><th>Note</th></tr></thead><tbody>
+<tr><td>Heat about 6.9M</td><td>claimed</td><td>M9.8 §10, Bing Chinese result-count proxy</td></tr>
+<tr><td>2 trusted candidates after review</td><td>claimed</td><td>supply-chain-mcp 5★, inventory 3★</td></tr>
+<tr><td>Supply tier C</td><td>claimed</td><td>D2/D3 fail</td></tr>
+<tr><td>Split suggestion (procurement/logistics/inventory)</td><td>claimed</td><td>M9.8 review note</td></tr>
+<tr><td>Local/host testing</td><td>Unverified</td><td>Not executed on this page</td></tr>
+<tr><td>Combination feasibility (D5)</td><td>Unverified</td><td>Insufficient supply, no combination formed</td></tr>
+</tbody></table></div>
+<p>Boundaries: this page is a constraint supply audit, not a tool review; it does not claim any repo is &quot;usable/production-ready&quot;; it does not invent versions, run results, or benchmarks.</p>
+<h2>When it is worth building/retesting</h2>
+<ul>
+<li><strong>Stable, high-frequency demand</strong>: the supply chain process repeats monthly with fixed conventions, so a self-built lightweight skill amortizes cost;</li>
+<li><strong>Sensitive data</strong>: supplier prices and contracts should not go through third-party SaaS; self-building is more controllable;</li>
+<li><strong>Existing ERP API</strong>: read-only export and write-back interfaces are complete, so self-building is just orchestration and validation;</li>
+<li><strong>Retest trigger</strong>: a new high-star, core-fit candidate appears and its README gives copyable config, then re-check against D2/D3;</li>
+<li><strong>Not worth retesting</strong>: repos that are only keyword edge cases, have no tool list, or show no maintenance.</li>
+</ul>
+<h2>Non-obvious trade-offs</h2>
+<h3>Splitting is closer to reality than integration</h3>
+<p>&quot;Supply chain integration&quot; is attractive in business terms, but the three chains have different skill maturity. Splitting into procurement/logistics/inventory for separate evaluation avoids letting one low-star repo mask the gaps in the other two chains.</p>
+<h3>High heat does not mean deployable</h3>
+<p>6.9M heat shows real demand, but the supply audit shows only 2 low-star candidates. Heat screening must be combined with supply thresholds, or you write pages that &quot;look like there is demand but actually have no tools&quot;.</p>
+<h3>Read-only first is the cheapest validation</h3>
+<p>While supply is unverified, start with read-only export + SQL analysis; it validates data conventions without touching production write-back. Leave write-back until process and permissions are clear.</p>
+<h3>General tools are not a &quot;downgrade&quot;, they are the baseline</h3>
+<p>ERP export + SQL + spreadsheets + manual review is not &quot;making do&quot;; it is an auditable baseline. A dedicated skill is worth replacing the baseline only when it clearly reduces manual cost and passes validation.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Source URL</th><th>Fetched</th><th>License</th><th>Confidence</th></tr></thead><tbody>
+<tr><td>Heat about 6.9M</td><td>M9.8 §10</td><td>See M9.8 §10 row 23</td><td>2026-12-11</td><td>—</td><td>claimed</td></tr>
+<tr><td>2 trusted candidates after review (supply-chain-mcp 5★, inventory 3★)</td><td>M9.8 §10</td><td>See M9.8 §10 row 23</td><td>2026-12-11</td><td>Per repo declarations</td><td>claimed</td></tr>
+<tr><td>Supply tier C, split into procurement/logistics/inventory</td><td>M9.8 §10</td><td>See M9.8 §10 row 23</td><td>2026-12-11</td><td>—</td><td>claimed</td></tr>
+<tr><td>Tier C not generated / needs review convention</td><td>M9.24 §5</td><td>See M9.24 §5</td><td>2026-12-16</td><td>—</td><td>claimed</td></tr>
+</tbody></table></div>
+<p>Confidence annotations: desktop-research items = claimed; local/host testing = unverified. This page contains no &quot;production-ready/verified&quot; phrasing.</p>
+<h2>Further reading</h2>
+<ul>
+<li><a href="../procurement/">Procurement: external bidding + internal ERP + approval combination</a></li>
+<li><a href="../logistics-optimization/">Logistics optimization: freight lookup and route/warehouse gaps</a></li>
+<li><a href="../sql-analysis/">SQL query and data analysis: query + analysis + charts</a></li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

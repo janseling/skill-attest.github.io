@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>数据可视化怎么选：本地 SVG、远程图表与交互 HTML 的边界 · Skill Attest 博客</title>
+    <meta name="description" content="让 AI 把一张表变成可嵌入页面的图表，同时避免数据离开本机。对比本地 ECharts SVG 与远程图表服务、SVG/PNG/HTML、静态与交互 CDN、单图与仪表盘、零原生依赖与原生图形库，附 14 类失败模式与六项证据清单。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/data-visualization/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="数据可视化怎么选：本地 SVG、远程图表与交互 HTML 的边界 · Skill Attest 博客" />
+    <meta property="og:description" content="让 AI 把一张表变成可嵌入页面的图表，同时避免数据离开本机。对比本地 ECharts SVG 与远程图表服务、SVG/PNG/HTML、静态与交互 CDN、单图与仪表盘、零原生依赖与原生图形库，附 14 类失败模式与六项证据清单。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/data-visualization/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/data-visualization/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-14">2026-12-14</time><span class="tag">场景技能组合</span><span class="tag">数据可视化</span><span class="tag">ECharts</span><span class="tag">MCP</span></p>
+    <h1>数据可视化怎么选：本地 SVG、远程图表与交互 HTML 的边界</h1>
+    <p class="blog-lede">让 AI 把一张表变成可嵌入页面的图表，同时避免数据离开本机。对比本地 ECharts SVG 与远程图表服务、SVG/PNG/HTML、静态与交互 CDN、单图与仪表盘、零原生依赖与原生图形库，附 14 类失败模式与六项证据清单。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>用户真正要的不是“生成一张图”，而是三件事：</p>
+<ol>
+<li><strong>数据不出机</strong>：敏感数据不送到第三方图表服务；</li>
+<li><strong>输出能嵌入</strong>：SVG / HTML 能直接进页面，不依赖远程图片 URL；</li>
+<li><strong>图表可读</strong>：选对图表类型、坐标、标签，而不是“有图就行”。</li>
+</ol>
+<blockquote><p>一句话：数据可视化的核心不是“能渲染”，而是<strong>在数据合规与嵌入约束下，生成可读、可复现的图表</strong>。</p></blockquote>
+<h2>前置条件</h2>
+<div class="table-wrap"><table><thead><tr><th>前置</th><th>说明</th><th>缺失时的表现</th></tr></thead><tbody>
+<tr><td>结构化数据</td><td>数组 / 表格，字段类型明确</td><td>图表空白或类型错乱</td></tr>
+<tr><td>图表意图</td><td>比较、趋势、占比、分布、关系</td><td>选错图表类型，误导读者</td></tr>
+<tr><td>输出格式</td><td>SVG / PNG / HTML；是否需要交互</td><td>嵌入失败或体积过大</td></tr>
+<tr><td>运行环境</td><td>本地 Node / Python；是否有原生图形库</td><td>原生依赖安装失败</td></tr>
+<tr><td>数据合规</td><td>是否允许发送到远程服务</td><td>数据泄露 / 合规风险</td></tr>
+<tr><td>验证方式</td><td>本地文件、远程请求检查、尺寸 / 内容核对</td><td>只拿到 URL，不知道内容</td></tr>
+</tbody></table></div>
+<h2>推荐流程（已实测）</h2>
+<p>以下流程在 2026-12-13 实测通过：ECharts MCP 本地渲染 → SVG / HTML 输出 → 嵌入验证。</p>
+<ol>
+<li><strong>准备数据</strong>：整理为明确字段的数组；处理空值、日期、单位。</li>
+<li><strong>选图表类型</strong>：比较用柱状 / 条形，趋势用折线，占比用饼 / 环，分布用直方 / 箱线，关系用散点。</li>
+<li><strong>写 option</strong>：ECharts option 包含 title、xAxis、yAxis、series；先 <code>validate_echart_option</code>。</li>
+<li><strong>渲染</strong>：<code>render_echart</code> 指定 <code>formats: [&quot;svg&quot;]</code>（或 <code>[&quot;svg&quot;,&quot;html&quot;]</code>）、宽高；本地渲染。</li>
+<li><strong>本地验证</strong>：检查输出文件存在、大小合理、无远程引用；必要时打开 HTML 预览。</li>
+<li><strong>嵌入</strong>：SVG 直接内联 / 作为文件；HTML 注意 CDN 依赖与 CSP。</li>
+<li><strong>留证</strong>：记录输入数据、option、输出格式、文件路径 / 大小、库版本。</li>
+</ol>
+<p>实测记录：</p>
+<ul>
+<li>Chart.js MCP 3.2.1：<code>canvas</code> 原生依赖失败（<code>pkg-config pixman-1</code> 找不到），未达 L3.5。</li>
+<li>AntV <code>mcp-server-chart</code> 0.9.10：柱状图 / 饼图成功，返回 1800×1200 PNG URL；数据发送到远程服务，图片托管在阿里云对象存储。</li>
+<li>ECharts MCP 1.0.0：柱状图返回 4,246 字符 SVG + 1,315 字符 HTML；饼图 2,585 字符 SVG；SVG 仅含 W3C 命名空间，无远程引用；HTML 引用了 <code>cdn.jsdelivr.net</code>。</li>
+<li>Bundle 1–3：本地 SVG 2,059 / 3,841 / 6,381 字节，用于测试结果与报表。</li>
+</ul>
+<h2>5 个对比维度</h2>
+<h3>本地 SVG vs 远程图片服务</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>本地 ECharts SVG</th><th>AntV 远程服务</th></tr></thead><tbody>
+<tr><td>数据位置</td><td>本机</td><td>发送到远程服务</td></tr>
+<tr><td>输出</td><td>本地 SVG / HTML</td><td>远程 PNG URL</td></tr>
+<tr><td>合规</td><td>数据不出机</td><td>需确认数据驻留与条款</td></tr>
+<tr><td>依赖</td><td>本地 Node</td><td>网络 + 服务可用性</td></tr>
+<tr><td>适合</td><td>敏感数据、离线、页面嵌入</td><td>公开数据、快速出图</td></tr>
+</tbody></table></div>
+<p>结论：<strong>涉及客户数据、财务数据、内部指标时，默认本地渲染</strong>；远程服务只用于公开数据，并在页面披露。</p>
+<h3>SVG vs PNG vs HTML</h3>
+<div class="table-wrap"><table><thead><tr><th>格式</th><th>优点</th><th>缺点</th><th>适合</th></tr></thead><tbody>
+<tr><td>SVG</td><td>矢量、可内联、可缩放、文本可检索</td><td>体积可能大；复杂图元多</td><td>页面嵌入、静态报告</td></tr>
+<tr><td>PNG</td><td>兼容性好、体积可控</td><td>需光栅化 / 原生依赖；不可缩放</td><td>聊天 / 文档贴图</td></tr>
+<tr><td>HTML</td><td>可交互、可自适应</td><td>默认依赖 CDN；CSP / 离线需处理</td><td>交互式看板</td></tr>
+</tbody></table></div>
+<p>本页默认推荐 SVG，交互需求再评估 HTML。</p>
+<h3>静态 vs 交互：CDN 依赖</h3>
+<p>ECharts 的 HTML 输出默认引用 <code>cdn.jsdelivr.net</code>；离线 / 内网 / CSP 严格的环境会加载失败。选择交互图表前先确认：</p>
+<ul>
+<li>是否允许外部 CDN；</li>
+<li>是否需要离线；</li>
+<li>是否有 CSP <code>script-src</code> 限制；</li>
+<li>是否需要自托管 echarts 脚本。</li>
+</ul>
+<p>静态 SVG 没有这个问题，但失去 tooltip / 缩放等交互。</p>
+<h3>单图 vs 仪表盘</h3>
+<p>单图容易验证；仪表盘涉及布局、共享筛选、数据一致性、响应式与性能。复杂度顺序：</p>
+<ol>
+<li>单图、固定尺寸；</li>
+<li>多图、统一主题；</li>
+<li>仪表盘、联动筛选；</li>
+<li>实时数据、大屏。</li>
+</ol>
+<p>不要假设“能画一张柱状图”就能交付仪表盘。</p>
+<h3>零原生依赖 vs 原生图形库</h3>
+<p>Chart.js MCP 依赖 <code>canvas</code>，需要 cairo / pixman / node-gyp；在 macOS 上缺少 <code>pkg-config pixman-1</code> 会直接安装失败。ECharts SVG 路线零原生依赖，安装成本低。选型顺序：</p>
+<ol>
+<li>只需要 SVG → ECharts / 服务端 SVG；</li>
+<li>必须 PNG 且环境可控 → 原生图形库 / <code>@napi-rs/canvas</code>；</li>
+<li>不能装原生依赖 → 避免 Chart.js canvas 路线。</li>
+</ol>
+<h2>失败模式与验证方法</h2>
+<p>数据可视化失败按六层拆：<strong>环境、配置、数据、网络、证据、编排</strong>。标 <code>[实测]</code> 的来自 2026-12-13 的本地验证，其余为 ECharts / 图表工程通用经验，需在目标环境复验。</p>
+<div class="table-wrap"><table><thead><tr><th>层次</th><th>失败模式</th><th>典型现象</th><th>根因</th><th>检测方法</th><th>缓解 / 验证</th></tr></thead><tbody>
+<tr><td>环境</td><td>原生依赖缺失</td><td>安装失败 / 启动报错</td><td>canvas 需要 cairo / pixman</td><td>看 node-gyp 日志</td><td>改用 SVG 路线 <code>[实测]</code></td></tr>
+<tr><td>环境</td><td>字体缺失</td><td>中文变方框 / 标签错位</td><td>容器无中文字体</td><td>检查渲染结果</td><td>安装字体 / 指定字体</td></tr>
+<tr><td>环境</td><td>CDN 不可达</td><td>HTML 空白</td><td>离线 / CSP / 网络</td><td>打开控制台 / 网络</td><td>自托管 echarts；用 SVG <code>[实测]</code></td></tr>
+<tr><td>配置</td><td>option schema 错误</td><td>图表空白 / 报错</td><td>series / axis 类型不匹配</td><td><code>validate_echart_option</code></td><td>先校验再渲染</td></tr>
+<tr><td>配置</td><td>坐标轴类型错误</td><td>类别被当数值</td><td>category / value 混用</td><td>检查轴类型</td><td>明确 <code>type</code></td></tr>
+<tr><td>配置</td><td>颜色 / 标签不可读</td><td>图例重叠 / 对比度低</td><td>默认样式不适配数据</td><td>人工查看</td><td>调整图例 / 标签 / 主题</td></tr>
+<tr><td>数据</td><td>空值 / NaN</td><td>断线 / 空白</td><td>数据未清洗</td><td>检查输入</td><td>清洗 / 跳过 / 标注</td></tr>
+<tr><td>数据</td><td>日期 / 单位错误</td><td>趋势错位</td><td>字符串日期 / 单位不统一</td><td>读回数据</td><td>统一格式 / 单位</td></tr>
+<tr><td>数据</td><td>数据量过大</td><td>渲染慢 / 文件巨大</td><td>未聚合</td><td>看输出大小</td><td>聚合 / 采样</td></tr>
+<tr><td>网络</td><td>远程服务超时</td><td>无图 / URL 失效</td><td>服务不可用 / 限流</td><td>检查请求</td><td>本地渲染；重试有限</td></tr>
+<tr><td>网络</td><td>远程数据泄露风险</td><td>数据离开本机</td><td>使用远程图表服务</td><td>检查网络请求</td><td>敏感数据禁用远程</td></tr>
+<tr><td>证据</td><td>只拿到 URL</td><td>不知道图像内容</td><td>未下载 / 核对</td><td>下载并检查</td><td>保存本地文件 / 哈希</td></tr>
+<tr><td>证据</td><td>图表与数据不一致</td><td>图看起来对但数值错</td><td>数据 / option 错配</td><td>对照输入数据</td><td>读回 / 抽样核对</td></tr>
+<tr><td>编排</td><td>多图主题不一致</td><td>页面花</td><td>未统一主题</td><td>人工查看</td><td>统一 theme / 色板</td></tr>
+<tr><td>编排</td><td>并发生成冲突</td><td>文件覆盖</td><td>输出路径相同</td><td>检查文件</td><td>唯一路径 / 串行</td></tr>
+</tbody></table></div>
+<h3>最小证据清单</h3>
+<p>每次图表生成必须六选六：</p>
+<ol>
+<li>输入数据（或哈希）；</li>
+<li>ECharts option（或等价配置）；</li>
+<li>输出格式；</li>
+<li>本地文件路径与大小；</li>
+<li>远程请求检查（本地路线应为无）；</li>
+<li>库 / 版本 + 渲染尺寸。</li>
+</ol>
+<p>缺任意一项，“图表生成了”就只是看到一张图，不是可复现的结果。</p>
+<h2>适用边界与“不建议”</h2>
+<h3>技术边界</h3>
+<ul>
+<li><strong>原生依赖</strong>：PNG / Canvas 需要图形库；无法安装时改用 SVG。</li>
+<li><strong>CDN / CSP</strong>：交互 HTML 默认依赖 CDN；离线 / 严格 CSP 需自托管。</li>
+<li><strong>字体</strong>：中文 / 特殊字符需要字体；容器环境尤其注意。</li>
+<li><strong>复杂图表</strong>：地图、3D、甘特、桑基等支持程度不同，逐项验证。</li>
+<li><strong>大数据</strong>：先聚合 / 采样，不要直接渲染百万点。</li>
+<li><strong>仪表盘</strong>：布局、联动、性能是额外工程，不是单图能力。</li>
+</ul>
+<h3>法律与合规边界</h3>
+<ul>
+<li><strong>敏感数据</strong>：客户数据、财务数据、内部指标默认本地渲染。</li>
+<li><strong>远程服务</strong>：公开数据可用，但需披露数据流向与服务条款。</li>
+<li><strong>图片托管</strong>：远程 PNG URL 可能被缓存 / 索引；不要上传敏感图。</li>
+<li><strong>许可证</strong>：图表库 / 主题 / 字体许可证需核对。</li>
+<li><strong>可访问性</strong>：图表需有文本替代 / 数据表，不能只靠颜色。</li>
+</ul>
+<h3>输出与验证边界</h3>
+<div class="table-wrap"><table><thead><tr><th>输出</th><th>验证</th></tr></thead><tbody>
+<tr><td>SVG</td><td>文件存在、无远程引用、尺寸 / 文本正确</td></tr>
+<tr><td>PNG</td><td>尺寸、内容、无空白</td></tr>
+<tr><td>HTML</td><td>能离线打开或明确 CDN 依赖</td></tr>
+<tr><td>仪表盘</td><td>多图数据一致、筛选联动、响应式</td></tr>
+</tbody></table></div>
+<p>不要只用“拿到 URL”作为成功标准。</p>
+<h3>运行边界</h3>
+<ul>
+<li><strong>本地优先</strong>：敏感数据不出机。</li>
+<li><strong>唯一输出路径</strong>：避免并发覆盖。</li>
+<li><strong>固定尺寸</strong>：页面嵌入前确定宽高。</li>
+<li><strong>主题统一</strong>：多图使用同一色板 / 字体。</li>
+<li><strong>版本记录</strong>：库版本影响渲染结果。</li>
+</ul>
+<h3>何时换路线</h3>
+<div class="table-wrap"><table><thead><tr><th>场景</th><th>更合适的路线</th></tr></thead><tbody>
+<tr><td>只需静态图</td><td>本地 SVG</td></tr>
+<tr><td>需要交互且可联网</td><td>自托管 ECharts HTML</td></tr>
+<tr><td>需要 PNG 且环境可控</td><td>原生图形库 / <code>@napi-rs/canvas</code></td></tr>
+<tr><td>公开数据快速出图</td><td>远程图表服务（披露）</td></tr>
+<tr><td>大数据 / 实时</td><td>BI 工具 / 数据仓库</td></tr>
+<tr><td>复杂地图 / 3D</td><td>专业可视化库</td></tr>
+</tbody></table></div>
+<h2>7 条非显而易见的取舍</h2>
+<h3>SVG 是文本，PNG 是依赖</h3>
+<p>SVG 可直接内联、可检索、可缩放，且不需要原生图形库；PNG 兼容性好，但需要 canvas / cairo 等依赖。很多“图表装不上”不是图表库问题，而是原生依赖问题。优先 SVG，只有必须 PNG 时才引入原生依赖。</p>
+<h3>HTML 交互默认依赖 CDN</h3>
+<p>ECharts 的 HTML 输出默认从 <code>cdn.jsdelivr.net</code> 加载脚本；离线、内网、严格 CSP 环境会白屏。需要交互时，先确认能否自托管脚本；不能就退回静态 SVG。</p>
+<h3>远程图表服务的便利是拿数据换的</h3>
+<p>AntV 远程服务能快速出图，但数据会发送到外部，图片托管在第三方存储。涉及客户 / 财务 / 内部数据时，这不是“性能取舍”，是合规边界。</p>
+<h3>Chart.js 的 canvas 依赖是 macOS 上的常见陷阱</h3>
+<p><code>canvas</code> 需要 cairo / pixman / node-gyp；缺少 <code>pkg-config pixman-1</code> 会直接安装失败。选型时先问“目标环境能不能装原生依赖”，而不是先问“哪个库更流行”。</p>
+<h3>ECharts option 强大但冗长，先校验再渲染</h3>
+<p>option 的轴类型、series、数据维度很容易错配；先 <code>validate_echart_option</code>，再渲染，比“渲染失败再猜”便宜。复杂图表尤其如此。</p>
+<h3>图表类型选错，比没有图更糟</h3>
+<p>饼图不适合比较多个类别，折线不适合无序类别，双轴容易误导。先明确“读者要回答什么问题”，再选图表；不要因为库支持某种图就用它。</p>
+<h3>“渲染出来”与“读得懂”差两级</h3>
+<p>图表生成成功只证明“有像素 / 路径”；读得懂还需要：标题、单位、图例、标签、对比度、数据来源。用户选型时应看可读性与可复现性，不是看一张能打开的图。</p>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>来源</th><th>来源 URL</th><th>抓取时间</th><th>许可证</th><th>置信度</th></tr></thead><tbody>
+<tr><td>Chart.js MCP 安装失败（pixman-1）</td><td>Skill Attest 本地实测</td><td>—</td><td>2026-12-13</td><td>自有记录</td><td>verified</td></tr>
+<tr><td>AntV 0.9.10 远程 PNG 与数据风险</td><td>本地实测</td><td>—</td><td>2026-12-13</td><td>自有记录</td><td>verified（行为）/ claimed（条款）</td></tr>
+<tr><td>ECharts MCP 1.0.0 本地 SVG / HTML</td><td>本地实测</td><td>https://www.npmjs.com/package/@ryuk3nd0/echarts-mcp</td><td>2026-12-13</td><td>Apache-2.0（包声明）</td><td>verified（行为）/ claimed（许可证）</td></tr>
+<tr><td>Bundle SVG 2,059 / 3,841 / 6,381 字节</td><td>本地实测</td><td>—</td><td>2026-12-13</td><td>自有记录</td><td>verified</td></tr>
+<tr><td>SVG 规范 / W3C 命名空间</td><td>W3C SVG 规范</td><td>https://www.w3.org/TR/SVG2/</td><td>2026-12-13</td><td>W3C 文档许可</td><td>claimed</td></tr>
+<tr><td>ECharts option 文档</td><td>Apache ECharts 文档</td><td>https://echarts.apache.org/</td><td>2026-12-13</td><td>Apache-2.0</td><td>claimed</td></tr>
+</tbody></table></div>
+<p>置信度标注：实测项 = verified；README / 文档项 = claimed。本页不含“已验证生产可用”类表述；仪表盘、复杂图表、大屏、实时数据明确标注为未验证。</p>
+<h2>证据覆盖范围</h2>
+<ul>
+<li><strong>已完成</strong>：ECharts MCP 1.0.0 本地渲染柱状图，返回 4,246 字符 SVG + 1,315 字符 HTML；饼图 2,585 字符 SVG；SVG 无远程引用。</li>
+<li><strong>已完成</strong>：Chart.js MCP 3.2.1 复现 <code>canvas</code> 原生依赖失败（<code>pkg-config pixman-1</code>）。</li>
+<li><strong>已完成</strong>：AntV 0.9.10 返回远程 PNG URL，确认数据发送到远程服务、图片托管在第三方存储。</li>
+<li><strong>已完成</strong>：Bundle 1–3 生成 2,059 / 3,841 / 6,381 字节本地 SVG。</li>
+<li><strong>未验证</strong>：仪表盘、复杂图表（地图 / 3D / 甘特 / 桑基）、大屏、实时数据、自托管 ECharts HTML、无障碍替代。这些需要在你的环境复验，本页不把它们写成已完成。</li>
+</ul>
+<blockquote><p>本页是场景技能组合文章，不构成“生产可用”承诺。若你在自己的项目复验，请保留输入数据、option、输出格式、文件路径 / 大小、库版本与远程请求记录。</p></blockquote>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

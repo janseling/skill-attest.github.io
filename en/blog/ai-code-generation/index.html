@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Why AI code generation has no trustworthy MCP: first-round misjudgment and post-generation validation · Skill Attest Blog</title>
+    <meta name="description" content="The M9.8 supply audit (2026-12-11) records AI code generation at 1.46 million heat, with 8 first-round misjudgments and only one candidate, trae-mcp (4 stars), after review; core supply is insufficient. This page explains why direct adoption is not recommended and gives alternative flows (post-generation compile, typecheck, tests, human review), acceptance checks, and build criteria." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/ai-code-generation/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Why AI code generation has no trustworthy MCP: first-round misjudgment and post-generation validation · Skill Attest Blog" />
+    <meta property="og:description" content="The M9.8 supply audit (2026-12-11) records AI code generation at 1.46 million heat, with 8 first-round misjudgments and only one candidate, trae-mcp (4 stars), after review; core supply is insufficient. This page explains why direct adoption is not recommended and gives alternative flows (post-generation compile, typecheck, tests, human review), acceptance checks, and build criteria." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/ai-code-generation/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/ai-code-generation/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">AI code generation</span><span class="tag">constraint solution</span><span class="tag">MCP</span></p>
+    <h1>Why AI code generation has no trustworthy MCP: first-round misjudgment and post-generation validation</h1>
+    <p class="blog-lede">The M9.8 supply audit (2026-12-11) records AI code generation at 1.46 million heat, with 8 first-round misjudgments and only one candidate, trae-mcp (4 stars), after review; core supply is insufficient. This page explains why direct adoption is not recommended and gives alternative flows (post-generation compile, typecheck, tests, human review), acceptance checks, and build criteria.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>AI code generation is a popular search term, but &quot;can generate code&quot; does not mean &quot;a trustworthy skill exists&quot;. This page answers four things:</p>
+<ol>
+<li><strong>Demand side</strong>: users want a skill that lets an AI generate runnable code; M9.8 records a heat value of 1.46 million for this scenario.</li>
+<li><strong>Supply side</strong>: M9.8 §10 judged 8 first-round candidates as misjudgments, leaving only one candidate, trae-mcp (4 stars), after review; core supply is insufficient.</li>
+<li><strong>Judgment side</strong>: distinguish &quot;code generation&quot;, &quot;code completion&quot;, and &quot;code review&quot; as three capabilities, so keyword hits are not mistaken for core fit.</li>
+<li><strong>Decision side</strong>: when supply is insufficient, give alternative flows that do not depend on MCP plus build and re-test criteria.</li>
+</ol>
+<blockquote><p>In one sentence: the core of AI code generation is not &quot;code was generated&quot;, but &quot;the generated code can be validated&quot;.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>What happens when missing</th></tr></thead><tbody>
+<tr><td>Language and framework</td><td>Clear language, framework, version</td><td>Incompatible code generated</td></tr>
+<tr><td>Requirement description</td><td>Clear input/output and constraints</td><td>Generation drifts from requirements</td></tr>
+<tr><td>Acceptance means</td><td>Compile, typecheck, tests</td><td>Relying on &quot;looks right&quot;</td></tr>
+<tr><td>Code review</td><td>Human review process</td><td>Defects or vulnerabilities introduced</td></tr>
+<tr><td>License boundary</td><td>Source and license of generated code</td><td>Compliance risk</td></tr>
+<tr><td>Privacy boundary</td><td>Whether code may leave the machine</td><td>Code leakage</td></tr>
+</tbody></table></div>
+<h2>Why direct adoption is not recommended now</h2>
+<p>M9.8 §10 (2026-12-11) sampled supply across 59 scenarios. The audit result for AI code generation is:</p>
+<ul>
+<li>Heat 1.46 million, one first-round trusted candidate (plus 8 misjudgments); after review core supply is insufficient, supply layer judged C.</li>
+<li>After review only <strong>trae-mcp (4 stars)</strong> remains, below D2&#39;s &quot;at least three trusted skills&quot;.</li>
+<li>The first-round misjudgments show that keyword hits (such as &quot;code&quot; and &quot;generate&quot;) count non-core repos and require human review.</li>
+<li>D3 requires at least two core-fit skills; this scenario has insufficient core, so both fail.</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>Audit item</th><th>Result</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>Heat</td><td>1.46 million</td><td>Demand exists</td></tr>
+<tr><td>First-round candidates</td><td>1 (8 misjudged)</td><td>Many keyword hits</td></tr>
+<tr><td>Core after review</td><td>Only trae-mcp (4 stars)</td><td>Insufficient core</td></tr>
+<tr><td>Evidence level</td><td>Desktop research (claimed)</td><td>Not tested locally or on a host</td></tr>
+</tbody></table></div>
+<p>This page is therefore a <strong>constraint solution / supply audit</strong>, not a &quot;verified tool guide&quot;. It has no local run and no host end-to-end verification, and it does not describe any candidate as &quot;usable&quot;.</p>
+<h2>Feasible alternative flows</h2>
+<p>When trustworthy generation skills are insufficient, prefer mature, checkable alternatives instead of forcing an MCP.</p>
+<div class="table-wrap"><table><thead><tr><th>Alternative</th><th>Fits</th><th>Cost</th><th>Acceptance</th></tr></thead><tbody>
+<tr><td>General code assistant</td><td>Multi-language generation</td><td>Code leaves the machine</td><td>Compile + tests</td></tr>
+<tr><td>Templates/scaffolding</td><td>Repeated structures</td><td>Not general</td><td>Human confirmation</td></tr>
+<tr><td>Code review</td><td>Gate after generation</td><td>Human cost</td><td>Review passes</td></tr>
+<tr><td>Typechecker/compiler</td><td>All code</td><td>Types and syntax only</td><td>Zero errors</td></tr>
+<tr><td>Test suite</td><td>Behavioral correctness</td><td>Tests must be maintained</td><td>Pass rate</td></tr>
+</tbody></table></div>
+<p>A safe rollout order:</p>
+<ol>
+<li><strong>Decide language, framework, and version first</strong>: generated output must be compatible with the target stack.</li>
+<li><strong>Write requirements as checkable input/output</strong>: avoid vague descriptions like &quot;generate a feature&quot;.</li>
+<li><strong>Compile and typecheck right after generation</strong>: the compiler is the first gate.</li>
+<li><strong>Validate behavior with the test suite</strong>: tests are the second gate.</li>
+<li><strong>Review security and license manually, and keep a fallback</strong>: review is the third gate; return to templates or hand-writing when generation fails.</li>
+</ol>
+<h2>Five comparison dimensions</h2>
+<h3>Code generation vs code completion</h3>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>Code generation</th><th>Code completion</th></tr></thead><tbody>
+<tr><td>Granularity</td><td>Function/module</td><td>Line/fragment</td></tr>
+<tr><td>Input</td><td>Requirement description</td><td>Context</td></tr>
+</tbody></table></div>
+<p>Judgment: generation and completion are different granularities; treating a completion tool as a generation tool overstates capability.</p>
+<h3>Keyword hit vs core fit</h3>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>Keyword hit</th><th>Core fit</th></tr></thead><tbody>
+<tr><td>Basis</td><td>Name/description contains keyword</td><td>Capability matches scenario</td></tr>
+<tr><td>This result</td><td>8 misjudgments</td><td>Only 1 candidate</td></tr>
+</tbody></table></div>
+<p>Judgment: 8 first-round misjudgments show keyword search is noisy; the human review in D2/D3 cannot be skipped.</p>
+<h3>Generation speed vs verifiability</h3>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>Generation speed</th><th>Verifiability</th></tr></thead><tbody>
+<tr><td>Focus</td><td>How fast code appears</td><td>Whether code is correct</td></tr>
+<tr><td>Risk</td><td>Fast but wrong</td><td>Slow but steady</td></tr>
+<tr><td>Acceptance</td><td>None</td><td>Compile + tests</td></tr>
+</tbody></table></div>
+<p>Judgment: generation speed cannot replace verifiability; &quot;fast&quot; without acceptance only defers risk.</p>
+<h3>Single-file generation vs repo-level generation</h3>
+<p>Repo-level generation needs context and indexing and is scarcer; single-file generation is the steadier starting point. Repo-level generation may also overwrite or conflict with existing structure, so use small steps plus diff review.</p>
+<h3>Automated generation vs human review</h3>
+<p>Security-sensitive code must keep human review; automation speeds things up but cannot replace the gate on security and license.</p>
+<h2>Failure modes and validation</h2>
+<div class="table-wrap"><table><thead><tr><th>Failure mode</th><th>Symptom</th><th>Root cause</th><th>Detection</th><th>Mitigation</th></tr></thead><tbody>
+<tr><td>Misclassified as core</td><td>Non-generation tool counted</td><td>Keyword hit</td><td>Check capability description</td><td>Human review</td></tr>
+<tr><td>Incompatible code generated</td><td>Compile fails</td><td>Language/version mismatch</td><td>Compile</td><td>State stack and version</td></tr>
+<tr><td>Hallucinated API</td><td>Calls a nonexistent method</td><td>Model fabrication</td><td>Compile/test</td><td>Compiler first</td></tr>
+<tr><td>Drifts from requirements</td><td>Feature mismatch</td><td>Vague requirements</td><td>Tests</td><td>Checkable input/output</td></tr>
+<tr><td>Security vulnerability</td><td>Injection/privilege escalation</td><td>No review</td><td>Static analysis</td><td>Human review</td></tr>
+<tr><td>License contamination</td><td>Incompatible code introduced</td><td>Unclear source</td><td>License scan</td><td>Human review</td></tr>
+<tr><td>Code leakage</td><td>Private code uploaded</td><td>Cloud default</td><td>Audit network</td><td>Privacy boundary</td></tr>
+<tr><td>Trusting generation without validation</td><td>Committed without compiling</td><td>Skipped acceptance</td><td>Check CI</td><td>Enforce compile and tests</td></tr>
+<tr><td>Breaks existing structure</td><td>Overwrite/conflict</td><td>Repo-level generation</td><td>Diff review</td><td>Small steps + review</td></tr>
+<tr><td>Version drift</td><td>Behavior changes after upgrade</td><td>Version not pinned</td><td>Record version</td><td>Pin and regress</td></tr>
+</tbody></table></div>
+<h2>Evidence checklist and boundaries</h2>
+<div class="table-wrap"><table><thead><tr><th>Evidence item</th><th>Status</th><th>Note</th></tr></thead><tbody>
+<tr><td>Heat 1.46 million</td><td>claimed</td><td>M9.8 §10, desktop research</td></tr>
+<tr><td>First-round 1 (8 misjudged)</td><td>claimed</td><td>Desktop research</td></tr>
+<tr><td>Only trae-mcp (4 stars) after review</td><td>claimed</td><td>Recorded in M9.8 §10</td></tr>
+<tr><td>Local testing / host end-to-end</td><td>Not done</td><td>No local run or L4 verification on this page</td></tr>
+</tbody></table></div>
+<p>Boundaries: this page recommends no specific generation tool and does not claim any candidate is &quot;usable&quot;; candidates and star counts come from 2026-12-11 desktop research and may change; alternative flows are general engineering experience and were not individually tested here.</p>
+<h2>When building or re-testing is worth it</h2>
+<p>Only when all of the following hold is it worth re-testing or building for AI code generation:</p>
+<ol>
+<li>At least three trusted generation skills can be found, with at least two core-fit;</li>
+<li>At least one skill has verifiable capability evidence (doc examples, Tool Schema, demo);</li>
+<li>There is a clear host compatibility path and reproducible configuration;</li>
+<li>There is an executable acceptance means (compile, typecheck, tests, review);</li>
+<li>Privacy and license boundaries are acceptable.</li>
+</ol>
+<p>Re-test checklist: language/framework coverage, context scope, hallucination rate, security review, license, privacy, version pinning.</p>
+<h2>Non-obvious trade-offs</h2>
+<h3>First-round misjudgments show keyword search is unreliable</h3>
+<p>8 misjudgments show that keywords like &quot;code&quot; and &quot;generate&quot; count non-core repos; a supply audit must include human review and cannot rely on counts alone.</p>
+<h3>Generation capability is not deliverable code</h3>
+<p>Generation is only the start; delivery needs compile, tests, and review. Treating &quot;generated&quot; as &quot;done&quot; defers risk.</p>
+<h3>Generation speed conflicts with verifiability</h3>
+<p>The faster generation gets, the easier it is to skip acceptance; when supply is insufficient, it is better to be slower and keep compile and tests.</p>
+<h3>The destructiveness of repo-level generation</h3>
+<p>Repo-level generation may overwrite or conflict with existing structure; small-step generation plus diff review is safer than a one-shot rewrite.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Date</th><th>Confidence</th></tr></thead><tbody>
+<tr><td>Heat 1.46 million / first-round 1 (8 misjudged)</td><td>M9.8 §10</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>Only trae-mcp (4 stars) after review</td><td>M9.8 §10</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>Alternative flows and acceptance</td><td>General engineering experience</td><td>—</td><td>Unverified</td></tr>
+</tbody></table></div>
+<p>Confidence annotations: all supply data on this page is desktop research (claimed), with no local or host testing; alternative flows are general experience and need revalidation in the target environment.</p>
+<h2>Further reading</h2>
+<ul>
+<li><a href="../code-completion/">Why code completion has no trustworthy MCP</a></li>
+<li><a href="../code-refactoring/">How to make code refactoring verifiable</a></li>
+<li><a href="../automated-testing/">How to land automated testing</a></li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

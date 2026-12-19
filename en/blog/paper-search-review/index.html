@@ -1,0 +1,218 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How to make paper search and review traceable: multi-source search, screening, and citation chains · Skill Attest Blog</title>
+    <meta name="description" content="The point of paper search and review is multi-source search, reproducible screening, and citation-chain verification, not querying arXiv alone. Compares arXiv-only vs multi-source databases, query strings vs screening protocols, forward/backward citation chaining, BibTeX and DOI verification, and explains arXiv-only coverage limits, plus 11 failure modes and an evidence checklist. Document-level evidence (L2); revalidate locally." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/paper-search-review/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="How to make paper search and review traceable: multi-source search, screening, and citation chains · Skill Attest Blog" />
+    <meta property="og:description" content="The point of paper search and review is multi-source search, reproducible screening, and citation-chain verification, not querying arXiv alone. Compares arXiv-only vs multi-source databases, query strings vs screening protocols, forward/backward citation chaining, BibTeX and DOI verification, and explains arXiv-only coverage limits, plus 11 failure modes and an evidence checklist. Document-level evidence (L2); revalidate locally." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/paper-search-review/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/paper-search-review/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">paper search</span><span class="tag">literature review</span><span class="tag">MCP</span></p>
+    <h1>How to make paper search and review traceable: multi-source search, screening, and citation chains</h1>
+    <p class="blog-lede">The point of paper search and review is multi-source search, reproducible screening, and citation-chain verification, not querying arXiv alone. Compares arXiv-only vs multi-source databases, query strings vs screening protocols, forward/backward citation chaining, BibTeX and DOI verification, and explains arXiv-only coverage limits, plus 11 failure modes and an evidence checklist. Document-level evidence (L2); revalidate locally.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>What users really want is not &quot;have the AI find a few papers&quot; but four things:</p>
+<ol>
+<li><strong>Multi-source coverage</strong>: cover preprints, peer review, and domain databases, not just arXiv, to avoid coverage bias;</li>
+<li><strong>Reproducible screening</strong>: query strings, inclusion/exclusion criteria, and dedup rules can be replayed by a second person;</li>
+<li><strong>Traceable citation chains</strong>: forward/backward citation tracking from seed papers forms a checkable citation chain;</li>
+<li><strong>Clear boundaries</strong>: state arXiv-only coverage limits and which conclusions need domain databases.</li>
+</ol>
+<blockquote><p>In one sentence: the core of paper search and review is not &quot;found a few papers&quot;, but <strong>producing a traceable search and review record through multi-source search, reproducible screening, and citation chains</strong>.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>What happens when missing</th></tr></thead><tbody>
+<tr><td>Research question</td><td>One sentence stating what to answer</td><td>Query strings diverge, review has no throughline</td></tr>
+<tr><td>Data sources</td><td>arXiv + domain databases (Semantic Scholar/PubMed etc.)</td><td>Insufficient coverage or bias</td></tr>
+<tr><td>Query string</td><td>Field prefixes, categories, date range</td><td>Results too broad or missed</td></tr>
+<tr><td>Inclusion/exclusion criteria</td><td>Time, language, method, population</td><td>Selection bias</td></tr>
+<tr><td>Dedup rules</td><td>Dedupe by DOI/arXiv ID/title</td><td>Same paper counted twice</td></tr>
+<tr><td>Citation-chain tooling</td><td>Forward/backward citation tracking</td><td>Keyword-only, missing key papers</td></tr>
+</tbody></table></div>
+<h2>Recommended flow and verification order</h2>
+<p>The following flow is a <strong>combination hypothesis (H)</strong> derived from public repo READMEs and config docs (snapshot 2026-12-12), <strong>not executed locally</strong>. Document-level capability and steps that need local verification are marked separately.</p>
+<ol>
+<li><strong>Write the research question and protocol</strong> (document-level: can search arXiv): define inclusion/exclusion criteria first, then the query string.</li>
+<li><strong>Multi-source search</strong> (document-level: arXiv queryable; other sources need integration): search arXiv and domain databases separately, recording query, category, date, and sort.</li>
+<li><strong>Dedupe and initial screening</strong> (needs local verification): dedupe by DOI/arXiv ID/title, screen by title/abstract and record reasons.</li>
+<li><strong>Citation-chain tracking</strong> (needs local verification): forward/backward citation tracking from seed papers to recover key papers missed by keywords.</li>
+<li><strong>Read full text and extract evidence</strong> (needs local verification): record page/section, original sentence, sample, method, limitations.</li>
+<li><strong>Verify citations</strong> (needs local verification): compare title, authors, year, version, DOI against the paper&#39;s first page.</li>
+<li><strong>Keep evidence</strong> (needs local verification): save search logs, screening tables, citation chains, PDF hashes, and verification results.</li>
+</ol>
+<p><strong>Steps that need local verification</strong> (not executed here): multi-source API integration, cross-database dedup, citation-chain tooling, PDF parsing, BibTeX completeness, and rate limits.</p>
+<h2>5 comparison dimensions</h2>
+<h3>arXiv-only vs multi-source databases</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>arXiv-only</th><th>Multi-source (Semantic Scholar/PubMed/journal DBs)</th></tr></thead><tbody>
+<tr><td>Coverage</td><td>Mostly preprints</td><td>Preprints + peer review + domain DBs</td></tr>
+<tr><td>Quality</td><td>Not peer-reviewed</td><td>Mixed quality</td></tr>
+<tr><td>Fit</td><td>Quick scan, method preprints</td><td>Systematic review, clinical/policy conclusions</td></tr>
+</tbody></table></div>
+<p>arXiv fits &quot;see the latest methods first&quot;, not &quot;replace peer review&quot;. For clinical, legal, or policy conclusions, add domain databases and label evidence levels; arXiv-only is a major source of coverage bias.</p>
+<h3>Keyword search vs citation-chain tracking</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Keyword search</th><th>Citation-chain tracking</th></tr></thead><tbody>
+<tr><td>Recall</td><td>Depends on query string</td><td>Expands along citation relations</td></tr>
+<tr><td>Misses</td><td>Different terminology easily missed</td><td>Recovers key papers missed by keywords</td></tr>
+</tbody></table></div>
+<p>Keyword search is good at initial recall, citation-chain tracking at completion and tracing; combining both gives coverage and focus, while keywords alone easily miss key papers that use different terminology.</p>
+<h3>Abstract screening vs full-text judgment</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Abstract screening</th><th>Full-text judgment</th></tr></thead><tbody>
+<tr><td>Speed</td><td>Fast</td><td>Slow</td></tr>
+<tr><td>Basis</td><td>Title/abstract</td><td>Method, sample, limitations</td></tr>
+</tbody></table></div>
+<p>Abstracts are for initial screening, full text for conclusions; abstract snippets are truncated and omit limitations, so any conclusion entering the review should point to a section or page in the full text.</p>
+<h3>Automatic summarization vs manual screening</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Automatic summarization</th><th>Manual screening</th></tr></thead><tbody>
+<tr><td>Efficiency</td><td>High</td><td>Low</td></tr>
+<tr><td>Quality</td><td>Loses nuance/limitations</td><td>Preserves judgment</td></tr>
+<tr><td>Fit</td><td>Screening aid</td><td>Inclusion/exclusion decisions</td></tr>
+</tbody></table></div>
+<p>Automatic summarization saves tokens but loses sample sizes, limitations, and counterexamples; the core of a systematic review is the inclusion/exclusion protocol and manual review, and compression only aids initial screening.</p>
+<h3>Document-level capability vs local verification</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Document-level (this page)</th><th>Local verification (self-verify)</th></tr></thead><tbody>
+<tr><td>Evidence</td><td>README/config snapshot</td><td>Actual search results</td></tr>
+<tr><td>Multi-source</td><td>Unverified</td><td>Must integrate and dedupe</td></tr>
+<tr><td>Conclusion</td><td>Combination hypothesis</td><td>Traceable record</td></tr>
+</tbody></table></div>
+<p>This page only reaches document level (L2); multi-source integration, citation chains, and citation verification must be revalidated in your environment. Do not treat a README as verified.</p>
+<h2>Failure modes and validation</h2>
+<p>Paper search and review failures split into six layers: <strong>search, coverage, screening, full text, citation, orchestration</strong>. This page is document-level evidence; items marked <code>[doc]</code> come from README/config, the rest are general research-information-engineering experience and need revalidation in the target domain.</p>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Failure mode</th><th>Typical symptom</th><th>Root cause</th><th>Detection method</th><th>Mitigation / verification</th></tr></thead><tbody>
+<tr><td>Search</td><td>Query too broad</td><td>Many irrelevant results</td><td>No field/category/date limits</td><td>Sample relevance rate</td><td>Add <code>ti:</code>/<code>abs:</code>/<code>cat:</code> <code>[doc]</code></td></tr>
+<tr><td>Search</td><td>Rate limit/429</td><td>Requests interrupted</td><td>Requests too dense</td><td>Check status code</td><td>Interval/backoff/cache</td></tr>
+<tr><td>Coverage</td><td>arXiv-only</td><td>Insufficient coverage</td><td>Single source</td><td>Compare with domain DBs</td><td>Multi-source search and label coverage</td></tr>
+<tr><td>Coverage</td><td>Terminology misses</td><td>Key papers missing</td><td>Keyword-only</td><td>Citation-chain completion</td><td>Forward/backward citation tracking</td></tr>
+<tr><td>Screening</td><td>No inclusion criteria</td><td>Selection bias</td><td>Picking by feel</td><td>Check screening table</td><td>Write protocol first + dual review</td></tr>
+<tr><td>Screening</td><td>Versions/duplicates unhandled</td><td>Same paper counted twice</td><td>arXiv versions/cross-DB duplicates</td><td>Dedupe by ID/DOI</td><td>Version numbers + dedup table</td></tr>
+<tr><td>Full text</td><td>Built-in download fails</td><td>Abstract only</td><td>Missing PDF extra/no HTML</td><td>Check error message</td><td>Install extra or curl + parse</td></tr>
+<tr><td>Full text</td><td>PDF layout garbled</td><td>Tables/formulas lost</td><td>Two-column/scanned</td><td>Compare with original</td><td>Switch to HTML + manual check</td></tr>
+<tr><td>Citation</td><td>Fabricated citation</td><td>Paper does not exist</td><td>Model hallucination</td><td>Search each title/DOI</td><td>Verify against source; reject unverifiable entries</td></tr>
+<tr><td>Citation</td><td>Metadata wrong</td><td>Wrong authors/year/venue</td><td>Preprint vs published difference</td><td>Compare first page/DBLP</td><td>Record version + verify DOI</td></tr>
+<tr><td>Orchestration</td><td>No search/screening log</td><td>Cannot reproduce</td><td>Process not recorded</td><td>Check logs</td><td>Save query/date/reasons</td></tr>
+</tbody></table></div>
+<h3>Minimal evidence checklist</h3>
+<p>Every paper entering the review must have all six items:</p>
+<ol>
+<li>arXiv ID/DOI and version;</li>
+<li>Title, authors, year, source;</li>
+<li>Query string and hit date (including data source);</li>
+<li>Inclusion/exclusion reason;</li>
+<li>Full-text evidence location (section/page/original sentence);</li>
+<li>Citation verification result (title/authors/year/DOI).</li>
+</ol>
+<p>If any item is missing, &quot;this paper supports this conclusion&quot; is just a paraphrase, not traceable evidence.</p>
+<h2>Evidence list and boundaries</h2>
+<div class="table-wrap"><table><thead><tr><th>Item</th><th>Source</th><th>Status</th></tr></thead><tbody>
+<tr><td><code>blazickjp/arxiv-mcp-server</code> (3337★, Apache-2.0, 2026-12-11, 19 tools)</td><td>M9.10 B25 README snapshot</td><td>claimed</td></tr>
+<tr><td><code>yzfly/arxiv-mcp-server</code> (45★, MIT, 2026-11-27, Chinese translation)</td><td>M9.10 B25 README snapshot</td><td>claimed</td></tr>
+<tr><td><code>prashalruchiranga/arxiv-mcp-server</code> (41★, MIT, 2026-10-26)</td><td>M9.10 B25 README snapshot</td><td>claimed</td></tr>
+<tr><td><code>anuj0456/arxiv-mcp-server</code> (19★, MIT, 2026-06-16)</td><td>M9.10 B25 README snapshot</td><td>claimed</td></tr>
+<tr><td>Documented hosts (Claude Desktop/Code, Cursor, VS Code, Codex)</td><td>M9.10 B25 config docs</td><td>claimed</td></tr>
+<tr><td>Combination order (search→screen→download→read→cite→write)</td><td>M9.10 B25 D5</td><td>unverified (H)</td></tr>
+<tr><td>Multi-source integration, citation chains, cross-DB dedup, citation verification</td><td>Not executed here</td><td>unverified</td></tr>
+<tr><td>Host end-to-end (L4) and real tool execution (L3.5)</td><td>Not executed here</td><td>unverified</td></tr>
+</tbody></table></div>
+<p>This page contains no &quot;verified/production-ready/enterprise-grade&quot; phrasing; all tool capability is document-level (L2), the combination is a hypothesis (H), and the draft is editorial (A).</p>
+<h2>Not recommended and when to switch routes</h2>
+<ul>
+<li><strong>Systematic review/meta-analysis</strong>: needs a PRISMA protocol, multi-source databases, and dual screening; an arXiv MCP alone is not enough.</li>
+<li><strong>Clinical/policy conclusions</strong>: need domain databases and evidence grading; arXiv-only is insufficient.</li>
+<li><strong>Bypassing paywalls</strong>: do not bypass; obtain via institutional subscription or author versions.</li>
+<li><strong>Fabricating citations</strong>: delete unverifiable entries directly; do not &quot;add one that looks right&quot;.</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>Situation</th><th>More suitable route</th></tr></thead><tbody>
+<tr><td>Systematic review/meta-analysis</td><td>PRISMA protocol + multi-source databases + dual screening</td></tr>
+<tr><td>Clinical/policy conclusions</td><td>Domain databases + evidence grading</td></tr>
+<tr><td>Need citation chains</td><td>Citation-tracking tools + multi-source</td></tr>
+</tbody></table></div>
+<h2>Non-obvious trade-offs</h2>
+<h3>Heavy overlap with literature review; differentiation is search strategy and citation chains</h3>
+<p>This page overlaps heavily with research reading and literature review (A13): A13 solves &quot;read full text, verify citations, do not fabricate&quot;, this page solves &quot;multi-source search, reproducible screening, citation-chain tracking&quot;. Without multi-source/citation-chain needs, merge into A13; with multi-source coverage and citation-chain needs, this page&#39;s search-strategy and citation-chain dimensions are the differentiated value.</p>
+<h3>arXiv-only is a major source of coverage bias</h3>
+<p>arXiv is mostly preprints and not peer-reviewed; querying only arXiv misses key papers in domain databases and treats preprint conclusions as final. For clinical, legal, or policy work, add domain databases and label evidence levels.</p>
+<h3>Keyword search misses key papers with different terminology</h3>
+<p>The same concept uses different terminology across fields, so pure keyword search easily misses papers; citation-chain tracking recovers them along citation relations, but needs seed papers and tooling, at higher cost.</p>
+<h3>Automatic summarization saves tokens but loses limitations</h3>
+<p>Automatic summarization loses sample sizes, limitations, and counterexamples; the core of a systematic review is the inclusion/exclusion protocol and manual review, and compression only aids initial screening, not full-text judgment.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Source URL</th><th>Fetched</th><th>License</th><th>Confidence</th></tr></thead><tbody>
+<tr><td><code>blazickjp/arxiv-mcp-server</code> 3337★ / 19 tools</td><td>M9.10 B25</td><td>See M9.10 §2 B25</td><td>2026-12-12</td><td>Apache-2.0 (per repo)</td><td>claimed</td></tr>
+<tr><td><code>yzfly/arxiv-mcp-server</code> 45★ / Chinese translation</td><td>M9.10 B25</td><td>See M9.10 §2 B25</td><td>2026-12-12</td><td>MIT (per repo)</td><td>claimed</td></tr>
+<tr><td><code>prashalruchiranga/arxiv-mcp-server</code> 41★</td><td>M9.10 B25</td><td>See M9.10 §2 B25</td><td>2026-12-12</td><td>MIT (per repo)</td><td>claimed</td></tr>
+<tr><td><code>anuj0456/arxiv-mcp-server</code> 19★</td><td>M9.10 B25</td><td>See M9.10 §2 B25</td><td>2026-12-12</td><td>MIT (per repo)</td><td>claimed</td></tr>
+<tr><td>Combination order and comparison dimensions</td><td>M9.10 B25 D5/D6</td><td>See M9.10 §2 B25</td><td>2026-12-12</td><td>—</td><td>unverified (H)</td></tr>
+</tbody></table></div>
+<p>Confidence annotations: README/config items = claimed; combination and draft = unverified (H)/editorial (A). This page contains no tested items.</p>
+<h2>Further reading</h2>
+<ul>
+<li><a href="../research-literature-review/">How to read papers and review literature without fabricating citations</a>: the locally tested route for reading full text, verifying citations, and not fabricating; the merge-boundary counterpart of this page.</li>
+<li><a href="../academic-writing/">How to make academic writing checkable</a>: citation and typesetting chains, comparable to citation verification.</li>
+<li><a href="../knowledge-base/">How to make a knowledge base maintainable</a>: retrieval and citation-chain maintainability, comparable to paper search.</li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

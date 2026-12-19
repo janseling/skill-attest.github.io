@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Why growth analytics is not recommended for direct skill adoption yet: supply audit, metric definitions, and a fallback flow · Skill Attest Blog</title>
+    <meta name="description" content="This is a constraint/supply-audit page, not a tool recommendation. The M9.8 supply audit (2026-12-11 snapshot) found only one trusted candidate for growth analytics, posthog (2★), below the D2/D3 thresholds. It covers the demand-supply mismatch, metric definitions and tool boundaries, a SQL/spreadsheet/browser fallback flow, five comparison dimensions, failure modes, and build/retest criteria, without claiming any local or host verification." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/growth-analytics/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Why growth analytics is not recommended for direct skill adoption yet: supply audit, metric definitions, and a fallback flow · Skill Attest Blog" />
+    <meta property="og:description" content="This is a constraint/supply-audit page, not a tool recommendation. The M9.8 supply audit (2026-12-11 snapshot) found only one trusted candidate for growth analytics, posthog (2★), below the D2/D3 thresholds. It covers the demand-supply mismatch, metric definitions and tool boundaries, a SQL/spreadsheet/browser fallback flow, five comparison dimensions, failure modes, and build/retest criteria, without claiming any local or host verification." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/growth-analytics/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/growth-analytics/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">growth analytics</span><span class="tag">constraint solution</span><span class="tag">data analysis</span><span class="tag">MCP</span></p>
+    <h1>Why growth analytics is not recommended for direct skill adoption yet: supply audit, metric definitions, and a fallback flow</h1>
+    <p class="blog-lede">This is a constraint/supply-audit page, not a tool recommendation. The M9.8 supply audit (2026-12-11 snapshot) found only one trusted candidate for growth analytics, posthog (2★), below the D2/D3 thresholds. It covers the demand-supply mismatch, metric definitions and tool boundaries, a SQL/spreadsheet/browser fallback flow, five comparison dimensions, failure modes, and build/retest criteria, without claiming any local or host verification.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>Growth analytics is a case of high search demand and very weak skill supply. This page recommends no tool; it answers four questions:</p>
+<ol>
+<li><strong>How large is the demand</strong>: growth analytics has a heat value of 15 million in the M9.8 supply sample, a high-demand product/growth scenario;</li>
+<li><strong>Why supply is insufficient</strong>: only one trusted candidate exists (<code>posthog</code>, 2★), below the scenario-page D2 threshold (≥3 trusted skills) and D3 threshold (≥2 core fits);</li>
+<li><strong>How to work without a skill</strong>: build a fallback flow with clear definitions and checkable results using SQL, spreadsheets, and browser analysis;</li>
+<li><strong>When building or retesting is worth it</strong>: give executable decision criteria.</li>
+</ol>
+<blockquote><p>In one sentence: this is a constraint guide for &quot;not recommended to adopt directly / alternatives and build criteria&quot;, not a verified tool guide. The M9.8 supply audit (2026-12-11 snapshot) classifies growth analytics as Tier C (insufficient supply); this page claims no local or host end-to-end verification.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>What happens when missing</th></tr></thead><tbody>
+<tr><td>Event definitions</td><td>Meaning, trigger timing, and properties of each event</td><td>Same-named events differ; metrics not comparable</td></tr>
+<tr><td>User identity</td><td>Mapping rules between anonymous and logged-in IDs</td><td>One user counted as many; retention distorted</td></tr>
+<tr><td>Metric definitions</td><td>Numerator/denominator for active, retention, conversion, funnel</td><td>Different reports disagree</td></tr>
+<tr><td>Time window</td><td>Calendar/rolling window, time zone</td><td>Cross-time-zone misalignment</td></tr>
+<tr><td>Data sources</td><td>Boundaries and freshness of tracking, orders, CRM</td><td>Conclusions from stale data</td></tr>
+<tr><td>Experiment design</td><td>Groups, sample size, significance convention</td><td>Noise mistaken for growth</td></tr>
+<tr><td>Output and validation</td><td>Metric definition doc, reconciliation sample</td><td>You only know &quot;the chart looks good&quot;</td></tr>
+</tbody></table></div>
+<h2>Why direct adoption is not recommended now</h2>
+<p>The M9.8 §10 supply sample (2026-12-11) concludes for growth analytics: heat 15 million, one trusted candidate, core candidate example <code>posthog</code> (2★), supply tier <strong>C (insufficient supply)</strong>. This is a desktop-research conclusion marked claimed, not tested locally or on a host.</p>
+<div class="table-wrap"><table><thead><tr><th>Audit item</th><th>Threshold (M9.8 §2)</th><th>Growth value</th><th>Verdict</th></tr></thead><tbody>
+<tr><td>D2 trusted skill count</td><td>Scenario page ≥ 3</td><td>1 (<code>posthog</code>, 2★)</td><td>Fails</td></tr>
+<tr><td>D3 core fit</td><td>≥ 2 core</td><td>Only 1 candidate</td><td>Fails</td></tr>
+<tr><td>D3 capability evidence</td><td>≥ 1 verifiable evidence</td><td>Not confirmed by desktop research</td><td>Unconfirmed</td></tr>
+<tr><td>Supply tier</td><td>—</td><td>C (insufficient supply)</td><td>Do not invest</td></tr>
+</tbody></table></div>
+<p>Key judgments: too few (one candidate cannot support a stack page or a degraded path); quality uncertain (<code>posthog</code> has only 2★, and desktop research did not confirm event definitions/retention/funnels/experiments); do not invent alternatives (this page adds no repos or stars beyond M9.8, and any &quot;there are X more tools&quot; claim needs fresh data).</p>
+<p>So the positioning is: <strong>do not hand growth analytics to an unverified low-star skill; use a flow with clear definitions and checkable results, and revisit when supply or build criteria mature.</strong></p>
+<h2>A workable fallback flow (general tools, not a skill recommendation)</h2>
+<p>The flow below uses SQL, spreadsheets, and browser analysis, depends on no MCP skill, and claims no local verification; it is a reproducible engineering practice to revalidate in your environment.</p>
+<ol>
+<li><strong>Write a metric definition doc</strong>: define numerator/denominator, time window, and time zone for active, retention, conversion, and funnel as the single source of truth.</li>
+<li><strong>Export event data</strong>: export the event table (user ID, event name, time, properties) from tracking/warehouse to CSV or query SQL directly; record export time.</li>
+<li><strong>Unify user identity</strong>: merge anonymous IDs into logged-in IDs per the mapping rules; flag the unmapped ratio.</li>
+<li><strong>Compute core metrics</strong>: compute DAU/WAU, day-1/day-7 retention, and funnel step conversion in SQL; put formulas in queries, not mental math.</li>
+<li><strong>Build a reconciliation sample</strong>: pick a small sample with a known answer, hand-calculate and compare with SQL to confirm the definition.</li>
+<li><strong>Cross-check in the browser</strong>: cross-check key numbers with browser analysis tools (e.g., the product&#39;s own dashboard); record differences and reasons.</li>
+<li><strong>Keep evidence</strong>: save the definition doc, query SQL, reconciliation sample, difference notes, and conclusions.</li>
+</ol>
+<h2>5 comparison dimensions</h2>
+<h3>A single low-star repo vs a SQL/spreadsheet/browser flow</h3>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th><code>posthog</code> (2★, desktop research)</th><th>SQL/spreadsheet/browser flow</th></tr></thead><tbody>
+<tr><td>Checkability</td><td>Output structure unconfirmed</td><td>Queries and formulas reviewable line by line</td></tr>
+<tr><td>Definition control</td><td>Unconfirmed</td><td>The definition doc decides</td></tr>
+<tr><td>Maintenance</td><td>Depends on one repo&#39;s activity</td><td>Depends on your own queries and docs</td></tr>
+<tr><td>Risk</td><td>Low-star, unclear coverage</td><td>Human definition errors, but auditable</td></tr>
+</tbody></table></div>
+<p>Judgment: with insufficient supply, a general flow&#39;s definition control beats an unconfirmed low-star skill. The core of growth analytics is definitions, not automation.</p>
+<h3>Event-level detail vs pre-aggregated metrics</h3>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>Event-level detail</th><th>Pre-aggregated metrics</th></tr></thead><tbody>
+<tr><td>Flexibility</td><td>Recompute any definition</td><td>Only pre-aggregated dimensions</td></tr>
+<tr><td>Cost</td><td>Heavier storage and queries</td><td>Fast queries, less storage</td></tr>
+<tr><td>Risk</td><td>Missing detail cannot be traced</td><td>Definition changes need reruns</td></tr>
+</tbody></table></div>
+<p>Judgment: keep event-level detail while definitions evolve; pre-aggregate once stable. Do not accept a black-box metric without detail.</p>
+<h3>Retention/funnel vs experiment attribution</h3>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>Retention/funnel analysis</th><th>Experiment attribution</th></tr></thead><tbody>
+<tr><td>Question</td><td>Do users return, where do they drop</td><td>Does a change cause a lift</td></tr>
+<tr><td>Method</td><td>Cohorts, step conversion</td><td>Random groups, significance</td></tr>
+<tr><td>Risk</td><td>Correlation as causation</td><td>Small samples, multiple comparisons</td></tr>
+</tbody></table></div>
+<p>Judgment: retention and funnels are descriptive; only experiments are causal. Do not call a funnel lift &quot;growth&quot;.</p>
+<h3>Single product vs multi-product/multi-platform</h3>
+<p>Single-product definitions are simpler; multi-product/multi-platform must handle cross-platform user merging, event naming differences, and time alignment. The M9.8 snapshot has no evidence that <code>posthog</code> covers these, so multi-platform scenarios should default to a custom definition layer, not a single-product template.</p>
+<h3>Desktop-research evidence vs local verification</h3>
+<p>All supply facts here come from the M9.8 §10 desktop research (2026-12-11) with claimed confidence. That is enough to support &quot;insufficient supply, do not adopt yet&quot;, but not enough to support &quot;some tool handles retention/experiments correctly&quot;. Any positive recommendation needs fresh data and local verification.</p>
+<h2>Failure modes and validation</h2>
+<p>Growth-analytics failures split into six layers: <strong>events, identity, definitions, computation, attribution, compliance</strong>. The table is general engineering experience to revalidate in your environment; this page contains no tested items.</p>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Failure mode</th><th>Typical symptom</th><th>Root cause</th><th>Detection method</th><th>Mitigation / verification</th></tr></thead><tbody>
+<tr><td>Events</td><td>Duplicate event reporting</td><td>Metrics inflated</td><td>Client retries without dedupe</td><td>Check event unique key</td><td>Dedupe and idempotency</td></tr>
+<tr><td>Events</td><td>Missing events</td><td>Funnel step drops</td><td>Tracking not fired</td><td>Compare client/server logs</td><td>Tracking validation and monitoring</td></tr>
+<tr><td>Identity</td><td>Anonymous/logged-in not merged</td><td>Retention too low</td><td>Missing mapping rules</td><td>Measure unmapped ratio</td><td>Build ID mapping</td></tr>
+<tr><td>Identity</td><td>Cross-platform ID mismatch</td><td>Multi-platform users double-counted</td><td>IDs not joined across platforms</td><td>Sample check</td><td>Unified user key</td></tr>
+<tr><td>Definitions</td><td>Inconsistent active definition</td><td>Reports disagree</td><td>Different numerator/denominator</td><td>Compare with definition doc</td><td>Single source of truth</td></tr>
+<tr><td>Definitions</td><td>Time zone/window misalignment</td><td>Cross-day data misaligned</td><td>Time zone not unified</td><td>Check time fields</td><td>Unified UTC and window</td></tr>
+<tr><td>Computation</td><td>Wrong retention denominator</td><td>Abnormal retention rate</td><td>Wrong cohort definition</td><td>Hand-calculate a small sample</td><td>Reconciliation sample</td></tr>
+<tr><td>Computation</td><td>Wrong funnel step order</td><td>Distorted conversion</td><td>Event order not constrained</td><td>Check sequence logic</td><td>Explicit steps and time window</td></tr>
+<tr><td>Attribution</td><td>Correlation as causation</td><td>Misjudged growth source</td><td>No control group</td><td>Check experiment design</td><td>Random groups and significance</td></tr>
+<tr><td>Attribution</td><td>Insufficient sample</td><td>Unstable conclusion</td><td>Peeking early</td><td>Compute required sample size</td><td>Preset sample and stopping rule</td></tr>
+<tr><td>Compliance</td><td>Real user data leak</td><td>PII on a public page</td><td>Real data used as sample</td><td>Inspect samples and artifacts</td><td>Synthetic/redacted data only</td></tr>
+</tbody></table></div>
+<h3>Minimal evidence checklist</h3>
+<p>Every growth conclusion should keep: metric definition doc, query SQL, reconciliation sample, difference notes, experiment design (if applicable), and conclusion. If any is missing, &quot;the number went up&quot; is just an observation, not a checkable growth conclusion.</p>
+<h2>Evidence checklist and boundaries</h2>
+<div class="table-wrap"><table><thead><tr><th>Evidence item</th><th>Source</th><th>Status</th></tr></thead><tbody>
+<tr><td>Heat 15 million</td><td>M9.8 §10 (2026-12-11)</td><td>claimed (desktop research)</td></tr>
+<tr><td>1 trusted candidate, <code>posthog</code> (2★)</td><td>M9.8 §10 (2026-12-11)</td><td>claimed (desktop research)</td></tr>
+<tr><td>Supply tier C (insufficient supply)</td><td>M9.8 §10 / M9.24 §5</td><td>claimed (audit conclusion)</td></tr>
+<tr><td>Whether the tool covers retention/funnel/experiments</td><td>Not collected</td><td>Unverified</td></tr>
+<tr><td>Local or host end-to-end</td><td>Not executed</td><td>Unverified</td></tr>
+</tbody></table></div>
+<p>Boundaries: this page claims no tool is usable, claims no local or host verification, and adds no repos or stars beyond M9.8. It only supports &quot;insufficient supply, do not adopt directly yet&quot;.</p>
+<h2>When building or retesting is worth it</h2>
+<div class="table-wrap"><table><thead><tr><th>Condition</th><th>Judgment</th><th>Action</th></tr></thead><tbody>
+<tr><td>Single product, few metrics, stable definitions</td><td>General flow is enough</td><td>SQL + definition doc + reconciliation</td></tr>
+<tr><td>Multi-product/multi-platform</td><td>General flow struggles</td><td>Custom definition layer; unify user key first</td></tr>
+<tr><td>Experiment attribution needed</td><td>High methodological bar</td><td>Design experiments before discussing tools</td></tr>
+<tr><td>≥3 trusted skills and ≥2 core appear</td><td>Supply passes</td><td>Re-collect data, run D4/D5 before evaluating</td></tr>
+<tr><td>Clear ROI and a team to maintain it</td><td>Worth building</td><td>Write acceptance criteria and definition doc first</td></tr>
+</tbody></table></div>
+<p>The right way to retest is to re-collect data per the M9.8 §4 replacement rules, not to write a page or go live directly.</p>
+<h2>Non-obvious trade-offs</h2>
+<p><strong>Low stars do not mean unusable, but they do mean unrecommendable.</strong> <code>posthog</code> having 2★ does not prove it is bad; it proves it lacks verifiable adoption signals. Without local verification, writing it as a &quot;recommended tool&quot; treats claimed as verified.</p>
+<p><strong>The core of growth analytics is definitions, not tools.</strong> Most &quot;inaccurate growth analytics&quot; comes from inconsistent event definitions, unmerged user identities, and time-zone misalignment, not from a weak tool. Unify definitions before automating.</p>
+<p><strong>A funnel lift is not growth.</strong> A funnel conversion lift may come from tracking changes, sample noise, or selection bias. Without a controlled experiment, funnel numbers describe the present, not prove causation.</p>
+<p><strong>Pre-aggregation locks in definitions.</strong> Pre-aggregated metrics query fast, but a definition change needs a rerun; keeping event-level detail while definitions are unstable leaves room to change course.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Snapshot</th><th>Confidence</th></tr></thead><tbody>
+<tr><td>Growth analytics heat 15 million</td><td>M9.8 §10</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>1 trusted candidate, <code>posthog</code> (2★)</td><td>M9.8 §10</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>Supply tier C (insufficient supply)</td><td>M9.8 §10 / M9.24 §5</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>D2/D3 threshold definitions</td><td>M9.8 §2</td><td>2026-12-13</td><td>Documented convention</td></tr>
+</tbody></table></div>
+<p>Confidence note: all supply facts here are desktop research (claimed), with no local or host testing; the fallback flow is general engineering practice to revalidate in your environment.</p>
+<h2>Further reading</h2>
+<ul>
+<li><a href="../sql-analysis/">How to make SQL query and data analysis checkable</a>: compute retention, funnels, and reconciliation samples in SQL;</li>
+<li><a href="../data-visualization/">How to make data visualization checkable</a>: turn growth metrics into reviewable charts;</li>
+<li><a href="../excel-automation/">How to do Excel automation without corrupting the workbook</a>: small-sample reconciliation and spreadsheet definition checks.</li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

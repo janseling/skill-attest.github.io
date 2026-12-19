@@ -1,0 +1,253 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How to make US individual tax planning deterministic and verifiable: a local tax engine, 45 MCP tools, and fail-closed boundaries · Skill Attest Blog</title>
+    <meta name="description" content="Use irs-taxpayer-mcp 1.3.1 and its 45 local tools for TY2024–TY2026 US individual tax estimates: federal tax, standard vs itemized deductions, Roth conversion scenarios, quarterly estimates, capital gains, state comparisons, and a local CLI. Covers missing fields, unsupported years, uncovered states, older state rate tables, detail/summary differences, PII field rejection, and privacy boundaries, plus 16 failure modes and a six-item evidence checklist." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/tax-planning/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="How to make US individual tax planning deterministic and verifiable: a local tax engine, 45 MCP tools, and fail-closed boundaries · Skill Attest Blog" />
+    <meta property="og:description" content="Use irs-taxpayer-mcp 1.3.1 and its 45 local tools for TY2024–TY2026 US individual tax estimates: federal tax, standard vs itemized deductions, Roth conversion scenarios, quarterly estimates, capital gains, state comparisons, and a local CLI. Covers missing fields, unsupported years, uncovered states, older state rate tables, detail/summary differences, PII field rejection, and privacy boundaries, plus 16 failure modes and a six-item evidence checklist." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/tax-planning/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/tax-planning/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">tax planning</span><span class="tag">US individual tax</span><span class="tag">MCP</span></p>
+    <h1>How to make US individual tax planning deterministic and verifiable: a local tax engine, 45 MCP tools, and fail-closed boundaries</h1>
+    <p class="blog-lede">Use irs-taxpayer-mcp 1.3.1 and its 45 local tools for TY2024–TY2026 US individual tax estimates: federal tax, standard vs itemized deductions, Roth conversion scenarios, quarterly estimates, capital gains, state comparisons, and a local CLI. Covers missing fields, unsupported years, uncovered states, older state rate tables, detail/summary differences, PII field rejection, and privacy boundaries, plus 16 failure modes and a six-item evidence checklist.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>What users really want is not &quot;have the model guess a tax number&quot; but four things:</p>
+<ol>
+<li><strong>Reproducible arithmetic</strong>: the same tax facts, tax year, and filing status return the same result, with a calculation trace and sources;</li>
+<li><strong>Traceable inputs</strong>: income types, deductions, family/credit facts, state code, and tax year are explicit; when facts are missing, do not &quot;roughly estimate&quot;;</li>
+<li><strong>Fail closed when unsupported</strong>: unsupported years, states, or unmodeled forms return an error instead of a plausible-looking number;</li>
+<li><strong>Clear privacy boundary</strong>: the local CLI calls no model, makes no network request, and persists nothing; whether an MCP client/model processes facts must be explicitly confirmed.</li>
+</ol>
+<blockquote><p>In one sentence: the core of a tax-planning page is not &quot;AI tax filing&quot; but <strong>a deterministic engine + complete facts + year/jurisdiction limits + verifiable sources + professional human review</strong>.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>What happens when missing</th></tr></thead><tbody>
+<tr><td>Engine and version</td><td><code>irs-taxpayer-mcp</code> 1.3.1 (npm, local stdio/CLI)</td><td>Results cannot be reproduced under the same rules</td></tr>
+<tr><td>Tax year</td><td>Explicit TY2024 / TY2025 / TY2026</td><td>Rules, deductions, and thresholds differ; results are not comparable</td></tr>
+<tr><td>Filing status</td><td>single / MFJ / MFS / head of household</td><td>Brackets and standard deduction cannot be determined</td></tr>
+<tr><td>Complete income facts</td><td>W-2, self-employment, capital gains, qualified dividends, retirement distributions, etc.</td><td>A total-only input misses classification and FICA</td></tr>
+<tr><td>Deduction facts</td><td>SALT, mortgage interest, charitable, medical, plus AGI</td><td>Cannot compare standard vs itemized deductions</td></tr>
+<tr><td>Family/credit facts</td><td>Qualifying children, other dependents, etc.</td><td>CTC and other credits are not counted</td></tr>
+<tr><td>State/year profile</td><td>An exact-year calculation profile for the target state</td><td>Uncovered state-years fail closed</td></tr>
+<tr><td>Privacy and compliance</td><td>Synthetic/redacted facts; confirm MCP client/model boundary; not tax advice</td><td>Real PII leaks or an estimate is treated as a filing</td></tr>
+</tbody></table></div>
+<h2>Recommended flow (tested local deterministic engine + MCP/CLI dual path)</h2>
+<p>The following flow passed local testing on 2026-12-16: <code>irs-taxpayer-mcp</code> 1.3.1 launched over stdio with 45 tools; the same engine also provides a local CLI that does not start MCP. Tests used synthetic numbers only, with no names, SSNs, account numbers, or other identity fields; <strong>only US individual tax for TY2024–TY2026 and state-year profiles explicitly supported by the tool were covered. This is not tax, legal, or financial advice and does not replace review by a tax professional.</strong></p>
+<ol>
+<li><strong>Fix the year, filing status, and jurisdiction first</strong>: specify taxYear, filingStatus, and stateCode; do not compare numbers across years directly.</li>
+<li><strong>Fill in classified income facts</strong>: W-2, capital gains, qualified dividends, self-employment, retirement distributions, etc.; do not supply only a &quot;total income&quot;.</li>
+<li><strong>Fill in deduction and family facts</strong>: SALT, mortgage interest, charitable, medical, AGI, qualifying children; otherwise CTC and itemized deductions are missing.</li>
+<li><strong>Inspect the rule tables first</strong>: use <code>get_tax_brackets</code> to check the standard deduction, brackets, capital-gains thresholds, and Social Security wage base.</li>
+<li><strong>Run deterministic calculations</strong>: <code>calculate_federal_tax</code>, <code>standard_vs_itemized</code>, <code>compare_filing_statuses</code>, <code>simulate_tax_scenario</code>, etc. return numbers and explanations.</li>
+<li><strong>Use the local CLI for privacy-first runs</strong>: <code>template</code> → edit facts → <code>validate</code> → <code>plan --json</code>; the CLI does not start MCP, invoke a model, or make network requests.</li>
+<li><strong>Cross-check and record boundaries</strong>: verify with a second tool/structured trace/official table; keep year, state profile, assumptions, sources, warnings, and unverified items before handing to a tax professional.</li>
+</ol>
+<p>Tested records:</p>
+<ul>
+<li><strong>Package and tools</strong>: <code>irs-taxpayer-mcp</code> 1.3.1 (npm, MIT, TypeScript) installed locally; stdio startup logged <code>45 tools loaded</code>, and serverInfo reported name <code>irs-taxpayer-mcp</code> version 1.3.1. Tools span federal calculation, deductions, credits, retirement, planning, state taxes, income processing, reports, scenario simulation, capital gains, multi-year comparison, and form guides; only a subset was tested on this page.</li>
+<li><strong>TY2026 brackets</strong>: <code>get_tax_brackets</code> returned single standard deduction $16,100, brackets 10% to $12,400, 12% to $50,400, 22% to $105,700, 24% to $201,775, 32% to $256,225, 35% to $640,600, 37% above; long-term capital gains 0% up to $49,450, 15% up to $545,500, 20% above; Social Security wage base $184,500. MFJ standard deduction $32,200, brackets 10% to $24,800, 12% to $100,800, 22% to $211,400, 24% to $403,550, 32% to $512,450, 35% to $768,700, 37% above; capital gains 0% up to $98,900, 15% up to $613,700; same $184,500 wage base.</li>
+<li><strong>Federal tax, MFJ</strong>: <code>calculate_federal_tax</code> with TY2026 MFJ, grossIncome $197,000, w2Income $185,000, capitalGains $12,000 returned AGI $197,000, standard deduction -$32,200, taxable income $164,800; ordinary income tax $23,040 (10% × $24,800 = $2,480; 12% × $76,000 = $9,120; 22% × $52,000 = $11,440), capital gains tax $1,800, total federal tax $24,840; effective rate 12.61%, marginal rate 22%, estimated quarterly payment $6,210.</li>
+<li><strong>Tax plan with two children</strong>: <code>generate_tax_plan</code> on the same income (W-2 $185,000 + long-term capital gain $12,000) with <code>qualifyingChildrenForCtc: 2</code> returned federal tax after refundable credits $20,440, employee FICA $14,122, state tax $0, total modeled tax $34,562, take-home $162,438; this matches the tool&#39;s year-change table of $2,200 CTC per child ($24,840 − 2 × $2,200 = $20,440). Omitting child facts loses that $4,400 credit.</li>
+<li><strong>Standard vs itemized</strong>: TY2026 MFJ, AGI $197,000, with SALT $15,000, mortgage interest $22,000, charitable $3,000; the tool applies the SALT cap and then a TY2026 charitable 0.5%-of-AGI floor (-$985), giving total itemized $39,015 versus standard $32,200; itemizing saves $6,815.</li>
+<li><strong>Scenario simulation</strong>: <code>simulate_tax_scenario</code> with TY2026 MFJ current income $150,000 and a $30,000 Roth conversion showed federal tax rising from $15,340 to $21,940 (+$6,600), an effective conversion tax rate of 22%, and noted the conversion pays off only if the future tax rate exceeds 22%.</li>
+<li><strong>Quarterly estimates and capital gains</strong>: <code>estimate_quarterly_tax</code> for TY2026 single with expected annual income $80,000 and self-employment income $80,000 returned estimated annual tax $18,826 and quarterly payment $4,707, plus safe-harbor notes (90%/100%/110%). <code>optimize_capital_gains</code> with ordinaryIncome $60,000, VTI long-term gain $3,000, and AAPL short-term loss $1,000 computed $5,550 of room in the 0% capital-gains bracket, recommended realizing up to $3,000 of long-term gains tax-free, and warned that the $1,000 loss would only offset gains taxed at 0%.</li>
+<li><strong>State taxes and comparison</strong>: <code>estimate_state_tax</code> for California, TY2026, married, $185,000 income returned state deduction $11,800, taxable $173,200, state tax $8,427 (4.55%); the output noted it used TY2024 FTB rate schedules. Texas returned $0; <code>compare_state_taxes</code> on CA/TX/WA returned TX $0, WA $0, CA $8,427. Uncovered state-years fail closed: NY TY2026 returned <code>New York TY2026 calculation data are not available</code>; invalid state code <code>ZZ</code> returned <code>Invalid State Code</code> with a correction hint. <code>get_state_tax_info</code> for CA listed 2024 and 2026 as numeric calculation years and warned that reference metadata may span source years.</li>
+<li><strong>Detailed total-tax comparison</strong>: <code>calculate_total_tax</code> with complete fields (grossIncome $197,000, w2Income $185,000, capitalGains $12,000) returned for CA: federal $24,840 + state $9,543 + FICA $14,122 = total tax $48,505, take-home $148,496; for TX: total tax $38,962, take-home $158,039. When only grossIncome $197,000 was passed without W-2 and capital-gain fields, the same tool returned federal $25,680 and CA total tax $35,223 (with no FICA)—input field completeness directly changes the result.</li>
+<li><strong>Year-over-year changes</strong>: <code>what_changed_between_tax_years</code> comparing TY2025→TY2026 MFJ returned standard deduction $31,500→$32,200 (+$700), 12% bracket start $23,850→$24,800, 22% $96,950→$100,800, 24% $206,700→$211,400, 32% $394,600→$403,550, 35% $501,050→$512,450, 37% $751,600→$768,700; Child Tax Credit $2,200 per child unchanged; SALT base cap $10,000 unchanged with a new TY2026 enhanced cap $40,400 for AGI ≤$505,000; Social Security wage base $176,100→$184,500; AMT exemption single $88,100→$90,100, MFJ $137,000→$140,200.</li>
+<li><strong>Local CLI and privacy</strong>: <code>template --output</code> created a 92-byte facts template with POSIX mode <code>0600</code>; <code>validate</code> returned <code>TaxpayerFacts file is valid. No values were printed.</code>; adding an unrecognized <code>name</code> field was rejected with <code>root: Unrecognized key: &quot;name&quot;</code> (exit 1). <code>validate</code> accepted taxYear 2023, but <code>plan</code> failed closed with <code>UNSUPPORTED_TAX_YEAR: Tax year 2023 is not supported. Use taxYear 2024, 2025, or 2026.</code> (exit 1). <code>plan --json</code> includes <code>privacy</code> (<code>execution: &quot;local&quot;</code>, <code>networkRequests: false</code>, <code>persisted: false</code>, <code>telemetry: false</code>, <code>modelInvoked: false</code>), <code>results</code>, <code>assumptions</code>, <code>unsupportedBoundaries</code>, <code>sources</code> (e.g., IRS Revenue Procedure 2025-32 link), and a 9-step <code>calculationTrace</code>.</li>
+<li><strong>Single-filer discrepancy</strong>: TY2026 single, W-2 $85,000 via <code>calculate_federal_tax</code> returned taxable income $68,900, bracket rows 10%×$12,400=$1,240, 12%×$38,000=$4,560, 22%×$18,500=$4,070 (sum $9,870), but the summary <code>Ordinary Income Tax</code> and federal tax both showed $9,876, a $6 difference; CLI <code>plan --json</code> also returned $9,876, FICA $6,503, total modeled tax $16,379, take-home $68,621. Recompute independently or check official tax tables/structured trace; do not treat displayed bracket rows as an exact sum.</li>
+<li><strong>Limitations</strong>: not all 45 tools, other years/state profiles, complex business/international/multi-state/local taxes, form filling or filing, real PII scenarios, host end-to-end use, or tax-professional review were verified; the tool still outputs estimates and a &quot;not tax advice&quot; disclaimer.</li>
+</ul>
+<h2>5 comparison dimensions</h2>
+<h3>Local deterministic engine vs general LLM/chat estimate</h3>
+<p>A general model can explain tax rules fluently, but arithmetic, thresholds, and credit subtractions cannot rely on guessing; a deterministic engine returns the same numbers for the same inputs and attaches assumptions, sources, and a trace. The trade-off is that it only covers explicitly modeled years/cases and refuses out-of-scope requests instead of improvising. For tax work, use the deterministic engine for numbers and let the model explain and organize, not do arithmetic.</p>
+<h3>Local CLI vs MCP server</h3>
+<p>The local CLI (<code>template</code>/<code>validate</code>/<code>plan</code>) does not start MCP, invoke a model, or make network requests; facts files use mode 0600, which suits sensitive real facts. MCP&#39;s 45 tools suit interactive comparisons, scenario simulation, and reports inside an assistant. The MCP server itself makes no network requests and stores no taxpayer data, but an MCP client/model may process tool arguments—privacy depends on host and model choice. The two paths share one engine, supporting &quot;sensitive facts via CLI, explanation and comparison via MCP&quot;.</p>
+<h3>Single-tool result vs multi-tool cross-check</h3>
+<p><code>calculate_federal_tax</code>, <code>generate_tax_plan</code>, <code>standard_vs_itemized</code>, <code>compare_filing_statuses</code>, and <code>get_tax_brackets</code> have different focuses. Cross-checking exposed: omitting children changes CTC by $4,400; omitting W-2/capital-gain fields in <code>calculate_total_tax</code> changes federal tax from $24,840 to $25,680 and drops FICA; the single $85,000 bracket rows differ from the summary by $6. Complex numbers need at least two views plus independent recomputation.</p>
+<h3>Complete classified facts vs grossIncome only</h3>
+<p><code>grossIncome</code> is a total, but the engine needs W-2, capital gains, qualified dividends, retirement distributions, deductions, and family facts for classification, FICA, capital-gains rates, and credits. A total-only input loses FICA, preferential capital-gains rates, CTC, and deduction-floor rules; pages and input templates should require classified fields rather than a single &quot;income&quot; box.</p>
+<h3>Federal vs state/local taxes</h3>
+<p>Federal rules are covered for TY2024–TY2026 in the tool, but state taxes depend on exact-year profiles: CA has a numeric profile and notes TY2024 FTB rate schedules, TX/WA have no state income tax, and NY TY2026 fails closed; local taxes, property tax, sales tax, and multi-state residency/allocation are not modeled. Cross-state comparison is only a same-scope estimate, not a relocation tax conclusion.</p>
+<h2>Failure modes and validation methods</h2>
+<p>Tax-planning failures split into eight layers: <strong>input, calculation, year, deductions, jurisdiction, investment, privacy, compliance</strong>. Items marked <code>[tested]</code> come from the 2026-12-16 local verification; the rest are tool statements or general experience and need revalidation in the target environment.</p>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Failure mode</th><th>Typical symptom</th><th>Root cause</th><th>Detection method</th><th>Mitigation / verification</th></tr></thead><tbody>
+<tr><td>Input</td><td>Missing required <code>grossIncome</code></td><td>MCP argument validation error</td><td>Required field not passed</td><td>Read error text and schema</td><td>Pass all required schema fields <code>[tested]</code></td></tr>
+<tr><td>Input</td><td>Total only, no classified fields</td><td>Federal $25,680 vs $24,840 and missing FICA</td><td>w2Income/capitalGains omitted</td><td>Compare with complete call</td><td>Use classified facts template and cross-check <code>[tested]</code></td></tr>
+<tr><td>Input</td><td>Qualifying children omitted</td><td>Federal $24,840 vs $20,440 with 2 children</td><td>CTC and other credits not counted</td><td>Inspect family fields</td><td>Supply eligibility facts explicitly <code>[tested]</code></td></tr>
+<tr><td>Calculation</td><td>Bracket detail rows do not sum to summary</td><td>Single $85,000: rows $9,870 vs summary $9,876</td><td>Presentation rounding/tax-table method difference</td><td>Independent recompute; trace/official table</td><td>Verify against official table and structured output <code>[tested]</code></td></tr>
+<tr><td>Year</td><td>MCP rejects unsupported year</td><td>taxYear 2023 error</td><td>Only 2024–2026 supported</td><td>Read error text</td><td>Use supported year or another tool <code>[tested]</code></td></tr>
+<tr><td>Year</td><td>CLI validate passes but plan rejects</td><td>validate exit 0; plan reports <code>UNSUPPORTED_TAX_YEAR</code></td><td>validate checks structure only; plan checks support</td><td>Run plan and inspect exit code</td><td>Treat plan result as authoritative <code>[tested]</code></td></tr>
+<tr><td>Year</td><td>Year-over-year changes not checked</td><td>Many thresholds and caps change 2025→2026</td><td>Mixing years</td><td>Run <code>what_changed_between_tax_years</code></td><td>Pin year and record changes <code>[tested]</code></td></tr>
+<tr><td>Deductions</td><td>SALT cap and charity floor ignored</td><td>Raw sum $40,000 vs actual itemized $39,015</td><td>Caps/0.5%-of-AGI floor not applied</td><td>Inspect itemized detail and AGI</td><td>Compute AGI before comparing itemized <code>[tested]</code></td></tr>
+<tr><td>Deductions</td><td>Standard vs itemized not compared</td><td>Default only standard deduction</td><td>Did not run <code>standard_vs_itemized</code></td><td>Compare both paths</td><td>Record difference and assumptions <code>[tested]</code></td></tr>
+<tr><td>Jurisdiction</td><td>Invalid state code</td><td><code>Invalid State Code</code></td><td>Not a valid two-letter state</td><td>Read error and hint</td><td>Use valid state code <code>[tested]</code></td></tr>
+<tr><td>Jurisdiction</td><td>Uncovered state-year</td><td>NY TY2026 says data unavailable</td><td>No profile for that year</td><td>Read fail-closed error</td><td>Switch supported state-year or tool <code>[tested]</code></td></tr>
+<tr><td>Jurisdiction</td><td>State model uses older rate table</td><td>CA 2026 notes TY2024 FTB schedules</td><td>Profile year differs from requested year</td><td>Read output note and state info</td><td>Record year difference and verify <code>[tested]</code></td></tr>
+<tr><td>Investment</td><td>Capital loss offsets 0% gains</td><td>Optimizer warns loss saves only 0% tax</td><td>Gains sit inside 0% capital-gains bracket</td><td>Read optimizer warning</td><td>Realize 0% gains first, then assess loss <code>[tested]</code></td></tr>
+<tr><td>Privacy</td><td>Facts contain name/unknown fields</td><td><code>Unrecognized key: &quot;name&quot;</code></td><td>Input template rejects identity fields</td><td>validate exit and error</td><td>Use synthetic/redacted numeric facts only <code>[tested]</code></td></tr>
+<tr><td>Privacy</td><td>MCP client/model processes facts</td><td>serverInfo/README warn arguments may pass through client/model</td><td>MCP host/model boundary</td><td>Review host and model configuration</td><td>Use local CLI for sensitive facts <code>[tested/statement]</code></td></tr>
+<tr><td>Compliance</td><td>Treating estimate as tax advice or filing</td><td>Output has non-advice/non-filing boundaries</td><td>Tool is not filing software</td><td>Read boundaries and disclaimer</td><td>Human tax-professional review; do not file <code>[tested/statement]</code></td></tr>
+</tbody></table></div>
+<h3>Minimal evidence checklist</h3>
+<p>Every claim of &quot;verifiable tax calculation/planning&quot; must include all six items:</p>
+<ol>
+<li>Engine and version (tool name/version, MCP or CLI, whether a model/network is invoked);</li>
+<li>Fact inputs (synthetic/redacted, year, filing status, classified income, deductions, family/credits, state code);</li>
+<li>Supported scope (year and state profile; whether unsupported items fail closed);</li>
+<li>Output evidence (structured JSON, results, calculation trace, assumptions, warnings, sources);</li>
+<li>Cross-check (bracket table/second tool/independent recomputation/official table, and how differences are handled);</li>
+<li>Boundaries and professional review (unmodeled cases, privacy boundary, non-advice statement, human review record).</li>
+</ol>
+<p>If any item is missing, &quot;saved X in tax&quot; is just an unverifiable number.</p>
+<h2>Applicable boundaries and &quot;not recommended&quot;</h2>
+<h3>Technical boundaries</h3>
+<ul>
+<li><strong>Scope</strong>: only US individual federal tax and some state profiles (CA/TX/WA etc.) were tested for TY2024–TY2026; corporate tax, partnerships/trusts, international, multi-state nonresident allocation, local taxes, property tax, and sales tax are not modeled.</li>
+<li><strong>Tool coverage</strong>: only a subset of the 45 tools was tested (federal calculation, deductions, scenarios, quarterly, capital gains, year changes, state tax, plan, CLI); not every tool&#39;s inputs, outputs, and boundaries were verified.</li>
+<li><strong>Filing and forms</strong>: outputs are estimates and planning drafts; the tool does not fill, sign, or e-file returns; form-filling tools and filing workflows were not verified.</li>
+<li><strong>Year and state profiles</strong>: numeric state years differ; CA 2026 notes TY2024 FTB rate schedules; uncovered state-years fail closed and cannot be extrapolated.</li>
+<li><strong>Hosts and end-to-end</strong>: only local stdio and local CLI were tested; Claude Desktop/Code/Cursor/Kiro end-to-end, HTTP transport, and multi-user use were not verified.</li>
+</ul>
+<h3>Compliance and security boundaries</h3>
+<ul>
+<li><strong>Not tax advice</strong>: this page and tool outputs are educational/planning estimates, not tax, legal, or financial advice, and do not replace a CPA/tax professional; do not use them directly for filing or major transactions.</li>
+<li><strong>Privacy</strong>: never enter real names, SSNs, addresses, employer IDs, or account numbers; the tool declares these identity fields unnecessary, and local facts files reject unknown fields and use mode 0600.</li>
+<li><strong>MCP data flow</strong>: the MCP server declares no network and no storage, but MCP clients and model providers may process tool arguments; use the local CLI or a local model for sensitive real facts and do not upload to the cloud.</li>
+<li><strong>Jurisdiction and year</strong>: tax law changes by year and jurisdiction; verify official tables, state tax authority guidance, and currently effective rules; do not treat older profiles as current law.</li>
+<li><strong>Record keeping</strong>: keep inputs, year, tool version, sources, assumptions, and warnings; do not keep only the &quot;final tax saved&quot; number.</li>
+</ul>
+<h3>Verification boundaries</h3>
+<div class="table-wrap"><table><thead><tr><th>Verification layer</th><th>Method</th><th>Applies to</th></tr></thead><tbody>
+<tr><td>Year/status</td><td>Check explicit taxYear and filingStatus inputs</td><td>Every calculation</td></tr>
+<tr><td>Brackets</td><td><code>get_tax_brackets</code> vs output and official table</td><td>Every income change</td></tr>
+<tr><td>Input completeness</td><td>Check classified income, deductions, family facts</td><td>Every input</td></tr>
+<tr><td>Cross-calculation</td><td>Second tool/independent recompute/structured trace</td><td>Material conclusions</td></tr>
+<tr><td>State profile</td><td>Check available years, fail-closed errors, notes</td><td>Cross-state comparison</td></tr>
+<tr><td>Privacy</td><td>Local CLI, 0600, unknown-field rejection, host review</td><td>Sensitive facts</td></tr>
+<tr><td>Compliance</td><td>Disclaimer and professional review</td><td>External outputs</td></tr>
+</tbody></table></div>
+<p>Do not use &quot;the model says it saves tax&quot; as the acceptance criterion.</p>
+<h3>Operating boundaries</h3>
+<ul>
+<li><strong>Fix year/status/jurisdiction before filling facts</strong>; do not compare amounts across years.</li>
+<li><strong>Use classified income and complete deduction/family fields</strong>; do not pass grossIncome only.</li>
+<li><strong>Recompute with official tables or a second tool</strong>; explain differences (such as the $6 bracket difference) before adopting them.</li>
+<li><strong>Stop on uncovered state-years</strong>; do not extrapolate from a nearby state or older year.</li>
+<li><strong>Use local CLI for sensitive facts</strong>; confirm the MCP host and model data boundary.</li>
+<li><strong>Label every output as estimate/non-advice</strong>; have a tax professional review material decisions.</li>
+</ul>
+<h3>When to switch routes</h3>
+<div class="table-wrap"><table><thead><tr><th>Situation</th><th>More suitable route</th></tr></thead><tbody>
+<tr><td>Formal filing, signature, e-filing</td><td>Official filing software / licensed tax professional / IRS channels</td></tr>
+<tr><td>Complex business, partnership, international, multi-state</td><td>Professional tax software + CPA/EA</td></tr>
+<tr><td>Only official rules/forms guidance needed</td><td>IRS official publications and forms</td></tr>
+<tr><td>Another jurisdiction (e.g., Korea)</td><td>Jurisdiction-specific tools/official systems (not verified on this page)</td></tr>
+<tr><td>Highly sensitive real facts</td><td>Local CLI/offline tooling + human review, not cloud MCP</td></tr>
+<tr><td>Need current-law changes</td><td>Official releases and professional confirmation, not an older profile</td></tr>
+</tbody></table></div>
+<h2>7 non-obvious trade-offs</h2>
+<h3>A deterministic tool solves arithmetic and reproducibility, not tax judgment</h3>
+<p><code>irs-taxpayer-mcp</code> returns the same number for the same input with a trace, assumptions, and sources; but &quot;should I do a Roth conversion&quot; or &quot;should I itemize&quot; still depends on fact completeness, future rates, cash flow, and personal circumstances. The page separates deterministic calculation from professional judgment instead of presenting tool output as advice.</p>
+<h3>Local CLI is more private but loses assistant orchestration</h3>
+<p>The local CLI does not start MCP, invoke a model, or make network requests, and facts files use mode 0600—good for sensitive real facts; MCP&#39;s 45 tools suit interactive comparison and explanation. Real flows often combine &quot;local CLI for numbers + MCP/human for organizing questions&quot; rather than choosing one.</p>
+<h3>Fail closed is better than &quot;a rough number&quot;</h3>
+<p>NY TY2026 returns data unavailable, taxYear 2023 is rejected, and invalid state codes error; these break the flow but are safer than approximating with a nearby year/state. Out-of-scope requests should fail explicitly instead of letting the model fill gaps.</p>
+<h3>Input field completeness determines the result</h3>
+<p>The same tool returned federal $25,680 with no FICA when given only grossIncome $197,000; adding w2Income $185,000 and capitalGains $12,000 produced federal $24,840 and FICA $14,122. The input template matters more than a natural-language description of income.</p>
+<h3>State tax models need separate year/source checks</h3>
+<p>A CA 2026 estimate notes TY2024 FTB rate schedules; <code>get_state_tax_info</code> also warns that reference metadata may span source years. A correct federal year does not mean the state profile was updated in the same year; cross-state comparisons must record the state model year.</p>
+<h3>Detail rows and summaries can disagree; recompute independently</h3>
+<p>For single $85,000, bracket rows sum to $9,870 while the tool summary shows $9,876; structured CLI output also uses $9,876. The difference may come from tax-table midpoint/rounding, but either way explain it with official tables or independent calculation before relying on a summary line.</p>
+<h3>&quot;Tax savings&quot; is a scenario difference, not a forecast</h3>
+<p>The Roth simulation shows +$6,600 and the capital-gains optimizer shows $5,550 of 0% bracket room; these are model differences under given inputs, not future returns or filing outcomes. Every conclusion needs inputs, year, assumptions, and unmodeled items.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Source URL</th><th>Fetched</th><th>License</th><th>Confidence</th></tr></thead><tbody>
+<tr><td><code>irs-taxpayer-mcp</code> 1.3.1 / 45 tools / serverInfo</td><td>Skill Attest local testing</td><td>https://www.npmjs.com/package/irs-taxpayer-mcp</td><td>2026-12-16</td><td>MIT (repo declaration)</td><td>verified (behavior) / claimed (license)</td></tr>
+<tr><td>TY2026 brackets, standard deduction, capital-gains thresholds, Social Security wage base</td><td>Local testing (M9.20 §14)</td><td>https://github.com/dma9527/irs-taxpayer-mcp</td><td>2026-12-16</td><td>MIT</td><td>verified (tool output)</td></tr>
+<tr><td>MFJ $197,000 federal tax $24,840 / detail $23,040 + $1,800</td><td>Local testing</td><td>https://github.com/dma9527/irs-taxpayer-mcp</td><td>2026-12-16</td><td>Synthetic data</td><td>verified</td></tr>
+<tr><td>Two-child tax plan $20,440 / FICA $14,122 / total tax $34,562</td><td>Local testing</td><td>https://github.com/dma9527/irs-taxpayer-mcp</td><td>2026-12-16</td><td>Synthetic data</td><td>verified</td></tr>
+<tr><td>Standard vs itemized $39,015 vs $32,200; Roth conversion +$6,600; quarterly $4,707; 0% capital-gains room $5,550</td><td>Local testing</td><td>https://github.com/dma9527/irs-taxpayer-mcp</td><td>2026-12-16</td><td>Synthetic data</td><td>verified</td></tr>
+<tr><td>CA/TX/WA state comparison and NY 2026 fail-closed; CA notes TY2024 FTB schedules</td><td>Local testing</td><td>https://github.com/dma9527/irs-taxpayer-mcp</td><td>2026-12-16</td><td>Synthetic data</td><td>verified</td></tr>
+<tr><td>TY2025→TY2026 rule changes</td><td>Local testing</td><td>https://github.com/dma9527/irs-taxpayer-mcp</td><td>2026-12-16</td><td>Synthetic data</td><td>verified</td></tr>
+<tr><td>Local CLI template 0600, unknown-field rejection, plan JSON privacy/trace/sources</td><td>Local testing</td><td>https://github.com/dma9527/irs-taxpayer-mcp</td><td>2026-12-16</td><td>Synthetic data</td><td>verified</td></tr>
+<tr><td>IRS Revenue Procedure 2025-32</td><td>Source returned by tool</td><td>https://www.irs.gov/irb/2025-45_IRB#REV-PROC-2025-32</td><td>2026-12-16</td><td>Public government document</td><td>claimed (tool citation)</td></tr>
+<tr><td>Core skill desktop research (irs-taxpayer-mcp etc.)</td><td>M9.10</td><td>—</td><td>2026-12-12</td><td>Per repo declarations</td><td>claimed</td></tr>
+</tbody></table></div>
+<p>Confidence annotations: local test items = verified; README/doc, tool sources, and desktop-research items = claimed. This page contains no &quot;guaranteed tax savings/tax advice/production-ready&quot; phrasing; other years/states, business/international, form filing, and host end-to-end use are explicitly marked unverified.</p>
+<h2>Evidence coverage</h2>
+<ul>
+<li><strong>Completed</strong>: installed and started <code>irs-taxpayer-mcp</code> 1.3.1 (stdio, 45 tools, serverInfo); checked TY2026 single/MFJ brackets, standard deduction, capital-gains thresholds, and Social Security wage base.</li>
+<li><strong>Completed</strong>: used synthetic facts to verify federal tax (MFJ $197,000 with capital gains), a tax plan with 2 children ($20,440 federal tax / $34,562 total tax / $162,438 take-home), standard vs itemized ($39,015 vs $32,200), Roth conversion simulation (+$6,600), quarterly estimates ($4,707), capital-gains optimization ($5,550 0% room), and 2025→2026 rule changes.</li>
+<li><strong>Completed</strong>: verified CA/TX/WA state comparison, NY TY2026 fail-closed, invalid state code error, and CA profile-year note; verified local CLI <code>template</code> (0600), <code>validate</code> (rejects unknown fields), <code>plan --json</code> (<code>privacy/modelInvoked=false</code>, sources, 9-step trace), and unsupported-year fail-closed behavior.</li>
+<li><strong>Completed</strong>: recorded input-completeness differences (grossIncome only vs classified fields) and the single $85,000 bracket detail/summary $6 difference as cross-check failure modes.</li>
+<li><strong>Unverified</strong>: remaining tools, all state-year profiles, business/partnership/trust/international, multi-state allocation, local taxes, real PII scenarios, form filling and filing, host end-to-end, HTTP transport, and professional tax review. These need revalidation in your environment; this page does not write them as done.</li>
+</ul>
+<blockquote><p>This page is a scenario-skill-stack article and does not constitute tax, legal, or financial advice or a &quot;guaranteed tax savings&quot; commitment. If you revalidate in your own project, keep the engine version, year/status/state, complete synthetic facts, structured output and trace, sources/assumptions/warnings, cross-check results, privacy boundary, and human review record.</p></blockquote>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

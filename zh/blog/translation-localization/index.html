@@ -1,0 +1,210 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>翻译与本地化怎么做得可审校：术语表、占位符保护与回译 · Skill Attest 博客</title>
+    <meta name="description" content="用文档级证据梳理翻译与本地化场景的技能组合：Lara Translate 的术语表/翻译记忆、Folio 的排版保留、fukidashi 的漫画本地化，以及“先术语再翻译再排版”的顺序。明确区分内容翻译与软件本地化，附 12 类失败模式与本地验证清单。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/translation-localization/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="翻译与本地化怎么做得可审校：术语表、占位符保护与回译 · Skill Attest 博客" />
+    <meta property="og:description" content="用文档级证据梳理翻译与本地化场景的技能组合：Lara Translate 的术语表/翻译记忆、Folio 的排版保留、fukidashi 的漫画本地化，以及“先术语再翻译再排版”的顺序。明确区分内容翻译与软件本地化，附 12 类失败模式与本地验证清单。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/translation-localization/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/translation-localization/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">场景技能组合</span><span class="tag">翻译与本地化</span><span class="tag">术语表</span><span class="tag">i18n</span><span class="tag">MCP</span></p>
+    <h1>翻译与本地化怎么做得可审校：术语表、占位符保护与回译</h1>
+    <p class="blog-lede">用文档级证据梳理翻译与本地化场景的技能组合：Lara Translate 的术语表/翻译记忆、Folio 的排版保留、fukidashi 的漫画本地化，以及“先术语再翻译再排版”的顺序。明确区分内容翻译与软件本地化，附 12 类失败模式与本地验证清单。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>用户真正要的不是“把一段文字换成另一种语言”，而是四件事：</p>
+<ol>
+<li><strong>术语一致</strong>：同一概念在全站/全文档用同一个译法；</li>
+<li><strong>占位符不坏</strong>：<code>{name}</code>、<code>%s</code>、<code>{count}</code> 等占位符与代码结构不被翻译破坏；</li>
+<li><strong>排版保留</strong>：标题、列表、表格、代码块在目标语言里仍然可读；</li>
+<li><strong>可审校</strong>：母语审校能对照原文与术语表逐条检查，而不是只看“通顺”。</li>
+</ol>
+<blockquote><p>一句话：翻译与本地化的核心不是“翻出来”，而是<strong>术语一致、结构不坏、可回译审校</strong>。</p></blockquote>
+<h2>前置条件</h2>
+<div class="table-wrap"><table><thead><tr><th>前置</th><th>说明</th><th>缺失时的表现</th></tr></thead><tbody>
+<tr><td>源文件与格式</td><td>Markdown/JSON/PO/字幕等</td><td>格式解析错，结构破坏</td></tr>
+<tr><td>术语表</td><td>关键术语与固定译法</td><td>同一概念多种译法</td></tr>
+<tr><td>目标语言与地区</td><td>语言对、地区变体（如 zh-CN/zh-TW）</td><td>用错变体或文化不适配</td></tr>
+<tr><td>占位符清单</td><td><code>{x}</code>、<code>%s</code>、<code>{count}</code> 等</td><td>占位符被翻译或丢失</td></tr>
+<tr><td>翻译记忆</td><td>历史译文与上下文</td><td>重复内容不一致</td></tr>
+<tr><td>审校人</td><td>母语审校与领域专家</td><td>译文通顺但术语错</td></tr>
+<tr><td>数据边界</td><td>是否含敏感/版权内容</td><td>内容外泄或侵权</td></tr>
+</tbody></table></div>
+<h2>推荐流程与验证顺序</h2>
+<p>以下流程是<strong>组合假设（H）</strong>，基于 2026-12-12 的公开 README/配置快照整理；标“文档级”的步骤只有仓库文档支持，标“需本地验证”的步骤必须在你的环境复跑。</p>
+<ol>
+<li><strong>提取文本</strong>：从源文件抽取可翻译字符串，保留结构与占位符（需本地验证）。</li>
+<li><strong>加载术语表与记忆</strong>：Lara 的 README 声称提供翻译记忆与术语表（文档级，未本地验证）。</li>
+<li><strong>翻译</strong>：按语言对与上下文翻译，占位符原样保留（需本地验证）。</li>
+<li><strong>排版/本地化</strong>：Folio 保留排版翻译、fukidashi 做漫画 OCR/修复/排版（文档级，未本地验证）。</li>
+<li><strong>回译抽检</strong>：把关键段落回译到源语言，检查语义漂移（需本地验证）。</li>
+<li><strong>母语审校</strong>：对照原文与术语表逐条检查（需本地验证）。</li>
+<li><strong>回写与校验</strong>：把译文写回源格式，检查占位符与结构完整（需本地验证）。</li>
+</ol>
+<blockquote><p>顺序要点：<strong>先术语再翻译再排版</strong>。先翻译后补术语，会导致全文返工。</p></blockquote>
+<h2>5 个对比维度</h2>
+<h3>内容翻译 vs 软件本地化</h3>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th>内容翻译</th><th>软件本地化</th></tr></thead><tbody>
+<tr><td>对象</td><td>文章、文档、字幕</td><td>i18n 文件、UI 字符串</td></tr>
+<tr><td>关键风险</td><td>术语、语气、文化</td><td>占位符、复数、长度、RTL</td></tr>
+<tr><td>工具</td><td>Lara、通用 LLM</td><td>i18n 框架 + 翻译工具</td></tr>
+<tr><td>验证</td><td>回译、母语审校</td><td>占位符校验、UI 截图</td></tr>
+</tbody></table></div>
+<p>判断：通用翻译工具强在内容，软件本地化需要占位符保护与 UI 验证；两者不能混为一谈。</p>
+<h3>术语表 vs 无术语表</h3>
+<div class="table-wrap"><table><thead><tr><th>方式</th><th>一致性</th><th>维护成本</th><th>风险</th></tr></thead><tbody>
+<tr><td>有术语表</td><td>高</td><td>需维护</td><td>术语过时</td></tr>
+<tr><td>无术语表</td><td>低</td><td>低</td><td>同一概念多种译法</td></tr>
+<tr><td>术语表 + 记忆</td><td>最高</td><td>高</td><td>需治理</td></tr>
+</tbody></table></div>
+<p>判断：术语表是本地化质量的地基；没有它，长文档的术语会漂移。</p>
+<h3>排版保留 vs 纯文本</h3>
+<div class="table-wrap"><table><thead><tr><th>方式</th><th>可读性</th><th>风险</th><th>适用</th></tr></thead><tbody>
+<tr><td>保留排版（Folio 文档）</td><td>高</td><td>排版破坏</td><td>文档、论文</td></tr>
+<tr><td>纯文本</td><td>低</td><td>结构丢失</td><td>快速草稿</td></tr>
+<tr><td>结构化（JSON/PO）</td><td>中</td><td>占位符风险</td><td>软件本地化</td></tr>
+</tbody></table></div>
+<p>判断：排版保留适合文档；软件本地化优先结构化格式，便于校验占位符。</p>
+<h3>机器翻译 vs 人工审校</h3>
+<div class="table-wrap"><table><thead><tr><th>方式</th><th>速度</th><th>质量</th><th>成本</th></tr></thead><tbody>
+<tr><td>纯机器</td><td>快</td><td>术语/语气不稳</td><td>低</td></tr>
+<tr><td>机器 + 母语审校</td><td>中</td><td>高</td><td>中</td></tr>
+<tr><td>纯人工</td><td>慢</td><td>最高</td><td>高</td></tr>
+</tbody></table></div>
+<p>判断：对外内容至少机器 + 母语审校；纯机器适合内部草稿。</p>
+<h3>隐私 vs 便利</h3>
+<p>云翻译服务方便，但内容可能含未公开信息或客户数据。本地模型牺牲部分质量换取不出机；混合路线需要明确哪些内容可以上云。</p>
+<h2>失败模式与验证</h2>
+<p>翻译与本地化失败按六层拆：<strong>环境、输入、术语、结构、审校、合规</strong>。本页为 CP-B，全部条目需在目标环境复验；标“文档级”的仅表示仓库 README 有相关描述。</p>
+<div class="table-wrap"><table><thead><tr><th>层次</th><th>失败模式</th><th>典型现象</th><th>根因</th><th>检测方法</th><th>缓解 / 验证</th></tr></thead><tbody>
+<tr><td>环境</td><td>服务/登录失败</td><td>无法翻译</td><td>认证或网络问题</td><td>看错误响应</td><td>校验登录与网络</td></tr>
+<tr><td>环境</td><td>语言对不支持</td><td>回退或报错</td><td>不在支持列表</td><td>查文档</td><td>换工具或人工</td></tr>
+<tr><td>输入</td><td>格式解析错</td><td>结构破坏</td><td>非标准格式</td><td>对照原文</td><td>用标准格式</td></tr>
+<tr><td>输入</td><td>占位符被翻译</td><td>运行时缺值</td><td>未保护占位符</td><td>占位符校验</td><td>占位符白名单</td></tr>
+<tr><td>术语</td><td>术语不一致</td><td>同一概念多种译法</td><td>无术语表</td><td>术语抽查</td><td>术语表 + 记忆</td></tr>
+<tr><td>术语</td><td>术语过时</td><td>用旧译法</td><td>术语表未更新</td><td>对照最新术语</td><td>术语版本化</td></tr>
+<tr><td>结构</td><td>复数/性别错</td><td>语法错误</td><td>目标语言规则不同</td><td>母语审校</td><td>支持复数规则</td></tr>
+<tr><td>结构</td><td>长度溢出</td><td>UI 截断</td><td>译文变长</td><td>UI 截图</td><td>预留空间/缩写</td></tr>
+<tr><td>结构</td><td>RTL 排版错</td><td>从右到左语言错位</td><td>未处理 RTL</td><td>目检</td><td>RTL 支持</td></tr>
+<tr><td>审校</td><td>只求通顺</td><td>术语/事实错</td><td>无对照审校</td><td>回译抽检</td><td>母语审校</td></tr>
+<tr><td>审校</td><td>文化不适配</td><td>冒犯/误解</td><td>直译习语</td><td>文化审校</td><td>本地化改写</td></tr>
+<tr><td>合规</td><td>版权内容外泄</td><td>侵权/泄露</td><td>未授权内容</td><td>审查来源</td><td>只用授权内容</td></tr>
+</tbody></table></div>
+<h3>最小证据清单</h3>
+<p>每次“Agent 翻译/本地化”至少保留：源文件与格式、术语表版本、语言对、占位符校验结果、回译抽检、母语审校记录、数据边界判断。缺任意一项，“翻译完成”只是文本替换。</p>
+<h2>证据清单与边界</h2>
+<p>状态列取值：verified / claimed / 未验证。本页为 CP-B，<strong>没有 verified 项</strong>；claimed 指公开 README/配置快照（2026-12-12），未验证指需要本地复跑。</p>
+<div class="table-wrap"><table><thead><tr><th>项目</th><th>证据等级</th><th>状态</th><th>说明</th></tr></thead><tbody>
+<tr><td>Lara 提供翻译记忆与术语表</td><td>L2 文档</td><td>claimed</td><td>README 描述，未本地执行</td></tr>
+<tr><td>Folio 保留排版翻译</td><td>L2 文档</td><td>claimed</td><td>README 描述，未本地执行</td></tr>
+<tr><td>fukidashi 漫画 OCR/修复/排版</td><td>L2 文档</td><td>claimed</td><td>README 描述，未本地执行</td></tr>
+<tr><td>各工具宿主列表</td><td>L2 文档</td><td>claimed</td><td>配置示例，未在宿主端到端</td></tr>
+<tr><td>组合链“术语→翻译→排版→审校”可行</td><td>H 组合假设</td><td>未验证</td><td>需本地联调</td></tr>
+<tr><td>软件本地化（i18n 文件/占位符）覆盖</td><td>—</td><td>未验证</td><td>文档未覆盖，需补工具</td></tr>
+<tr><td>回译能发现语义漂移</td><td>—</td><td>未验证</td><td>需对照实验</td></tr>
+</tbody></table></div>
+<p>边界：本页不声称任何工具“已验证”“生产可用”或“宿主端到端可用”；软件本地化（i18n 文件/占位符）在文档级证据中未覆盖，需要额外工具与本地验证。</p>
+<h2>不建议使用与换路线</h2>
+<ul>
+<li><strong>不建议把内容翻译工具直接用于软件本地化</strong>：占位符与复数规则会坏。</li>
+<li><strong>不建议无术语表翻长文档</strong>：术语会漂移。</li>
+<li><strong>不建议纯机器译文直接对外</strong>：至少母语审校。</li>
+<li><strong>不建议翻译未授权版权内容</strong>：法律风险。</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>场景</th><th>更合适的路线</th></tr></thead><tbody>
+<tr><td>软件本地化（i18n）</td><td>i18n 框架 + 占位符校验 + 翻译工具</td></tr>
+<tr><td>文档/论文翻译</td><td>保留排版工具 + 术语表 + 母语审校</td></tr>
+<tr><td>漫画/字幕本地化</td><td>专用 OCR/排版工具 + 人工</td></tr>
+<tr><td>内部草稿</td><td>通用 LLM + 术语表</td></tr>
+<tr><td>法律/医疗翻译</td><td>认证译员，不用机器</td></tr>
+</tbody></table></div>
+<h2>非显而易见取舍</h2>
+<h3>内容翻译与软件本地化是两条路</h3>
+<p>通用翻译工具强在内容，但软件本地化需要占位符保护、复数规则与 UI 验证。把内容工具直接套到 i18n 文件，占位符会被翻译坏。</p>
+<h3>术语表是地基</h3>
+<p>没有术语表，长文档的术语会漂移；术语表需要版本化，否则过时术语会污染新译文。</p>
+<h3>回译是低成本质检</h3>
+<p>把关键段落回译到源语言，能快速发现语义漂移；它不能替代母语审校，但能在审校前筛掉明显错误。</p>
+<h3>排版保留有代价</h3>
+<p>保留排版让文档可读，但排版破坏时更难定位；结构化格式（JSON/PO）便于校验，但牺牲可读性。按内容类型选。</p>
+<h3>隐私是路线选择</h3>
+<p>云翻译方便，但未公开内容不应默认上云；本地模型牺牲质量换取不出机。</p>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>来源</th><th>抓取时间</th><th>置信度</th></tr></thead><tbody>
+<tr><td>Lara / Folio / fukidashi 工具描述与宿主</td><td>M9.10 §2 B14（GitHub README 快照）</td><td>2026-12-12</td><td>claimed（L2 文档）</td></tr>
+<tr><td>组合链与顺序</td><td>M9.10 §2 B14 D5（H）</td><td>2026-12-12</td><td>未验证（组合假设）</td></tr>
+<tr><td>失败模式分层</td><td>本地化工程通用经验 + M9.10</td><td>2026-12-12</td><td>未验证（需本地复验）</td></tr>
+</tbody></table></div>
+<h2>延伸阅读</h2>
+<ul>
+<li><a href="../meeting-notes/">会议纪要怎么做得可执行</a>：多语言会议内容的转写与摘要。</li>
+<li><a href="../knowledge-base/">知识库建设怎么做得可维护</a>：多语言知识的检索与引用。</li>
+<li><a href="../code-review/">代码审查怎么做得可执行</a>：i18n 变更的审查要点。</li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

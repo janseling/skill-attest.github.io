@@ -1,0 +1,246 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How to go from source to a verifiable PDF in academic writing: arXiv extraction, Tectonic compilation, and pypdf read-back · Skill Attest Blog</title>
+    <meta name="description" content="Use arxiv-latex-mcp to extract an arXiv paper&#39;s abstract, sections, and LaTeX source, compile a synthetic LaTeX fixture with the single-binary Tectonic 0.17.0, then read title, abstract, sections, equation, table, and reference back with pypdf 7.3.1. Covers search precision, argument validation, missing template packages, missing output directories, first-run font downloads, and source PII boundaries, plus 16 failure modes and a six-item evidence checklist." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/academic-writing/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="How to go from source to a verifiable PDF in academic writing: arXiv extraction, Tectonic compilation, and pypdf read-back · Skill Attest Blog" />
+    <meta property="og:description" content="Use arxiv-latex-mcp to extract an arXiv paper&#39;s abstract, sections, and LaTeX source, compile a synthetic LaTeX fixture with the single-binary Tectonic 0.17.0, then read title, abstract, sections, equation, table, and reference back with pypdf 7.3.1. Covers search precision, argument validation, missing template packages, missing output directories, first-run font downloads, and source PII boundaries, plus 16 failure modes and a six-item evidence checklist." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/academic-writing/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/academic-writing/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">academic writing</span><span class="tag">LaTeX</span><span class="tag">arXiv</span><span class="tag">MCP</span></p>
+    <h1>How to go from source to a verifiable PDF in academic writing: arXiv extraction, Tectonic compilation, and pypdf read-back</h1>
+    <p class="blog-lede">Use arxiv-latex-mcp to extract an arXiv paper&#39;s abstract, sections, and LaTeX source, compile a synthetic LaTeX fixture with the single-binary Tectonic 0.17.0, then read title, abstract, sections, equation, table, and reference back with pypdf 7.3.1. Covers search precision, argument validation, missing template packages, missing output directories, first-run font downloads, and source PII boundaries, plus 16 failure modes and a six-item evidence checklist.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>What users really want is not &quot;have the model write a paragraph of a paper&quot; but a checkable academic-writing chain:</p>
+<ol>
+<li><strong>Source is obtainable</strong>: fetch an arXiv paper&#39;s abstract, section structure, and LaTeX source by ID instead of an unverifiable summary;</li>
+<li><strong>Compilation is reproducible</strong>: compile <code>.tex</code> into a PDF on the target machine and know which engine, packages, and templates are required;</li>
+<li><strong>Content is readable back</strong>: extract title, sections, equation, table, and references from the generated PDF instead of stopping at &quot;compile succeeded&quot;;</li>
+<li><strong>Boundaries are explicit</strong>: distinguish source extraction, local compilation, and a synthetic fixture so a demo is not presented as full-paper verification.</li>
+</ol>
+<blockquote><p>In one sentence: the core of academic writing is not &quot;generating text&quot; but the loop of <strong>source → compile → read-back → citation check</strong>; no step can be replaced by &quot;it looks written&quot;.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>What happens when missing</th></tr></thead><tbody>
+<tr><td>arXiv ID / paper source</td><td>Unique identifier for retrieval and extraction</td><td>Title-only search can match the wrong paper</td></tr>
+<tr><td>Extraction tool</td><td>For example <code>arxiv-latex-mcp</code>, with a working <code>uvx</code> environment</td><td>Cannot fetch sections or source</td></tr>
+<tr><td>LaTeX engine</td><td>Local TeX or a single binary such as Tectonic</td><td>Can edit text but cannot verify compilation</td></tr>
+<tr><td>Output directory</td><td>Explicitly created before compiling</td><td>Engine reports the output directory does not exist</td></tr>
+<tr><td>Template and packages</td><td>Paper template <code>.sty</code> and package dependencies</td><td>Source extraction succeeds but compilation fails</td></tr>
+<tr><td>Read-back tool</td><td>For example <code>pypdf</code></td><td>Only visual PDF inspection, no field-by-field check</td></tr>
+<tr><td>Data boundary</td><td>Paper source may contain author emails and other personal data</td><td>Copying it into a public article leaks PII</td></tr>
+</tbody></table></div>
+<h2>Recommended flow (tested arXiv extraction + Tectonic compilation + pypdf read-back route)</h2>
+<p>The following flow passed local testing on 2026-12-16: <code>arxiv-latex-mcp</code> 0.4.0 (launched via <code>uvx</code>, local stdio) extracted metadata, sections, and LaTeX source for arXiv:1706.03762; <code>Tectonic 0.17.0</code> compiled a synthetic LaTeX fixture; <code>pypdf 7.3.1</code> read back the PDF text. <strong>Compiling the original paper&#39;s full source did not pass (missing <code>nips_2017.sty</code>); what actually compiled was a synthetic fixture; end-to-end host integration, real submission templates, and the full citation pipeline were not verified.</strong></p>
+<ol>
+<li><strong>Fix the paper identifier</strong>: prefer an arXiv ID (e.g., <code>1706.03762</code>) rather than relying only on title search.</li>
+<li><strong>Fetch abstract and section structure</strong>: call <code>get_paper_abstract</code> and <code>list_paper_sections</code> to establish the section list and abstract facts first.</li>
+<li><strong>Fetch sections or full source on demand</strong>: use <code>get_paper_section</code> for short content (<code>section_path</code> must be the original section title); use <code>get_paper_prompt</code> only when full source is needed, and watch the context size.</li>
+<li><strong>Prepare a compilable fixture</strong>: build a synthetic <code>.tex</code> from extracted metadata and section names, including an equation, a table, cross-references, and a bibliography; do not copy the full paper into the verification draft.</li>
+<li><strong>Create the output directory before compiling</strong>: compile with an explicit engine into an existing directory and keep the log and PDF byte size.</li>
+<li><strong>Read back the PDF text</strong>: extract text with <code>pypdf</code> and check title, abstract, sections, equation, table, and references one by one.</li>
+<li><strong>Record boundaries</strong>: keep tool versions, call arguments, timings, failure logs, output sizes, read-back fields, and unverified items.</li>
+</ol>
+<p>Tested records:</p>
+<ul>
+<li><strong>Tools and versions</strong>: <code>arxiv-latex-mcp</code> 0.4.0 launched via <code>uvx arxiv-latex-mcp</code> and exposed 5 tools: <code>get_paper_prompt</code>, <code>get_paper_abstract</code>, <code>list_paper_sections</code>, <code>get_paper_section</code>, <code>search_papers</code>. <code>Tectonic 0.17.0</code> is a single aarch64 binary (no local Xcode license or full TeX installation required); <code>pypdf 7.3.1</code> imported and read PDFs.</li>
+<li><strong>Abstract extraction</strong>: <code>get_paper_abstract</code> with <code>arxiv_id: &quot;1706.03762&quot;</code> took 7 ms locally and returned a 1,142-character abstract matching the paper&#39;s topic.</li>
+<li><strong>Section extraction</strong>: <code>list_paper_sections</code> with the same <code>arxiv_id</code> took 2 ms and returned 8 sections: Introduction, Background, Model Architecture, Why Self-Attention, Training, Results, Conclusion, Attention Visualizations.</li>
+<li><strong>Per-section extraction</strong>: <code>get_paper_section</code> requires both <code>arxiv_id</code> and <code>section_path: &quot;Introduction&quot;</code>; it took 6 ms locally and returned 5,579 characters. <code>section_path</code> must be the exact section title, not a numeric index.</li>
+<li><strong>Full-source extraction</strong>: <code>get_paper_prompt</code> with <code>arxiv_id</code> took 3 ms and returned 74,162 characters of LaTeX source, including <code>\documentclass</code>, packages, custom commands, and body text. Full source is large and consumes significant context if pasted into a conversation.</li>
+<li><strong>Argument validation</strong>: using <code>paper_id</code> or <code>section</code> as argument names is rejected; error text names the missing required property, e.g., <code>Input validation error: &#39;arxiv_id&#39; is a required property</code> and <code>Input validation error: &#39;section_path&#39; is a required property</code>.</li>
+<li><strong>Search results</strong>: <code>search_papers</code> with query <code>transformer attention</code>, <code>max_results: 3</code> took 218 ms and returned 3 papers, the first being <code>2209.15001</code> &quot;Dilated Neighborhood Attention Transformer&quot;. A title-style query <code>ti:Attention Is All You Need</code>, <code>max_results: 1</code> returned a different paper, <code>1806.11202</code> &quot;Quit When You Can: Efficient Evaluation of Ensembles with Ordering Optimization&quot;. Search results must be manually checked by title and ID before being used as citations.</li>
+<li><strong>Synthetic source compilation</strong>: <code>.tmp-b12/work/main.tex</code> compiled successfully with <code>tectonic -X compile --outdir .tmp-b12/work/out .tmp-b12/work/main.tex</code>, producing a 25,004-byte PDF (the output directory must exist first). A 1,701-byte synthetic review fixture <code>review.tex</code> was then built with a title, placeholder author, abstract, citation to arXiv:1706.03762, the 8 section names, an equation, a table, and a <code>thebibliography</code>; it compiled to a 33,206-byte, 2-page PDF. The first compile log showed <code>downloading lmroman10-italic.otf</code>, indicating the engine may fetch font resources on demand.</li>
+<li><strong>PDF text read-back</strong>: <code>pypdf 7.3.1</code> read <code>review.pdf</code> as 2 pages; extracted text included the title &quot;Synthetic Literature Review Draft: Attention Mechanisms&quot;, the synthetic abstract, all 8 section names, the equation <code>score = extracted sections + compiled pages readback fields</code>, the three Table 1 status rows, and the reference <code>[1] A. Vaswani et al. Attention Is All You Need. arXiv:1706.03762, 2017.</code>. pypdf warned that <code>fontTools</code> was missing and it could not fully parse CFF Type1 font encodings, but text fields remained checkable; record the warning rather than treating &quot;warning but readable&quot; as clean.</li>
+<li><strong>Compilation failures (tested)</strong>: a missing output directory produced <code>error: output directory &quot;.tmp-b12/work/nonexistent-dir&quot; does not exist</code>; compiling the original arXiv paper source directly failed at line 17 with <code>! LaTeX Error: File &#39;nips_2017.sty&#39; not found.</code> and produced no pages (<code>No pages of output.</code>). Successful source extraction does not mean the original paper compiles.</li>
+<li><strong>Limitations</strong>: only one arXiv ID, one local engine, one synthetic fixture, and one PDF read-back tool were verified; end-to-end writing in a host, Overleaf/VCS sync, BibTeX/Biber citation processing, complex equations/figures, multilingual fonts, PDF visual fidelity, real submission templates, and academic-integrity boundaries were not verified.</li>
+</ul>
+<h2>5 comparison dimensions</h2>
+<h3>arXiv source extraction vs PDF text extraction</h3>
+<p>PDF extraction gives final-layout text, useful for quickly checking abstracts and paragraphs, but often loses equations, citation keys, table structure, and revision context; arXiv LaTeX source preserves section structure, <code>\cite</code> keys, and custom macros, making it suitable for writing and compilation input, but it requires handling templates, packages, and personal data in the source. Cross-check the two instead of treating them as substitutes.</p>
+<h3>Single-binary Tectonic vs full TeX distribution / Overleaf</h3>
+<p>A single-binary Tectonic lowers local and CI installation barriers without pulling a full TeX Live; but paper template <code>.sty</code> dependencies remain hard constraints, and the first compile may download fonts or resources. Full TeX Live is closer to submission environments, and Overleaf suits collaboration and template preview, but both can introduce environment drift and credential/sync issues. Pin the engine version, template version, and compile log.</p>
+<h3>Synthetic fixture compilation vs original full-paper compilation</h3>
+<p>A synthetic fixture verifies &quot;the engine works, a minimal document compiles, and the PDF can be read back&quot;, but cannot prove a given paper&#39;s templates and packages are all present. Compiling the original paper tests the real submission chain; here the original failed because <code>nips_2017.sty</code> was missing, so only fixture compilation passes and the result cannot be generalized to &quot;can compile any arXiv paper&quot;.</p>
+<h3>Section-level extraction vs full-source extraction</h3>
+<p><code>get_paper_section</code> fetches only the target section (5,579 characters for Introduction here), keeping context controlled and suiting verification and citation checks; <code>get_paper_prompt</code> returns 74,162 characters of full source, suiting full-structure or local compilation needs but easily crowding out context. Default to section-level extraction and explicitly save full source to a file when needed.</p>
+<h3>Compile success vs PDF text read-back</h3>
+<p>A successful exit code only means the engine reported no error; it does not prove title, abstract, sections, equation, table, and references made it into the PDF. Reading these fields back with <code>pypdf</code> confirms the artifact matches expectations; warnings from the read-back tool itself must also be recorded. &quot;Compiled&quot; without read-back is not an acceptance result.</p>
+<h2>Failure modes and validation methods</h2>
+<p>Academic-writing failures split into six layers: <strong>environment, retrieval, extraction, compilation, citation and content, data and compliance</strong>. Items marked <code>[tested]</code> come from the 2026-12-16 local verification; the rest are general experience and need revalidation in the target environment.</p>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Failure mode</th><th>Typical symptom</th><th>Root cause</th><th>Detection method</th><th>Mitigation / verification</th></tr></thead><tbody>
+<tr><td>Environment</td><td>Output directory missing</td><td><code>output directory ... does not exist</code></td><td>Directory not created before compile</td><td>Read engine error</td><td><code>mkdir -p</code> before compiling <code>[tested]</code></td></tr>
+<tr><td>Environment</td><td>First compile downloads fonts/resources</td><td>Log shows <code>downloading ...otf</code></td><td>Engine fetches resources on demand</td><td>Inspect first compile log</td><td>Pre-fetch resources or accept/record networked compile <code>[tested]</code></td></tr>
+<tr><td>Retrieval</td><td>Title-style query returns wrong paper</td><td><code>ti:Attention Is All You Need</code> returns <code>1806.11202</code></td><td>Search syntax/ranking not as expected</td><td>Check title, authors, ID</td><td>Verify by arXiv ID and human check <code>[tested]</code></td></tr>
+<tr><td>Retrieval</td><td>Taking the first keyword hit</td><td>First result is not the target paper</td><td>Relevance ranking</td><td>Inspect multiple results</td><td>Cross-check results; do not cite blindly <code>[tested]</code></td></tr>
+<tr><td>Extraction</td><td>Argument name mismatch</td><td>Missing required property error</td><td>Used <code>paper_id</code>/<code>section</code></td><td>Read tool error text</td><td>Use schema fields <code>arxiv_id</code>/<code>section_path</code> <code>[tested]</code></td></tr>
+<tr><td>Extraction</td><td>Section path is not the exact title</td><td>Section not found</td><td>Numeric or shortened <code>section_path</code></td><td>Compare with <code>list_paper_sections</code></td><td>Pass the exact section title <code>[tested]</code></td></tr>
+<tr><td>Extraction</td><td>Full source blows context</td><td>One call returns 74,162 characters</td><td>Fetching full source inline</td><td>Check returned character count</td><td>Fetch sections or write full source to disk <code>[tested]</code></td></tr>
+<tr><td>Extraction</td><td>Source contains author emails/PII</td><td>Personal data in source</td><td>Copying source into public pages</td><td>Scan emails/names before publishing</td><td>Quote only needed metadata; do not copy personal data <code>[tested]</code></td></tr>
+<tr><td>Compilation</td><td>Template package missing</td><td><code>File &#39;nips_2017.sty&#39; not found</code></td><td>Paper template dependency absent</td><td>Read compile log and page output</td><td>Install template package or explicitly verify fixture only <code>[tested]</code></td></tr>
+<tr><td>Compilation</td><td>Read-back tool font warning</td><td><code>fontTools is required...</code></td><td>PDF uses CFF/Type1 fonts</td><td>Inspect read-back stderr/warnings</td><td>Record warning and verify key fields <code>[tested]</code></td></tr>
+<tr><td>Compilation</td><td>Undefined cross-references</td><td><code>??</code> or undefined reference</td><td>Missing second pass or wrong label</td><td>Check log and PDF text</td><td>Compile multiple passes and read back numbers</td></tr>
+<tr><td>Citation</td><td>Citation keys and bibliography mismatch</td><td>In-text cites do not match list</td><td><code>.bib</code> key error or BibTeX/Biber not run</td><td>Compare keys against bibliography</td><td>Pin keys and read back <code>[1]</code></td></tr>
+<tr><td>Citation</td><td>Unchecked search result cited</td><td>Wrong paper cited</td><td>First hit is unreliable</td><td>Check ID/title/authors</td><td>Manually verify via DOI/arXiv ID <code>[tested]</code></td></tr>
+<tr><td>Content</td><td>Presenting synthetic fixture as research</td><td>Page/report misleads</td><td>Treating test draft as research content</td><td>Check type and provenance statement</td><td>Clearly label the synthetic fixture</td></tr>
+<tr><td>Data</td><td>Restricted or confidential manuscript</td><td>Unauthorized disclosure</td><td>Uploaded to an uncontrolled service</td><td>Review license and data classification</td><td>Use public arXiv source and synthetic data; keep sensitive drafts local</td></tr>
+<tr><td>Data</td><td>Generated content triggers academic misconduct</td><td>Ghostwriting or fabricated references</td><td>Model writes paper body or citations</td><td>Human review and provenance checks</td><td>Use only as tooling/editing aid; follow journal/university rules</td></tr>
+</tbody></table></div>
+<h3>Minimal evidence checklist</h3>
+<p>Every claim of &quot;the academic-writing chain compiles and is verifiable&quot; must include all six items:</p>
+<ol>
+<li>Paper identifier and provenance (arXiv ID/DOI, title, fetch date, license);</li>
+<li>Tools and versions (MCP tool name/version, launch method, engine version, read-back library version);</li>
+<li>Extraction results (abstract/section list/section text or source hash and character count);</li>
+<li>Compile record (input <code>.tex</code>, template/package dependencies, full command, log, output PDF byte size and page count);</li>
+<li>Read-back checks (whether title, abstract, sections, equation, table, and references appear, plus tool-warning record);</li>
+<li>Boundary statement (unverified items, whether it is a synthetic fixture, PII/license/academic-integrity confirmation).</li>
+</ol>
+<p>If any item is missing, &quot;can write/compile a paper&quot; is an unverified claim.</p>
+<h2>Applicable boundaries and &quot;not recommended&quot;</h2>
+<h3>Technical boundaries</h3>
+<ul>
+<li><strong>Paper scope</strong>: only metadata/section/source extraction for arXiv:1706.03762 was tested; other disciplines, non-English papers, older arXiv sources, and papers without LaTeX source were not verified.</li>
+<li><strong>Engine and templates</strong>: only Tectonic 0.17.0 compilation of a synthetic fixture was verified; the original template <code>nips_2017.sty</code> was missing, and real conference/journal templates and full TeX Live were not verified.</li>
+<li><strong>Citation pipeline</strong>: BibTeX/Biber was not run; <code>.bib</code> management, citation styles, and multilingual references were not verified; only one <code>thebibliography</code> entry was read back from the synthetic fixture.</li>
+<li><strong>Layout complexity</strong>: complex equations, algorithm pseudocode, multi-figure layouts, long tables, footnotes, appendices, and hyperlinks were not verified; the first compile may fetch fonts over the network.</li>
+<li><strong>Hosts and sync</strong>: only local stdio and a local CLI were tested; end-to-end use inside Claude Desktop/Code/Cursor/VS Code, Overleaf/Git sync, multi-user collaboration, and review were not verified.</li>
+<li><strong>Read-back quality</strong>: pypdf emitted a fontTools warning; PDF visual fidelity, font embedding completeness, and layout inspection were not verified.</li>
+</ul>
+<h3>Compliance and security boundaries</h3>
+<ul>
+<li><strong>PII</strong>: arXiv source may contain author emails, acknowledgements, and unpublished information; scan and redact before publishing a page or committing a repo; this page copies no personal data.</li>
+<li><strong>License and citation</strong>: confirm paper/template license and journal policy before using extracted source for writing assistance; verify citations against DOI/arXiv ID, and never treat model-generated references as real sources.</li>
+<li><strong>Academic integrity</strong>: the toolchain only assists retrieval, organization, editing, and compile checks; it does not ghostwrite, fabricate data, or bypass peer review; authorship responsibility remains with the author.</li>
+<li><strong>Restricted manuscripts</strong>: do not send unpublished, confidential, or NDA-bound papers to external retrieval/compile services; even local tools require checking data-retention policies.</li>
+</ul>
+<h3>Verification boundaries</h3>
+<div class="table-wrap"><table><thead><tr><th>Verification layer</th><th>Method</th><th>Applies to</th></tr></thead><tbody>
+<tr><td>Retrieval</td><td>Manual check of title/ID/authors</td><td>Before every citation</td></tr>
+<tr><td>Extraction</td><td>Check abstract/sections/source length and key fields</td><td>Every paper fetch</td></tr>
+<tr><td>Compilation</td><td>Pin engine and template; save full log</td><td>Every <code>.tex</code> change</td></tr>
+<tr><td>Read-back</td><td>Check title/equation/table/citations in PDF text</td><td>Every generated PDF</td></tr>
+<tr><td>Citation</td><td>Compare citation keys with bibliography list</td><td>Every citation change</td></tr>
+<tr><td>Compliance</td><td>Check emails/PII/license/journal policy</td><td>Every public release</td></tr>
+</tbody></table></div>
+<p>Do not use &quot;the model says it is written&quot; or &quot;compile has no red text&quot; as the success criterion.</p>
+<h3>Operating boundaries</h3>
+<ul>
+<li><strong>Fetch metadata before full text</strong>; use IDs instead of trusting the first search hit.</li>
+<li><strong>Extract sections on demand</strong>; write full source to disk first to avoid crowding context.</li>
+<li><strong>Create the output directory before compiling</strong>; save engine version, command, log, and PDF size/page count.</li>
+<li><strong>Read back after every compile</strong>; compare extracted fields with expectations item by item.</li>
+<li><strong>Report missing original templates honestly</strong>; do not present synthetic fixture compilation as original-paper compile success.</li>
+<li><strong>Prefer synthetic or public data</strong>; scan for PII and follow license and academic-integrity rules before publishing.</li>
+</ul>
+<h3>When to switch routes</h3>
+<div class="table-wrap"><table><thead><tr><th>Situation</th><th>More suitable route</th></tr></thead><tbody>
+<tr><td>Only need abstract/paragraphs</td><td>PDF extraction or reading the paper page; no full source needed</td></tr>
+<tr><td>Need full submission-template compilation</td><td>Full TeX Live / submission platform template + local compile</td></tr>
+<tr><td>Online multi-user collaboration and comments</td><td>Collaboration platform such as Overleaf (mind permissions/data boundary)</td></tr>
+<tr><td>Only format conversion needed</td><td>Conversion tool such as Pandoc; no MCP needed</td></tr>
+<tr><td>Strict citation management needed</td><td>Zotero/BibTeX/Biber + human verification</td></tr>
+<tr><td>Confidential or unpublished manuscript</td><td>Local offline toolchain; no external retrieval or upload</td></tr>
+</tbody></table></div>
+<h2>7 non-obvious trade-offs</h2>
+<h3>Source extraction working does not mean the original paper compiles</h3>
+<p><code>get_paper_prompt</code> returned 74,162 characters of source, but compiling it failed where <code>nips_2017.sty</code> was missing. Source availability and compile availability are two separate evidence chains; record &quot;extraction succeeded&quot; and &quot;compilation succeeded&quot; against their actual inputs separately.</p>
+<h3>Compile success does not mean content is correct</h3>
+<p>An exit code of 0 only proves syntax and dependencies passed; reading back title, abstract, 8 sections, equation, table, and references with <code>pypdf</code> confirmed the content reached the PDF. The acceptance criterion should be &quot;key fields readable back&quot;, not the absence of an error at the end of the log.</p>
+<h3>A synthetic fixture is minimal engine evidence, not paper verification</h3>
+<p>The synthetic <code>review.tex</code> proves &quot;Tectonic can compile a minimal document and the PDF can be read back&quot;, but it lacks the original paper&#39;s templates, packages, and complex layout. Writing that result as &quot;compiled the paper&quot; misleads readers; the accurate statement is &quot;engine chain verified, original template pending&quot;.</p>
+<h3>Search results need ID/title double-checking</h3>
+<p><code>ti:Attention Is All You Need</code> returned a different paper, <code>1806.11202</code>; trusting the first keyword/title hit introduces wrong citations. The stable practice is to confirm by arXiv ID/DOI, then check title and authors.</p>
+<h3>Full source is a context cost</h3>
+<p>A 74,162-character source response consumes significant context; a 5,579-character section is easier to verify and edit. When full source is needed, save it to a file and read on demand rather than repeatedly pasting it into the conversation.</p>
+<h3>A single binary lowers installation barriers but does not remove template dependencies</h3>
+<p>Tectonic 0.17.0 avoids a full TeX installation and worked around the local environment limit; but template <code>.sty</code> files and first-run font downloads remain real constraints. CI should pin the engine version, template packages, and resource-fetch strategy; &quot;has a binary&quot; does not mean &quot;compiles any paper&quot;.</p>
+<h3>The core of academic writing is the citation and compile loop</h3>
+<p>Models can help organize structure, rewrite, and check, but acceptance lives in source, compile logs, PDF read-back, and citation verification. Without that evidence, fluent generated text is not a verifiable academic-writing chain.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Source URL</th><th>Fetched</th><th>License</th><th>Confidence</th></tr></thead><tbody>
+<tr><td><code>arxiv-latex-mcp</code> 0.4.0 / 5 tools / argument schemas</td><td>Skill Attest local testing</td><td>https://github.com/takashiishida/arxiv-latex-mcp</td><td>2026-12-16</td><td>MIT (M9.10 desktop research)</td><td>verified (behavior) / claimed (license)</td></tr>
+<tr><td>arXiv:1706.03762 abstract 1,142 chars / 8 sections / Introduction 5,579 chars / source 74,162 chars</td><td>Local testing (M9.20 §13)</td><td>https://arxiv.org/abs/1706.03762</td><td>2026-12-16</td><td>Per arXiv page declaration</td><td>verified (extraction behavior)</td></tr>
+<tr><td>Search <code>transformer attention</code> 3 hits / <code>ti:</code> query returned 1806.11202</td><td>Local testing</td><td>https://arxiv.org/abs/1706.03762</td><td>2026-12-16</td><td>Public search results</td><td>verified</td></tr>
+<tr><td>Tectonic 0.17.0 synthetic fixture compile: 25,004 bytes / 33,206-byte 2-page PDF</td><td>Local testing</td><td>https://github.com/tectonic-typesetting/tectonic</td><td>2026-12-16</td><td>Per release package declaration</td><td>verified (behavior) / claimed (license)</td></tr>
+<tr><td>Original source compile failure: <code>nips_2017.sty</code> missing</td><td>Local testing</td><td>https://arxiv.org/abs/1706.03762</td><td>2026-12-16</td><td>Public source</td><td>verified</td></tr>
+<tr><td>pypdf 7.3.1 read-back of title/abstract/sections/equation/table/reference + fontTools warning</td><td>Local testing</td><td>https://pypi.org/project/pypdf/</td><td>2026-12-16</td><td>BSD-3-Clause (per package declaration)</td><td>verified (behavior) / claimed (license)</td></tr>
+<tr><td>Core skill desktop research (arxiv-latex-mcp etc.)</td><td>M9.10</td><td>—</td><td>2026-12-12</td><td>Per repo declarations</td><td>claimed</td></tr>
+</tbody></table></div>
+<p>Confidence annotations: local test items = verified; README/doc and desktop-research items = claimed. This page contains no &quot;production-ready/enterprise-grade&quot; phrasing; original full-paper compilation, the complete citation pipeline, real submission templates, and host end-to-end use are explicitly marked unverified.</p>
+<h2>Evidence coverage</h2>
+<ul>
+<li><strong>Completed</strong>: launched <code>arxiv-latex-mcp</code> 0.4.0, checked 5 tools and argument schemas; extracted arXiv:1706.03762 abstract, 8 sections, Introduction section (5,579 chars), and full LaTeX source (74,162 chars); checked argument-name errors and exact section-title requirement.</li>
+<li><strong>Completed</strong>: recorded search behavior and precision: <code>transformer attention</code> returned 3 hits; <code>ti:Attention Is All You Need</code> hit another paper <code>1806.11202</code>, so ID/title verification is mandatory.</li>
+<li><strong>Completed</strong>: compiled synthetic fixtures with <code>Tectonic 0.17.0</code> (<code>main.tex</code> 25,004 bytes; <code>review.tex</code> 33,206 bytes, 2 pages); recorded two failures (missing output directory, missing <code>nips_2017.sty</code>) and confirmed the original full paper did not compile.</li>
+<li><strong>Completed</strong>: read back title, abstract, sections, equation, table, and reference from the synthetic PDF with <code>pypdf 7.3.1</code>, and recorded the fontTools warning.</li>
+<li><strong>Unverified</strong>: other papers/disciplines and non-English manuscripts, real conference/journal templates, full TeX Live and Overleaf sync, BibTeX/Biber citation pipeline, complex equations/figures, PDF visual fidelity and font embedding, host end-to-end use, multi-user collaboration, and academic-integrity boundaries. These need revalidation in your environment; this page does not write them as done.</li>
+</ul>
+<blockquote><p>This page is a scenario-skill-stack article and does not constitute an &quot;academic writing guarantees compilation&quot; commitment. If you revalidate in your own project, keep the paper ID and provenance, tool and engine versions, extracted character counts and key fields, compile command/log/PDF size and page count, PDF read-back fields, and confirmation of synthetic/public data and PII/license compliance.</p></blockquote>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

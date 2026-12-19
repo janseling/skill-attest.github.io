@@ -1,0 +1,223 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Getting e-commerce operations metrics right: offline CSV, cohort analysis, and small operational actions · Skill Attest Blog</title>
+    <meta name="description" content="Combine Ryze&#39;s order/refund/cohort/product analysis skills with Shopify-family MCP servers into an &quot;export/pull → clean → cohort/product analysis → action recommendations → scoped execution → review&quot; operations chain. This page is document-level evidence (L2) plus a combination hypothesis (H), focused on metric definitions, refund lag, currency conversion, and multi-store, with 12 failure modes and a local verification checklist." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/ecommerce-operations/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Getting e-commerce operations metrics right: offline CSV, cohort analysis, and small operational actions · Skill Attest Blog" />
+    <meta property="og:description" content="Combine Ryze&#39;s order/refund/cohort/product analysis skills with Shopify-family MCP servers into an &quot;export/pull → clean → cohort/product analysis → action recommendations → scoped execution → review&quot; operations chain. This page is document-level evidence (L2) plus a combination hypothesis (H), focused on metric definitions, refund lag, currency conversion, and multi-store, with 12 failure modes and a local verification checklist." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/ecommerce-operations/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/ecommerce-operations/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">e-commerce operations</span><span class="tag">cohort analysis</span><span class="tag">metric definitions</span><span class="tag">MCP</span></p>
+    <h1>Getting e-commerce operations metrics right: offline CSV, cohort analysis, and small operational actions</h1>
+    <p class="blog-lede">Combine Ryze&#39;s order/refund/cohort/product analysis skills with Shopify-family MCP servers into an &quot;export/pull → clean → cohort/product analysis → action recommendations → scoped execution → review&quot; operations chain. This page is document-level evidence (L2) plus a combination hypothesis (H), focused on metric definitions, refund lag, currency conversion, and multi-store, with 12 failure modes and a local verification checklist.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>What e-commerce operations really wants is not &quot;let the agent read orders&quot; but four things:</p>
+<ol>
+<li><strong>Consistent definitions</strong>: GMV, refunds, cohort, and product performance use one set of definitions, and real-time API and offline exports line up;</li>
+<li><strong>Reproducible analysis</strong>: same time window, same definitions, anyone rerunning gets the same conclusion;</li>
+<li><strong>Small-step actions</strong>: from analysis to execution (inventory changes, campaign tweaks) only scoped, reversible actions, no automatic repricing or coupon issuance;</li>
+<li><strong>Clear boundaries</strong>: make clear which capabilities are document-level and which must be revalidated on your own store data, especially refund lag and currency conversion.</li>
+</ol>
+<blockquote><p>In one sentence: the core of e-commerce operations is not &quot;reading orders out&quot;, but <strong>making analysis, actions, and review reproducible and checkable under unified definitions</strong>.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>What happens when missing</th></tr></thead><tbody>
+<tr><td>Order/refund data source</td><td>Real-time Admin API or offline CSV export</td><td>Missing data or inconsistent definitions</td></tr>
+<tr><td>Metric definitions</td><td>Definitions of GMV, refunds, cohort, product performance</td><td>Conclusions do not line up, cannot review</td></tr>
+<tr><td>Time window</td><td>Unified analysis start/end time</td><td>Real-time and offline data misaligned</td></tr>
+<tr><td>Currency convention</td><td>Settlement currency and display currency</td><td>Wrong amount conversion</td></tr>
+<tr><td>Campaign calendar</td><td>Promotion/launch time points</td><td>Treating campaign swings as trends</td></tr>
+<tr><td>Refund handling rule</td><td>Refund booking time and convention</td><td>Metrics too high or too low</td></tr>
+<tr><td>Write scope</td><td>Which fields, which SKUs may change</td><td>Wrong price/inventory changes</td></tr>
+<tr><td>Redaction requirement</td><td>Handling PII in exported files</td><td>Privacy leak</td></tr>
+</tbody></table></div>
+<h2>Recommended flow and verification order</h2>
+<p>Below, &quot;document-level capability&quot; and &quot;steps that need local verification&quot; are separated. <strong>Document-level capability comes from repo READMEs (L2 snapshot 2026-12-12); the combination chain is a hypothesis (H); this page was not tested end-to-end locally or in a host.</strong></p>
+<p><strong>Document-level capability (README provides config/commands)</strong></p>
+<ol>
+<li>Selection: <code>Ryze-AI-Adgent/shopify-mcp</code> (243★, MIT, 2026-12-11, order/refund/customer cohort/product analysis, Claude Code plugin + Claude skills + offline CSV); <code>GeLi2001/shopify-mcp</code> (253★, MIT, 2026-12-08, Shopify Admin API, Claude Desktop/Cursor, npx); <code>antoineschaller/shopify-mcp-server</code> (20★, MIT, 2026-10-27, Claude Desktop, npx); <code>amir-bengherbi/shopify-mcp-server</code> (19★, MIT, 2026-11-16, Claude Desktop/Cursor, npx).</li>
+<li>Configure per docs: Ryze provides <code>/plugin install shopify@shopify-mcp</code> and a skill ZIP that can be uploaded directly to Claude.ai/Desktop; the others provide Claude Desktop JSON or npx.</li>
+<li>Auth: Shopify Admin API token/OAuth; analysis skills can use offline CSV without a token.</li>
+</ol>
+<p><strong>Steps that need local verification (not executed here)</strong></p>
+<ol>
+<li>Export or pull: export orders/refunds in the same time window, or pull via Admin API; record export time and definitions.</li>
+<li>Clean: unify currency, deduplicate, handle refund status; keep the raw file and cleaning script.</li>
+<li>Cohort/product analysis: compute performance by cohort and product dimension, annotate definitions and assumptions.</li>
+<li>Generate action recommendations: write &quot;which products/channels/customer groups are worth investing in&quot; as a list with data basis.</li>
+<li>Scoped execution: adjust only a few SKUs/campaigns; confirm inventory/price version before executing.</li>
+<li>Review: compare before/after metrics under the same definitions, record differences and causes.</li>
+<li>Negative cases: refund lag, currency conversion, inventory sync delay, inconsistent definitions; record symptoms and fixes.</li>
+</ol>
+<h2>5 comparison dimensions</h2>
+<h3>Data source: real-time API vs offline CSV</h3>
+<p>Real-time API suits current-state views; offline CSV suits reproducible analysis. The two may disagree on definitions, so time window and definitions must be aligned.</p>
+<div class="table-wrap"><table><thead><tr><th>Source</th><th>Advantage</th><th>Risk</th></tr></thead><tbody>
+<tr><td>Real-time Admin API</td><td>Fresh data</td><td>Definitions vary by query, hard to reproduce</td></tr>
+<tr><td>Offline CSV</td><td>Reproducible, auditable</td><td>Export delay, may be stale</td></tr>
+</tbody></table></div>
+<p>Judgment: base analysis conclusions on offline CSV, use real-time API to check current state; when they disagree, check the time window first.</p>
+<h3>Metric definitions: GMV/refund/cohort conventions</h3>
+<p>On the same data, whether GMV includes refunds, whether refunds count at initiation or booking, and whether cohort is by first order or signup all change the conclusion.</p>
+<div class="table-wrap"><table><thead><tr><th>Metric</th><th>Common disagreement</th><th>Recommendation</th></tr></thead><tbody>
+<tr><td>GMV</td><td>With/without refunds, with/without tax</td><td>Make explicit and put in the template</td></tr>
+<tr><td>Refund</td><td>Initiation time vs booking time</td><td>Use booking convention consistently</td></tr>
+<tr><td>Cohort</td><td>First order vs signup vs first visit</td><td>Fix one and annotate</td></tr>
+</tbody></table></div>
+<p>Judgment: write definitions into a template and reference the same template each analysis, rather than re-explaining each time.</p>
+<h3>Cohort and refund handling</h3>
+<p>Refund lag inflates current-period metrics; cohort analysis should use net amounts after refunds, not gross.</p>
+<div class="table-wrap"><table><thead><tr><th>Handling</th><th>Impact</th><th>Suitable for</th></tr></thead><tbody>
+<tr><td>Gross cohort</td><td>Overstates performance</td><td>Quick trend view</td></tr>
+<tr><td>Net cohort (minus refunds)</td><td>Closer to reality</td><td>Decision basis</td></tr>
+</tbody></table></div>
+<p>Judgment: use net for decisions; gross is fine for trends but must be annotated.</p>
+<h3>Write scope: analysis vs execution</h3>
+<p>Operational value is in analysis and recommendations; execution should be small-step. Ryze leans analysis; the Admin API route can write back.</p>
+<div class="table-wrap"><table><thead><tr><th>Capability</th><th>Ryze</th><th>Admin API route</th></tr></thead><tbody>
+<tr><td>Order/refund analysis</td><td>Strong</td><td>Must assemble yourself</td></tr>
+<tr><td>Cohort/product performance</td><td>Yes</td><td>No</td></tr>
+<tr><td>Write-back (inventory/price)</td><td>Weak</td><td>Strong (by scope)</td></tr>
+</tbody></table></div>
+<p>Judgment: use Ryze for analysis and the Admin API route for execution with a bounded scope.</p>
+<h3>Cost and host: offline vs real-time</h3>
+<p>Offline CSV is low-cost and can run offline; real-time API has call cost and rate limits and depends on host config.</p>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>Offline CSV</th><th>Real-time API</th></tr></thead><tbody>
+<tr><td>Cost</td><td>Low</td><td>Call/rate-limit cost</td></tr>
+<tr><td>Host dependency</td><td>Low</td><td>Needs config and credentials</td></tr>
+<tr><td>Timeliness</td><td>Has delay</td><td>Near real-time</td></tr>
+</tbody></table></div>
+<p>Judgment: prefer offline for daily analysis; use real-time only when current state is needed.</p>
+<h2>Failure modes and validation</h2>
+<p>E-commerce operations failures split into six layers: <strong>data source, definitions, analysis, execution, compliance, review</strong>. The table below is document-level and general experience; all must be revalidated on your own data.</p>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Failure mode</th><th>Typical symptom</th><th>Root cause</th><th>Detection method</th><th>Mitigation / verification</th></tr></thead><tbody>
+<tr><td>Data source</td><td>Export delay</td><td>Stale data</td><td>Export not timely</td><td>Compare export time</td><td>Fix export cadence</td></tr>
+<tr><td>Data source</td><td>Real-time/offline mismatch</td><td>Numbers do not match</td><td>Different time windows</td><td>Align time windows</td><td>Unified definition template</td></tr>
+<tr><td>Definitions</td><td>GMV refund inclusion unclear</td><td>Biased conclusion</td><td>Missing definition</td><td>Check definition</td><td>Put in definition template</td></tr>
+<tr><td>Definitions</td><td>Refund at initiation time</td><td>Metrics too high</td><td>Booking lag</td><td>Recheck with booking convention</td><td>Unify booking convention</td></tr>
+<tr><td>Definitions</td><td>Cohort definition drift</td><td>Not comparable over time</td><td>First-order/signup mixed</td><td>Check cohort definition</td><td>Fix one and annotate</td></tr>
+<tr><td>Analysis</td><td>Currency conversion error</td><td>Wrong amount</td><td>Settlement/display mixed</td><td>Check currency</td><td>Unify conversion</td></tr>
+<tr><td>Analysis</td><td>Campaign swing as trend</td><td>Misjudgment</td><td>Campaign calendar not deducted</td><td>Compare against campaign calendar</td><td>Annotate campaign impact</td></tr>
+<tr><td>Execution</td><td>Wrong price/inventory change</td><td>Store anomaly</td><td>Write scope too broad</td><td>Read back changes</td><td>Scoped + version check</td></tr>
+<tr><td>Execution</td><td>No rollback record</td><td>Hard to recover</td><td>Before-values not saved</td><td>Compare before/after</td><td>Snapshot before write</td></tr>
+<tr><td>Compliance</td><td>Export contains PII</td><td>Privacy leak</td><td>Not redacted</td><td>Inspect file</td><td>Redact before analysis</td></tr>
+<tr><td>Compliance</td><td>Upload to third party</td><td>Data exfiltration</td><td>Boundary not confirmed</td><td>Review upload target</td><td>Local/controlled environment</td></tr>
+<tr><td>Review</td><td>Definitions changed</td><td>Cannot compare</td><td>Review uses new definitions</td><td>Check template version</td><td>Fix template version</td></tr>
+</tbody></table></div>
+<h2>Evidence checklist and boundaries</h2>
+<p>This page is CP-A: public repo README/config doc snapshot (L2), combination hypothesis (H), editorial draft (A). <strong>None of it is local or host end-to-end testing.</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Item</th><th>Content</th><th>Status</th></tr></thead><tbody>
+<tr><td>Four repos exist with stars/licenses</td><td>Ryze 243★, GeLi2001 253★, antoineschaller 20★, amir 19★, all MIT</td><td>claimed (README snapshot 2026-12-12)</td></tr>
+<tr><td>Ryze analysis skills and offline CSV</td><td>Order/refund/cohort/product analysis</td><td>claimed (README)</td></tr>
+<tr><td>Host config commands</td><td><code>/plugin install</code>, skill ZIP, Claude Desktop JSON, npx</td><td>claimed (README)</td></tr>
+<tr><td>Combination chain (export→analyze→execute→review)</td><td>Hypothesis</td><td>unverified (H)</td></tr>
+<tr><td>Metric definition template</td><td>Suggestion on this page</td><td>unverified</td></tr>
+<tr><td>Definition validation on real store data</td><td>Not executed</td><td>unverified</td></tr>
+<tr><td>Multi-store/currency</td><td>Not executed</td><td>unverified</td></tr>
+<tr><td>Host end-to-end (L4)</td><td>Not executed</td><td>unverified</td></tr>
+</tbody></table></div>
+<p>Must be verified locally before launch: GMV/refund reconciliation in the same window, cohort definition consistency, currency conversion, before/after metric comparison, multi-store isolation.</p>
+<h2>Not recommended and when to switch routes</h2>
+<ul>
+<li><strong>Do not auto-reprice or auto-issue coupons</strong>: price and discounts are high-risk writes and should require manual confirmation.</li>
+<li><strong>Do not upload exported PII to third parties</strong>: redact first, then analyze in a controlled environment.</li>
+<li><strong>Do not mix real-time and offline definitions</strong>: align time window and definitions first.</li>
+<li><strong>Do not use gross cohort as a decision basis</strong>: use net for decisions.</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>Situation</th><th>More suitable route</th></tr></thead><tbody>
+<tr><td>Daily analysis</td><td>Offline CSV + definition template</td></tr>
+<tr><td>Need current state</td><td>Admin API read-only</td></tr>
+<tr><td>Need execution</td><td>Admin API scoped write-back + read-back</td></tr>
+<tr><td>Multi-store operations</td><td>Independent export per store + unified template</td></tr>
+</tbody></table></div>
+<h2>Non-obvious trade-offs</h2>
+<h3>Operational value is in definitions and cohort, not CRUD</h3>
+<p>Many treat &quot;can read orders&quot; as operational capability; the value is actually in metric definitions and cohort logic. The tool only fetches data; definitions decide whether the conclusion is right.</p>
+<h3>Offline CSV suits review better than real-time API</h3>
+<p>Real-time API is fresh but hard to reproduce; review needs the same data and definitions. Offline CSV is slower but auditable and rerunnable.</p>
+<h3>Refund lag is a hidden bias source</h3>
+<p>Refund booking lag inflates current-period metrics. Using booking convention and net cohort is less work than explaining afterward.</p>
+<h3>Small-step execution is safer than doing it all at once</h3>
+<p>Operational actions are irreversible (repricing, coupons); scoped execution + read-back check is more controllable than one bulk batch.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Source URL</th><th>Fetched</th><th>License</th><th>Confidence</th></tr></thead><tbody>
+<tr><td>Ryze-AI-Adgent/shopify-mcp 243★</td><td>M9.9 A10</td><td>https://github.com/Ryze-AI-Adgent/shopify-mcp</td><td>2026-12-12</td><td>MIT (per repo)</td><td>claimed</td></tr>
+<tr><td>GeLi2001/shopify-mcp 253★</td><td>M9.9 A10</td><td>https://github.com/GeLi2001/shopify-mcp</td><td>2026-12-12</td><td>MIT (per repo)</td><td>claimed</td></tr>
+<tr><td>antoineschaller/shopify-mcp-server 20★</td><td>M9.9 A10</td><td>https://github.com/antoineschaller/shopify-mcp-server</td><td>2026-12-12</td><td>MIT (per repo)</td><td>claimed</td></tr>
+<tr><td>amir-bengherbi/shopify-mcp-server 19★</td><td>M9.9 A10</td><td>https://github.com/amir-bengherbi/shopify-mcp-server</td><td>2026-12-12</td><td>MIT (per repo)</td><td>claimed</td></tr>
+<tr><td>Combination chain and failure modes</td><td>M9.9 A10 D5/D6</td><td>See M9.9 §2 A10</td><td>2026-12-12</td><td>—</td><td>unverified (H)</td></tr>
+</tbody></table></div>
+<p>Confidence annotations: README/doc items = claimed; combination chain and local behavior = unverified. This page contains no &quot;production-ready/verified&quot; phrasing.</p>
+<h2>Further reading</h2>
+<ul>
+<li><a href="../cross-border-ecommerce/">Cross-border e-commerce: Shopify read-only analysis and scoped write-back</a></li>
+<li><a href="../data-visualization/">Data visualization: metric presentation and chart definitions</a></li>
+<li><a href="../excel-automation/">Excel automation: offline spreadsheet processing and read-back validation</a></li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

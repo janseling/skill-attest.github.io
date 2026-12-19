@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>用户研究怎么用问卷做得可核对：生成、分发、回收与分析 · Skill Attest 博客</title>
+    <meta name="description" content="用问卷 MCP 把研究问题变成结构化问卷，完成分发、回收、清洗与分析。本文按文档级证据（L2）与组合假设（H）说明这条链路，并明确它只覆盖问卷，不替代访谈、可用性测试与画像；覆盖样本偏差、低回收、开放题编码主观与 PII 等失败模式。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/user-research/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="用户研究怎么用问卷做得可核对：生成、分发、回收与分析 · Skill Attest 博客" />
+    <meta property="og:description" content="用问卷 MCP 把研究问题变成结构化问卷，完成分发、回收、清洗与分析。本文按文档级证据（L2）与组合假设（H）说明这条链路，并明确它只覆盖问卷，不替代访谈、可用性测试与画像；覆盖样本偏差、低回收、开放题编码主观与 PII 等失败模式。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/user-research/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/user-research/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">场景技能组合</span><span class="tag">用户研究</span><span class="tag">问卷</span><span class="tag">MCP</span></p>
+    <h1>用户研究怎么用问卷做得可核对：生成、分发、回收与分析</h1>
+    <p class="blog-lede">用问卷 MCP 把研究问题变成结构化问卷，完成分发、回收、清洗与分析。本文按文档级证据（L2）与组合假设（H）说明这条链路，并明确它只覆盖问卷，不替代访谈、可用性测试与画像；覆盖样本偏差、低回收、开放题编码主观与 PII 等失败模式。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>用户研究范围很广，但现有工具供给几乎只覆盖“问卷”这一块。这条页面要解决的是四件事：</p>
+<ol>
+<li><strong>研究问题能落成问卷</strong>：把模糊的研究假设变成有跳转逻辑、可回收的结构化问卷；</li>
+<li><strong>分发与回收可追踪</strong>：知道问卷发给了谁、回收了多少、样本是否代表性；</li>
+<li><strong>分析口径可复核</strong>：开放题编码、NPS/CSAT 计算有明确规则，而不是凭感觉；</li>
+<li><strong>边界说得清</strong>：明确这是“问卷路线”，不替代访谈、可用性测试与用户画像。</li>
+</ol>
+<blockquote><p>一句话：用户研究的核心不是“发一份问卷”，而是<strong>用结构化问卷快速验证假设，并清楚它覆盖不到访谈与观察</strong>。</p></blockquote>
+<p>本页属于覆盖发布（CP-B）口径：证据来自公开仓库 README 与配置文档快照（L2）、组合假设（H）与编辑成稿（A）。<strong>没有在本机或宿主端到端实测</strong>，下文会明确哪些是文档级能力、哪些必须由你先验证。</p>
+<h2>前置条件</h2>
+<div class="table-wrap"><table><thead><tr><th>前置</th><th>说明</th><th>缺失时的表现</th></tr></thead><tbody>
+<tr><td>研究问题</td><td>要验证的假设与决策目标</td><td>问卷没有焦点，问题发散</td></tr>
+<tr><td>样本定义</td><td>目标人群、样本量、招募方式</td><td>样本偏差，结论不可用</td></tr>
+<tr><td>问卷模板</td><td>题型、跳转逻辑、量表</td><td>回收数据无法分析</td></tr>
+<tr><td>分发渠道</td><td>邮件、链接、平台邀请</td><td>回收率低或触达错人群</td></tr>
+<tr><td>分析口径</td><td>开放题编码规则、NPS/CSAT 公式</td><td>结论主观、不可复核</td></tr>
+<tr><td>数据归属</td><td>问卷数据存哪里、谁能访问</td><td>PII 外泄或合规风险</td></tr>
+<tr><td>认证与权限</td><td>Supabase Key、JWT/OAuth、邮件服务</td><td>无法创建或分发问卷</td></tr>
+<tr><td>伦理边界</td><td>是否涉及敏感人群/敏感问题</td><td>越界研究或合规问题</td></tr>
+</tbody></table></div>
+<h2>推荐流程与验证顺序</h2>
+<p>文档层面的链路是“研究问题 → 问卷生成 → 分发/回收 → 清洗 → 分析 → 报告”。<strong>文档级能力</strong>指仓库 README/配置示例声称支持的动作；<strong>需要本地验证</strong>指你必须在自己环境里跑通并留证的步骤。</p>
+<ol>
+<li><strong>定义研究问题与样本</strong>：先写清要验证什么、问谁、样本多大；这是问卷设计的前提。</li>
+<li><strong>生成问卷</strong>：用问卷 MCP（如 survey-mcp、agentic-survey）生成题型、跳转逻辑与量表；先小范围试填。</li>
+<li><strong>分发与回收</strong>：通过邮件/链接/平台分发，记录发放量与回收量；监控回收率。</li>
+<li><strong>清洗数据</strong>：剔除无效答卷、处理缺失值、脱敏 PII；清洗规则要可复现。</li>
+<li><strong>分析</strong>：封闭题做统计，开放题按编码规则归类；NPS/CSAT 用固定公式计算。</li>
+<li><strong>交叉验证</strong>：用样本代表性、回收率与多题一致性检查结论是否可信。</li>
+<li><strong>出报告并留证</strong>：保存问卷版本、样本定义、清洗规则、分析脚本与结论来源。</li>
+</ol>
+<blockquote><p>验证顺序建议：先验证“问卷能生成且跳转逻辑正确”，再验证“能分发并回收”，最后才验证“分析口径”。问卷本身错了，后面分析再精细也没用。</p></blockquote>
+<h2>5 个对比维度</h2>
+<h3>问卷类型：对话式 vs 表单式</h3>
+<div class="table-wrap"><table><thead><tr><th>类型</th><th>特点</th><th>典型工具（文档级）</th><th>适用</th></tr></thead><tbody>
+<tr><td>对话式问卷</td><td>逐题交互、可跳转、会话恢复</td><td>survey-mcp（4★）</td><td>复杂逻辑、长问卷</td></tr>
+<tr><td>表单式问卷</td><td>传统表单、批量回收</td><td>agentic-survey（2★）、mcp-survey（1★）</td><td>简单量表、快速回收</td></tr>
+</tbody></table></div>
+<p>判断：对话式问卷适合需要分支逻辑与个性化追问的研究；表单式适合标准化量表与大批量回收。选错类型会让回收数据难以分析，而不是“都能用”。</p>
+<h3>跳转与逻辑能力</h3>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th>有跳转逻辑</th><th>无跳转逻辑</th></tr></thead><tbody>
+<tr><td>问卷复杂度</td><td>可做分支、条件题</td><td>只能线性</td></tr>
+<tr><td>分析难度</td><td>需处理分支路径</td><td>结构简单</td></tr>
+<tr><td>工具要求</td><td>需支持逻辑配置</td><td>基础表单即可</td></tr>
+</tbody></table></div>
+<p>判断：跳转逻辑是问卷质量的关键。没有逻辑的问卷容易让受访者看到无关题，导致中途放弃；但逻辑越复杂，分析时越要记录每个受访者走了哪条路径。</p>
+<h3>分发渠道与回收率</h3>
+<div class="table-wrap"><table><thead><tr><th>渠道</th><th>触达</th><th>回收率</th><th>风险</th></tr></thead><tbody>
+<tr><td>邮件邀请</td><td>精准但依赖名单</td><td>中等</td><td>进垃圾箱</td></tr>
+<tr><td>公开链接</td><td>广但泛</td><td>低</td><td>样本偏差</td></tr>
+<tr><td>平台内邀请</td><td>精准</td><td>较高</td><td>依赖平台</td></tr>
+</tbody></table></div>
+<p>判断：回收率低是问卷路线的头号问题。渠道决定样本质量，公开链接回收快但样本偏差大；上线前要预估回收率，否则样本量不够，结论不可用。</p>
+<h3>分析能力：封闭题 vs 开放题</h3>
+<div class="table-wrap"><table><thead><tr><th>题型</th><th>分析方式</th><th>可复核性</th></tr></thead><tbody>
+<tr><td>封闭题（量表/单选）</td><td>统计分布、交叉分析</td><td>高，公式固定</td></tr>
+<tr><td>开放题（文本）</td><td>编码归类、主题分析</td><td>低，依赖编码规则</td></tr>
+</tbody></table></div>
+<p>判断：封闭题结论可复核，开放题结论高度依赖编码规则。开放题必须双人编码或明确规则，否则“分析”变成主观解读；这是问卷路线最容易被高估的地方。</p>
+<h3>数据归属与宿主</h3>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th>本地/自托管</th><th>云端 SaaS</th></tr></thead><tbody>
+<tr><td>数据控制</td><td>强</td><td>依赖供应商</td></tr>
+<tr><td>合规</td><td>可自定</td><td>看条款</td></tr>
+<tr><td>维护成本</td><td>高</td><td>低</td></tr>
+</tbody></table></div>
+<p>判断：问卷常含 PII 与敏感反馈，数据归属比功能更重要。自托管可控但维护成本高；云端省事但要把合规条款看清楚，不要把敏感数据默认交给第三方。</p>
+<h2>失败模式与验证</h2>
+<p>下表按“样本、问卷、回收、分析、合规”五层拆分。所有条目均为文档级推断或通用用户研究经验，<strong>需在目标环境复验</strong>，不是实测结论。</p>
+<div class="table-wrap"><table><thead><tr><th>层次</th><th>失败模式</th><th>典型现象</th><th>根因</th><th>检测方法</th><th>缓解 / 验证</th></tr></thead><tbody>
+<tr><td>样本</td><td>样本偏差</td><td>结论只代表某类人</td><td>招募渠道单一</td><td>对比目标人群分布</td><td>多渠道招募</td></tr>
+<tr><td>样本</td><td>样本量不足</td><td>统计不显著</td><td>回收率低</td><td>检查有效样本数</td><td>预估回收率并补样</td></tr>
+<tr><td>问卷</td><td>跳转逻辑错误</td><td>受访者看到无关题</td><td>逻辑配置错</td><td>试填走查</td><td>上线前全路径测试</td></tr>
+<tr><td>问卷</td><td>题型不当</td><td>数据无法分析</td><td>量表/选项设计错</td><td>预测试</td><td>先小范围试填</td></tr>
+<tr><td>回收</td><td>低回收率</td><td>样本不够</td><td>渠道/激励不足</td><td>监控回收进度</td><td>优化渠道与提醒</td></tr>
+<tr><td>回收</td><td>重复/无效答卷</td><td>数据被污染</td><td>无去重/校验</td><td>检查重复与时长</td><td>去重与质量校验</td></tr>
+<tr><td>分析</td><td>开放题编码主观</td><td>结论因人而异</td><td>无编码规则</td><td>双人编码对比</td><td>明确编码手册</td></tr>
+<tr><td>分析</td><td>NPS/CSAT 算错</td><td>指标失真</td><td>公式/口径错</td><td>复算指标</td><td>固定公式并复算</td></tr>
+<tr><td>分析</td><td>相关当因果</td><td>结论过度</td><td>未做因果设计</td><td>检查推断</td><td>只描述相关</td></tr>
+<tr><td>合规</td><td>PII 泄露</td><td>敏感信息外流</td><td>未脱敏</td><td>检查数据字段</td><td>脱敏与最小化</td></tr>
+<tr><td>合规</td><td>敏感人群越界</td><td>伦理/合规问题</td><td>未评估人群</td><td>伦理审查</td><td>排除敏感人群</td></tr>
+<tr><td>合规</td><td>数据归属不清</td><td>合规风险</td><td>未确认存储地</td><td>检查条款</td><td>明确数据归属</td></tr>
+</tbody></table></div>
+<h2>证据清单与边界</h2>
+<div class="table-wrap"><table><thead><tr><th>项目</th><th>状态</th><th>说明</th></tr></thead><tbody>
+<tr><td>survey-mcp 支持对话式问卷与跳转</td><td>claimed</td><td>来自 README，未实测</td></tr>
+<tr><td>agentic-survey 支持 Supabase 问卷</td><td>claimed</td><td>来自仓库说明，未实测</td></tr>
+<tr><td>mcp-survey 支持 NPS/CSAT</td><td>claimed</td><td>来自仓库说明，未实测</td></tr>
+<tr><td>组合链“生成 → 分发 → 回收 → 分析”可行</td><td>未验证</td><td>组合假设（H），未联调</td></tr>
+<tr><td>开放题编码可自动化</td><td>未验证</td><td>需编码规则与人工复核</td></tr>
+<tr><td>样本代表性可自动评估</td><td>未验证</td><td>需对照目标人群</td></tr>
+<tr><td>覆盖访谈/可用性测试/画像</td><td>不覆盖</td><td>供给只有问卷</td></tr>
+<tr><td>宿主端到端（L4）</td><td>未验证</td><td>本页不声称</td></tr>
+<tr><td>真实工具执行（L3.5）</td><td>未验证</td><td>本页不声称</td></tr>
+</tbody></table></div>
+<blockquote><p>边界：本页所有工具能力均为文档级（L2）证据，组合为假设（H），成稿为编辑稿（A）。<strong>没有 L3.5/L4 实测，也没有宿主端到端验证</strong>；本页明确只覆盖问卷，不把“问卷工具”写成“完整用户研究”。</p></blockquote>
+<h2>不建议使用与换路线</h2>
+<ul>
+<li><strong>不建议把问卷当完整用户研究</strong>：访谈、可用性测试、观察、画像都不在覆盖范围内；需要这些请走人工或专用工具。</li>
+<li><strong>不建议用公开链接做需要代表性的研究</strong>：公开链接样本偏差大，适合探索不适合定量结论。</li>
+<li><strong>不建议对敏感人群/敏感问题用自动化问卷</strong>：伦理与合规风险高，需人工评估。</li>
+<li><strong>不建议跳过预测试直接大规模分发</strong>：逻辑错误会污染整批数据。</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>场景</th><th>更合适的路线</th></tr></thead><tbody>
+<tr><td>需要深度理解动机</td><td>人工访谈 + 笔记工具</td></tr>
+<tr><td>需要验证可用性</td><td>可用性测试 + 录屏</td></tr>
+<tr><td>需要构建用户画像</td><td>混合方法（访谈 + 数据）</td></tr>
+<tr><td>只需快速验证满意度</td><td>问卷 MCP + 固定分析口径</td></tr>
+</tbody></table></div>
+<h2>非显而易见取舍</h2>
+<h3>问卷工具很多，但用户研究真正缺的是访谈</h3>
+<p>供给里问卷工具不少，但“用户研究”真正缺的是访谈、观察与可用性测试。把问卷工具当成用户研究全集，会高估能力；本页明确收窄到“问卷路线”。</p>
+<h3>回收率决定结论是否成立</h3>
+<p>再好的问卷，回收率低、样本偏差大，结论也不可用。问卷路线的成败往往在分发与招募，而不是问卷设计本身；上线前先算回收率。</p>
+<h3>开放题是分析陷阱</h3>
+<p>开放题看起来信息丰富，但编码主观、不可复核。没有编码规则与双人复核，开放题“分析”很容易变成主观解读；定量结论应优先依赖封闭题。</p>
+<h3>数据归属比功能更重要</h3>
+<p>问卷常含 PII 与敏感反馈，选云端还是自托管，合规影响大于功能差异。先定数据归属，再选工具。</p>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>来源</th><th>来源 URL</th><th>抓取时间</th><th>许可证</th><th>置信度</th></tr></thead><tbody>
+<tr><td>survey-mcp（4★）</td><td>M9.10 桌面研究</td><td>https://github.com/cyanheads/survey-mcp-server</td><td>2026-12-12</td><td>Apache-2.0（仓库声明）</td><td>claimed</td></tr>
+<tr><td>agentic-survey（2★）</td><td>M9.10 桌面研究</td><td>https://github.com/netmonty/agentic-survey-mcp</td><td>2026-12-12</td><td>MIT（仓库声明）</td><td>claimed</td></tr>
+<tr><td>mcp-survey（1★）</td><td>M9.10 桌面研究</td><td>https://github.com/zavora-ai/mcp-survey</td><td>2026-12-12</td><td>Other（仓库声明）</td><td>claimed</td></tr>
+<tr><td>组合假设与失败模式</td><td>M9.10 §2 B3</td><td>见 M9.10</td><td>2026-12-12</td><td>—</td><td>未验证（H）</td></tr>
+</tbody></table></div>
+<p>置信度标注：README/文档与桌面研究项 = claimed；组合与流程 = 未验证（H）。本页不含“已验证/生产可用/企业级”类表述。</p>
+<h2>延伸阅读</h2>
+<ul>
+<li><a href="../market-research/">市场调研怎么做得可追溯</a>：问卷常是市场调研的数据来源之一，可对照其来源矩阵与交叉验证。</li>
+<li><a href="../knowledge-base/">知识库建设怎么做得可维护</a>：研究结论与访谈笔记常需沉淀为可检索知识，可参考其引用与更新做法。</li>
+<li><a href="../excel-automation/">Excel 自动化怎么写才不把工作簿写坏</a>：问卷回收数据常在表格里清洗分析，可参考读回与校验原则。</li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

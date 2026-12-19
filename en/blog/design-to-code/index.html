@@ -1,0 +1,219 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Keeping design-to-code token-consistent: Figma context, component mapping, and screenshot diff · Skill Attest Blog</title>
+    <meta name="description" content="Combine Figma-family MCP servers (gethopp/figma-mcp-bridge, grab/cursor-talk-to-figma-mcp, arinspunk/claude-talk-to-figma-mcp) into a &quot;select node → get context/tokens → map components → generate code → screenshot diff → fix → review&quot; chain. This page is document-level evidence (L2) plus a combination hypothesis (H), emphasizing token consistency, component mapping, and visual diff, with 12 failure modes and a local verification checklist." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/design-to-code/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Keeping design-to-code token-consistent: Figma context, component mapping, and screenshot diff · Skill Attest Blog" />
+    <meta property="og:description" content="Combine Figma-family MCP servers (gethopp/figma-mcp-bridge, grab/cursor-talk-to-figma-mcp, arinspunk/claude-talk-to-figma-mcp) into a &quot;select node → get context/tokens → map components → generate code → screenshot diff → fix → review&quot; chain. This page is document-level evidence (L2) plus a combination hypothesis (H), emphasizing token consistency, component mapping, and visual diff, with 12 failure modes and a local verification checklist." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/design-to-code/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/design-to-code/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">design-to-code</span><span class="tag">Figma</span><span class="tag">design tokens</span><span class="tag">MCP</span></p>
+    <h1>Keeping design-to-code token-consistent: Figma context, component mapping, and screenshot diff</h1>
+    <p class="blog-lede">Combine Figma-family MCP servers (gethopp/figma-mcp-bridge, grab/cursor-talk-to-figma-mcp, arinspunk/claude-talk-to-figma-mcp) into a &quot;select node → get context/tokens → map components → generate code → screenshot diff → fix → review&quot; chain. This page is document-level evidence (L2) plus a combination hypothesis (H), emphasizing token consistency, component mapping, and visual diff, with 12 failure modes and a local verification checklist.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>What design-to-code really wants is not &quot;generate some HTML that runs&quot; but four things:</p>
+<ol>
+<li><strong>Token consistency</strong>: colors, spacing, font sizes, and radii come from design-system tokens, not approximate values the model guessed;</li>
+<li><strong>Reusable components</strong>: the output maps to the existing component library, not one-off hardcoded markup;</li>
+<li><strong>Checkable visuals</strong>: screenshot diff compares design and implementation, so differences are visible and fixable;</li>
+<li><strong>Iterative loop</strong>: generate → diff → fix → review forms a loop, not a one-shot output.</li>
+</ol>
+<blockquote><p>In one sentence: the core of design-to-code is not &quot;translating pixels into code&quot;, but <strong>forming a checkable loop of generation, comparison, and fixing within the token and component system</strong>.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>What happens when missing</th></tr></thead><tbody>
+<tr><td>Figma file and node</td><td>Accessible design file and target node</td><td>Cannot get context</td></tr>
+<tr><td>Design system/tokens</td><td>Color, spacing, font-size, radius definitions</td><td>Generated values guessed, drift</td></tr>
+<tr><td>Target framework</td><td>React/Vue etc. and component library</td><td>Generated code unusable</td></tr>
+<tr><td>Code repo access</td><td>Repo read/write provided by the host</td><td>Cannot land the code</td></tr>
+<tr><td>Component mapping table</td><td>Design component ↔ code component</td><td>Hardcoded output</td></tr>
+<tr><td>Screenshot diff tool</td><td>Playwright or visual comparison</td><td>Cannot check fidelity</td></tr>
+<tr><td>Naming convention</td><td>Design naming aligned with code naming</td><td>Token reference mismatch</td></tr>
+<tr><td>Review process</td><td>Human review of generated code</td><td>No quality backstop</td></tr>
+</tbody></table></div>
+<h2>Recommended flow and verification order</h2>
+<p>Below, &quot;document-level capability&quot; and &quot;steps that need local verification&quot; are separated. <strong>Document-level capability comes from repo READMEs (L2 snapshot 2026-12-12); the combination chain is a hypothesis (H); this page was not tested end-to-end locally or in a host.</strong></p>
+<p><strong>Document-level capability (README provides config/commands)</strong></p>
+<ol>
+<li>Selection: <code>gethopp/figma-mcp-bridge</code> (1027★, MIT, 2026-12-11, Figma plugin + MCP, npx launch, bypasses Figma API rate limits, supports read/write); <code>grab/cursor-talk-to-figma-mcp</code> (7161★, MIT, 2026-12-11, Cursor/Claude Code + Figma plugin, read/write design); <code>arinspunk/claude-talk-to-figma-mcp</code> (692★, MIT, 2026-12-11, Claude Desktop/Code, Cursor, Windsurf, VS Code, Cline, npx/Docker).</li>
+<li>Configure per docs: <code>gethopp</code> provides the <code>mcpServers</code> config for <code>npx @gethopp/figma-mcp-bridge</code> + Figma plugin import steps; <code>arinspunk</code> provides quick install; <code>grab</code> provides Cursor <code>~/.cursor/mcp.json</code> config.</li>
+<li>Permissions: Figma account + local plugin connection; <code>gethopp</code> disables <code>run_script</code> by default and requires <code>FIGMA_BRIDGE_ENABLE_RUN_SCRIPT</code>; no server-side API key.</li>
+</ol>
+<p><strong>Steps that need local verification (not executed here)</strong></p>
+<ol>
+<li>Select node: choose the target node in Figma and record the node ID.</li>
+<li>Get context/tokens: read design context and variable definitions (e.g., <code>get_design_context</code>, <code>get_variable_defs</code>); verify token naming.</li>
+<li>Map components: map design components to the code component library; annotate unmappable items.</li>
+<li>Generate code: generate component code for the target framework, referencing tokens rather than hardcoded values.</li>
+<li>Screenshot diff: capture screenshots with Playwright or a visual comparison tool and compare against the design.</li>
+<li>Fix: fix per the diff result; repeat 8–9 until differences are acceptable.</li>
+<li>Review: human review of code quality, token references, and maintainability.</li>
+</ol>
+<h2>5 comparison dimensions</h2>
+<h3>Design fidelity: structured context vs screenshot vision</h3>
+<p>Structured context (tokens, layout, components) gives reusable data; screenshot vision gives pixel fidelity but poor structure.</p>
+<div class="table-wrap"><table><thead><tr><th>Approach</th><th>Advantage</th><th>Risk</th></tr></thead><tbody>
+<tr><td>Structured context</td><td>Reusable, accurate tokens</td><td>Not pixel-level</td></tr>
+<tr><td>Screenshot vision</td><td>Fidelity</td><td>Poor structure, hard to maintain</td></tr>
+</tbody></table></div>
+<p>Judgment: lead with structured context and use screenshot diff for fidelity checks; they complement each other.</p>
+<h3>Token reuse: referencing tokens vs hardcoding</h3>
+<p>Referencing tokens keeps design-system consistency; hardcoded values are fast short-term but drift long-term.</p>
+<div class="table-wrap"><table><thead><tr><th>Approach</th><th>Advantage</th><th>Risk</th></tr></thead><tbody>
+<tr><td>Reference tokens</td><td>Consistent, maintainable</td><td>Must align naming first</td></tr>
+<tr><td>Hardcoded values</td><td>Fast</td><td>Drift, hard to change</td></tr>
+</tbody></table></div>
+<p>Judgment: generated code must reference tokens; hardcoding is only for temporary validation.</p>
+<h3>Component mapping: mapping the library vs one-off code</h3>
+<p>Mapping to the existing component library enables reuse; one-off code is hard to maintain.</p>
+<div class="table-wrap"><table><thead><tr><th>Approach</th><th>Advantage</th><th>Risk</th></tr></thead><tbody>
+<tr><td>Map component library</td><td>Reuse, consistency</td><td>Needs a mapping table</td></tr>
+<tr><td>One-off code</td><td>Fast</td><td>Duplication, hard to maintain</td></tr>
+</tbody></table></div>
+<p>Judgment: build a component mapping table before generating; annotate unmappable items separately.</p>
+<h3>Framework support: target framework vs generic output</h3>
+<p>Different frameworks (React/Vue) have different component models; generic output often needs rework.</p>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>Target-framework generation</th><th>Generic output</th></tr></thead><tbody>
+<tr><td>Usability</td><td>High</td><td>Needs rework</td></tr>
+<tr><td>Maintenance</td><td>Good</td><td>Poor</td></tr>
+</tbody></table></div>
+<p>Judgment: specify the target framework and generate per framework, not generic HTML.</p>
+<h3>Iteration loop: generate→diff→fix vs one-shot output</h3>
+<p>A loop converges to acceptable differences; one-shot output has uncontrolled quality.</p>
+<div class="table-wrap"><table><thead><tr><th>Approach</th><th>Result</th><th>Suitable for</th></tr></thead><tbody>
+<tr><td>Generate→diff→fix</td><td>Converges</td><td>Formal delivery</td></tr>
+<tr><td>One-shot output</td><td>Uncontrolled</td><td>Prototypes</td></tr>
+</tbody></table></div>
+<p>Judgment: formal delivery must use the loop; one-shot output is only for prototypes.</p>
+<h2>Failure modes and validation</h2>
+<p>Design-to-code failures split into six layers: <strong>environment, context, tokens, components, visuals, review</strong>. The table below is document-level and general experience; all must be revalidated in the target environment.</p>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Failure mode</th><th>Typical symptom</th><th>Root cause</th><th>Detection method</th><th>Mitigation / verification</th></tr></thead><tbody>
+<tr><td>Environment</td><td>Plugin not running</td><td>Cannot get context</td><td>Figma plugin not connected</td><td>Check connection</td><td>Start plugin and reconnect</td></tr>
+<tr><td>Environment</td><td>Multiple tools contend for bridge</td><td><code>run_script</code> rejected</td><td>Multiple processes connected</td><td>Check error</td><td>Single-process connection</td></tr>
+<tr><td>Context</td><td>Node ID invalid</td><td>Read fails</td><td>Node deleted/changed</td><td>Check node</td><td>Reselect node</td></tr>
+<tr><td>Context</td><td>Context too large</td><td>Token limit exceeded</td><td>Full read of large file</td><td>Check context size</td><td>Read only target node</td></tr>
+<tr><td>Tokens</td><td>Token naming drift</td><td>Reference mismatch</td><td>Design/code naming mismatch</td><td>Check naming</td><td>Align naming first</td></tr>
+<tr><td>Tokens</td><td>Hardcoded values</td><td>Detached from design system</td><td>Tokens not referenced</td><td>Check code</td><td>Enforce token references</td></tr>
+<tr><td>Components</td><td>Missing component mapping</td><td>Hardcoded output</td><td>No mapping table</td><td>Check mapping</td><td>Build mapping table</td></tr>
+<tr><td>Components</td><td>Non-standard component</td><td>Cannot map</td><td>No corresponding design component</td><td>Human judgment</td><td>Annotate and handle manually</td></tr>
+<tr><td>Visuals</td><td>Missing responsive breakpoints</td><td>Layout wrong</td><td>Breakpoints not handled</td><td>Multi-size screenshots</td><td>Add breakpoints</td></tr>
+<tr><td>Visuals</td><td>Missing fonts/icons</td><td>Rendering difference</td><td>Assets not imported</td><td>Compare screenshots</td><td>Import assets</td></tr>
+<tr><td>Visuals</td><td>Screenshot diff noise</td><td>False-positive differences</td><td>Different render environment</td><td>Fix environment</td><td>Unify render environment</td></tr>
+<tr><td>Review</td><td>Generated code does not run</td><td>Build fails</td><td>Dependency/syntax error</td><td>Run build</td><td>Build + test</td></tr>
+</tbody></table></div>
+<h2>Evidence checklist and boundaries</h2>
+<p>This page is CP-A: public repo README/config doc snapshot (L2), combination hypothesis (H), editorial draft (A). <strong>None of it is local or host end-to-end testing.</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Item</th><th>Content</th><th>Status</th></tr></thead><tbody>
+<tr><td>Three repos exist with stars/licenses</td><td>gethopp 1027★, grab 7161★, arinspunk 692★, all MIT</td><td>claimed (README snapshot 2026-12-12)</td></tr>
+<tr><td>Host config commands</td><td><code>npx @gethopp/figma-mcp-bridge</code>, quick install, Cursor JSON</td><td>claimed (README)</td></tr>
+<tr><td>Permission switch</td><td><code>run_script</code> off by default, needs <code>FIGMA_BRIDGE_ENABLE_RUN_SCRIPT</code></td><td>claimed (README)</td></tr>
+<tr><td>Combination chain (get context→map→generate→diff)</td><td>Hypothesis</td><td>unverified (H)</td></tr>
+<tr><td>Generated code and token consistency</td><td>Not executed</td><td>unverified</td></tr>
+<tr><td>Framework adaptation</td><td>Not executed</td><td>unverified</td></tr>
+<tr><td>Screenshot diff loop</td><td>Not executed</td><td>unverified</td></tr>
+<tr><td>Host end-to-end (L4)</td><td>Not executed</td><td>unverified</td></tr>
+</tbody></table></div>
+<p>Must be verified locally before launch: context reads on a real Figma file, token reference consistency, component mapping, target-framework build, and the screenshot diff loop.</p>
+<h2>Not recommended and when to switch routes</h2>
+<ul>
+<li><strong>Do not fully automate complex interaction/animation</strong>: motion and prototype interactions need humans.</li>
+<li><strong>Do not fully automate projects without a design system</strong>: without tokens, generated values are guessed.</li>
+<li><strong>Do not force-map non-standard components</strong>: annotate and handle manually.</li>
+<li><strong>Do not skip screenshot diff</strong>: fidelity must be checked.</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>Situation</th><th>More suitable route</th></tr></thead><tbody>
+<tr><td>Has a design system</td><td>Figma context + tokens + component mapping + diff</td></tr>
+<tr><td>No design system</td><td>Build tokens first, then generate</td></tr>
+<tr><td>Only read-only context needed</td><td>Official Figma Dev Mode MCP (read-only) + manual coding</td></tr>
+<tr><td>Complex animation</td><td>Manual implementation + visual check</td></tr>
+</tbody></table></div>
+<h2>Non-obvious trade-offs</h2>
+<h3>Design context gives structure, screenshots give fidelity</h3>
+<p>Structured context is reusable but not pixel-level; screenshots are faithful but poorly structured. The key is the &quot;generate → diff → fix&quot; loop, not choosing one.</p>
+<h3>Token naming drift detaches generated code from the design system</h3>
+<p>Token extraction is more valuable than screenshots, but naming drift causes reference mismatches. Align naming before generating.</p>
+<h3>The component mapping table decides quality more than model capability</h3>
+<p>Without a mapping table, the model can only hardcode. Building a mapping table improves maintainability more than switching to a stronger model.</p>
+<h3>The enemy of screenshot diff is noise</h3>
+<p>Different render environments produce false positives. Fixing the render environment and unifying fonts and icons is more effective than tuning thresholds.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Source URL</th><th>Fetched</th><th>License</th><th>Confidence</th></tr></thead><tbody>
+<tr><td>gethopp/figma-mcp-bridge 1027★</td><td>M9.9 A1/A18</td><td>https://github.com/gethopp/figma-mcp-bridge</td><td>2026-12-12</td><td>MIT (per repo)</td><td>claimed</td></tr>
+<tr><td>grab/cursor-talk-to-figma-mcp 7161★</td><td>M9.9 A1/A18</td><td>https://github.com/grab/cursor-talk-to-figma-mcp</td><td>2026-12-12</td><td>MIT (per repo)</td><td>claimed</td></tr>
+<tr><td>arinspunk/claude-talk-to-figma-mcp 692★</td><td>M9.9 A1/A18</td><td>https://github.com/arinspunk/claude-talk-to-figma-mcp</td><td>2026-12-12</td><td>MIT (per repo)</td><td>claimed</td></tr>
+<tr><td>Combination chain and failure modes</td><td>M9.9 A18 D5/D6</td><td>See M9.9 §2 A18</td><td>2026-12-12</td><td>—</td><td>unverified (H)</td></tr>
+</tbody></table></div>
+<p>Confidence annotations: README/doc items = claimed; combination chain and local behavior = unverified. This page contains no &quot;production-ready/verified&quot; phrasing.</p>
+<h2>Further reading</h2>
+<ul>
+<li><a href="../ui-design/">UI design: Figma read/write and token consistency</a></li>
+<li><a href="../browser-automation/">Browser automation: screenshots and visual checks</a></li>
+<li><a href="../system-design/">System design: component composition and boundaries</a></li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

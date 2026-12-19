@@ -1,0 +1,199 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Keeping UI design work controllable: Figma reads, token extraction, and bounded edits · Skill Attest Blog</title>
+    <meta name="description" content="Use a Figma MCP bridge to turn a design file into reviewable structured information (design context, variables/tokens, auto layout) and make small, reversible edits within a controlled scope. Compares read-only vs writable, npx vs plugin, rate limits vs stability, host coverage, and mis-edit risk, with 12 failure modes and a document-level evidence checklist. This is document-level evidence and needs local and host verification." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/ui-design/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Keeping UI design work controllable: Figma reads, token extraction, and bounded edits · Skill Attest Blog" />
+    <meta property="og:description" content="Use a Figma MCP bridge to turn a design file into reviewable structured information (design context, variables/tokens, auto layout) and make small, reversible edits within a controlled scope. Compares read-only vs writable, npx vs plugin, rate limits vs stability, host coverage, and mis-edit risk, with 12 failure modes and a document-level evidence checklist. This is document-level evidence and needs local and host verification." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/ui-design/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/ui-design/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">UI design</span><span class="tag">Figma</span><span class="tag">MCP</span></p>
+    <h1>Keeping UI design work controllable: Figma reads, token extraction, and bounded edits</h1>
+    <p class="blog-lede">Use a Figma MCP bridge to turn a design file into reviewable structured information (design context, variables/tokens, auto layout) and make small, reversible edits within a controlled scope. Compares read-only vs writable, npx vs plugin, rate limits vs stability, host coverage, and mis-edit risk, with 12 failure modes and a document-level evidence checklist. This is document-level evidence and needs local and host verification.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>What users actually want is not &quot;let the AI draw a picture&quot; but four things:</p>
+<ol>
+<li><strong>Read the design as structure</strong>: pull design context, variables/tokens, auto layout, and component structure from a Figma file instead of guessing from a screenshot.</li>
+<li><strong>Edit within a controlled scope</strong>: make small, reversible changes (auto layout, component properties) and keep a version or copy before editing.</li>
+<li><strong>Make edits verifiable</strong>: confirm changes with node properties and screenshot comparison, not just &quot;the tool returned success&quot;.</li>
+<li><strong>State the boundaries</strong>: this is document-level capability; no read/write smoke test was run on a real Figma file, and complex prototypes, animation, very large files, and simultaneous multi-user editing are not recommended for direct agent edits.</li>
+</ol>
+<blockquote><p>In one sentence: the core of UI design work is not &quot;letting the AI draw&quot;, but <strong>reading the design into reusable tokens and structure, editing within a reversible scope, and verifying with both screenshots and properties</strong>.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>What happens when missing</th></tr></thead><tbody>
+<tr><td>Figma file edit permission</td><td>The target file is editable by the current account</td><td>Read-only or outright failure</td></tr>
+<tr><td>Figma plugin installed</td><td>The bridge depends on a local plugin connection</td><td>Plugin not running, tool cannot connect</td></tr>
+<tr><td>Host MCP config</td><td>One of Claude Desktop/Code, Cursor, Windsurf, VS Code, Cline</td><td>Host does not see the tools</td></tr>
+<tr><td>Node/file identifiers</td><td>Explicit file key and node ID</td><td>Reads the wrong node or empty result</td></tr>
+<tr><td>Pre-edit backup</td><td>Save a version or copy the file</td><td>A bad edit cannot be rolled back</td></tr>
+<tr><td>run_script switch</td><td>Off by default in gethopp, must be enabled explicitly</td><td>Edit calls are rejected</td></tr>
+<tr><td>Single bridge process</td><td>Only one bridge connection at a time</td><td>Concurrent tools reject each other</td></tr>
+</tbody></table></div>
+<h2>Recommended flow and verification order</h2>
+<p>Items marked <code>[documented]</code> come from public repo README/config snapshots (L2); items marked <code>[verify locally]</code> must be revalidated in your Figma file and host. This page does not claim they were executed.</p>
+<ol>
+<li><code>[documented]</code> Choose host and bridge: <code>gethopp/figma-mcp-bridge</code> (generic npx), <code>grab/cursor-talk-to-figma-mcp</code> (Cursor-specific), <code>arinspunk/claude-talk-to-figma-mcp</code> (multi-host).</li>
+<li><code>[documented]</code> Install and import the Figma plugin, configure <code>mcpServers</code> per the README.</li>
+<li><code>[verify locally]</code> Connect the plugin and confirm <code>tools/list</code> returns read and edit tools.</li>
+<li><code>[verify locally]</code> Select the file/node and read design context (<code>get_design_context</code>).</li>
+<li><code>[verify locally]</code> Extract variables/tokens (<code>get_variable_defs</code>) and check naming against the design system.</li>
+<li><code>[verify locally]</code> Produce an edit plan; copy the file or save a version first.</li>
+<li><code>[verify locally]</code> Make small edits (e.g., <code>set_auto_layout</code>), one property class at a time.</li>
+<li><code>[verify locally]</code> Compare screenshots or node properties to confirm the change.</li>
+<li><code>[verify locally]</code> Record before/after differences and rollback points.</li>
+</ol>
+<h2>5 comparison dimensions</h2>
+<h3>Read-only vs writable</h3>
+<div class="table-wrap"><table><thead><tr><th>Route</th><th>Capability</th><th>Risk</th><th>Best for</th></tr></thead><tbody>
+<tr><td>Official Dev Mode MCP (read-only)</td><td>Reads design context, stable</td><td>Cannot edit, manual work needed</td><td>Review and pre-code reads</td></tr>
+<tr><td>Bridge (read/write)</td><td>Reads + edits auto layout/components</td><td>Mis-edits, overwriting manual changes</td><td>Bounded small edits</td></tr>
+</tbody></table></div>
+<p>Judgment: if the goal is only to read the design for review or code generation, the read-only route is safer; introduce a writable bridge only when you genuinely need batch layout changes, and force a backup.</p>
+<h3>Access method: npx vs plugin</h3>
+<div class="table-wrap"><table><thead><tr><th>Repo</th><th>Access</th><th>Hosts</th><th>Note</th></tr></thead><tbody>
+<tr><td><code>gethopp/figma-mcp-bridge</code></td><td><code>npx @gethopp/figma-mcp-bridge</code></td><td>Generic</td><td><code>run_script</code> off by default</td></tr>
+<tr><td><code>grab/cursor-talk-to-figma-mcp</code></td><td>Cursor <code>~/.cursor/mcp.json</code></td><td>Cursor</td><td>Reads and writes designs</td></tr>
+<tr><td><code>arinspunk/claude-talk-to-figma-mcp</code></td><td>npx / Docker</td><td>Multi-host</td><td>Lists hosts individually</td></tr>
+</tbody></table></div>
+<p>Judgment: npx has the lowest setup cost but depends on a Node environment; plugin-style integration is deeper but harder to migrate when you switch hosts.</p>
+<h3>Rate limits and stability</h3>
+<p>The bridge connects through a local plugin and the README claims it bypasses Figma API rate limits; the official API route is subject to quotas. This is a documented claim, not verified locally. Stability also depends on whether the plugin stays resident, whether node IDs go stale, and whether only one bridge process runs at a time.</p>
+<h3>Host coverage</h3>
+<div class="table-wrap"><table><thead><tr><th>Host</th><th>gethopp</th><th>grab</th><th>arinspunk</th></tr></thead><tbody>
+<tr><td>Claude Desktop</td><td>documented</td><td>—</td><td>documented</td></tr>
+<tr><td>Claude Code</td><td>documented</td><td>documented</td><td>documented</td></tr>
+<tr><td>Cursor</td><td>documented</td><td>documented</td><td>documented</td></tr>
+<tr><td>Windsurf</td><td>—</td><td>—</td><td>documented</td></tr>
+<tr><td>VS Code</td><td>—</td><td>—</td><td>documented</td></tr>
+<tr><td>Cline</td><td>—</td><td>—</td><td>documented</td></tr>
+</tbody></table></div>
+<p>Judgment: broader host coverage lets people on different editors reuse one config; but coverage does not mean every host is end-to-end tested, so smoke-test each one.</p>
+<h3>Permission and mis-edit risk</h3>
+<p>The biggest cost of a writable bridge is not setup but mis-edits: one <code>run_script</code> call can overwrite manual adjustments. <code>gethopp</code> disabling <code>run_script</code> by default is a sensible default; once enabled, scope it to a specific file and node and save a version before editing. When multiple people edit the same file, agent edits collide with manual changes, so concurrency is not recommended.</p>
+<h2>Failure modes and validation</h2>
+<div class="table-wrap"><table><thead><tr><th>Failure mode</th><th>Symptom</th><th>Verification or mitigation</th></tr></thead><tbody>
+<tr><td>Plugin not running</td><td>Tool cannot connect or times out</td><td>Confirm the Figma plugin is open and connected</td></tr>
+<tr><td>Insufficient file permission</td><td>Empty reads or rejected edits</td><td>Retest with an account that has edit rights</td></tr>
+<tr><td>Stale node ID</td><td>Wrong node or empty result</td><td>Re-select the node and record its ID</td></tr>
+<tr><td>API rate limit</td><td>Requests rejected or slowed</td><td>Switch to the bridge or lower call frequency</td></tr>
+<tr><td>Concurrent tools</td><td><code>run_script</code> calls reject each other</td><td>Keep only one bridge process at a time</td></tr>
+<tr><td>Mis-edit overwrites manual work</td><td>Design changed unexpectedly</td><td>Save a version/copy before editing</td></tr>
+<tr><td>Token naming drift</td><td>Generated code diverges from the design system</td><td>Align naming before generating</td></tr>
+<tr><td>Trusting success text</td><td>Change did not take effect unnoticed</td><td>Compare screenshots + node properties</td></tr>
+<tr><td>Very large file</td><td>Slow reads or context overflow</td><td>Read per node, avoid whole-file pulls</td></tr>
+<tr><td>Complex prototype/animation</td><td>Interaction breaks after edit</td><td>Do not let the agent edit; handle manually</td></tr>
+<tr><td>Inconsistent multi-host config</td><td>Tools missing after switching hosts</td><td>Revalidate each host per README</td></tr>
+<tr><td>Over-broad credentials</td><td>Edits leak to other files</td><td>Scope to specific files and nodes</td></tr>
+</tbody></table></div>
+<h2>Evidence checklist and boundaries</h2>
+<div class="table-wrap"><table><thead><tr><th>Fact</th><th>Label</th><th>Note</th></tr></thead><tbody>
+<tr><td>Three Figma bridge repos exist, with stars and licenses</td><td>claimed</td><td>README/repo snapshot, 2026-12-11</td></tr>
+<tr><td>Documented host list</td><td>claimed</td><td>Listed individually in README</td></tr>
+<tr><td>npx/plugin configuration</td><td>claimed</td><td>README provides config snippets</td></tr>
+<tr><td><code>run_script</code> off by default</td><td>claimed</td><td>gethopp README states this</td></tr>
+<tr><td>Real Figma file read/write smoke test</td><td>unverified</td><td>Needs a local Figma sandbox</td></tr>
+<tr><td>Rate-limit bypass effect</td><td>unverified</td><td>Documented claim, not tested</td></tr>
+<tr><td>Screenshot/property comparison flow</td><td>unverified</td><td>Must run on your files</td></tr>
+</tbody></table></div>
+<p>This page has no <code>verified</code> items: all capabilities are document-level (L2) evidence and must be revalidated locally and in the host before production use.</p>
+<h2>When not to use it, and alternative routes</h2>
+<ul>
+<li><strong>Not recommended</strong> to let an agent directly edit complex prototypes, animation, very large files, or files edited by multiple people at once.</li>
+<li><strong>Not recommended</strong> to enable <code>run_script</code> for batch edits without a backup.</li>
+<li><strong>Not recommended</strong> to treat &quot;read succeeded&quot; as &quot;edit is correct&quot;; always verify with both screenshots and properties.</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>Situation</th><th>More suitable route</th></tr></thead><tbody>
+<tr><td>Only reading for review/code generation</td><td>Official Dev Mode MCP (read-only) + manual edits</td></tr>
+<tr><td>Cursor team</td><td><code>grab</code> dedicated bridge</td></tr>
+<tr><td>Multi-editor team</td><td><code>arinspunk</code> multi-host bridge</td></tr>
+<tr><td>Complex interaction/animation</td><td>Manual work inside Figma</td></tr>
+</tbody></table></div>
+<h2>Non-obvious trade-offs</h2>
+<ol>
+<li><strong>Token extraction beats screenshots</strong>: a screenshot is view-only, tokens are reusable; but token naming drift disconnects generated code from the design system, so align naming before generating.</li>
+<li><strong>Writable capability cuts both ways</strong>: editing auto layout saves effort, but one mis-edit can overwrite manual adjustments; disabling <code>run_script</code> by default is protection, not a limitation.</li>
+<li><strong>The bridge bypasses rate limits but adds process constraints</strong>: only one bridge at a time, concurrent tools reject each other, so teams must agree who connects when.</li>
+<li><strong>Broad host coverage does not mean all tested</strong>: hosts listed in the README are documented support; each still needs its own smoke test.</li>
+<li><strong>Narrow the read scope</strong>: whole-file pulls overflow context; reading per node is more stable.</li>
+</ol>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Source document</th><th>Snapshot date</th><th>Confidence</th></tr></thead><tbody>
+<tr><td>M9.9 §A1 UI design (repo README/config)</td><td>2026-12-12</td><td>claimed (document-level)</td></tr>
+<tr><td>M9.8 §10 supply sampling (UI design, class A)</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>M9.24 §3 blocked class A (A1 L2/H/O)</td><td>2026-12-16</td><td>claimed</td></tr>
+<tr><td>M9.35 coverage-publish policy (CP-A)</td><td>2026-12-16</td><td>policy</td></tr>
+</tbody></table></div>
+<h2>Further reading</h2>
+<ul>
+<li><a href="../design-to-code/">Design-to-code: token consistency and screenshot diff</a></li>
+<li><a href="../prompt-optimization/">Prompt optimization: versioning and regression</a></li>
+<li><a href="../system-design/">System design: multiple views and review checklists</a></li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

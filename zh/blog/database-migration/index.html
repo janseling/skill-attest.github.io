@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>数据库迁移为什么没有可信 MCP：零核心候选下的迁移与回滚审计 · Skill Attest 博客</title>
+    <meta name="description" content="M9.8 供给审计（2026-12-11）记录数据库迁移热度 267 万、可信候选 0 个；Flyway/Liquibase MCP 等少量低活跃仓库未形成“迁移 + Schema Diff + 回滚”完整组合。本文说明为什么当前不建议直接采用，给出迁移脚本、版本控制、备份与演练等替代流程、验收检查与自建条件。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/database-migration/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="数据库迁移为什么没有可信 MCP：零核心候选下的迁移与回滚审计 · Skill Attest 博客" />
+    <meta property="og:description" content="M9.8 供给审计（2026-12-11）记录数据库迁移热度 267 万、可信候选 0 个；Flyway/Liquibase MCP 等少量低活跃仓库未形成“迁移 + Schema Diff + 回滚”完整组合。本文说明为什么当前不建议直接采用，给出迁移脚本、版本控制、备份与演练等替代流程、验收检查与自建条件。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/database-migration/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/database-migration/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">场景技能组合</span><span class="tag">数据库迁移</span><span class="tag">约束型方案</span><span class="tag">MCP</span></p>
+    <h1>数据库迁移为什么没有可信 MCP：零核心候选下的迁移与回滚审计</h1>
+    <p class="blog-lede">M9.8 供给审计（2026-12-11）记录数据库迁移热度 267 万、可信候选 0 个；Flyway/Liquibase MCP 等少量低活跃仓库未形成“迁移 + Schema Diff + 回滚”完整组合。本文说明为什么当前不建议直接采用，给出迁移脚本、版本控制、备份与演练等替代流程、验收检查与自建条件。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>数据库迁移是高风险操作，但“有工具名”不等于“有可信技能”。这条页面回答四件事：</p>
+<ol>
+<li><strong>需求侧</strong>：用户想找“能安全执行数据库迁移”的技能，M9.8 记录该场景热度为 267 万。</li>
+<li><strong>供给侧</strong>：M9.8 §10 记录可信候选为 0；§9 抽样只看到 Flyway/Liquibase MCP 等少量低活跃仓库。</li>
+<li><strong>判断侧</strong>：迁移不是单步动作，而是“迁移 + Schema Diff + 回滚 + 校验”的组合；缺任一环都不算完整。</li>
+<li><strong>决策侧</strong>：在供给不足时，给出不依赖 MCP 的替代流程与自建/补测条件。</li>
+</ol>
+<blockquote><p>一句话：数据库迁移的核心不是“跑一条 SQL”，而是“可回滚、可校验、可审计”。</p></blockquote>
+<h2>前置条件</h2>
+<div class="table-wrap"><table><thead><tr><th>前置</th><th>说明</th><th>缺失时的表现</th></tr></thead><tbody>
+<tr><td>数据库类型与版本</td><td>明确引擎、版本、方言</td><td>脚本不兼容</td></tr>
+<tr><td>迁移工具</td><td>Flyway/Liquibase/自研脚本</td><td>无版本化迁移</td></tr>
+<tr><td>版本控制</td><td>迁移脚本纳入 Git</td><td>无法追溯与回滚</td></tr>
+<tr><td>回滚方案</td><td>每个迁移有对应回滚</td><td>失败卡死</td></tr>
+<tr><td>校验手段</td><td>Schema Diff、行数、约束检查</td><td>只知“执行成功”</td></tr>
+<tr><td>环境隔离</td><td>开发/预发/生产分离</td><td>误在生产试错</td></tr>
+</tbody></table></div>
+<h2>为什么当前不建议直接采用</h2>
+<p>M9.8 §10（2026-12-11）对 59 个场景做了供给抽样。数据库迁移的审计结果如下：</p>
+<ul>
+<li>热度 267 万，<strong>可信候选 0 个</strong>，供给层判定为 C。</li>
+<li>M9.8 §9 六场景抽样记录：Flyway MCP、Liquibase MCP 等少量低活跃仓库；缺少持续维护的核心候选。</li>
+<li>宿主兼容仅部分：Flyway README 提到 Claude Code/Desktop，但未形成可复制配置；组合可行性弱：迁移 + Schema Diff + 回滚未形成完整组合。</li>
+<li>D2 要求至少 3 个可信技能，D3 要求至少 2 个核心适配；本场景两项均不达标。</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>审计项</th><th>结果</th><th>含义</th></tr></thead><tbody>
+<tr><td>热度</td><td>267 万</td><td>需求存在</td></tr>
+<tr><td>可信候选</td><td>0</td><td>无核心供给</td></tr>
+<tr><td>抽样候选</td><td>Flyway/Liquibase MCP 等</td><td>低活跃</td></tr>
+<tr><td>证据级别</td><td>桌面研究（claimed）</td><td>未在本机或宿主实测</td></tr>
+</tbody></table></div>
+<p>因此本页是<strong>约束型方案 / 供给审计</strong>，不是“已验证工具指南”。本页没有本地运行、没有宿主端到端验证，也不把任何候选写成“可用”。</p>
+<h2>可行的替代流程</h2>
+<p>在可信迁移技能不足时，优先用成熟、可验收的替代路线，而不是硬凑一个 MCP。</p>
+<div class="table-wrap"><table><thead><tr><th>替代路线</th><th>适用</th><th>代价</th><th>验收</th></tr></thead><tbody>
+<tr><td>版本化迁移脚本</td><td>所有结构变更</td><td>需人工编写</td><td>脚本可重放</td></tr>
+<tr><td>迁移工具 CLI</td><td>Flyway/Liquibase 等</td><td>学习成本</td><td>迁移历史表</td></tr>
+<tr><td>Schema Diff</td><td>结构比对</td><td>需基线</td><td>差异清单</td></tr>
+<tr><td>备份与恢复</td><td>高风险变更</td><td>存储与时间</td><td>恢复演练</td></tr>
+<tr><td>预发演练</td><td>上线前验证</td><td>环境成本</td><td>预发通过</td></tr>
+</tbody></table></div>
+<p>一个安全的落地顺序：</p>
+<ol>
+<li><strong>先确定数据库类型与版本</strong>：方言与版本决定脚本兼容性。</li>
+<li><strong>把迁移脚本纳入版本控制</strong>：每个迁移有唯一版本号与对应回滚。</li>
+<li><strong>迁移前做备份并验证可恢复</strong>：全量或增量备份，恢复演练通过再继续。</li>
+<li><strong>在预发环境演练</strong>：用生产规模的数据子集跑一遍。</li>
+<li><strong>执行后做 Schema Diff 与数据校验</strong>：结构、行数、约束逐项比对，并保留回滚路径。</li>
+</ol>
+<h2>5 个对比维度</h2>
+<h3>迁移脚本 vs 迁移 MCP</h3>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th>迁移脚本</th><th>迁移 MCP</th></tr></thead><tbody>
+<tr><td>可控性</td><td>高（可审查）</td><td>依赖工具行为</td></tr>
+<tr><td>可回滚</td><td>显式回滚脚本</td><td>未必提供</td></tr>
+<tr><td>供给</td><td>成熟（Flyway/Liquibase）</td><td>稀缺</td></tr>
+</tbody></table></div>
+<p>判断：在 MCP 供给不足时，版本化迁移脚本是更可控的路线；MCP 最多作为编排层，不能替代回滚与校验。</p>
+<h3>前向迁移 vs 回滚</h3>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th>前向迁移</th><th>回滚</th></tr></thead><tbody>
+<tr><td>目的</td><td>应用变更</td><td>撤销变更</td></tr>
+<tr><td>风险</td><td>数据丢失</td><td>回滚不彻底</td></tr>
+</tbody></table></div>
+<p>判断：只写前向迁移不写回滚，是常见但危险的省略；每个迁移都应有对应回滚，并演练过。</p>
+<h3>结构变更 vs 数据变更</h3>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th>结构变更</th><th>数据变更</th></tr></thead><tbody>
+<tr><td>对象</td><td>表/列/索引</td><td>行数据</td></tr>
+<tr><td>回滚难度</td><td>较高</td><td>依赖备份</td></tr>
+<tr><td>校验</td><td>Schema Diff</td><td>行数与校验和</td></tr>
+</tbody></table></div>
+<p>判断：结构变更与数据变更应分开管理；混在一个脚本里会让回滚与校验都变难。</p>
+<h3>单库迁移 vs 多环境/多库</h3>
+<p>多环境需要统一的迁移历史与版本对齐；否则开发、预发、生产会漂移，出现“预发通过、生产失败”。单库迁移复杂度低，但多库场景必须引入编排与一致性检查。</p>
+<h3>自动执行 vs 人工审批</h3>
+<p>高风险迁移应保留人工审批与维护窗口；自动化能提速，但也会放大误操作，不能替代审批。</p>
+<h2>失败模式与验证</h2>
+<div class="table-wrap"><table><thead><tr><th>失败模式</th><th>表现</th><th>根因</th><th>检测</th><th>缓解</th></tr></thead><tbody>
+<tr><td>无回滚脚本</td><td>失败后卡死</td><td>只写前向</td><td>检查迁移目录</td><td>每个迁移配回滚</td></tr>
+<tr><td>迁移顺序错乱</td><td>版本冲突</td><td>版本号管理缺失</td><td>迁移历史表</td><td>唯一版本号</td></tr>
+<tr><td>方言不兼容</td><td>脚本报错</td><td>引擎/版本差异</td><td>预发执行</td><td>按方言测试</td></tr>
+<tr><td>无备份</td><td>失败无法恢复</td><td>跳过备份</td><td>检查备份记录</td><td>迁移前强制备份</td></tr>
+<tr><td>数据丢失</td><td>行数减少</td><td>破坏性变更</td><td>行数比对</td><td>先备份再变更</td></tr>
+<tr><td>锁表阻塞</td><td>业务中断</td><td>大表 DDL</td><td>监控锁等待</td><td>维护窗口/在线 DDL</td></tr>
+<tr><td>环境漂移</td><td>预发通过生产失败</td><td>环境不一致</td><td>对比 Schema</td><td>统一迁移历史</td></tr>
+<tr><td>只信执行成功</td><td>数据错误未发现</td><td>无校验</td><td>Schema Diff + 断言</td><td>执行后校验</td></tr>
+<tr><td>并发迁移</td><td>冲突/重复</td><td>多实例同时跑</td><td>迁移锁</td><td>单实例执行</td></tr>
+<tr><td>版本漂移</td><td>工具升级行为变</td><td>未锁定版本</td><td>记录版本</td><td>固定版本并回归</td></tr>
+</tbody></table></div>
+<h2>证据清单与边界</h2>
+<div class="table-wrap"><table><thead><tr><th>证据项</th><th>状态</th><th>说明</th></tr></thead><tbody>
+<tr><td>热度 267 万</td><td>claimed</td><td>M9.8 §10，桌面研究</td></tr>
+<tr><td>可信候选 0</td><td>claimed</td><td>桌面研究</td></tr>
+<tr><td>Flyway/Liquibase MCP 低活跃</td><td>claimed</td><td>M9.8 §9 抽样</td></tr>
+<tr><td>本地实测 / 宿主端到端</td><td>未做</td><td>本页无本地运行与 L4 验证</td></tr>
+</tbody></table></div>
+<p>边界：本页不推荐任何具体迁移工具，也不声称任何候选“可用”；候选与活跃度来自 2026-12-11 的桌面研究，可能随时间变化；替代流程是通用工程经验，未在本页逐项实测。</p>
+<h2>什么条件下值得自建/补测</h2>
+<p>只有当以下条件同时满足时，才值得为数据库迁移补测或自建：</p>
+<ol>
+<li>能找到至少 3 个可信迁移技能，且其中至少 2 个是核心适配；</li>
+<li>至少 1 个技能有可核验的能力证据（文档示例、Tool Schema、演示）；</li>
+<li>有明确的宿主兼容路径与可复制配置；</li>
+<li>迁移 + Schema Diff + 回滚能形成完整组合；</li>
+<li>有可执行的验收手段（迁移历史、Diff、数据断言）。</li>
+</ol>
+<p>补测清单：方言兼容、回滚完整性、锁表影响、并发、权限、备份恢复、多环境一致性。</p>
+<h2>非显而易见取舍</h2>
+<h3>迁移工具不是迁移方案</h3>
+<p>Flyway/Liquibase 能管理版本化迁移，但回滚、备份、校验仍需自己设计；把工具当成完整方案，会在失败时缺少退路。</p>
+<h3>回滚比前向更难</h3>
+<p>前向迁移只需应用变更，回滚要保证数据与结构都回到基线；破坏性变更（删列、改类型）往往无法无损回滚，必须靠备份。</p>
+<h3>低活跃不等于不可用，但不足以推荐</h3>
+<p>Flyway/Liquibase MCP 等仓库存在，但低活跃、缺持续维护；在供给审计口径下，它们不足以支撑“推荐页”，只能作为观察对象。</p>
+<h3>自动执行放大风险</h3>
+<p>迁移自动化能提速，但也会放大误操作；高风险变更应保留人工审批与维护窗口，而不是全自动。</p>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>来源</th><th>时间</th><th>置信度</th></tr></thead><tbody>
+<tr><td>热度 267 万 / 可信候选 0</td><td>M9.8 §10</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>Flyway/Liquibase MCP 低活跃</td><td>M9.8 §9</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>替代流程与验收</td><td>通用工程经验</td><td>—</td><td>未验证</td></tr>
+</tbody></table></div>
+<p>置信度标注：本页所有供给数据均为桌面研究（claimed），没有本地或宿主实测；替代流程为通用经验，需在目标环境复验。</p>
+<h2>延伸阅读</h2>
+<ul>
+<li><a href="../database-design/">数据库设计为什么供给不足</a></li>
+<li><a href="../database-performance/">数据库性能优化怎么测量先行</a></li>
+<li><a href="../system-design/">系统设计怎么评审</a></li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

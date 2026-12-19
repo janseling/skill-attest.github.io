@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How to make unit testing verifiable: run first, generate second, sandbox execution, and flaky isolation · Skill Attest Blog</title>
+    <meta name="description" content="A document-level look at the unit-testing skill stack: court-jester&#39;s static analysis and sandbox execution, ureport&#39;s reporting and flaky isolation, pytest debugging tools, and the &quot;run existing tests before generating&quot; order. This is L2 document evidence and a combination hypothesis, with 12 failure modes and a local verification checklist." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/unit-testing/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="How to make unit testing verifiable: run first, generate second, sandbox execution, and flaky isolation · Skill Attest Blog" />
+    <meta property="og:description" content="A document-level look at the unit-testing skill stack: court-jester&#39;s static analysis and sandbox execution, ureport&#39;s reporting and flaky isolation, pytest debugging tools, and the &quot;run existing tests before generating&quot; order. This is L2 document evidence and a combination hypothesis, with 12 failure modes and a local verification checklist." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/unit-testing/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/unit-testing/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">unit testing</span><span class="tag">test execution</span><span class="tag">flaky</span><span class="tag">MCP</span></p>
+    <h1>How to make unit testing verifiable: run first, generate second, sandbox execution, and flaky isolation</h1>
+    <p class="blog-lede">A document-level look at the unit-testing skill stack: court-jester&#39;s static analysis and sandbox execution, ureport&#39;s reporting and flaky isolation, pytest debugging tools, and the &quot;run existing tests before generating&quot; order. This is L2 document evidence and a combination hypothesis, with 12 failure modes and a local verification checklist.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>What users really want is not &quot;the agent wrote a test file&quot; but four things:</p>
+<ol>
+<li><strong>The change did not break existing tests</strong>: run a baseline and compare the pass/fail sets before and after;</li>
+<li><strong>Failures can be located</strong>: trace from the failure log back to the assertion, input, and environment;</li>
+<li><strong>New tests are actually effective</strong>: they catch regressions instead of only raising line coverage;</li>
+<li><strong>Evidence is reproducible</strong>: commands, versions, reports, and flaky records can be rerun by someone else.</li>
+</ol>
+<blockquote><p>In one sentence: the core of unit testing is not &quot;generating tests&quot; but <strong>run first, locate second, supplement third, and verify assertion quality last</strong>.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>What happens when missing</th></tr></thead><tbody>
+<tr><td>Test command and framework</td><td>pytest / Jest / Go test, including run flags</td><td>The agent does not know what to run; generated tests cannot execute</td></tr>
+<tr><td>Dependencies and environment</td><td>Language version, package manager, system libraries</td><td>Tests pass locally and fail in CI</td></tr>
+<tr><td>Coverage tool</td><td>coverage.py / c8 / go cover, etc.</td><td>Cannot tell whether new tests cover the target branch</td></tr>
+<tr><td>Failure log format</td><td>Stdout, JUnit XML, report files</td><td>You see &quot;failed&quot; but cannot locate the assertion</td></tr>
+<tr><td>Sandbox/isolation policy</td><td>Temp directory, container, read-only mount</td><td>Tests pollute the workspace or touch real data</td></tr>
+<tr><td>Known failing case</td><td>A fixture that is guaranteed to fail</td><td>Cannot verify that the tool actually detects failure</td></tr>
+<tr><td>CI entry point</td><td>A command identical to local</td><td>Local and CI results diverge</td></tr>
+</tbody></table></div>
+<h2>Recommended flow and verification order</h2>
+<p>The flow below is a <strong>combination hypothesis (H)</strong> assembled from public README/config snapshots dated 2026-12-12. Steps marked &quot;document-level&quot; are supported only by repository docs; steps marked &quot;needs local verification&quot; must be rerun in your environment before they become conclusions.</p>
+<ol>
+<li><strong>Run existing tests (baseline)</strong>: record pass/fail/skip counts and duration; this is the anchor for later comparison (needs local verification).</li>
+<li><strong>Read failure logs</strong>: turn failing assertions, inputs, and stack traces into a structured list (needs local verification).</li>
+<li><strong>Locate the change</strong>: map the diff to failing cases and decide whether it is a code bug or an outdated test (needs local verification).</li>
+<li><strong>Generate/fix tests</strong>: have the LLM add cases from failures and context; a human must review the assertions (document-level: there is no dedicated &quot;test generation&quot; core tool).</li>
+<li><strong>Sandbox execution</strong>: court-jester&#39;s README claims static analysis, sandbox execution, property fuzzing, and a fix loop (document-level, not locally verified).</li>
+<li><strong>Reporting and flaky isolation</strong>: ureport&#39;s README claims test reporting and flaky-case isolation (document-level, not locally verified).</li>
+<li><strong>Rerun and compare coverage</strong>: confirm new tests cover the target branch and introduce no new flaky cases (needs local verification).</li>
+<li><strong>Keep evidence</strong>: save commands, versions, baseline/result reports, flaky records, and human review conclusions.</li>
+</ol>
+<blockquote><p>Order matters: <strong>run before generating</strong>. Generating first and running second makes it easy to mistake &quot;tests pass&quot; for &quot;code is correct&quot; while ignoring pre-existing failures.</p></blockquote>
+<h2>5 comparison dimensions</h2>
+<h3>Test framework: pytest vs Jest vs Go test</h3>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>pytest tools</th><th>JS/TS ecosystem</th><th>Go ecosystem</th></tr></thead><tbody>
+<tr><td>Tools seen in docs</td><td>pytest-mcp-server, pytest-mcp</td><td>ureport (generic reporting)</td><td>court-jester (CLI validation)</td></tr>
+<tr><td>Failure location</td><td>8 tools (README claim)</td><td>Depends on report format</td><td>Depends on CLI output</td></tr>
+<tr><td>Generation capability</td><td>No dedicated generator</td><td>No dedicated generator</td><td>No dedicated generator</td></tr>
+<tr><td>Adaptation risk</td><td>Plugin/MCP version coupling</td><td>Report-format differences</td><td>Sandbox and build cache</td></tr>
+</tbody></table></div>
+<p>Judgment: current supply leans toward execution/reporting/debugging, with no core &quot;unit-test generation&quot; tool; across frameworks, first confirm whether report formats can be parsed uniformly.</p>
+<h3>Sandbox execution vs running directly</h3>
+<div class="table-wrap"><table><thead><tr><th>Mode</th><th>Upside</th><th>Risk</th><th>Fits</th></tr></thead><tbody>
+<tr><td>Sandbox execution (court-jester docs)</td><td>Isolated workspace, repeatable</td><td>Sandbox differs from real environment</td><td>Untrusted code, pre-CI</td></tr>
+<tr><td>Direct local run</td><td>Simple, fast</td><td>Pollutes workspace, touches real data</td><td>Trusted repo, fast iteration</td></tr>
+<tr><td>Containerization</td><td>Consistent environment</td><td>Startup cost, image maintenance</td><td>Multi-language, CI</td></tr>
+</tbody></table></div>
+<p>Judgment: the value of a sandbox is isolation and repeatability, not speed; if tests depend on a real database or network, the sandbox changes results and must be declared.</p>
+<h3>Reporting/flaky isolation vs raw logs</h3>
+<div class="table-wrap"><table><thead><tr><th>Capability</th><th>Raw logs</th><th>Reporting tool (ureport docs)</th></tr></thead><tbody>
+<tr><td>Failure aggregation</td><td>Manual grep</td><td>Structured report</td></tr>
+<tr><td>Flaky detection</td><td>Observe via reruns</td><td>Claims flaky-case isolation</td></tr>
+<tr><td>Historical comparison</td><td>None</td><td>Depends on storage (may need MongoDB/Token)</td></tr>
+<tr><td>Integration cost</td><td>Low</td><td>Medium (Docker Compose + endpoint)</td></tr>
+</tbody></table></div>
+<p>Judgment: flaky isolation is the most underrated part of unit testing; without historical comparison, &quot;it passed this time&quot; does not prove &quot;it passes reliably&quot;.</p>
+<h3>Generation capability vs assertion quality</h3>
+<p>Generating tests easily raises line coverage, but assertions may only check &quot;does not throw&quot;. A genuinely effective new test must fail on a known regression. Document-level evidence offers no tool that guarantees assertion quality, so this step needs human review: does the new test fail when the code is deliberately broken?</p>
+<h3>Local run vs CI</h3>
+<p>Local runs are fast, but environment drift makes &quot;passes locally&quot; meaningless; CI is the final word. The combination hypothesis suggests putting baseline, generation, sandbox, and reporting inside a reproducible CI container, with local runs only for fast feedback. The cost is slower feedback; the benefit is conclusions others can rerun.</p>
+<h2>Failure modes and validation</h2>
+<p>Unit-testing failures split into six layers: <strong>environment, execution, input, assertion, reporting, process</strong>. This page is CP-B, so every item needs revalidation in the target environment; &quot;document-level&quot; only means the repository README describes it.</p>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Failure mode</th><th>Typical symptom</th><th>Root cause</th><th>Detection method</th><th>Mitigation / verification</th></tr></thead><tbody>
+<tr><td>Environment</td><td>Missing dependency</td><td>Collection phase errors</td><td>Package/system library not installed</td><td>Read collection log</td><td>Pin environment and lockfile</td></tr>
+<tr><td>Environment</td><td>Version drift</td><td>Passes locally, fails in CI</td><td>Language/framework version mismatch</td><td>Compare versions</td><td>Containerize and pin versions</td></tr>
+<tr><td>Execution</td><td>Sandbox differs from real env</td><td>Passes in sandbox, fails for real</td><td>Network/database isolated</td><td>Compare both environments</td><td>Declare sandbox boundaries</td></tr>
+<tr><td>Execution</td><td>Tests pollute workspace</td><td>Leftover files, order-dependent failures</td><td>No temp-dir isolation</td><td>Rerun and check cleanup</td><td>Temp dir + read-only mount</td></tr>
+<tr><td>Input</td><td>Generated test is ineffective</td><td>Coverage rises, regression not caught</td><td>Assertion only checks no-throw</td><td>Inject a known defect</td><td>Human review of assertions</td></tr>
+<tr><td>Input</td><td>Test data is a hidden dependency</td><td>Fails on another machine</td><td>Depends on local fixture</td><td>Check fixture source</td><td>Commit synthetic data</td></tr>
+<tr><td>Assertion</td><td>Over-mocking</td><td>Test passes, integration fails</td><td>Mock hides the real contract</td><td>Add contract tests</td><td>Reduce mocks, add integration layer</td></tr>
+<tr><td>Assertion</td><td>Assertion too broad</td><td>Any output passes</td><td>Only checks status/non-empty</td><td>Mutation testing</td><td>Tighten assertions</td></tr>
+<tr><td>Reporting</td><td>Flaky not isolated</td><td>Intermittent failures ignored</td><td>No rerun/isolation mechanism</td><td>Rerun statistics</td><td>Isolate and record flaky cases</td></tr>
+<tr><td>Reporting</td><td>Coverage misleading</td><td>High line coverage, untested branches</td><td>Only line coverage used</td><td>Branch coverage comparison</td><td>Use branch/mutation coverage</td></tr>
+<tr><td>Process</td><td>Generate before run</td><td>Pre-existing failures hidden</td><td>Wrong order</td><td>Baseline comparison</td><td>Run before generating</td></tr>
+<tr><td>Process</td><td>Running in production</td><td>Data/side-effect risk</td><td>No environment isolation</td><td>Check connection string</td><td>Forbid production execution</td></tr>
+</tbody></table></div>
+<h3>Minimal evidence checklist</h3>
+<p>Every &quot;agent verifies unit tests&quot; run should keep: test command and version, baseline pass/fail counts, failure-log summary, diff of added/modified tests, sandbox or container config, before/after coverage, flaky rerun records, and human review conclusions. If any item is missing, &quot;tests pass&quot; is only this run&#39;s output.</p>
+<h2>Evidence checklist and boundaries</h2>
+<p>Status values: verified / claimed / unverified. This page is CP-B and has <strong>no verified items</strong>; claimed means public README/config snapshot (2026-12-12), and unverified means it needs a local rerun.</p>
+<div class="table-wrap"><table><thead><tr><th>Item</th><th>Evidence level</th><th>Status</th><th>Notes</th></tr></thead><tbody>
+<tr><td>court-jester offers static analysis/sandbox/fuzzing/fix loop</td><td>L2 docs</td><td>claimed</td><td>README description, not executed locally</td></tr>
+<tr><td>ureport offers reporting and flaky isolation</td><td>L2 docs</td><td>claimed</td><td>README description, not executed locally</td></tr>
+<tr><td>pytest-mcp-server offers 8 debugging tools</td><td>L2 docs</td><td>claimed</td><td>README description, not executed locally</td></tr>
+<tr><td>Host lists (Claude/Cursor/Windsurf etc.)</td><td>L2 docs</td><td>claimed</td><td>Config examples, not host end-to-end</td></tr>
+<tr><td>Chain &quot;run→generate→sandbox→report→fix&quot; works</td><td>H hypothesis</td><td>unverified</td><td>Needs local integration</td></tr>
+<tr><td>Generated tests catch regressions</td><td>—</td><td>unverified</td><td>Depends on assertion quality; inject defects</td></tr>
+<tr><td>Sandbox matches real-environment results</td><td>—</td><td>unverified</td><td>Needs two-environment comparison</td></tr>
+<tr><td>Higher coverage equals higher quality</td><td>—</td><td>unverified</td><td>Counterexamples common; use branch/mutation</td></tr>
+</tbody></table></div>
+<p>Boundary: this page does not claim any tool is &quot;verified&quot;, &quot;production-ready&quot;, or &quot;host end-to-end ready&quot;; every behavioral conclusion must be rerun in your own repository.</p>
+<h2>When not to use it and alternative routes</h2>
+<ul>
+<li><strong>Do not treat generated tests as a coverage lever</strong>: without assertion-quality checks, coverage is a numbers game.</li>
+<li><strong>Do not run untrusted code in a shared environment without a sandbox</strong>: tests may read or write real data.</li>
+<li><strong>Do not rely on a single reporting tool</strong>: flaky handling and historical comparison need storage and rerun policy.</li>
+<li><strong>Do not skip the baseline and generate directly</strong>: it hides pre-existing failures.</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>Situation</th><th>More suitable route</th></tr></thead><tbody>
+<tr><td>Only stable execution and reporting needed</td><td>Native pytest/Jest/Go test + CI</td></tr>
+<tr><td>Flaky history analysis needed</td><td>Test-reporting platform or ureport-like tool (verify locally)</td></tr>
+<tr><td>Untrusted code isolation needed</td><td>Container/sandbox execution, not direct local runs</td></tr>
+<tr><td>Assertion-quality assurance needed</td><td>Mutation testing + human review</td></tr>
+<tr><td>Cross-language unification needed</td><td>Normalize to JUnit XML, then aggregate</td></tr>
+</tbody></table></div>
+<h2>Non-obvious trade-offs</h2>
+<h3>Run before generating is not process pedantry</h3>
+<p>Generate first and the agent optimizes for &quot;make the new test pass&quot;, possibly ignoring pre-existing failures. Run the baseline first so you can separate &quot;failures introduced by the change&quot; from &quot;tests that were already broken&quot;.</p>
+<h3>Coverage is necessary but not sufficient</h3>
+<p>High line coverage does not mean branches are verified; generated tests easily hit lines without asserting behavior. Use branch coverage and mutation testing as supplements instead of closing the case on line coverage.</p>
+<h3>Flaky is a cost center, not noise</h3>
+<p>Intermittent failures get ignored until &quot;just rerun it&quot; becomes the norm. Isolating and recording flaky cases is more valuable than chasing a single all-green run.</p>
+<h3>A sandbox changes results</h3>
+<p>Isolating network and database makes tests repeatable but can also make integration problems disappear. Sandboxes fit the unit layer; the integration layer needs a separate real environment.</p>
+<h3>Many tools do not mean the stack works</h3>
+<p>court-jester, ureport, and pytest tools each solve a segment, but report formats, sandbox boundaries, and version coupling need integration; document-level evidence cannot replace one end-to-end rerun.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Fetched</th><th>Confidence</th></tr></thead><tbody>
+<tr><td>court-jester / ureport / pytest tool descriptions and hosts</td><td>M9.10 §2 B9 (GitHub README snapshot)</td><td>2026-12-12</td><td>claimed (L2 docs)</td></tr>
+<tr><td>Chain and order</td><td>M9.10 §2 B9 D5 (H)</td><td>2026-12-12</td><td>unverified (hypothesis)</td></tr>
+<tr><td>Failure-mode layers</td><td>General test-engineering experience + M9.10</td><td>2026-12-12</td><td>unverified (needs local rerun)</td></tr>
+</tbody></table></div>
+<h2>Further reading</h2>
+<ul>
+<li><a href="../automated-testing/">How to make automated testing reproducible</a>: test layers, CI, and flaky cost.</li>
+<li><a href="../code-refactoring/">How to make code refactoring rollback-safe</a>: validating changes with tests and diffs.</li>
+<li><a href="../code-review/">How to make code review actionable</a>: bringing test evidence into pre-merge review.</li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>用户体验优化为什么没有可信 MCP：2 个候选下的可用性测试审计 · Skill Attest 博客</title>
+    <meta name="description" content="M9.8 供给审计（2026-12-11）记录用户体验优化热度 125 万、可信候选 2 个（accessibility 2★），供给不足。本文说明为什么当前不建议直接采用，给出可用性测试、无障碍审计、埋点与 A/B 等替代流程、验收检查与自建条件。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/ux-optimization/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="用户体验优化为什么没有可信 MCP：2 个候选下的可用性测试审计 · Skill Attest 博客" />
+    <meta property="og:description" content="M9.8 供给审计（2026-12-11）记录用户体验优化热度 125 万、可信候选 2 个（accessibility 2★），供给不足。本文说明为什么当前不建议直接采用，给出可用性测试、无障碍审计、埋点与 A/B 等替代流程、验收检查与自建条件。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/ux-optimization/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/ux-optimization/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">场景技能组合</span><span class="tag">用户体验优化</span><span class="tag">约束型方案</span><span class="tag">MCP</span></p>
+    <h1>用户体验优化为什么没有可信 MCP：2 个候选下的可用性测试审计</h1>
+    <p class="blog-lede">M9.8 供给审计（2026-12-11）记录用户体验优化热度 125 万、可信候选 2 个（accessibility 2★），供给不足。本文说明为什么当前不建议直接采用，给出可用性测试、无障碍审计、埋点与 A/B 等替代流程、验收检查与自建条件。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>用户体验优化是宽泛且高频的搜索词，但“有工具”不等于“有可信技能”。这条页面回答四件事：</p>
+<ol>
+<li><strong>需求侧</strong>：用户想找“能帮助优化用户体验”的技能，M9.8 记录该场景热度为 125 万。</li>
+<li><strong>供给侧</strong>：M9.8 §10 记录可信候选 2 个，核心示例为 accessibility（2★），供给不足。</li>
+<li><strong>判断侧</strong>：区分“无障碍审计”“可用性测试”“行为分析”“A/B 实验”四种能力，避免把单一工具当成完整 UX 方案。</li>
+<li><strong>决策侧</strong>：在供给不足时，给出不依赖 MCP 的替代流程与自建/补测条件。</li>
+</ol>
+<blockquote><p>一句话：用户体验优化不是“装一个工具”，而是“用可观察的证据改进体验”。</p></blockquote>
+<h2>前置条件</h2>
+<div class="table-wrap"><table><thead><tr><th>前置</th><th>说明</th><th>缺失时的表现</th></tr></thead><tbody>
+<tr><td>目标用户与场景</td><td>明确用户、任务、环境</td><td>优化方向失焦</td></tr>
+<tr><td>可观察指标</td><td>任务完成率、耗时、错误率</td><td>无法判断改进</td></tr>
+<tr><td>可用性测试</td><td>招募用户与脚本</td><td>只凭主观判断</td></tr>
+<tr><td>无障碍标准</td><td>WCAG 等级与检查项</td><td>合规风险</td></tr>
+<tr><td>埋点/分析</td><td>行为数据采集</td><td>无量化依据</td></tr>
+<tr><td>A/B 能力</td><td>分流与统计</td><td>无法验证效果</td></tr>
+</tbody></table></div>
+<h2>为什么当前不建议直接采用</h2>
+<p>M9.8 §10（2026-12-11）对 59 个场景做了供给抽样。用户体验优化的审计结果如下：</p>
+<ul>
+<li>热度 125 万，<strong>可信候选 2 个</strong>，核心示例为 <strong>accessibility（2★）</strong>，供给层判定为 C。</li>
+<li>D2 要求场景页至少 3 个可信技能；本场景仅 2 个，未达标。</li>
+<li>D3 要求至少 2 个核心适配；本场景核心不足，未达标。</li>
+<li>单一 accessibility 工具只覆盖无障碍检查，不覆盖可用性测试、行为分析与 A/B 实验。</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>审计项</th><th>结果</th><th>含义</th></tr></thead><tbody>
+<tr><td>热度</td><td>125 万</td><td>需求存在</td></tr>
+<tr><td>可信候选</td><td>2</td><td>供给不足</td></tr>
+<tr><td>核心示例</td><td>accessibility（2★）</td><td>覆盖单一</td></tr>
+<tr><td>证据级别</td><td>桌面研究（claimed）</td><td>未在本机或宿主实测</td></tr>
+</tbody></table></div>
+<p>因此本页是<strong>约束型方案 / 供给审计</strong>，不是“已验证工具指南”。本页没有本地运行、没有宿主端到端验证，也不把任何候选写成“可用”。</p>
+<h2>可行的替代流程</h2>
+<p>在可信 UX 技能不足时，优先用成熟、可验收的替代路线，而不是硬凑一个 MCP。</p>
+<div class="table-wrap"><table><thead><tr><th>替代路线</th><th>适用</th><th>代价</th><th>验收</th></tr></thead><tbody>
+<tr><td>可用性测试</td><td>任务流程</td><td>招募成本</td><td>任务完成率</td></tr>
+<tr><td>无障碍审计</td><td>合规与可访问性</td><td>学习成本</td><td>WCAG 检查项</td></tr>
+<tr><td>埋点/行为分析</td><td>真实使用</td><td>数据治理</td><td>指标变化</td></tr>
+<tr><td>A/B 实验</td><td>方案对比</td><td>流量与统计</td><td>显著性</td></tr>
+<tr><td>启发式评估</td><td>快速筛查</td><td>主观性</td><td>问题清单</td></tr>
+</tbody></table></div>
+<p>一个安全的落地顺序：</p>
+<ol>
+<li><strong>先明确目标用户与任务</strong>：没有任务定义，优化方向会失焦。</li>
+<li><strong>选定可观察指标</strong>：任务完成率、耗时、错误率、满意度。</li>
+<li><strong>做可用性测试</strong>：小样本也能暴露主要问题。</li>
+<li><strong>做无障碍审计</strong>：对照 WCAG 检查项。</li>
+<li><strong>用埋点与 A/B 验证并保留回退</strong>：把改进量化，A/B 失败时回到原方案。</li>
+</ol>
+<h2>5 个对比维度</h2>
+<h3>无障碍审计 vs 可用性测试</h3>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th>无障碍审计</th><th>可用性测试</th></tr></thead><tbody>
+<tr><td>关注</td><td>可访问性合规</td><td>任务完成体验</td></tr>
+<tr><td>方法</td><td>规则检查</td><td>用户观察</td></tr>
+<tr><td>产出</td><td>问题清单</td><td>行为洞察</td></tr>
+</tbody></table></div>
+<p>判断：accessibility 工具属于左列，只覆盖无障碍；可用性测试需要真实用户，二者不能互相替代。</p>
+<h3>定性洞察 vs 定量指标</h3>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th>定性洞察</th><th>定量指标</th></tr></thead><tbody>
+<tr><td>来源</td><td>访谈/观察</td><td>埋点/实验</td></tr>
+<tr><td>优势</td><td>解释为什么</td><td>衡量多少</td></tr>
+</tbody></table></div>
+<p>判断：定性解释“为什么”，定量衡量“多少”；只靠一种会片面，应结合使用。</p>
+<h3>单点工具 vs 完整 UX 流程</h3>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th>单点工具</th><th>完整 UX 流程</th></tr></thead><tbody>
+<tr><td>覆盖</td><td>单一环节</td><td>研究→设计→验证</td></tr>
+<tr><td>供给</td><td>有（但少）</td><td>稀缺</td></tr>
+</tbody></table></div>
+<p>判断：单一 accessibility 工具不能代表完整 UX 流程；在供给不足时，用流程而非工具补足。</p>
+<h3>启发式评估 vs 用户测试</h3>
+<p>启发式评估适合快速筛查，用户测试适合验证；两者是先后关系，不是替代关系。先做启发式评估缩小问题范围，再用用户测试确认。</p>
+<h3>本地观察 vs 远程/规模化</h3>
+<p>本地观察细节丰富，远程规模化覆盖广；按阶段选择，不要只做一种。早期用本地观察理解问题，后期用远程规模化验证。</p>
+<h2>失败模式与验证</h2>
+<div class="table-wrap"><table><thead><tr><th>失败模式</th><th>表现</th><th>根因</th><th>检测</th><th>缓解</th></tr></thead><tbody>
+<tr><td>以工具代流程</td><td>只做无障碍检查</td><td>供给误判</td><td>检查覆盖范围</td><td>补可用性测试</td></tr>
+<tr><td>指标缺失</td><td>无法判断改进</td><td>无基线</td><td>检查埋点</td><td>先定指标</td></tr>
+<tr><td>样本偏差</td><td>结论不具代表性</td><td>招募偏差</td><td>审查样本</td><td>多样化招募</td></tr>
+<tr><td>只做定性</td><td>无法量化</td><td>缺埋点</td><td>检查数据</td><td>补定量</td></tr>
+<tr><td>只做定量</td><td>不知原因</td><td>缺观察</td><td>检查洞察</td><td>补定性</td></tr>
+<tr><td>无障碍遗漏</td><td>合规不达标</td><td>未审计</td><td>WCAG 检查</td><td>专项审计</td></tr>
+<tr><td>A/B 误判</td><td>显著性错误</td><td>统计错误</td><td>复核统计</td><td>预注册与样本量</td></tr>
+<tr><td>隐私违规</td><td>数据滥用</td><td>无同意</td><td>合规审查</td><td>知情同意</td></tr>
+<tr><td>优化局部伤整体</td><td>指标此消彼长</td><td>局部最优</td><td>多指标监控</td><td>全局指标</td></tr>
+<tr><td>版本漂移</td><td>工具升级行为变</td><td>未锁定版本</td><td>记录版本</td><td>固定版本并回归</td></tr>
+<tr><td>只信工具输出</td><td>问题未真正解决</td><td>跳过验证</td><td>用户复测</td><td>复测任务完成率</td></tr>
+</tbody></table></div>
+<h2>证据清单与边界</h2>
+<div class="table-wrap"><table><thead><tr><th>证据项</th><th>状态</th><th>说明</th></tr></thead><tbody>
+<tr><td>热度 125 万</td><td>claimed</td><td>M9.8 §10，桌面研究</td></tr>
+<tr><td>可信候选 2</td><td>claimed</td><td>桌面研究</td></tr>
+<tr><td>accessibility（2★）</td><td>claimed</td><td>M9.8 §10 记录</td></tr>
+<tr><td>本地实测 / 宿主端到端</td><td>未做</td><td>本页无本地运行与 L4 验证</td></tr>
+</tbody></table></div>
+<p>边界：本页不推荐任何具体 UX 工具，也不声称任何候选“可用”；候选与星级来自 2026-12-11 的桌面研究，可能随时间变化；替代流程是通用工程经验，未在本页逐项实测。</p>
+<h2>什么条件下值得自建/补测</h2>
+<p>只有当以下条件同时满足时，才值得为 UX 优化补测或自建：</p>
+<ol>
+<li>能找到至少 3 个可信 UX 技能，且其中至少 2 个是核心适配；</li>
+<li>至少 1 个技能有可核验的能力证据（文档示例、Tool Schema、演示）；</li>
+<li>有明确的宿主兼容路径与可复制配置；</li>
+<li>覆盖可用性测试、无障碍、行为分析中的至少两类；</li>
+<li>有可执行的验收手段（任务完成率、WCAG 检查、指标变化）。</li>
+</ol>
+<p>补测清单：覆盖范围、样本要求、隐私合规、指标口径、A/B 统计、无障碍等级。</p>
+<h2>非显而易见取舍</h2>
+<h3>单一工具不等于完整 UX</h3>
+<p>accessibility 工具只覆盖无障碍检查；把“做了无障碍审计”当成“优化了用户体验”，会遗漏可用性与行为层面。</p>
+<h3>定性比定量更早需要</h3>
+<p>在方向未定时，定性观察能解释“为什么”；过早追求定量指标，可能优化了错误的方向。</p>
+<h3>小样本也能暴露大问题</h3>
+<p>可用性测试不需要大样本就能发现主要障碍；等待“足够样本”往往延误改进。</p>
+<h3>局部优化可能伤害整体</h3>
+<p>提升点击率可能损害满意度；多指标监控比单指标优化更稳。</p>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>来源</th><th>时间</th><th>置信度</th></tr></thead><tbody>
+<tr><td>热度 125 万 / 可信候选 2</td><td>M9.8 §10</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>accessibility（2★）</td><td>M9.8 §10</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>替代流程与验收</td><td>通用工程经验</td><td>—</td><td>未验证</td></tr>
+</tbody></table></div>
+<p>置信度标注：本页所有供给数据均为桌面研究（claimed），没有本地或宿主实测；替代流程为通用经验，需在目标环境复验。</p>
+<h2>延伸阅读</h2>
+<ul>
+<li><a href="../cross-browser-testing/">跨浏览器测试怎么判断</a></li>
+<li><a href="../automated-testing/">自动化测试怎么落地</a></li>
+<li><a href="../user-research/">用户研究怎么区分问卷与访谈</a></li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

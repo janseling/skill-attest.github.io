@@ -1,0 +1,207 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Why database design is not recommended for direct adoption yet: supply audit, schema review route, and build criteria · Skill Attest Blog</title>
+    <meta name="description" content="The M9.8 supply audit (2026-12-11) found database design has about 5.21M heat but only 1 trusted candidate (erdl 2★), failing D2/D3. This is a constraint/supply-audit page, not a tool recommendation: it explains why direct adoption is not advised, how to substitute with ER diagrams/schema diff/migration review/manual review, 5 comparison dimensions, 12 failure modes, and build/retest criteria." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/database-design/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Why database design is not recommended for direct adoption yet: supply audit, schema review route, and build criteria · Skill Attest Blog" />
+    <meta property="og:description" content="The M9.8 supply audit (2026-12-11) found database design has about 5.21M heat but only 1 trusted candidate (erdl 2★), failing D2/D3. This is a constraint/supply-audit page, not a tool recommendation: it explains why direct adoption is not advised, how to substitute with ER diagrams/schema diff/migration review/manual review, 5 comparison dimensions, 12 failure modes, and build/retest criteria." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/database-design/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/database-design/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">database design</span><span class="tag">constraint solution</span><span class="tag">supply audit</span><span class="tag">MCP</span></p>
+    <h1>Why database design is not recommended for direct adoption yet: supply audit, schema review route, and build criteria</h1>
+    <p class="blog-lede">The M9.8 supply audit (2026-12-11) found database design has about 5.21M heat but only 1 trusted candidate (erdl 2★), failing D2/D3. This is a constraint/supply-audit page, not a tool recommendation: it explains why direct adoption is not advised, how to substitute with ER diagrams/schema diff/migration review/manual review, 5 comparison dimensions, 12 failure modes, and build/retest criteria.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>When users search &quot;database design skills / MCP&quot;, what they really want is four things:</p>
+<ol>
+<li><strong>Know the supply truth</strong>: whether usable skills actually exist for this scenario, instead of being misled by heat;</li>
+<li><strong>Clear boundaries</strong>: database design includes conceptual modeling, logical/physical design, normalization, indexes, and constraints, and a single tool rarely covers all of it;</li>
+<li><strong>An alternative route</strong>: when no qualified skill exists, ER diagram tools + schema diff + migration review + manual review can still work;</li>
+<li><strong>Build/retest criteria</strong>: know when it is worth writing your own or continuing to retest.</li>
+</ol>
+<blockquote><p>In one sentence: this page is not &quot;recommend a database design MCP&quot;, but <strong>use a supply audit to explain why direct adoption is not advised now, and give a schema review and alternative route</strong>.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>What happens when missing</th></tr></thead><tbody>
+<tr><td>Business requirements and entity list</td><td>Core entities, relationships, cardinality</td><td>Model misses entities or gets relationships wrong</td></tr>
+<tr><td>Naming and conventions</td><td>Table/column naming, case, reserved words</td><td>Migrations and queries error-prone</td></tr>
+<tr><td>Primary keys and unique constraints</td><td>Business key, surrogate key strategy</td><td>Duplicate data cannot be constrained</td></tr>
+<tr><td>Foreign keys and referential integrity</td><td>Cascade strategy, delete rules</td><td>Orphan data</td></tr>
+<tr><td>Normalization target</td><td>Normal form or denormalization trade-off</td><td>Redundancy and update anomalies</td></tr>
+<tr><td>Index strategy</td><td>Query patterns, selectivity</td><td>Slow queries or write amplification</td></tr>
+<tr><td>Target database</td><td>Dialect, version, feature differences</td><td>DDL incompatible</td></tr>
+<tr><td>Migration and rollback</td><td>Versioned migrations, rollback scripts</td><td>Changes irreversible</td></tr>
+</tbody></table></div>
+<h2>Why direct adoption is not recommended now</h2>
+<p>The M9.8 §10 (2026-12-11) supply audit concludes <strong>Tier C: insufficient supply</strong> for database design. The facts:</p>
+<ul>
+<li><strong>Heat about 5.21M</strong> (Bing Chinese result-count proxy, D1 passes);</li>
+<li><strong>Only 1 trusted candidate</strong>: <code>erdl</code> (2★);</li>
+<li><strong>Supply tier C</strong>: both D2 (scenario page minimum ≥3 trusted skills) and D3 (≥2 core-fit) fail;</li>
+<li><strong>Review note</strong>: insufficient supply.</li>
+</ul>
+<p>This means two things. First, quantity is severely short: 1 candidate is far below the D2 threshold of 3, so it cannot form a combination with clear &quot;model / validate / migrate&quot; roles (D5). Second, quality is uncertain: D3 requires at least 2 core-fit skills and at least 1 with verifiable capability evidence, and neither <code>erdl</code>&#39;s fit nor evidence was confirmed in this audit round; 2★ also indicates limited community validation.</p>
+<p>So this page <strong>does not provide a &quot;recommended combination&quot;</strong>; it provides constraints, alternative routes, and build criteria. All of the above is desktop research (<code>gh search repos</code> snapshot), labeled claimed, and <strong>not tested end-to-end locally or in a host</strong>.</p>
+<h2>Feasible alternative workflows</h2>
+<p>Without a qualified skill, database design can be run with general tools and manual review:</p>
+<ol>
+<li><strong>Conceptual modeling</strong>: use an ER diagram tool (e.g., textual ER description + rendering) to draw entities and relationships, aligning with the business first;</li>
+<li><strong>Logical/physical design</strong>: turn entities into DDL, specifying primary keys, foreign keys, unique constraints, defaults, and nullability;</li>
+<li><strong>Schema diff</strong>: use the database&#39;s built-in schema comparison or a migration tool to compare target and current state and generate a change script;</li>
+<li><strong>Migration review</strong>: route the change script through manual review, checking table locks, backfill, index creation order, and rollback;</li>
+<li><strong>Index and query validation</strong>: use <code>EXPLAIN</code> / query plans to verify key queries use indexes;</li>
+<li><strong>Keep evidence</strong>: ER diagram, DDL, diff, review records, <code>EXPLAIN</code> output, and rollback script.</li>
+</ol>
+<h2>5 comparison dimensions</h2>
+<h3>Conceptual modeling vs physical design</h3>
+<div class="table-wrap"><table><thead><tr><th>Stage</th><th>Focus</th><th>Tool form</th><th>Judgment</th></tr></thead><tbody>
+<tr><td>Conceptual modeling</td><td>Entities, relationships, cardinality</td><td>ER diagram/text description</td><td>Manual review primary</td></tr>
+<tr><td>Physical design</td><td>DDL, constraints, indexes</td><td>Database dialect</td><td>Needs dialect awareness</td></tr>
+</tbody></table></div>
+<p>Conceptual modeling is about business alignment; physical design is about dialect and performance. A tool like <code>erdl</code> that only covers ER diagrams cannot replace physical design and migration review.</p>
+<h3>Auto-generated DDL vs manual review</h3>
+<div class="table-wrap"><table><thead><tr><th>Route</th><th>Speed</th><th>Risk</th><th>Fit</th></tr></thead><tbody>
+<tr><td>Auto-generated DDL</td><td>Fast</td><td>Constraints/indexes may be missing</td><td>Draft</td></tr>
+<tr><td>Manual review</td><td>Slow</td><td>Depends on experience</td><td>Required before launch</td></tr>
+</tbody></table></div>
+<p>Auto-generation is good for a draft, but primary keys, foreign keys, unique constraints, indexes, and dialect differences must be manually reviewed and cannot go straight to production.</p>
+<h3>Schema diff vs full rebuild</h3>
+<div class="table-wrap"><table><thead><tr><th>Method</th><th>Impact</th><th>Risk</th><th>Recommendation</th></tr></thead><tbody>
+<tr><td>Schema diff</td><td>Incremental change</td><td>Misses implicit dependencies</td><td>Default</td></tr>
+<tr><td>Full rebuild</td><td>Drop and recreate</td><td>Data loss</td><td>Test environment only</td></tr>
+</tbody></table></div>
+<p>Use incremental diff in production; full rebuild only for testing or initialization.</p>
+<h3>Desktop-research supply vs actual usability</h3>
+<div class="table-wrap"><table><thead><tr><th>Evidence layer</th><th>Meaning</th><th>Status on this page</th></tr></thead><tbody>
+<tr><td>Desktop research (claimed)</td><td>Repo exists, stars, description</td><td>Present (M9.8 snapshot)</td></tr>
+<tr><td>Documentation-level (L2)</td><td>README gives config/commands</td><td>Not re-checked</td></tr>
+<tr><td>Local testing (verified)</td><td>Ran on this machine</td><td>Not done</td></tr>
+</tbody></table></div>
+<p>One 2★ candidate only shows &quot;the repo exists&quot;, not &quot;it can design your schema&quot;. This page does not write claimed as verified.</p>
+<h3>Self-built lightweight skill vs database-native tools</h3>
+<div class="table-wrap"><table><thead><tr><th>Route</th><th>Cost</th><th>Controllability</th><th>Fit</th></tr></thead><tbody>
+<tr><td>Self-built lightweight skill</td><td>Medium</td><td>High</td><td>Fixed process, needs automation</td></tr>
+<tr><td>Database-native tools</td><td>Low</td><td>Medium</td><td>Already have migration/diff</td></tr>
+<tr><td>Manual review</td><td>Low</td><td>High</td><td>Infrequent changes</td></tr>
+</tbody></table></div>
+<h2>Failure modes and validation</h2>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Failure mode</th><th>Typical symptom</th><th>Root cause</th><th>Detection method</th><th>Mitigation / verification</th></tr></thead><tbody>
+<tr><td>Supply</td><td>Low-star repo abandoned</td><td>Cannot start</td><td>Insufficient maintenance</td><td>Check recent commits</td><td>Minimal validation first</td></tr>
+<tr><td>Supply</td><td>Keyword edge case</td><td>Function unrelated to design</td><td>Search hit a description word</td><td>Read README</td><td>Manual core-fit review</td></tr>
+<tr><td>Modeling</td><td>Missing entities/relationships</td><td>Business does not line up</td><td>Requirements not sorted</td><td>Compare against requirement list</td><td>Conceptual model review first</td></tr>
+<tr><td>Constraint</td><td>Missing PK/unique constraint</td><td>Duplicate data</td><td>Design omission</td><td>Check DDL</td><td>Explicit constraints</td></tr>
+<tr><td>Constraint</td><td>Wrong FK cascade</td><td>Related data deleted by mistake</td><td>Cascade strategy undefined</td><td>Check delete rules</td><td>Explicit cascade/restrict</td></tr>
+<tr><td>Dialect</td><td>Incompatible DDL</td><td>Migration fails</td><td>Target dialect not considered</td><td>Trial run on target DB</td><td>Dialect-aware generation</td></tr>
+<tr><td>Index</td><td>Missing/redundant index</td><td>Slow query or write amplification</td><td>Not designed by query pattern</td><td><code>EXPLAIN</code> validation</td><td>Index by query</td></tr>
+<tr><td>Migration</td><td>Table lock/long transaction</td><td>Online blocking</td><td>Large table changed directly</td><td>Assess lock and duration</td><td>Online change/batching</td></tr>
+<tr><td>Migration</td><td>No rollback script</td><td>Change irreversible</td><td>Only forward migration written</td><td>Check rollback</td><td>Paired migrations</td></tr>
+<tr><td>Data</td><td>Wrong backfill</td><td>Historical data inconsistent</td><td>Default/transform error</td><td>Sample comparison</td><td>Backfill script + validation</td></tr>
+<tr><td>Compliance</td><td>Real data in samples</td><td>PII leak</td><td>Production data used as example</td><td>Inspect samples</td><td>Redacted/synthetic data</td></tr>
+<tr><td>Validation</td><td>Trusting &quot;generated successfully&quot;</td><td>Missing constraints unnoticed</td><td>No review</td><td>Manual review + diff</td><td>Review before launch</td></tr>
+</tbody></table></div>
+<h2>Evidence checklist and boundaries</h2>
+<div class="table-wrap"><table><thead><tr><th>Item</th><th>Status</th><th>Note</th></tr></thead><tbody>
+<tr><td>Heat about 5.21M</td><td>claimed</td><td>M9.8 §10, Bing Chinese result-count proxy</td></tr>
+<tr><td>1 trusted candidate (erdl 2★)</td><td>claimed</td><td>M9.8 §10</td></tr>
+<tr><td>Supply tier C</td><td>claimed</td><td>D2/D3 fail</td></tr>
+<tr><td>Local/host testing</td><td>Unverified</td><td>Not executed on this page</td></tr>
+<tr><td>Combination feasibility (D5)</td><td>Unverified</td><td>Insufficient supply, no combination formed</td></tr>
+</tbody></table></div>
+<p>Boundaries: this page is a constraint supply audit, not a tool review; it does not claim any repo is &quot;usable/production-ready&quot;; it does not invent versions, run results, or benchmarks.</p>
+<h2>When it is worth building/retesting</h2>
+<ul>
+<li><strong>Frequent schema changes</strong>: multiple migrations per week, so a self-built diff + review pipeline amortizes cost;</li>
+<li><strong>Multi-dialect support</strong>: need to support several databases at once, so self-building unifies constraint checks;</li>
+<li><strong>Existing migration tools</strong>: database-native diff/migration is complete, so self-building is just orchestration and validation;</li>
+<li><strong>Retest trigger</strong>: a new high-star, core-fit candidate appears and its README gives copyable config, then re-check against D2/D3;</li>
+<li><strong>Not worth retesting</strong>: repos that are only keyword edge cases, have no tool list, or show no maintenance.</li>
+</ul>
+<h2>Non-obvious trade-offs</h2>
+<h3>One candidate is not &quot;a bit less&quot;, it is &quot;no combination&quot;</h3>
+<p>D5 requires 2–4 skills forming a clear division of labor. With only 1 candidate, even a two-stage &quot;model + validate&quot; cannot be assembled, let alone combination feasibility.</p>
+<h3>The biggest risk of auto-generated DDL is &quot;it looks right&quot;</h3>
+<p>Auto-generated DDL is syntactically correct but may lack unique constraints, foreign keys, or indexes. Syntax passing does not mean the design is correct; constraints and indexes must be manually reviewed.</p>
+<h3>Schema diff misses implicit dependencies</h3>
+<p>Diff finds table-structure differences, but triggers, views, stored procedures, and application-layer assumptions may be missed. List these dependencies explicitly before changing.</p>
+<h3>Database-native tools are often underestimated</h3>
+<p>Many teams already have migration and diff capability but chase new skills. Native tools are closer to the dialect and more controllable, and are often the more stable baseline.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Source URL</th><th>Fetched</th><th>License</th><th>Confidence</th></tr></thead><tbody>
+<tr><td>Heat about 5.21M</td><td>M9.8 §10</td><td>See M9.8 §10 row 28</td><td>2026-12-11</td><td>—</td><td>claimed</td></tr>
+<tr><td>1 trusted candidate (erdl 2★)</td><td>M9.8 §10</td><td>See M9.8 §10 row 28</td><td>2026-12-11</td><td>Repo declaration</td><td>claimed</td></tr>
+<tr><td>Supply tier C</td><td>M9.8 §10</td><td>See M9.8 §10 row 28</td><td>2026-12-11</td><td>—</td><td>claimed</td></tr>
+<tr><td>Tier C not generated / needs review convention</td><td>M9.24 §5</td><td>See M9.24 §5</td><td>2026-12-16</td><td>—</td><td>claimed</td></tr>
+</tbody></table></div>
+<p>Confidence annotations: desktop-research items = claimed; local/host testing = unverified. This page contains no &quot;production-ready/verified&quot; phrasing.</p>
+<h2>Further reading</h2>
+<ul>
+<li><a href="../data-modeling/">Data modeling: dbt tests/docs/lineage vs graph modeling</a></li>
+<li><a href="../sql-analysis/">SQL query and data analysis: query + analysis + charts</a></li>
+<li><a href="../system-design/">System design: multi-component combination and boundaries</a></li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

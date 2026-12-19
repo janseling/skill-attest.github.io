@@ -1,0 +1,211 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>代码审查怎么做得可执行：diff 上下文、规则集与误报处理 · Skill Attest 博客</title>
+    <meta name="description" content="用文档级证据梳理代码审查场景的技能组合：code-review-mcp 的多模型审查、go-ultimate 与 yunqu 的规则/技能包、WordPress 垂直规范，以及“先取 diff 再检索上下文”的顺序。明确这是 L2 文档证据与组合假设，附 12 类失败模式与本地验证清单。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/code-review/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="代码审查怎么做得可执行：diff 上下文、规则集与误报处理 · Skill Attest 博客" />
+    <meta property="og:description" content="用文档级证据梳理代码审查场景的技能组合：code-review-mcp 的多模型审查、go-ultimate 与 yunqu 的规则/技能包、WordPress 垂直规范，以及“先取 diff 再检索上下文”的顺序。明确这是 L2 文档证据与组合假设，附 12 类失败模式与本地验证清单。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/code-review/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/code-review/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">场景技能组合</span><span class="tag">代码审查</span><span class="tag">静态分析</span><span class="tag">规则集</span><span class="tag">MCP</span></p>
+    <h1>代码审查怎么做得可执行：diff 上下文、规则集与误报处理</h1>
+    <p class="blog-lede">用文档级证据梳理代码审查场景的技能组合：code-review-mcp 的多模型审查、go-ultimate 与 yunqu 的规则/技能包、WordPress 垂直规范，以及“先取 diff 再检索上下文”的顺序。明确这是 L2 文档证据与组合假设，附 12 类失败模式与本地验证清单。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>用户真正要的不是“Agent 说这段代码有问题”，而是四件事：</p>
+<ol>
+<li><strong>审查有上下文</strong>：模型看到的不只是 diff，还有被调用方、类型、约定与历史；</li>
+<li><strong>规则可配置</strong>：团队规范、语言惯例、安全基线能显式声明，而不是靠模型记忆；</li>
+<li><strong>误报可控</strong>：高危项人工复核，低置信项可降级，而不是淹没在噪音里；</li>
+<li><strong>建议可执行</strong>：每条问题给出位置、原因与修复方向，能直接进入修改。</li>
+</ol>
+<blockquote><p>一句话：代码审查的核心不是“换更强的模型”，而是<strong>上下文、规则与误报处理</strong>。</p></blockquote>
+<h2>前置条件</h2>
+<div class="table-wrap"><table><thead><tr><th>前置</th><th>说明</th><th>缺失时的表现</th></tr></thead><tbody>
+<tr><td>仓库与 diff</td><td>分支、变更范围、基线提交</td><td>审查对象不清，结论漂移</td></tr>
+<tr><td>上下文检索</td><td>被调用方、类型定义、相关测试</td><td>只看 diff，误判接口契约</td></tr>
+<tr><td>规则集</td><td>团队规范、语言惯例、安全基线</td><td>审查口径随模型变化</td></tr>
+<tr><td>模型与 Key</td><td>选定的 LLM 与 API Key</td><td>无法调用或成本失控</td></tr>
+<tr><td>分级标准</td><td>高危/中危/建议的判定</td><td>所有问题同等对待</td></tr>
+<tr><td>人工复核流程</td><td>谁复核高危项、如何记录</td><td>误报直接进合并</td></tr>
+<tr><td>成本预算</td><td>Token 上限、并发与频率</td><td>大仓库超限或费用失控</td></tr>
+</tbody></table></div>
+<h2>推荐流程与验证顺序</h2>
+<p>以下流程是<strong>组合假设（H）</strong>，基于 2026-12-12 的公开 README/配置快照整理；标“文档级”的步骤只有仓库文档支持，标“需本地验证”的步骤必须在你的环境复跑。</p>
+<ol>
+<li><strong>取 diff</strong>：确定基线提交与变更范围，只审查本次改动（需本地验证）。</li>
+<li><strong>检索上下文</strong>：用 ast-grep 或仓库检索找到被调用方、类型与相关测试（文档级：无仓库级上下文索引）。</li>
+<li><strong>加载规则集</strong>：把团队规范、语言惯例与安全基线作为显式输入（文档级：go-ultimate/yunqu 提供技能/规则参考）。</li>
+<li><strong>多模型审查</strong>：code-review-mcp 的 README 声称支持多 LLM 审查（文档级，未本地验证）。</li>
+<li><strong>分级</strong>：按高危/中危/建议归类，标注置信度（需本地验证）。</li>
+<li><strong>人工复核高危项</strong>：逐条确认，记录误报与漏报（需本地验证）。</li>
+<li><strong>生成修复建议</strong>：给出位置、原因与修改方向，进入下一轮 diff（需本地验证）。</li>
+<li><strong>留证</strong>：保存 diff、规则版本、模型与版本、问题清单与复核结论。</li>
+</ol>
+<blockquote><p>顺序要点：<strong>先 diff 再上下文再审查</strong>。没有上下文的审查会把“接口变更”误判为“调用错误”。</p></blockquote>
+<h2>5 个对比维度</h2>
+<h3>上下文范围：仅 diff vs diff + 仓库检索</h3>
+<div class="table-wrap"><table><thead><tr><th>范围</th><th>优点</th><th>风险</th><th>适用</th></tr></thead><tbody>
+<tr><td>仅 diff</td><td>快、Token 少</td><td>误判契约、漏掉调用方</td><td>小改动、文档变更</td></tr>
+<tr><td>diff + 检索</td><td>判断更准</td><td>Token 多、检索质量依赖工具</td><td>接口/跨模块改动</td></tr>
+<tr><td>diff + 测试</td><td>能验证行为</td><td>需要可运行测试</td><td>逻辑变更</td></tr>
+</tbody></table></div>
+<p>判断：代码审查的关键是上下文；只给 diff 的审查容易把“有意变更”报成“错误”。</p>
+<h3>规则可配 vs 依赖模型默认</h3>
+<div class="table-wrap"><table><thead><tr><th>方式</th><th>一致性</th><th>维护成本</th><th>风险</th></tr></thead><tbody>
+<tr><td>显式规则集</td><td>高</td><td>需维护与版本化</td><td>规则过时会误报</td></tr>
+<tr><td>模型默认</td><td>低</td><td>低</td><td>口径随模型漂移</td></tr>
+<tr><td>规则 + 模型解释</td><td>中高</td><td>中</td><td>需处理规则冲突</td></tr>
+</tbody></table></div>
+<p>判断：规则集让审查可复现；go-ultimate 与 yunqu 提供的是技能/规则参考，不是开箱即用的团队规范，需要本地化。</p>
+<h3>多模型 vs 单模型</h3>
+<div class="table-wrap"><table><thead><tr><th>方式</th><th>覆盖</th><th>成本</th><th>一致性</th></tr></thead><tbody>
+<tr><td>多模型（code-review-mcp 文档）</td><td>视角多、可交叉</td><td>高</td><td>结论可能冲突</td></tr>
+<tr><td>单模型</td><td>简单</td><td>低</td><td>单一口径</td></tr>
+<tr><td>单模型 + 静态分析</td><td>规则稳定</td><td>中</td><td>需整合两类信号</td></tr>
+</tbody></table></div>
+<p>判断：多模型能减少单模型盲区，但会带来冲突结论与成本；先确定“谁做最终判断”。</p>
+<h3>误报 vs 漏报</h3>
+<div class="table-wrap"><table><thead><tr><th>倾向</th><th>表现</th><th>代价</th><th>缓解</th></tr></thead><tbody>
+<tr><td>高误报</td><td>大量低价值提示</td><td>团队忽略审查</td><td>分级 + 置信度</td></tr>
+<tr><td>高漏报</td><td>高危问题未报</td><td>缺陷进合并</td><td>规则 + 人工复核</td></tr>
+<tr><td>平衡</td><td>高危准、低危可降级</td><td>需调参</td><td>记录误报/漏报样本</td></tr>
+</tbody></table></div>
+<p>判断：代码审查工具通常偏误报；把高危项人工复核、低置信项降级，比追求“全自动”更现实。</p>
+<h3>成本 vs 覆盖</h3>
+<p>大仓库全量审查 Token 成本高；按 diff 增量审查成本低但可能漏掉跨模块影响。组合假设建议：增量审查为主，关键模块（认证、支付、数据访问）做上下文增强。代价是流程复杂，收益是成本可控。</p>
+<h2>失败模式与验证</h2>
+<p>代码审查失败按六层拆：<strong>环境、上下文、规则、模型、输出、流程</strong>。本页为 CP-B，全部条目需在目标环境复验；标“文档级”的仅表示仓库 README 有相关描述。</p>
+<div class="table-wrap"><table><thead><tr><th>层次</th><th>失败模式</th><th>典型现象</th><th>根因</th><th>检测方法</th><th>缓解 / 验证</th></tr></thead><tbody>
+<tr><td>环境</td><td>模型 Key 缺失/失效</td><td>调用失败</td><td>Key 未配或过期</td><td>看错误响应</td><td>校验 Key 与配额</td></tr>
+<tr><td>环境</td><td>依赖/版本不匹配</td><td>工具起不来</td><td>包版本冲突</td><td>看启动日志</td><td>固定版本</td></tr>
+<tr><td>上下文</td><td>只看 diff</td><td>误判接口契约</td><td>无调用方上下文</td><td>抽查高危结论</td><td>检索被调用方与类型</td></tr>
+<tr><td>上下文</td><td>仓库过大超 Token</td><td>截断或失败</td><td>上下文超限</td><td>看输入长度</td><td>增量 + 关键模块增强</td></tr>
+<tr><td>规则</td><td>规则过时</td><td>报已废弃写法</td><td>规范未更新</td><td>对照最新规范</td><td>规则版本化</td></tr>
+<tr><td>规则</td><td>规则冲突</td><td>同一处两种结论</td><td>多规则集叠加</td><td>检查规则来源</td><td>明确优先级</td></tr>
+<tr><td>模型</td><td>误报</td><td>大量低价值提示</td><td>模型过度推断</td><td>人工复核统计</td><td>分级 + 置信度</td></tr>
+<tr><td>模型</td><td>漏报</td><td>高危未报</td><td>上下文不足/模型盲区</td><td>注入已知缺陷</td><td>规则 + 多模型交叉</td></tr>
+<tr><td>模型</td><td>结论不一致</td><td>多模型互相矛盾</td><td>口径不同</td><td>对比输出</td><td>指定最终裁决</td></tr>
+<tr><td>输出</td><td>建议不可执行</td><td>只说“有问题”</td><td>无位置/原因</td><td>检查建议字段</td><td>要求位置+原因+方向</td></tr>
+<tr><td>输出</td><td>无分级</td><td>高危淹没在建议里</td><td>未分级</td><td>检查清单结构</td><td>强制分级</td></tr>
+<tr><td>流程</td><td>自动合并</td><td>误报直接进主干</td><td>无人工复核</td><td>审查合并记录</td><td>高危必须人工确认</td></tr>
+</tbody></table></div>
+<h3>最小证据清单</h3>
+<p>每次“Agent 代码审查”至少保留：基线提交与 diff、上下文检索范围、规则集与版本、模型与版本、问题清单（含分级与置信度）、人工复核结论、误报/漏报样本。缺任意一项，“审查通过”只是这一次的输出。</p>
+<h2>证据清单与边界</h2>
+<p>状态列取值：verified / claimed / 未验证。本页为 CP-B，<strong>没有 verified 项</strong>；claimed 指公开 README/配置快照（2026-12-12），未验证指需要本地复跑。</p>
+<div class="table-wrap"><table><thead><tr><th>项目</th><th>证据等级</th><th>状态</th><th>说明</th></tr></thead><tbody>
+<tr><td>code-review-mcp 支持多 LLM 审查</td><td>L2 文档</td><td>claimed</td><td>README 描述，未本地执行</td></tr>
+<tr><td>go-ultimate 含 code-review 参考</td><td>L2 文档</td><td>claimed</td><td>技能包描述，未本地执行</td></tr>
+<tr><td>yunqu-ai-skills 含代码审查技能</td><td>L2 文档</td><td>claimed</td><td>中文技能包，未本地执行</td></tr>
+<tr><td>WordPress 规范审查工具</td><td>L2 文档</td><td>claimed</td><td>垂直工具，未本地执行</td></tr>
+<tr><td>各工具宿主列表</td><td>L2 文档</td><td>claimed</td><td>配置示例，未在宿主端到端</td></tr>
+<tr><td>组合链“diff→上下文→审查→修复”可行</td><td>H 组合假设</td><td>未验证</td><td>需本地联调</td></tr>
+<tr><td>审查结论准确率</td><td>—</td><td>未验证</td><td>需注入缺陷与人工标注</td></tr>
+<tr><td>多模型交叉能降低漏报</td><td>—</td><td>未验证</td><td>需对比实验</td></tr>
+</tbody></table></div>
+<p>边界：本页不声称任何工具“已验证”“生产可用”或“宿主端到端可用”；所有行为结论都需要你在自己的仓库复跑。</p>
+<h2>不建议使用与换路线</h2>
+<ul>
+<li><strong>不建议把代码审查当安全审计</strong>：它不替代 SAST/渗透测试。</li>
+<li><strong>不建议自动合并</strong>：高危项必须人工复核。</li>
+<li><strong>不建议无规则集直接跑</strong>：口径随模型漂移，无法复现。</li>
+<li><strong>不建议只给 diff</strong>：接口与跨模块改动会误判。</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>场景</th><th>更合适的路线</th></tr></thead><tbody>
+<tr><td>需要稳定规则检查</td><td>静态分析工具（lint/SAST）+ LLM 解释</td></tr>
+<tr><td>需要安全审计</td><td>专用 SAST/渗透测试</td></tr>
+<tr><td>需要跨仓库规范</td><td>规则集版本化 + CI 门禁</td></tr>
+<tr><td>需要低成本增量审查</td><td>diff 审查 + 关键模块上下文增强</td></tr>
+<tr><td>需要多视角</td><td>多模型交叉 + 人工裁决</td></tr>
+</tbody></table></div>
+<h2>非显而易见取舍</h2>
+<h3>上下文比模型更重要</h3>
+<p>换更强的模型不如补上被调用方与类型定义。没有上下文的审查会把“接口变更”误判为“调用错误”，模型再强也救不回来。</p>
+<h3>规则集让审查可复现</h3>
+<p>模型默认口径会随版本漂移；显式规则集让同一 diff 在不同时间得到相近结论。代价是规则需要维护与版本化。</p>
+<h3>误报是默认状态</h3>
+<p>代码审查工具通常偏误报；把高危项人工复核、低置信项降级，比追求“全自动”更现实。记录误报样本，才能持续调参。</p>
+<h3>多模型会带来冲突</h3>
+<p>多模型能减少盲区，但结论可能互相矛盾；先确定“谁做最终裁决”，否则团队会在冲突结论里空转。</p>
+<h3>增量审查是成本妥协</h3>
+<p>全量审查覆盖广但成本高；增量审查成本低但可能漏掉跨模块影响。关键模块做上下文增强，是成本与覆盖的折中。</p>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>来源</th><th>抓取时间</th><th>置信度</th></tr></thead><tbody>
+<tr><td>code-review-mcp / go-ultimate / yunqu / WordPress 工具描述与宿主</td><td>M9.10 §2 B11（GitHub README 快照）</td><td>2026-12-12</td><td>claimed（L2 文档）</td></tr>
+<tr><td>组合链与顺序</td><td>M9.10 §2 B11 D5（H）</td><td>2026-12-12</td><td>未验证（组合假设）</td></tr>
+<tr><td>失败模式分层</td><td>代码审查工程通用经验 + M9.10</td><td>2026-12-12</td><td>未验证（需本地复验）</td></tr>
+</tbody></table></div>
+<h2>延伸阅读</h2>
+<ul>
+<li><a href="../unit-testing/">单元测试怎么做得可验证</a>：把测试证据带进审查。</li>
+<li><a href="../code-refactoring/">代码重构怎么做得可回滚</a>：审查后的修改如何小步验证。</li>
+<li><a href="../system-design/">系统设计怎么做得可评审</a>：架构级评审与代码级审查的分工。</li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

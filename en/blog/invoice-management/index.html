@@ -1,0 +1,242 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How to make invoice management checkable: local PDF generation, amount recomputation, and read-back validation · Skill Attest Blog</title>
+    <meta name="description" content="Use a local invoice MCP to generate a one-page PDF from structured invoice JSON, then use text read-back to verify invoice number, dates, buyer/seller, line items, tax rate, and total. Covers silent amount recomputation, relative-path failure, default Desktop path, and missing input/currency errors lacking an isError flag, plus 15 failure modes and a six-item evidence checklist." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/invoice-management/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="How to make invoice management checkable: local PDF generation, amount recomputation, and read-back validation · Skill Attest Blog" />
+    <meta property="og:description" content="Use a local invoice MCP to generate a one-page PDF from structured invoice JSON, then use text read-back to verify invoice number, dates, buyer/seller, line items, tax rate, and total. Covers silent amount recomputation, relative-path failure, default Desktop path, and missing input/currency errors lacking an isError flag, plus 15 failure modes and a six-item evidence checklist." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/invoice-management/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/invoice-management/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">invoice management</span><span class="tag">PDF</span><span class="tag">finance automation</span><span class="tag">MCP</span></p>
+    <h1>How to make invoice management checkable: local PDF generation, amount recomputation, and read-back validation</h1>
+    <p class="blog-lede">Use a local invoice MCP to generate a one-page PDF from structured invoice JSON, then use text read-back to verify invoice number, dates, buyer/seller, line items, tax rate, and total. Covers silent amount recomputation, relative-path failure, default Desktop path, and missing input/currency errors lacking an isError flag, plus 15 failure modes and a six-item evidence checklist.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>What users really want is not &quot;a PDF file was generated&quot; but three things:</p>
+<ol>
+<li><strong>The amounts are right</strong>: line totals, subtotal, tax, total, and currency can be recomputed and checked, not merely copied from input;</li>
+<li><strong>The file reads back</strong>: invoice number, dates, buyer/seller, line items, tax rate, and total can be extracted from the PDF and compared;</li>
+<li><strong>The boundaries are clear</strong>: this is a local PDF draft/demo, not a regional e-invoicing standard, tax filing, or compliance signature.</li>
+</ol>
+<blockquote><p>In one sentence: the core of invoice management is not &quot;rendering a form into a PDF&quot;, but <strong>making amounts, fields, and artifacts recomputable, readable back, and auditable within regional and tax boundaries</strong>.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>What happens when missing</th></tr></thead><tbody>
+<tr><td>Region and currency</td><td>Applicable jurisdiction, currency, tax-rate convention</td><td>Wrong format or tax rate applied</td></tr>
+<tr><td>Invoice number and dates</td><td>Unique number, issue date, due date</td><td>Cannot reconcile or numbers duplicate</td></tr>
+<tr><td>Buyer and seller details</td><td>Names, addresses, contacts, tax IDs (if applicable)</td><td>PDF incomplete</td></tr>
+<tr><td>Line items</td><td>Description, quantity, unit price, line total</td><td>Totals do not add up</td></tr>
+<tr><td>Tax rate and tax amount</td><td>Whether tax rate is a decimal (<code>0.2</code>) or percent (<code>20</code>)</td><td>Tax amount 100× too large</td></tr>
+<tr><td>Output directory</td><td>Absolute path, exists and writable</td><td>Failure or write to Desktop</td></tr>
+<tr><td>Validation means</td><td>Deterministic recomputation + PDF text read-back</td><td>You only know &quot;saved successfully&quot;</td></tr>
+<tr><td>Compliance boundary</td><td>Whether this is a regulated e-invoice/tax document</td><td>Treating a plain PDF as a compliant invoice</td></tr>
+</tbody></table></div>
+<h2>Recommended flow (tested local PDF route)</h2>
+<p>The following flow passed local testing on 2026-12-16: <code>markslorach/invoice-mcp</code> 0.1.0 generated a one-page PDF, then pypdf extracted text for item-by-item read-back. <strong>Only a synthetic English invoice was tested; regional e-invoicing standards (Factur-X/ZUGFeRD/XRechnung/Peppol), tax filing, signatures, reconciliation, and batch processing were not verified.</strong></p>
+<ol>
+<li><strong>Determine region and currency</strong>: first ask which jurisdiction the invoice serves and whether a statutory e-invoice format is required; this tool only covers plain PDF.</li>
+<li><strong>Prepare structured invoice JSON</strong>: invoice number, dates, due date, buyer/seller, line items, tax rate, currency; use synthetic data to validate the flow.</li>
+<li><strong>Recompute amounts independently</strong>: use decimal fixed-point or <code>Decimal</code> to calculate line totals (quantity × unit price), subtotal, tax, and total; never rely on the tool&#39;s recomputation as the only basis.</li>
+<li><strong>Pass an absolute output path</strong>: create the output directory; pass <code>outputPath</code> explicitly to avoid the default Desktop write.</li>
+<li><strong>Call <code>generate-invoice-pdf</code></strong>: record the returned text, target path, and file size.</li>
+<li><strong>Read back PDF text</strong>: use pypdf or similar to extract text and verify invoice number, dates, buyer/seller, line items, tax rate, subtotal, tax, total, and currency.</li>
+<li><strong>Run negative cases</strong>: tamper with the input total to see whether the tool accepts it, test missing fields, invalid currency, relative path, and missing default directory; record the error text and whether <code>isError</code> is set.</li>
+<li><strong>Keep evidence</strong>: save input JSON, expected computed values, PDF path and size, key lines of read-back text, and negative-case results.</li>
+</ol>
+<p>Tested records:</p>
+<ul>
+<li><strong>Service and tool</strong>: <code>markslorach/invoice-mcp</code> 0.1.0 (started over stdio after a local build; serverInfo <code>Invoice MCP Server</code> 0.1.0), with exactly 1 tool, <code>generate-invoice-pdf</code>.</li>
+<li><strong>Input shape</strong>: <code>invoice</code> contains <code>invoiceNumber</code>, <code>date</code>, <code>dueDate</code>, <code>business</code> (<code>name</code> required), <code>customer</code> (<code>name</code> required), <code>items[]</code> (<code>description</code>, <code>quantity</code>, <code>unitPrice</code>, <code>total</code>), <code>subtotal</code>, <code>vatRate</code>, <code>vatAmount</code>, <code>total</code>, <code>currency</code> (enum <code>GBP/USD/CAD/EUR</code>, default <code>GBP</code>), <code>notes</code>, <code>terms</code>, and bank-account fields; <code>outputPath</code> is optional.</li>
+<li><strong>Positive fixture</strong>: <code>INV-2026-001</code>, dated 2026-12-16, due 2026-12-30, seller Northwind Studio Ltd, buyer Acme Demo Co, two line items <code>Discovery workshop</code> 1×400 and <code>Implementation (hours)</code> 6×100, <code>subtotal=1000</code>, <code>vatRate=0.2</code>, <code>vatAmount=200</code>, <code>total=1200</code>, <code>GBP</code>. The tool returned success; PDF was 3,927 bytes, 1 page.</li>
+<li><strong>pypdf read-back</strong>: <code>INVOICE</code>, <code>#INV-2026-001</code>, <code>Issued 16 Dec 2026</code>, <code>Due 30 Dec 2026</code>, <code>Billed to Acme Demo Co</code>, <code>From Northwind Studio Ltd</code>, <code>Description Qty Rate Total</code>, <code>Discovery workshop 1 £ 400.00 £ 400.00</code>, <code>Implementation (hours) 6 £ 100.00 £ 600.00</code>, <code>Subtotal £ 1000.00</code>, <code>Tax (20%) £ 200.00</code>, <code>Total £ 1200.00</code>, <code>Amount due GBP 1200.00</code>, plus notes, terms, and payment-account fields.</li>
+<li><strong>Amount recomputation behavior</strong>: the source recomputes each line&#39;s <code>total = quantity*unitPrice</code>, then sums <code>subtotal</code>, computes <code>vatAmount = subtotal * vatRate</code>, and <code>total = subtotal + vatAmount</code>, ignoring totals supplied by the caller. In testing, changing <code>total</code> to 1300 (<code>INV-2026-002</code>) still returned success, while PDF read-back showed <code>Total £ 1200.00</code>—<strong>silently overriding input without error</strong>.</li>
+<li><strong>Relative output path</strong>: passing relative path <code>.tmp-b4/out/INV-2026-003.pdf</code> returned <code>Failed to generate invoice PDF</code>; switching to an absolute path succeeded. Callers must pass absolute paths.</li>
+<li><strong>Default path</strong>: without <code>outputPath</code>, the tool builds <code>homedir()/Desktop/invoice-&lt;invoiceNumber&gt;.pdf</code>; with a temporary <code>HOME</code> and no <code>Desktop</code> directory it returned <code>Failed to generate invoice PDF</code>; after creating <code>Desktop</code> it succeeded (3,928 / 3,931 bytes).</li>
+<li><strong>Error contract</strong>: missing required fields (only <code>invoiceNumber</code> supplied) returned <code>Failed to generate invoice PDF</code>; unsupported currency <code>JPY</code> returned <code>Failed to generate invoice PDF: [object Object]</code>; for these error responses <code>result.isError</code> was <strong>not</strong> <code>true</code>, so callers cannot rely on <code>isError</code> alone to detect failure.</li>
+<li><strong>Unverified</strong>: decimal rounding boundary (e.g., 3×33.33 + 1×0.01 with VAT 7.5%) only had the expected value 107.50 prepared and was not executed through the tool; multi-page invoices, discounts, tax-inclusive/exclusive switching, multiple tax rates, negative line items, tax-ID fields, regional standard XML, signatures, batch, and reconciliation were not verified.</li>
+</ul>
+<h2>5 comparison dimensions</h2>
+<h3>Local generic PDF vs regional e-invoice platforms</h3>
+<p><code>markslorach/invoice-mcp</code> produces a plain PDF with fields aimed at English commercial invoices, suitable for drafts, demos, or internal reconciliation attachments; Taiwan e-invoice lookup, Israel Green Invoice, Factur-X/ZUGFeRD/XRechnung/CII/Peppol are regional/standard-specific routes (from desktop research, not tested here). If the business needs statutory e-invoices, confirm the jurisdiction&#39;s standards and platform integration instead of applying a generic PDF.</p>
+<h3>Draft PDF vs issued invoice</h3>
+<p>The tool only &quot;draws JSON into a PDF&quot;; it does not manage invoice lifecycle: no statutory sequence numbering, duplicate-issuance prevention, voiding/credit notes, or sending/payment status. Formal processes need a ledger, approvals, idempotency, and archiving; this tool can at most serve as the rendering endpoint for a draft or demo.</p>
+<h3>Trusting supplied totals vs independent recomputation</h3>
+<p>The tool recomputes and overrides supplied totals, so &quot;the PDF total is right&quot; does not mean &quot;the input is right&quot;. In testing a tampered total of 1300 still generated successfully while the PDF showed 1200; the upside is a calculation mistake in the caller does not produce a wrong PDF total, the downside is the caller never learns its data was changed. Recompute deterministically before and after the call, and stop when input and output disagree.</p>
+<h3>Single invoice vs batch and reconciliation</h3>
+<p>Single-invoice generation validates fields, layout, and text read-back; batch requires unique numbers, idempotency, concurrent output directories, retry on failure, and a manifest; reconciliation also needs matching orders/payments. This tool has no batch entry point, ledger, or reconciliation capability—at volume, orchestrate it with a script or finance system and keep per-invoice read-back results.</p>
+<h3>Readable PDF vs structured e-invoice</h3>
+<p>PDF is for human reading and printing, and convenient for text extraction and spot checks; structured standards (XML/UUID/signature/validator) are what counterparties can accept and validate automatically. When machine interoperability is needed, prefer a standard invoice format and treat PDF as the human-readable copy; they are not substitutes.</p>
+<h2>Failure modes and validation methods</h2>
+<p>Invoice-management failures split into six layers: <strong>environment, path, input, amount, output, compliance</strong>. Items marked <code>[tested]</code> come from the 2026-12-16 local verification; the rest are general finance/invoice-engineering experience and need revalidation in the target environment.</p>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Failure mode</th><th>Typical symptom</th><th>Root cause</th><th>Detection method</th><th>Mitigation / verification</th></tr></thead><tbody>
+<tr><td>Environment</td><td>Build/startup failure</td><td>Service will not start</td><td>Dependency or Node version mismatch</td><td>Check startup logs</td><td>Build locally and pin version</td></tr>
+<tr><td>Environment</td><td>Default Desktop directory missing</td><td>Generic failure returned</td><td>Tool joins <code>homedir()/Desktop</code></td><td>Check directory and error text</td><td>Pass explicit absolute <code>outputPath</code> <code>[tested]</code></td></tr>
+<tr><td>Path</td><td>Relative output path</td><td>Returns <code>Failed to generate invoice PDF</code></td><td>Tool does not accept/resolve relative path</td><td>Retest with absolute path</td><td>Use absolute paths and create dirs <code>[tested]</code></td></tr>
+<tr><td>Path</td><td>No write permission/dir missing</td><td>Generation fails</td><td>Permission or missing directory</td><td>Check error and directory</td><td>Pre-create dir and verify permissions</td></tr>
+<tr><td>Input</td><td>Missing required fields</td><td>Generic error text</td><td><code>business.name</code>/<code>customer.name</code> etc. missing</td><td>Validate schema + check returned text</td><td>Validate JSON before call <code>[tested]</code></td></tr>
+<tr><td>Input</td><td>Invalid currency</td><td><code>Failed to generate invoice PDF: [object Object]</code></td><td>Not in <code>GBP/USD/CAD/EUR</code> enum</td><td>Check error text</td><td>Currency whitelist + friendly error <code>[tested]</code></td></tr>
+<tr><td>Input</td><td>Bad date/number format</td><td>Odd PDF fields or validation failure</td><td>No date/uniqueness validation</td><td>Validate before call</td><td>Number sequence and date-format checks</td></tr>
+<tr><td>Amount</td><td>Supplied total silently overridden</td><td>Tool succeeds, PDF shows recomputed value</td><td>Tool ignores supplied totals</td><td>Recompute and compare read-back total</td><td>Double-check input/output <code>[tested]</code></td></tr>
+<tr><td>Amount</td><td>Tax rate decimal vs percent confusion</td><td>Tax 100× too large</td><td>Mixing <code>0.2</code> and <code>20</code></td><td>Check tax line</td><td>Normalize tax-rate units and assert <code>[tested]</code> (convention)</td></tr>
+<tr><td>Amount</td><td>Floating-point rounding error</td><td>0.01 difference</td><td>Using binary floats for money</td><td>Compare with Decimal expected</td><td>Recompute with decimal fixed-point (boundary not executed)</td></tr>
+<tr><td>Amount</td><td>Currency/amount mismatch</td><td>Wrong symbol/currency</td><td>Input currency differs from expected</td><td>Read back <code>Amount due</code> line</td><td>Verify currency field <code>[tested]</code></td></tr>
+<tr><td>Output</td><td>No output path supplied</td><td>File written to Desktop</td><td>Default-path behavior</td><td>Check path</td><td>Pass explicit absolute <code>outputPath</code> <code>[tested]</code></td></tr>
+<tr><td>Output</td><td>Trusting tool success text</td><td>Missing/blank file unnoticed</td><td>No read-back</td><td>Check size, page count, text</td><td>pypdf read-back of key fields <code>[tested]</code></td></tr>
+<tr><td>Output</td><td>Errors lack <code>isError</code> flag</td><td>Client treats failure as success</td><td>Errors only in text</td><td>Check <code>result.isError</code> and text</td><td>Check both text and artifact existence <code>[tested]</code></td></tr>
+<tr><td>Compliance</td><td>Treating plain PDF as compliant invoice</td><td>Rejected by counterparty/tax authority</td><td>No regional standard, signature, or tax-ID rules</td><td>Compare against jurisdiction requirements</td><td>Switch to standard e-invoice platform or manual review</td></tr>
+<tr><td>Compliance</td><td>PII/bank-info leak</td><td>Test data appears on public page</td><td>Using real customers/accounts as fixtures</td><td>Inspect fixtures and artifacts</td><td>Synthetic data only + redaction <code>[tested]</code></td></tr>
+</tbody></table></div>
+<h3>Minimal evidence checklist</h3>
+<p>Every invoice generation must have all six items present:</p>
+<ol>
+<li>Tool and version (plus run mode and output-directory requirements);</li>
+<li>Synthetic input JSON (invoice number, dates, buyer/seller, line items, tax rate, currency);</li>
+<li>Independently recomputed expected values (line totals, subtotal, tax, total, using decimal fixed-point);</li>
+<li>Absolute output path, file size, page count;</li>
+<li>PDF text read-back result (invoice number, dates, both parties, line items, tax rate, tax, total, currency);</li>
+<li>Negative-case record (returned text and <code>isError</code> status for total tampering, missing fields, invalid currency, path failure).</li>
+</ol>
+<p>If any item is missing, &quot;the PDF was generated&quot; is just a file existing, not a checkable invoice process.</p>
+<h2>Applicable boundaries and &quot;not recommended&quot;</h2>
+<h3>Technical boundaries</h3>
+<ul>
+<li><strong>Output shape</strong>: only a single-page plain PDF was tested; multi-page, long line items, repeated table headers, discounts, multiple tax rates, negative line items, and template customization were not verified.</li>
+<li><strong>Currency</strong>: enum is only <code>GBP/USD/CAD/EUR</code>; other currencies (tested <code>JPY</code>) fail with unreadable error text.</li>
+<li><strong>Input contract</strong>: the schema asks callers for <code>items[].total</code>, <code>subtotal</code>, <code>vatAmount</code>, <code>total</code>, but the tool recomputes and overrides them; a field existing does not mean it is used.</li>
+<li><strong>Error handling</strong>: failures return plain text without setting <code>isError: true</code>; integrators must parse text and check artifacts.</li>
+<li><strong>Performance and scale</strong>: batch, concurrency, very large invoices, and long-running operation were not tested.</li>
+<li><strong>Host integration</strong>: local stdio only (local build); full IDE/host end-to-end (L4) was not verified.</li>
+</ul>
+<h3>Compliance and security boundaries</h3>
+<ul>
+<li><strong>Not a tax/e-invoicing standard</strong>: this tool does not implement Factur-X/ZUGFeRD/XRechnung/Peppol/regional e-invoicing, does not sign, does not file taxes, and does not validate tax IDs or regional tax rates.</li>
+<li><strong>Do not test with real customer data</strong>: fixtures must be synthetic (this page uses fictional company names, example emails, and all-zero account fields); real invoices contain PII and bank details and must not be committed to a repo or published.</li>
+<li><strong>Do not treat it as a statutory document</strong>: until local finance/tax confirms, outputs are drafts, demos, or internal attachments only.</li>
+<li><strong>File permissions</strong>: the PDF output directory may be readable by other processes; set permissions and retention according to your organization&#39;s data classification.</li>
+</ul>
+<h3>Verification boundaries</h3>
+<div class="table-wrap"><table><thead><tr><th>Verification layer</th><th>Method</th><th>Applies to</th></tr></thead><tbody>
+<tr><td>Input</td><td>JSON schema validation + currency/date/number checks</td><td>Every generation</td></tr>
+<tr><td>Amount</td><td>Decimal fixed-point independent recomputation and comparison</td><td>Every generation</td></tr>
+<tr><td>Artifact</td><td>Absolute path, file size, page count</td><td>Every generation</td></tr>
+<tr><td>Read-back</td><td>Extract PDF text and check key fields</td><td>Every generation</td></tr>
+<tr><td>Negative</td><td>Total tampering, missing fields, invalid currency, bad path</td><td>Before launch/after upgrade</td></tr>
+<tr><td>Compliance</td><td>Compare against jurisdiction invoice requirements</td><td>Before real business use</td></tr>
+</tbody></table></div>
+<p>Do not use &quot;the tool returned success&quot; as the success criterion.</p>
+<h3>Operating boundaries</h3>
+<ul>
+<li><strong>Determine jurisdiction and whether standard e-invoicing is required first</strong>; a plain PDF cannot replace it.</li>
+<li><strong>Always use absolute output paths</strong> and pre-create directories; do not rely on default Desktop.</li>
+<li><strong>Recompute amounts both before and after the call</strong>; stop and investigate when input and output disagree.</li>
+<li><strong>Read back PDF text every time</strong>; check both returned text and <code>isError</code> signals.</li>
+<li><strong>Use synthetic data only for fixtures</strong>; never let real invoices into tests or repos.</li>
+<li><strong>Keep a ledger and archive</strong>; this tool does not manage invoice lifecycle.</li>
+</ul>
+<h3>When to switch routes</h3>
+<div class="table-wrap"><table><thead><tr><th>Situation</th><th>More suitable route</th></tr></thead><tbody>
+<tr><td>Statutory e-invoice required (EU/Germany etc.)</td><td>Factur-X/ZUGFeRD/XRechnung/CII platform and validator</td></tr>
+<tr><td>Taiwan e-invoice lookup</td><td>Regional e-invoice MCP/API (desktop research)</td></tr>
+<tr><td>Israel Green Invoice</td><td>GreenInvoice MCP/official API (desktop research)</td></tr>
+<tr><td>Batch issuance and reconciliation</td><td>Finance system/ERP or script orchestration + ledger</td></tr>
+<tr><td>Signatures/evidence archiving required</td><td>Compliant e-signature and archival service</td></tr>
+<tr><td>Only an internal draft PDF needed</td><td>This tool + independent recomputation + read-back validation</td></tr>
+</tbody></table></div>
+<h2>7 non-obvious trade-offs</h2>
+<h3>Tool recomputation of totals is both protection and trap</h3>
+<p>The tool recomputes totals from line items, preventing a wrong supplied total from producing a wrong PDF; but it silently overrides supplied values without telling the caller. In testing <code>total=1300</code> was replaced with 1200 while still returning success. Use the tool as a renderer: compute once with Decimal before the call and verify after read-back; stop on mismatch instead of celebrating that the PDF &quot;looks right&quot;.</p>
+<h3>Success text does not mean success, and error text lacks isError</h3>
+<p>Missing fields, invalid currency, relative path, and missing default directory all return plain text without setting <code>isError</code> to <code>true</code>. An integrator watching only JSON-RPC <code>isError</code> or &quot;is there content?&quot; can mistake failure for success. Check the returned text prefix, and when no exit code is available check file existence and size, then read back content.</p>
+<h3>Defaulting to Desktop is an implicit side effect</h3>
+<p>Without <code>outputPath</code> the tool writes to the current user&#39;s <code>Desktop</code>, and fails outright if the directory is missing; on servers or CI <code>homedir()</code> may not be the expected location. Explicit absolute paths avoid stray writes and let concurrent jobs isolate their outputs.</p>
+<h3>Currency is an enum but incomplete</h3>
+<p>Only <code>GBP/USD/CAD/EUR</code> are supported; <code>JPY</code> returns <code>[object Object]</code>. Real cross-border business often needs more currencies and decimal rules (e.g., JPY has no minor unit); either constrain the currency scope up front or validate/convert in an outer layer, and do not expose enum errors directly to users.</p>
+<h3>PDF text is readable, but layout and pagination are not guaranteed</h3>
+<p>The single-page fixture extracts cleanly; multi-page documents, long descriptions, table wrapping, embedded fonts, and amount alignment were not verified. Acceptance cannot rely on the first invoice—prepare a long-detail and multi-page fixture, and check for truncated text and totals landing on the right page.</p>
+<h3>Plain PDF and e-invoicing standards are two different paths</h3>
+<p>Many treat &quot;can generate a PDF with tax ID and total&quot; as &quot;can issue an e-invoice&quot;; in regulated jurisdictions, counterparties expect a specific XML structure, unique identifier, signature, and validator. A plain PDF fits human reading and internal attachments; statutory e-invoices must go through standard platforms; this page explicitly does not claim the PDF is a compliant invoice.</p>
+<h3>Error-message quality is integration cost</h3>
+<p><code>Failed to generate invoice PDF</code> does not say which field is missing, and <code>[object Object]</code> does not say which enum value is invalid. Underlying schema validation details are not surfaced; validate the full schema before calling and keep the original input so debugging does not depend on guessing.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Source URL</th><th>Fetched</th><th>License</th><th>Confidence</th></tr></thead><tbody>
+<tr><td><code>markslorach/invoice-mcp</code> 0.1.0 / 1 tool <code>generate-invoice-pdf</code></td><td>Skill Attest local testing</td><td>https://github.com/markslorach/invoice-mcp</td><td>2026-12-16</td><td>MIT (per repo)</td><td>verified (behavior) / claimed (license)</td></tr>
+<tr><td>Input schema, currency enum, and recomputation logic</td><td>Local source and testing</td><td>https://github.com/markslorach/invoice-mcp</td><td>2026-12-16</td><td>MIT (per repo)</td><td>verified (behavior)</td></tr>
+<tr><td>INV-2026-001 PDF 3,927 bytes / 1 page / pypdf read-back</td><td>Local testing</td><td>—</td><td>2026-12-16</td><td>Synthetic data</td><td>verified</td></tr>
+<tr><td>Total tampering recomputed, relative-path failure, default Desktop path, errors lacking isError</td><td>Local testing</td><td>—</td><td>2026-12-16</td><td>Synthetic data</td><td>verified</td></tr>
+<tr><td>Regional/standard invoice tool desktop research (Taiwan e-invoice, Green Invoice, InvoiceXML)</td><td>M9.10 desktop research</td><td>See M9.10 §2 B4</td><td>2026-12-12</td><td>Per repo declarations</td><td>claimed (not tested)</td></tr>
+</tbody></table></div>
+<p>Confidence annotations: tested items = verified; README/doc and desktop-research items = claimed. This page contains no &quot;compliant/production-ready/enterprise-grade&quot; phrasing; multi-page layout, rounding boundaries, batch, reconciliation, tax IDs, and regional standards are explicitly marked as unverified.</p>
+<h2>Evidence coverage</h2>
+<ul>
+<li><strong>Completed</strong>: built and started <code>markslorach/invoice-mcp</code> 0.1.0 locally; generated a 3,927-byte one-page PDF from synthetic invoice JSON; pypdf read back invoice number, dates, buyer/seller, line items, tax rate, subtotal, tax, total, and currency.</li>
+<li><strong>Completed</strong>: verified the tool recomputes and silently overrides supplied totals (1300 → PDF 1200); verified relative <code>outputPath</code> fails and the default <code>Desktop</code> path depends on directory existence; verified missing required fields and invalid currency return plain text errors without <code>isError: true</code>.</li>
+<li><strong>Completed</strong>: recorded the recomputation order and default-path logic in the tool source, explaining why independent recomputation and read-back validation belong outside the tool.</li>
+<li><strong>Unverified</strong>: decimal rounding boundary (expected 107.50 prepared but not executed through the tool), multi-page and long-detail layout, discounts and multiple tax rates, tax-inclusive/exclusive switching, negative line items, tax-ID validation, regional e-invoicing standards, signatures, batch, concurrency, reconciliation, and host end-to-end (L4). These need revalidation in your environment; this page does not write them as done.</li>
+</ul>
+<blockquote><p>This page is a scenario-skill-stack article and does not constitute a &quot;compliant invoicing system&quot; commitment. If you revalidate in your own project, keep the tool version, synthetic input JSON, independently recomputed expected values, PDF absolute path/size/page count, text read-back results, and negative-case error text plus <code>isError</code> status.</p></blockquote>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

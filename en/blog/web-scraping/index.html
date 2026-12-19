@@ -1,0 +1,266 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How to Make Web Data Collection Auditable: Scraping, Structuring, and Compliance Boundaries · Skill Attest Blog</title>
+    <meta name="description" content="Turn public web pages into analyzable structured data with a browser or a collection MCP. Compare static vs dynamic pages, local vs remote services, snapshots vs structured extraction, single-page vs batch collection, compliance vs throughput, with 14 failure modes and a six-item evidence checklist." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/web-scraping/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="How to Make Web Data Collection Auditable: Scraping, Structuring, and Compliance Boundaries · Skill Attest Blog" />
+    <meta property="og:description" content="Turn public web pages into analyzable structured data with a browser or a collection MCP. Compare static vs dynamic pages, local vs remote services, snapshots vs structured extraction, single-page vs batch collection, compliance vs throughput, with 14 failure modes and a six-item evidence checklist." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/web-scraping/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/web-scraping/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-14">2026-12-14</time><span class="tag">Scenario skill stack</span><span class="tag">Web scraping</span><span class="tag">Data collection</span><span class="tag">Playwright</span></p>
+    <h1>How to Make Web Data Collection Auditable: Scraping, Structuring, and Compliance Boundaries</h1>
+    <p class="blog-lede">Turn public web pages into analyzable structured data with a browser or a collection MCP. Compare static vs dynamic pages, local vs remote services, snapshots vs structured extraction, single-page vs batch collection, compliance vs throughput, with 14 failure modes and a six-item evidence checklist.</p>
+  </header>
+  <div class="prose">
+<h2>What this page solves</h2>
+<p>What users really want is not &quot;a chunk of HTML scraped down&quot;, but three things:</p>
+<ol>
+<li><strong>Data can be analyzed</strong>: the field structure is stable, not a blob of page text that still needs cleaning;</li>
+<li><strong>Process can be audited</strong>: know which URL the data came from, when it was scraped, and what rules extracted it;</li>
+<li><strong>Boundaries can be held</strong>: don&#39;t touch unauthorized content, don&#39;t scrape PII, don&#39;t hammer the target site at high frequency.</li>
+</ol>
+<blockquote><p>In one sentence: the core of collection is not &quot;being able to scrape&quot;, but <strong>turning web pages into reviewable structured data under compliance and maintainability constraints</strong>.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>Symptom when missing</th></tr></thead><tbody>
+<tr><td>Target URL / query</td><td>Clear source page and search entry point</td><td>Scrape the wrong page or lose control of scope</td></tr>
+<tr><td>robots / ToS</td><td>Confirm the allowed scraping scope and frequency</td><td>Compliance risk; being blocked</td></tr>
+<tr><td>Data structure schema</td><td>Which fields to extract, types, required items</td><td>Field drift, unusable results</td></tr>
+<tr><td>Page rendering mode</td><td>Static HTML or requires JS rendering</td><td>Scrape an empty shell page</td></tr>
+<tr><td>Rate limiting and retry</td><td>Request interval, concurrency cap, backoff strategy</td><td>403 / CAPTCHA / IP ban</td></tr>
+<tr><td>Storage and validation</td><td>Landing format, dedup key, sampling check</td><td>Duplicate data, untraceable</td></tr>
+<tr><td>Evidence output</td><td>Source URL, scrape time, rules, raw hash</td><td>Only get data, cannot review</td></tr>
+</tbody></table></div>
+<h2>Recommended workflow (single-page extraction tested)</h2>
+<p>The following workflow was run through on 2026-12-13 with the host Playwright MCP on a real arXiv abstract page: open page → accessibility snapshot → structured extraction → read-back validation. Batch collection and anti-scraping countermeasures are unverified.</p>
+<ol>
+<li><strong>Define the goal</strong>: first write clearly &quot;what question to answer&quot;, then decide which fields to scrape; don&#39;t write the scraper first and think about the purpose later.</li>
+<li><strong>Check boundaries</strong>: look at robots, ToS, login requirements, and rate limits; if not allowed, don&#39;t scrape.</li>
+<li><strong>Choose the route</strong>: static pages use plain HTTP; when JS / login / interaction is needed, use a real browser; only consider a remote collection service when the data is public and outbound network access is acceptable.</li>
+<li><strong>Explore the page</strong>: use an accessibility snapshot or DOM inspection to locate fields; record selectors and page state.</li>
+<li><strong>Structured extraction</strong>: read text / attributes by field, output JSON; don&#39;t treat the whole page HTML as the result.</li>
+<li><strong>Read-back validation</strong>: sample and compare against the values shown on the page; check for nulls, duplicates, types, and counts.</li>
+<li><strong>Preserve evidence and store</strong>: record source URL, scrape time, rule version, raw hash; land by dedup key.</li>
+</ol>
+<p>Test records:</p>
+<ul>
+<li>The host Playwright MCP opened <code>https://arxiv.org/abs/2005.11401</code> and extracted the title, authors, abstract, and date; the author count is 12, and the abstract matches what the page shows.</li>
+<li>A local fixture validated the closed loop of navigate → snapshot → click → read back <code>check passed</code>.</li>
+<li><code>svipall</code> 2.9.0&#39;s npm postinstall binary download failed; the 2.11.0 release of 151 MB was not fully verified.</li>
+<li><code>agent-scraper-mcp</code> is a remote HTTP service; <code>CleanedWeb</code> requires an API Key; <code>XRay</code> requires a Kyma API Key. This page does not verify the scraping and anti-scraping capabilities of these services.</li>
+</ul>
+<h2>5 comparison dimensions</h2>
+<h3>Static HTML vs dynamic rendering</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Static HTML</th><th>Dynamic rendering</th></tr></thead><tbody>
+<tr><td>Acquisition method</td><td>HTTP request + parsing</td><td>Real browser / headless browser</td></tr>
+<tr><td>Cost</td><td>Low</td><td>High (startup, memory, time)</td></tr>
+<tr><td>Suitable for</td><td>Server-rendered pages, docs, list pages</td><td>SPA, lazy loading, post-login pages</td></tr>
+<tr><td>Risk</td><td>Structural redesign</td><td>Render timing, risk control, resource loading</td></tr>
+</tbody></table></div>
+<p>First use HTTP to see the returned content; if the key fields are not in the initial HTML, then upgrade to a browser. Don&#39;t assume every page needs a browser.</p>
+<h3>Local collection vs remote collection service</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Local browser / local tools</th><th>Remote collection service</th></tr></thead><tbody>
+<tr><td>Data location</td><td>Local machine</td><td>Sent to a third party</td></tr>
+<tr><td>Compliance</td><td>Controlled by yourself</td><td>Must confirm data residency and terms</td></tr>
+<tr><td>Anti-scraping</td><td>Borne by yourself</td><td>Managed by the provider, boundaries opaque</td></tr>
+<tr><td>Cost</td><td>Machine and maintenance</td><td>Pay per use</td></tr>
+<tr><td>Suitable for</td><td>Sensitive data, controllable sources</td><td>Public data, quick validation</td></tr>
+</tbody></table></div>
+<p>When customer data, internal pages, or unpublished content is involved, default to the local route; remote services are only for public data, and disclose the data flow.</p>
+<h3>Snapshot / full-page HTML vs structured extraction</h3>
+<p>Snapshots are good for exploration and locating, full-page HTML is good for archiving; but what can actually be analyzed is <strong>the fields extracted by schema</strong>. Directly asking a model to &quot;look at the page and summarize&quot; turns extraction into an unreproducible narrative. The correct order is:</p>
+<ol>
+<li>Define the fields first;</li>
+<li>Read back using selectors / accessibility roles;</li>
+<li>Output JSON;</li>
+<li>Sample and compare against the page.</li>
+</ol>
+<h3>Single-page collection vs batch collection</h3>
+<p>Single-page extraction only proves &quot;this rule can run&quot;; batch collection is what exposes pagination, dedup, rate limiting, failure retry, schema drift, and storage consistency. The cost jump point is not the number of pages, but <strong>failure handling and data consistency</strong>:</p>
+<ul>
+<li>Single page: one request;</li>
+<li>10 pages: still close to linear;</li>
+<li>1000 pages: need a queue, rate limiting, resumable runs, dedup, and monitoring;</li>
+<li>Cross-site: need per-site rule configuration and compliance strategy.</li>
+</ul>
+<h3>Compliance and throughput: hold the boundary first, then talk about scale</h3>
+<p>The throughput ceiling of collection is not technology, but authorization and politeness: robots, ToS, frequency, copyright, PII. In the following cases, stop directly or switch to the official API:</p>
+<ul>
+<li>robots explicitly forbids it;</li>
+<li>login is required and there is no authorization;</li>
+<li>the page contains PII or the full text of copyrighted content;</li>
+<li>you need to bypass CAPTCHAs, paywalls, or risk control;</li>
+<li>the target site explicitly opposes automated access.</li>
+</ul>
+<h2>Failure modes and validation methods</h2>
+<p>Collection failures are split into six layers: <strong>environment, locating, data, network, evidence, orchestration</strong>. Items marked <code>[tested]</code> come from local validation on 2026-12-13; the rest are general collection engineering experience and need re-verification on the target site.</p>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Failure mode</th><th>Typical symptom</th><th>Root cause</th><th>Detection method</th><th>Mitigation / validation</th></tr></thead><tbody>
+<tr><td>Environment</td><td>Page requires JS rendering</td><td>Scrape an empty shell / missing fields</td><td>Initial HTML has no data</td><td>Compare against browser-rendered result</td><td>Upgrade to browser rendering <code>[tested]</code></td></tr>
+<tr><td>Environment</td><td>Browser binary missing</td><td>Startup reports executable not found</td><td>Corresponding browser not installed</td><td>Run a blank-page navigation once</td><td>Install browser; record version <code>[tested]</code></td></tr>
+<tr><td>Environment</td><td>Remote collection service unavailable</td><td>Request timeout / error</td><td>Service rate limiting or failure</td><td>Check status code</td><td>Local route; limited retry</td></tr>
+<tr><td>Locating</td><td>Selector breaks after redesign</td><td>Field empty / wrong element scraped</td><td>DOM structure changed</td><td>Sample and compare against page</td><td>Semantic locating; rule versioning</td></tr>
+<tr><td>Locating</td><td>Multiple elements with the same name</td><td>Wrong entry scraped</td><td>Selector scope too broad</td><td>Check entry count and order</td><td>Limit scope; iterate by container</td></tr>
+<tr><td>Locating</td><td>iframe / shadow DOM</td><td>Field not found in main document</td><td>Content is in a sub-context</td><td>Check frame / shadow root</td><td>frameLocator / pierce shadow root</td></tr>
+<tr><td>Data</td><td>Inconsistent field types</td><td>Date / number becomes text</td><td>Page format not uniform</td><td>Type validation</td><td>Explicit parsing; null strategy</td></tr>
+<tr><td>Data</td><td>Missing dedup key</td><td>Duplicate entries</td><td>No unique ID</td><td>Count duplicate rate</td><td>Dedup by URL / ID / hash</td></tr>
+<tr><td>Data</td><td>Schema drift</td><td>New page missing fields</td><td>Site redesign / multiple templates</td><td>Monitor null rate</td><td>Rule versioning; alerting</td></tr>
+<tr><td>Network</td><td>403 / CAPTCHA</td><td>Returns a challenge page</td><td>Frequency / fingerprint triggered</td><td>Status code and page features</td><td>Stop and report; reduce frequency; don&#39;t bypass risk control</td></tr>
+<tr><td>Network</td><td>Some resources fail to load</td><td>Page structure incomplete</td><td>Third-party scripts / API timeout</td><td>network log</td><td>Wait for key requests; block irrelevant resources</td></tr>
+<tr><td>Evidence</td><td>Only store results, not sources</td><td>Cannot review</td><td>URL / time / rules not recorded</td><td>Check data rows</td><td>Each row carries source, time, rule version</td></tr>
+<tr><td>Evidence</td><td>Treat model summary as data</td><td>Values inconsistent with page</td><td>Visual / text misreading</td><td>Compare against read-back values</td><td>Structured extraction; sampling check</td></tr>
+<tr><td>Orchestration</td><td>Batch task has no checkpoint</td><td>Restart from scratch after interruption</td><td>No queue / state</td><td>Simulate interruption</td><td>Resumable runs; idempotent writes</td></tr>
+<tr><td>Orchestration</td><td>Concurrency too high, rate limited</td><td>Large batch of 429 / 403</td><td>Not rate-limited per site</td><td>Observe status code distribution</td><td>Rate limit by domain; backoff</td></tr>
+</tbody></table></div>
+<h3>Minimum evidence checklist</h3>
+<p>Every collection task must have all six:</p>
+<ol>
+<li>Source URL / query and scrape time;</li>
+<li>Scraping method (HTTP / browser / remote service) and tool version;</li>
+<li>Extraction rule or schema version;</li>
+<li>Output fields and counts;</li>
+<li>Sampling check result (at least 3 compared against the page);</li>
+<li>robots / ToS check conclusion and rate-limit configuration.</li>
+</ol>
+<p>If any one is missing, &quot;the data was scraped&quot; is just a local file, not a reviewable result.</p>
+<h2>Applicable boundaries and &quot;not recommended&quot;</h2>
+<h3>Technical boundaries</h3>
+<ul>
+<li><strong>Login wall</strong>: don&#39;t scrape without an authorized account; storage state is equivalent to credentials and must be stored encrypted.</li>
+<li><strong>Anti-scraping / CAPTCHA</strong>: don&#39;t bypass, don&#39;t guess, don&#39;t retry until banned; this is a compliance boundary, not a technical challenge.</li>
+<li><strong>Dynamic rendering</strong>: SPA, lazy loading, infinite scroll require a browser and explicit waits, at higher cost.</li>
+<li><strong>File download</strong>: validate file type, size, and hash; don&#39;t execute unknown files.</li>
+<li><strong>Multi-site</strong>: configure rules, rate limits, and compliance strategy separately per site; one set of rules cannot cover everything.</li>
+<li><strong>Large-scale collection</strong>: requires a queue, dedup, resumable runs, and monitoring; a single script cannot cover it.</li>
+</ul>
+<h3>Legal and compliance boundaries</h3>
+<ul>
+<li><strong>robots / ToS</strong>: only scrape the allowed scope; if not allowed, don&#39;t scrape.</li>
+<li><strong>Copyright</strong>: extract facts and structured fields, don&#39;t copy the full text of copyrighted content.</li>
+<li><strong>PII</strong>: don&#39;t collect sensitive information such as personal identity, contact details, health / financial data; when processing is truly needed, anonymize and limit retention.</li>
+<li><strong>Frequency</strong>: respect site rate limits; high-frequency access is a dual risk of bans and legal liability.</li>
+<li><strong>Data residency</strong>: remote collection services send data off the local machine; confirm terms and region.</li>
+</ul>
+<h3>Collection and validation boundaries</h3>
+<div class="table-wrap"><table><thead><tr><th>Validation layer</th><th>Method</th><th>Applicable</th></tr></thead><tbody>
+<tr><td>Page accessible</td><td>Status code + title</td><td>Every request</td></tr>
+<tr><td>Fields exist</td><td>Null rate</td><td>Every schema</td></tr>
+<tr><td>Fields correct</td><td>Sample and compare against page</td><td>Every batch of data</td></tr>
+<tr><td>Count reasonable</td><td>Count / dedup rate</td><td>Batch tasks</td></tr>
+<tr><td>Compliance</td><td>robots / ToS record</td><td>Every site</td></tr>
+</tbody></table></div>
+<p>Don&#39;t use &quot;the script finished running&quot; alone as the success criterion.</p>
+<h3>Operational boundaries</h3>
+<ul>
+<li><strong>Rate limiting</strong>: set concurrency and interval by domain; conservative by default.</li>
+<li><strong>Retry</strong>: retry only transient errors; don&#39;t retry 403 / CAPTCHA.</li>
+<li><strong>Storage</strong>: keep raw responses and structured results separate; retain source and time.</li>
+<li><strong>Rule versioning</strong>: selector / schema changes must leave a trace, so old data is traceable.</li>
+<li><strong>Monitoring</strong>: alert when null rate, failure rate, or dedup rate is abnormal.</li>
+</ul>
+<h3>When to switch routes</h3>
+<div class="table-wrap"><table><thead><tr><th>Scenario</th><th>More suitable route</th></tr></thead><tbody>
+<tr><td>Site has an official API</td><td>Official API, preferred over scraping pages</td></tr>
+<tr><td>Only static HTML needed</td><td>HTTP scraping, no need to start a browser</td></tr>
+<tr><td>Login required and no authorization</td><td>Don&#39;t scrape, or use official export</td></tr>
+<tr><td>Public data and outbound network allowed</td><td>Remote collection service (disclosed)</td></tr>
+<tr><td>Need to bypass risk control</td><td>Don&#39;t do it</td></tr>
+<tr><td>Large-scale / real-time</td><td>Data vendor / official data pipeline</td></tr>
+</tbody></table></div>
+<h2>7 non-obvious trade-offs</h2>
+<h3>Scraping is easy; compliance and structuring are hard</h3>
+<p>Writing a <code>fetch</code> takes only a few lines; the hard part is confirming whether you can scrape, which fields to scrape, and what to do when fields change. Most collection project failures are not &quot;failed to scrape&quot;, but &quot;scraped what shouldn&#39;t be scraped&quot; or &quot;the scraped data is unusable&quot;.</p>
+<h3>Full-page HTML is not a data asset</h3>
+<p>Saving the full-page HTML looks like &quot;nothing was lost&quot;, but in reality it leaves parsing cost, storage cost, and compliance risk to the future. Fields that can be structured should be structured as early as possible, and the source retained for review.</p>
+<h3>Remote collection services outsource the boundary</h3>
+<p>Remote services save the maintenance of browsers and proxies, but data leaves the local machine, and the anti-scraping strategy is opaque. Public data is acceptable; customer data, internal pages, and unpublished content should by default not leave the network.</p>
+<h3>Anti-scraping is not a functional requirement</h3>
+<p>CAPTCHAs, paywalls, login walls, and rate limits are all authorization boundaries. Writing &quot;bypass risk control&quot; as a requirement turns the project from a technical problem into a compliance problem. The correct approach is to reduce frequency, switch to the official API, or explicitly not support it.</p>
+<h3>The dedup key matters more than scraping speed</h3>
+<p>Batch collection without a dedup key will create duplicate data on the second run, and all subsequent analysis will be distorted. Define the unique ID (URL, site ID, content hash) first, then talk about concurrency.</p>
+<h3>Schema drift is the norm, not an exception</h3>
+<p>Site redesigns, A/B tests, and multiple templates all cause selectors to break. Rules need versioning, null-rate monitoring, and old versions retained for backtracking; don&#39;t assume one set of selectors is always valid.</p>
+<h3>&quot;Scraped&quot; and &quot;reviewable&quot; differ by two levels</h3>
+<p>Scraping data only proves this request succeeded; reviewability also requires source URL, time, rule version, sampling comparison, and compliance records. When choosing a solution, users should look at data lineage, not a one-off scraping demo.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Source URL</th><th>Scrape time</th><th>License</th><th>Confidence</th></tr></thead><tbody>
+<tr><td>arXiv abstract page structured extraction (12 authors)</td><td>Skill Attest local test</td><td>https://arxiv.org/abs/2005.11401</td><td>2026-12-13</td><td>Page metadata under arXiv terms</td><td>verified</td></tr>
+<tr><td>Local fixture navigate / snapshot / click / read-back</td><td>Local test</td><td>—</td><td>2026-12-13</td><td>Own records</td><td>verified</td></tr>
+<tr><td><code>svipall</code> 2.9.0 postinstall failure</td><td>Local test</td><td>https://github.com/illien-dev/svipall</td><td>2026-12-13</td><td>AGPL-3.0 (declared by repo)</td><td>verified (behavior)</td></tr>
+<tr><td><code>agent-scraper-mcp</code> remote HTTP</td><td>README / local check</td><td>https://github.com/aparajithn/agent-scraper-mcp</td><td>2026-12-13</td><td>MIT (declared by repo)</td><td>claimed</td></tr>
+<tr><td><code>CleanedWeb</code> API Key flow</td><td>README</td><td>https://github.com/cleanedweb/cleanedweb-examples</td><td>2026-12-13</td><td>MIT (declared by repo)</td><td>claimed</td></tr>
+<tr><td>robots / ToS compliance stance</td><td>General collection engineering experience</td><td>—</td><td>2026-12-13</td><td>n/a</td><td>claimed</td></tr>
+</tbody></table></div>
+<p>Confidence labels: tested items = verified; README / documentation items = claimed. This page contains no &quot;verified production-ready&quot; type statements; batch collection, anti-scraping countermeasures, remote collection services, and login sites are explicitly marked as unverified.</p>
+<h2>Evidence coverage</h2>
+<ul>
+<li><strong>Done</strong>: the host Playwright MCP opened a real arXiv abstract page, extracted the title, 12 authors, abstract, and date, and they match what the page shows.</li>
+<li><strong>Done</strong>: a local fixture validated navigate → snapshot → click → read back <code>check passed</code>.</li>
+<li><strong>Done</strong>: <code>svipall</code> 2.9.0&#39;s npm postinstall binary download failed; the 2.11.0 release of 151 MB was not fully verified.</li>
+<li><strong>Unverified</strong>: batch pagination, dedup and resumable runs, anti-scraping / CAPTCHA, login sites, the actual scraping quality of remote collection services, large-scale rate limiting and monitoring. These need re-verification in your environment; this page does not write them as done.</li>
+</ul>
+<blockquote><p>This page is a scenario skill stack article and does not constitute a &quot;production-ready&quot; promise. If you re-verify in your own project, please retain the source URL, scrape time, scraping method, rule version, sampling check, and robots / ToS check conclusion.</p></blockquote>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

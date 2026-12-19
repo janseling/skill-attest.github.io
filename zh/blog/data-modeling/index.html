@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>数据建模怎么做得可维护：dbt 测试/文档/血缘与图建模的分工 · Skill Attest 博客</title>
+    <meta name="description" content="用 dbt-mcp 把业务问题变成带测试、文档与血缘的关系型模型，或用 Neo4j 建模助手处理关系密集场景。对比关系型与图、宿主支持、认证复杂度、血缘深度与维护成本，附 12 类失败模式与文档级证据清单。本文为文档级证据，需在本机与宿主端复验。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/data-modeling/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="数据建模怎么做得可维护：dbt 测试/文档/血缘与图建模的分工 · Skill Attest 博客" />
+    <meta property="og:description" content="用 dbt-mcp 把业务问题变成带测试、文档与血缘的关系型模型，或用 Neo4j 建模助手处理关系密集场景。对比关系型与图、宿主支持、认证复杂度、血缘深度与维护成本，附 12 类失败模式与文档级证据清单。本文为文档级证据，需在本机与宿主端复验。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/data-modeling/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/data-modeling/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">场景技能组合</span><span class="tag">数据建模</span><span class="tag">dbt</span><span class="tag">MCP</span></p>
+    <h1>数据建模怎么做得可维护：dbt 测试/文档/血缘与图建模的分工</h1>
+    <p class="blog-lede">用 dbt-mcp 把业务问题变成带测试、文档与血缘的关系型模型，或用 Neo4j 建模助手处理关系密集场景。对比关系型与图、宿主支持、认证复杂度、血缘深度与维护成本，附 12 类失败模式与文档级证据清单。本文为文档级证据，需在本机与宿主端复验。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>用户真正要的不是“让 AI 画一张 ER 图”，而是四件事：</p>
+<ol>
+<li><strong>模型可维护</strong>：表/图结构有命名规范、测试与文档，而不是一次性生成。</li>
+<li><strong>变更可评估</strong>：改一个模型能看血缘与影响范围，而不是改完才发现下游崩了。</li>
+<li><strong>范式选得对</strong>：关系型适合强事务与报表，图适合关系密集的查询。</li>
+<li><strong>边界清楚</strong>：小规模一次性分析不必上 dbt；图模型不适合强事务/报表型场景。</li>
+</ol>
+<blockquote><p>一句话：数据建模的核心不是“生成模型”，而是<strong>让模型带测试、文档与血缘，并在变更时能评估影响</strong>。</p></blockquote>
+<h2>前置条件</h2>
+<div class="table-wrap"><table><thead><tr><th>前置</th><th>说明</th><th>缺失时的表现</th></tr></thead><tbody>
+<tr><td>数据源连接</td><td>Postgres/Snowflake 等仓库连接</td><td>模型无法编译或运行</td></tr>
+<tr><td>dbt 项目或 Neo4j 实例</td><td>建模载体</td><td>无载体可生成</td></tr>
+<tr><td>建模规范</td><td>命名、分层、指标定义</td><td>模型命名冲突、重复指标</td></tr>
+<tr><td>dbt profile / 凭证</td><td>dbt Cloud token 或本地 profile</td><td>连接失败</td></tr>
+<tr><td>业务问题描述</td><td>要回答的问题与实体关系</td><td>模型偏离需求</td></tr>
+<tr><td>测试策略</td><td>唯一性、非空、外键等</td><td>模型无质量保障</td></tr>
+<tr><td>血缘/文档工具</td><td>dbt Mesh、文档生成</td><td>变更影响不可见</td></tr>
+</tbody></table></div>
+<h2>推荐流程与验证顺序</h2>
+<p>标注 <code>[文档级]</code> 的来自公开仓库 README/配置快照（L2），标注 <code>[需本地验证]</code> 的必须在你的 dbt 项目或 Neo4j 实例上复验，本页不声称已执行。</p>
+<ol>
+<li><code>[文档级]</code> 选范式：关系型（dbt）还是图（Neo4j），取决于查询模式与事务需求。</li>
+<li><code>[文档级]</code> 准备载体：dbt 项目（<code>dbt-labs/dbt-mcp</code>）或 Neo4j 实例（<code>neo4j-field/data-modeling-assistant-demo</code>）。</li>
+<li><code>[需本地验证]</code> 收集业务问题，画实体关系。</li>
+<li><code>[需本地验证]</code> 生成模型（dbt 模型或 Cypher）。</li>
+<li><code>[需本地验证]</code> 加测试（dbt test / Cypher 校验）。</li>
+<li><code>[需本地验证]</code> 生成文档与血缘。</li>
+<li><code>[需本地验证]</code> 评审血缘，做变更影响分析。</li>
+<li><code>[需本地验证]</code> 对照业务问题检查覆盖。</li>
+</ol>
+<h2>5 个对比维度</h2>
+<h3>建模范式：关系型 vs 图</h3>
+<div class="table-wrap"><table><thead><tr><th>范式</th><th>适合</th><th>不适合</th><th>代表工具</th></tr></thead><tbody>
+<tr><td>关系型（dbt）</td><td>强事务、报表、指标层</td><td>关系密集的多跳查询</td><td><code>dbt-labs/dbt-mcp</code></td></tr>
+<tr><td>图（Neo4j）</td><td>关系密集、多跳、路径查询</td><td>强事务、传统报表</td><td><code>neo4j-field/data-modeling-assistant-demo</code></td></tr>
+</tbody></table></div>
+<p>判断：报表与指标层用 dbt；实体关系复杂、需要多跳查询时用图模型。两者不是替代关系，而是按查询模式分工。</p>
+<h3>宿主支持</h3>
+<div class="table-wrap"><table><thead><tr><th>工具</th><th>文档化宿主</th><th>接入</th></tr></thead><tbody>
+<tr><td><code>dbt-labs/dbt-mcp</code></td><td>Claude、Cursor</td><td>MCPB 一键导入 + 示例目录</td></tr>
+<tr><td><code>neo4j-field/data-modeling-assistant-demo</code></td><td>Claude Desktop/Code</td><td><code>uv</code> 依赖 + 建模 prompt</td></tr>
+<tr><td><code>postware-ai/postware</code></td><td>—</td><td>docs/start.md</td></tr>
+</tbody></table></div>
+<p>判断：dbt 的宿主支持最明确；Neo4j demo 偏示例性质，适合学习而非生产。</p>
+<h3>认证复杂度</h3>
+<div class="table-wrap"><table><thead><tr><th>路线</th><th>认证</th><th>复杂度</th></tr></thead><tbody>
+<tr><td>dbt Cloud</td><td>token</td><td>中</td></tr>
+<tr><td>dbt 本地</td><td>profile</td><td>低</td></tr>
+<tr><td>Neo4j</td><td>连接凭证</td><td>中</td></tr>
+<tr><td>postware</td><td>工作区</td><td>低</td></tr>
+</tbody></table></div>
+<p>判断：本地 dbt profile 最轻；dbt Cloud 需要 token 管理；Neo4j 需要实例与凭证。</p>
+<h3>血缘/文档深度</h3>
+<p>dbt 的真正价值在测试、文档与血缘（dbt Mesh），而不是 ERD 生成。图模型的文档与血缘能力取决于实例配置，demo 未体现完整血缘。判断：如果目标是“可维护的指标层”，dbt 的测试与血缘是核心；如果只是画关系图，价值有限。</p>
+<h3>维护成本与适用规模</h3>
+<div class="table-wrap"><table><thead><tr><th>规模</th><th>建议</th><th>理由</th></tr></thead><tbody>
+<tr><td>一次性小分析</td><td>数据库 MCP + SQL</td><td>不必上 dbt</td></tr>
+<tr><td>中型指标层</td><td>dbt 项目</td><td>测试/文档/血缘</td></tr>
+<tr><td>关系密集</td><td>Neo4j</td><td>多跳查询</td></tr>
+<tr><td>强事务/报表</td><td>关系型</td><td>图不适合</td></tr>
+</tbody></table></div>
+<p>判断：dbt 的维护成本来自项目结构与测试，规模太小反而是负担；图模型过度建模会让维护变复杂。</p>
+<h2>失败模式与验证</h2>
+<div class="table-wrap"><table><thead><tr><th>失败模式</th><th>表现</th><th>验证或缓解</th></tr></thead><tbody>
+<tr><td>profile 缺失</td><td>模型无法编译</td><td>检查 dbt profile 与连接</td></tr>
+<tr><td>manifest 过期</td><td>血缘/文档不更新</td><td>重新生成 manifest</td></tr>
+<tr><td>权限不足</td><td>读取/写入被拒</td><td>用有权限的账号复验</td></tr>
+<tr><td>模型命名冲突</td><td>重复模型/指标</td><td>统一命名规范</td></tr>
+<tr><td>重复指标定义</td><td>同一指标多处定义</td><td>指标层集中管理</td></tr>
+<tr><td>图模型过度建模</td><td>实体/关系爆炸</td><td>先定边界再建模</td></tr>
+<tr><td>测试缺失</td><td>数据质量问题漏过</td><td>加唯一性/非空/外键测试</td></tr>
+<tr><td>血缘未评审</td><td>变更影响不可见</td><td>变更前做影响分析</td></tr>
+<tr><td>Cypher 错误</td><td>查询报错或结果错</td><td>用 Cypher 校验</td></tr>
+<tr><td>小项目上 dbt</td><td>维护负担过重</td><td>改用数据库 MCP + SQL</td></tr>
+<tr><td>图模型用于报表</td><td>报表性能差</td><td>改用关系型</td></tr>
+<tr><td>只生成 ERD</td><td>页面变薄、无测试</td><td>补测试/文档/血缘</td></tr>
+</tbody></table></div>
+<h2>证据清单与边界</h2>
+<div class="table-wrap"><table><thead><tr><th>事实</th><th>标签</th><th>说明</th></tr></thead><tbody>
+<tr><td>三个建模仓库存在、星数与许可证</td><td>claimed</td><td>README/仓库快照，2026-12-11</td></tr>
+<tr><td>dbt-mcp 官方、628★、Apache-2.0</td><td>claimed</td><td>仓库快照</td></tr>
+<tr><td>文档化宿主与配置</td><td>claimed</td><td>README 给出配置</td></tr>
+<tr><td>dbt 测试/文档/血缘能力</td><td>claimed</td><td>README 声明</td></tr>
+<tr><td>真实 dbt 项目跑通</td><td>未验证</td><td>需本地 dbt demo 复验</td></tr>
+<tr><td>Neo4j 实例跑通</td><td>未验证</td><td>需本地实例复验</td></tr>
+<tr><td>血缘影响分析流程</td><td>未验证</td><td>需在你的项目上执行</td></tr>
+</tbody></table></div>
+<p>本页无 <code>verified</code> 项：所有能力均为文档级（L2）证据，行为需在本机与宿主端复验后才能用于生产。</p>
+<h2>不建议使用与换路线</h2>
+<ul>
+<li><strong>不建议</strong>小规模一次性分析上 dbt，维护成本高于收益。</li>
+<li><strong>不建议</strong>用图模型做强事务/报表型场景。</li>
+<li><strong>不建议</strong>只生成 ERD 就宣称“完成建模”，缺测试与血缘。</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>场景</th><th>更合适的路线</th></tr></thead><tbody>
+<tr><td>一次性小分析</td><td>数据库 MCP + SQL</td></tr>
+<tr><td>中型指标层</td><td>dbt 项目 + 测试/文档/血缘</td></tr>
+<tr><td>关系密集多跳</td><td>Neo4j 图模型</td></tr>
+<tr><td>强事务/报表</td><td>关系型数据库</td></tr>
+</tbody></table></div>
+<h2>非显而易见取舍</h2>
+<ol>
+<li><strong>dbt 的价值是测试与文档，不是 ERD</strong>：只展示“生成模型”会变成薄页，真正可维护的是测试、文档与血缘。</li>
+<li><strong>图模型不是万能</strong>：关系密集场景很强，但强事务与报表型场景反而更差。</li>
+<li><strong>过度建模是图模型的常见坑</strong>：实体与关系一多，维护成本迅速上升，先定边界再建模。</li>
+<li><strong>小项目上 dbt 是负担</strong>：项目结构与测试需要规模支撑，太小反而拖慢。</li>
+<li><strong>血缘要评审才有用</strong>：生成血缘不等于理解影响，变更前必须做影响分析。</li>
+</ol>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>来源文档</th><th>快照时间</th><th>置信度</th></tr></thead><tbody>
+<tr><td>M9.9 §A3 数据建模（仓库 README/配置）</td><td>2026-12-12</td><td>claimed（文档级）</td></tr>
+<tr><td>M9.8 §10 供给抽样（数据建模 A 类）</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>M9.24 §3 阻塞 A 类（A3 L2/H/O）</td><td>2026-12-16</td><td>claimed</td></tr>
+<tr><td>M9.35 覆盖发布口径（CP-A）</td><td>2026-12-16</td><td>口径</td></tr>
+</tbody></table></div>
+<h2>延伸阅读</h2>
+<ul>
+<li><a href="../sql-analysis/">SQL 查询与数据分析：查询、分析与图表</a></li>
+<li><a href="../system-design/">系统设计：多视图与评审清单</a></li>
+<li><a href="../financial-analysis/">财务分析：取数、确定性计算与来源标注</a></li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

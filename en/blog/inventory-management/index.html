@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Why inventory management is not recommended for direct skill adoption yet: supply audit, fallback flow, and build criteria · Skill Attest Blog</title>
+    <meta name="description" content="This is a constraint/supply-audit page, not a tool recommendation. The M9.8 supply audit (2026-12-11 snapshot) found only one trusted candidate for inventory management, test-inventory (3★), below the D2/D3 thresholds. It covers the demand-supply mismatch, a CSV/Excel/SQL fallback flow, five comparison dimensions, failure modes, and build/retest criteria, without claiming any local or host verification." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/inventory-management/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Why inventory management is not recommended for direct skill adoption yet: supply audit, fallback flow, and build criteria · Skill Attest Blog" />
+    <meta property="og:description" content="This is a constraint/supply-audit page, not a tool recommendation. The M9.8 supply audit (2026-12-11 snapshot) found only one trusted candidate for inventory management, test-inventory (3★), below the D2/D3 thresholds. It covers the demand-supply mismatch, a CSV/Excel/SQL fallback flow, five comparison dimensions, failure modes, and build/retest criteria, without claiming any local or host verification." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/inventory-management/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/inventory-management/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">inventory management</span><span class="tag">constraint solution</span><span class="tag">supply chain</span><span class="tag">MCP</span></p>
+    <h1>Why inventory management is not recommended for direct skill adoption yet: supply audit, fallback flow, and build criteria</h1>
+    <p class="blog-lede">This is a constraint/supply-audit page, not a tool recommendation. The M9.8 supply audit (2026-12-11 snapshot) found only one trusted candidate for inventory management, test-inventory (3★), below the D2/D3 thresholds. It covers the demand-supply mismatch, a CSV/Excel/SQL fallback flow, five comparison dimensions, failure modes, and build/retest criteria, without claiming any local or host verification.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>Inventory management is a classic case of high search demand and very weak skill supply. This page recommends no tool; it answers four questions:</p>
+<ol>
+<li><strong>How large is the demand</strong>: inventory management has a heat value of 15.5 million in the M9.8 supply sample, a high-demand business-operations scenario;</li>
+<li><strong>Why supply is insufficient</strong>: only one trusted candidate exists (<code>test-inventory</code>, 3★), below the scenario-page D2 threshold (≥3 trusted skills) and D3 threshold (≥2 core fits);</li>
+<li><strong>How to work without a skill</strong>: build a checkable, reversible fallback flow with CSV/Excel/SQL and manual approval;</li>
+<li><strong>When building or retesting is worth it</strong>: give executable decision criteria instead of a vague &quot;later&quot;.</li>
+</ol>
+<blockquote><p>In one sentence: this is a constraint guide for &quot;not recommended to adopt directly / alternatives and build criteria&quot;, not a verified tool guide. The M9.8 supply audit (2026-12-11 snapshot) classifies inventory management as Tier C (insufficient supply); this page claims no local or host end-to-end verification.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>What happens when missing</th></tr></thead><tbody>
+<tr><td>SKU master data</td><td>Unique code, name, unit, category, supplier</td><td>One material written many ways; totals do not reconcile</td></tr>
+<tr><td>Inventory snapshot</td><td>On-hand, in-transit, reserved quantities at a point in time</td><td>Using live numbers as a snapshot; reorder advice drifts</td></tr>
+<tr><td>Replenishment rules</td><td>Safety stock, reorder point, order quantity, lead time</td><td>Ordering by gut feel, not reviewable</td></tr>
+<tr><td>Demand history</td><td>Outbound records, seasonality, promotions</td><td>Forecast distortion; stockouts and overstock together</td></tr>
+<tr><td>Warehouse and batch</td><td>Multi-warehouse, batch/expiry, serial numbers (if applicable)</td><td>Cross-warehouse transfer and FIFO cannot run</td></tr>
+<tr><td>Output and validation</td><td>Suggestion list, variance report, approval record</td><td>You only know &quot;it computed&quot;, not whether it is right</td></tr>
+<tr><td>Permission boundary</td><td>Who can change stock, who can approve purchase</td><td>Accidental edits or unauthorized orders</td></tr>
+</tbody></table></div>
+<h2>Why direct adoption is not recommended now</h2>
+<p>The M9.8 §10 supply sample (2026-12-11) concludes for inventory management: heat 15.5 million, one trusted candidate, core candidate example <code>test-inventory</code> (3★), supply tier <strong>C (insufficient supply)</strong>. This is a desktop-research conclusion marked claimed, not tested locally or on a host.</p>
+<div class="table-wrap"><table><thead><tr><th>Audit item</th><th>Threshold (M9.8 §2)</th><th>Inventory value</th><th>Verdict</th></tr></thead><tbody>
+<tr><td>D2 trusted skill count</td><td>Scenario page ≥ 3</td><td>1 (<code>test-inventory</code>, 3★)</td><td>Fails</td></tr>
+<tr><td>D3 core fit</td><td>≥ 2 core</td><td>Only 1 candidate, name suggests test/demo</td><td>Fails</td></tr>
+<tr><td>D3 capability evidence</td><td>≥ 1 verifiable evidence</td><td>Not confirmed by desktop research</td><td>Unconfirmed</td></tr>
+<tr><td>Supply tier</td><td>—</td><td>C (insufficient supply)</td><td>Do not invest</td></tr>
+</tbody></table></div>
+<p>Key judgments: too few (one candidate cannot support a stack page or a degraded path); quality uncertain (<code>test-inventory</code> has only 3★, its name points to test/demo use, and desktop research did not confirm replenishment/batch/multi-warehouse); do not invent alternatives (this page adds no repos or stars beyond M9.8, and any &quot;there are X more tools&quot; claim needs fresh data).</p>
+<p>So the positioning is: <strong>do not hand inventory management to an unverified low-star skill; use a checkable general-purpose flow, and revisit when supply or build criteria mature.</strong></p>
+<h2>A workable fallback flow (general tools, not a skill recommendation)</h2>
+<p>The flow below uses CSV/Excel/SQL and manual approval, depends on no MCP skill, and claims no local verification; it is a reproducible engineering practice to revalidate in your environment.</p>
+<ol>
+<li><strong>Export an inventory snapshot</strong>: export on-hand, in-transit, and reserved quantities at a point in time from ERP/WMS to CSV; record export time and definition.</li>
+<li><strong>Normalize SKUs</strong>: unify codes, units, and categories in Excel or SQL; build an SKU master table; flag duplicates and gaps.</li>
+<li><strong>Compute replenishment suggestions</strong>: in SQL or a spreadsheet, compute suggested quantity as &quot;reorder point = daily demand × lead time + safety stock&quot;; put the formula in a template, not mental math.</li>
+<li><strong>Generate a variance report</strong>: compare suggested replenishment with actual in-transit; list stockout risk, overstock risk, and anomalous SKUs.</li>
+<li><strong>Manual approval</strong>: the purchasing owner reviews each suggestion and records approve/reject reasons in an approval ledger.</li>
+<li><strong>Write back and reconcile</strong>: write approved results back to the purchasing system; next cycle, reconcile against a new snapshot to check execution.</li>
+<li><strong>Keep evidence</strong>: save the snapshot CSV, SKU master, formulas, suggestion list, approval records, and reconciliation results.</li>
+</ol>
+<h2>5 comparison dimensions</h2>
+<h3>A single low-star repo vs a general spreadsheet/SQL flow</h3>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th><code>test-inventory</code> (3★, desktop research)</th><th>CSV/Excel/SQL flow</th></tr></thead><tbody>
+<tr><td>Checkability</td><td>Output structure unconfirmed</td><td>Formulas and queries reviewable line by line</td></tr>
+<tr><td>Coverage</td><td>Replenishment/batch/multi-warehouse unconfirmed</td><td>Cover what you need, add what is missing</td></tr>
+<tr><td>Maintenance</td><td>Depends on one repo&#39;s activity</td><td>Depends on your own templates and scripts</td></tr>
+<tr><td>Risk</td><td>Low-star, unclear purpose</td><td>Human error, but auditable</td></tr>
+</tbody></table></div>
+<p>Judgment: with insufficient supply, a general flow&#39;s checkability beats an unconfirmed low-star skill. A skill&#39;s value is automation, not replacing your understanding of inventory definitions.</p>
+<h3>Inventory snapshot vs real-time transactions</h3>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>Snapshot analysis</th><th>Real-time transactional</th></tr></thead><tbody>
+<tr><td>Consistency</td><td>One point in time, easy to reconcile</td><td>Concurrent writes need transaction guarantees</td></tr>
+<tr><td>Fit</td><td>Replenishment planning, periodic counts</td><td>Order deduction, reservation release</td></tr>
+<tr><td>Risk</td><td>Stale snapshot drifts advice</td><td>Concurrency conflicts, overselling</td></tr>
+</tbody></table></div>
+<p>Judgment: a snapshot is enough for replenishment decisions; deduction and reservation must go through a transactional system. Do not treat an &quot;analysis snapshot&quot; as &quot;writable real-time stock&quot;.</p>
+<h3>Replenishment suggestion vs automatic ordering</h3>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>Suggestion mode</th><th>Automatic ordering</th></tr></thead><tbody>
+<tr><td>Human involvement</td><td>Every line needs approval</td><td>Rules trigger orders directly</td></tr>
+<tr><td>Risk</td><td>Slow but controllable</td><td>A wrong rule becomes real purchasing</td></tr>
+<tr><td>Fit</td><td>Unverified supply, sensitive spend</td><td>Mature rules with rollback</td></tr>
+</tbody></table></div>
+<p>Judgment: before supply and rules are verified, only suggest, never auto-order; automatic ordering needs idempotency, spend caps, and rollback.</p>
+<h3>Single warehouse vs multi-warehouse, batch, and expiry</h3>
+<p>Single-warehouse replenishment is simple; multi-warehouse must handle transfers, cross-warehouse availability, batch FIFO, and expiry alerts. The M9.8 snapshot has no evidence that <code>test-inventory</code> covers these, so multi-warehouse/batch scenarios should default to ERP or a custom build, not a single-warehouse template.</p>
+<h3>Desktop-research evidence vs local verification</h3>
+<p>All supply facts here come from the M9.8 §10 desktop research (2026-12-11) with claimed confidence. That is enough to support &quot;insufficient supply, do not adopt yet&quot;, but not enough to support &quot;some tool handles batch/multi-warehouse correctly&quot;. Any positive recommendation needs fresh data and local verification.</p>
+<h2>Failure modes and validation</h2>
+<p>Inventory-management failures split into six layers: <strong>data, definition, computation, approval, write-back, compliance</strong>. The table is general engineering experience to revalidate in your environment; this page contains no tested items.</p>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Failure mode</th><th>Typical symptom</th><th>Root cause</th><th>Detection method</th><th>Mitigation / verification</th></tr></thead><tbody>
+<tr><td>Data</td><td>Duplicate/alias SKUs</td><td>Totals double or miss</td><td>Master data not unified</td><td>Measure duplicate-code rate</td><td>Build SKU master and dedupe</td></tr>
+<tr><td>Data</td><td>Inconsistent snapshot time</td><td>Advice does not match reality</td><td>Multi-source exports at different times</td><td>Record and compare export times</td><td>Export at one point in time</td></tr>
+<tr><td>Data</td><td>In-transit ignored</td><td>Duplicate ordering</td><td>Only on-hand seen</td><td>Check in-transit field</td><td>Available = on-hand + in-transit − reserved</td></tr>
+<tr><td>Definition</td><td>Mixed units</td><td>Boxes vs pieces mixed</td><td>Units not normalized</td><td>Spot-check unit field</td><td>Normalize to smallest unit</td></tr>
+<tr><td>Definition</td><td>Arbitrary safety stock</td><td>Stockouts or overstock</td><td>No demand-history basis</td><td>Backtest historical stockout rate</td><td>Calibrate with history</td></tr>
+<tr><td>Computation</td><td>Wrong lead time</td><td>Replenish too late</td><td>Using promised, not actual</td><td>Compare actual arrival cycle</td><td>Use measured lead time</td></tr>
+<tr><td>Computation</td><td>Float/rounding error</td><td>Quantity off by one</td><td>No rounding rule</td><td>Compare with hand calculation</td><td>Define rounding and min batch</td></tr>
+<tr><td>Approval</td><td>Unauthorized ordering</td><td>Purchase without approval</td><td>Permissions not separated</td><td>Audit approval ledger</td><td>Separate suggest and order permissions</td></tr>
+<tr><td>Write-back</td><td>Silent write-back failure</td><td>System and ledger diverge</td><td>No receipt check</td><td>Read back after write</td><td>Reconcile after write-back</td></tr>
+<tr><td>Write-back</td><td>Duplicate write-back</td><td>Duplicate purchase</td><td>No idempotency key</td><td>Check duplicate documents</td><td>Idempotent unique key</td></tr>
+<tr><td>Compliance</td><td>Real data leak</td><td>Supplier/prices on a public page</td><td>Real data used as sample</td><td>Inspect samples and artifacts</td><td>Synthetic/redacted data only</td></tr>
+</tbody></table></div>
+<h3>Minimal evidence checklist</h3>
+<p>Every replenishment decision should keep: snapshot CSV and export time, SKU master, formulas and parameters, suggestion list, approval records, and write-back/reconciliation results. If any is missing, &quot;it computed&quot; is just numbers existing, not a checkable inventory process.</p>
+<h2>Evidence checklist and boundaries</h2>
+<div class="table-wrap"><table><thead><tr><th>Evidence item</th><th>Source</th><th>Status</th></tr></thead><tbody>
+<tr><td>Heat 15.5 million</td><td>M9.8 §10 (2026-12-11)</td><td>claimed (desktop research)</td></tr>
+<tr><td>1 trusted candidate, <code>test-inventory</code> (3★)</td><td>M9.8 §10 (2026-12-11)</td><td>claimed (desktop research)</td></tr>
+<tr><td>Supply tier C (insufficient supply)</td><td>M9.8 §10 / M9.24 §5</td><td>claimed (audit conclusion)</td></tr>
+<tr><td>Whether the tool covers replenishment/batch/multi-warehouse</td><td>Not collected</td><td>Unverified</td></tr>
+<tr><td>Local or host end-to-end</td><td>Not executed</td><td>Unverified</td></tr>
+</tbody></table></div>
+<p>Boundaries: this page claims no tool is usable, claims no local or host verification, and adds no repos or stars beyond M9.8. It only supports &quot;insufficient supply, do not adopt directly yet&quot;.</p>
+<h2>When building or retesting is worth it</h2>
+<div class="table-wrap"><table><thead><tr><th>Condition</th><th>Judgment</th><th>Action</th></tr></thead><tbody>
+<tr><td>Single warehouse, few SKUs, gut-feel replenishment</td><td>General flow is enough</td><td>CSV/Excel/SQL + approval</td></tr>
+<tr><td>Multi-warehouse/batch/expiry</td><td>General flow struggles</td><td>ERP or custom build; model data first</td></tr>
+<tr><td>Automatic ordering needed</td><td>High risk</td><td>Suggestion mode first; automate when rules mature</td></tr>
+<tr><td>≥3 trusted skills and ≥2 core appear</td><td>Supply passes</td><td>Re-collect data, run D4/D5 before evaluating</td></tr>
+<tr><td>Clear ROI and a team to maintain it</td><td>Worth building</td><td>Write acceptance criteria and rollback first</td></tr>
+</tbody></table></div>
+<p>The right way to retest is to re-collect data per the M9.8 §4 replacement rules, not to write a page or go live directly.</p>
+<h2>Non-obvious trade-offs</h2>
+<p><strong>Low stars do not mean unusable, but they do mean unrecommendable.</strong> <code>test-inventory</code> having 3★ does not prove it is bad; it proves it lacks verifiable adoption signals. Without local verification, writing it as a &quot;recommended tool&quot; treats claimed as verified.</p>
+<p><strong>Inventory accuracy is a process problem, not a tool problem.</strong> Most inventory errors come from inconsistent master data, mismatched snapshot times, and ignored in-transit quantities, not from insufficiently clever algorithms. Fix the process before automating.</p>
+<p><strong>Snapshot analysis hides concurrency problems.</strong> Computing replenishment from a snapshot is stable, but writing suggestions straight back to live stock runs into concurrency and overselling. Analysis and writing must be layered.</p>
+<p><strong>Automatic ordering amplifies a wrong suggestion into a real purchase.</strong> A wrong suggestion is just an ugly list; a wrong automatic order is real money. When supply is unverified, manual approval is not inefficiency but a necessary gate.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Snapshot</th><th>Confidence</th></tr></thead><tbody>
+<tr><td>Inventory heat 15.5 million</td><td>M9.8 §10</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>1 trusted candidate, <code>test-inventory</code> (3★)</td><td>M9.8 §10</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>Supply tier C (insufficient supply)</td><td>M9.8 §10 / M9.24 §5</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>D2/D3 threshold definitions</td><td>M9.8 §2</td><td>2026-12-13</td><td>Documented convention</td></tr>
+</tbody></table></div>
+<p>Confidence note: all supply facts here are desktop research (claimed), with no local or host testing; the fallback flow is general engineering practice to revalidate in your environment.</p>
+<h2>Further reading</h2>
+<ul>
+<li><a href="../excel-automation/">How to do Excel automation without corrupting the workbook</a>: read/write and read-back validation for inventory snapshots and replenishment templates;</li>
+<li><a href="../sql-analysis/">How to make SQL query and data analysis checkable</a>: compute reorder points and variance reports in SQL;</li>
+<li><a href="../invoice-management/">How to make invoice management checkable</a>: reconciliation and amount recomputation ideas that transfer to inventory reconciliation.</li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

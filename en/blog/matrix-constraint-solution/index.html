@@ -1,0 +1,232 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Constraint × Solution Matrix: Choosing a Route Under Local-Only, Read-Only, No-Key, and Low-Budget Limits · Skill Attest Blog</title>
+    <meta name="description" content="Maps 11 constraint classes (local/no-cloud, read-only, no API key, offline/deterministic, PII/compliance, low budget, single-user, no code execution, multi-host, small context, audit) to usable routes, anchor pages, costs, verification methods, and fallbacks. Separates verified pages from CP document-level pages, with 12 failure modes and evidence boundaries." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/matrix-constraint-solution/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Constraint × Solution Matrix: Choosing a Route Under Local-Only, Read-Only, No-Key, and Low-Budget Limits · Skill Attest Blog" />
+    <meta property="og:description" content="Maps 11 constraint classes (local/no-cloud, read-only, no API key, offline/deterministic, PII/compliance, low budget, single-user, no code execution, multi-host, small context, audit) to usable routes, anchor pages, costs, verification methods, and fallbacks. Separates verified pages from CP document-level pages, with 12 failure modes and evidence boundaries." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/matrix-constraint-solution/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/matrix-constraint-solution/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Content matrix</span><span class="tag">Constraint × solution</span><span class="tag">Local deployment</span><span class="tag">Read-only</span><span class="tag">No API key</span><span class="tag">MCP</span></p>
+    <h1>Constraint × Solution Matrix: Choosing a Route Under Local-Only, Read-Only, No-Key, and Low-Budget Limits</h1>
+    <p class="blog-lede">Maps 11 constraint classes (local/no-cloud, read-only, no API key, offline/deterministic, PII/compliance, low budget, single-user, no code execution, multi-host, small context, audit) to usable routes, anchor pages, costs, verification methods, and fallbacks. Separates verified pages from CP document-level pages, with 12 failure modes and evidence boundaries.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>What users actually need is not &quot;which skill is strongest&quot; but &quot;which route still works under my limits&quot;. Constraints usually arrive before selection: data cannot leave the machine, access is read-only, there is no API key, the budget is small, the run must be offline and reproducible, and evidence must be kept. These conditions eliminate half the candidates up front.</p>
+<p>This page answers four questions:</p>
+<ol>
+<li><strong>How to classify constraints</strong>: group scattered limits into 11 classes, each with a clear test;</li>
+<li><strong>Which route each constraint implies</strong>: usable routes, anchor pages, costs, and risks;</li>
+<li><strong>How to verify a constraint is actually met</strong>: not &quot;it looks local&quot;, but a re-checkable action;</li>
+<li><strong>How to fall back when it cannot be met</strong>: retreat to a narrower but safer route.</li>
+</ol>
+<blockquote><p>In one sentence: the constraint × solution matrix is a &quot;limits-first&quot; selection layer. It asks &quot;what can&#39;t you do&quot; before &quot;what&#39;s left&quot;, instead of ranking first and patching boundaries later.</p></blockquote>
+<p>This page only discusses the toolchain and engineering verification; it is not compliance, legal, or procurement advice. The product red lines are unchanged: the server is zero-execution, stores only digest/labels, and never stores raw input/output or PII; reports are triggers, not conclusions.</p>
+<h2>Dimensions and how to read them</h2>
+<p>Each row is a constraint class. The columns are defined as follows:</p>
+<div class="table-wrap"><table><thead><tr><th>Column</th><th>Meaning</th><th>How to read it</th></tr></thead><tbody>
+<tr><td>Constraint</td><td>An externally imposed limit</td><td>First decide whether it is hard or a preference</td></tr>
+<tr><td>Usable route</td><td>A plan that still works under that constraint</td><td>The route must land on concrete tools/flow</td></tr>
+<tr><td>Anchor skill/page</td><td>The matching scenario or matrix page (relative link)</td><td>Click through for evidence tier and steps</td></tr>
+<tr><td>Cost/risk</td><td>What you give up on this route</td><td>No constraint is free; cost only moves</td></tr>
+<tr><td>Verification method</td><td>How to prove the constraint is met</td><td>Must be a re-checkable action, not a claim</td></tr>
+<tr><td>Fallback when unmet</td><td>The retreat when the constraint cannot be met</td><td>Narrower, safer, less automation</td></tr>
+</tbody></table></div>
+<h3>The 11 constraint classes</h3>
+<ul>
+<li><strong>Local/no-cloud</strong>: data, model, and index stay on the machine, never through a third-party service.</li>
+<li><strong>Read-only/no-write</strong>: read only, cannot modify the target system (production DB, tickets, store, repo).</li>
+<li><strong>No API key</strong>: cannot obtain or use cloud credentials; local or anonymous only.</li>
+<li><strong>Offline/deterministic</strong>: runs without network, same input gives same output, reproducible.</li>
+<li><strong>PII/compliance</strong>: input contains personal or regulated data; cannot leave or be stored in plaintext.</li>
+<li><strong>Low budget</strong>: free tier, single-machine compute, or small samples; no pay-per-use.</li>
+<li><strong>Single-user/no OAuth</strong>: no multi-tenant or OAuth flow; one machine, one account.</li>
+<li><strong>No code execution/no sandbox</strong>: the client does not run third-party scripts, or has no isolated environment.</li>
+<li><strong>Multi-host portability</strong>: the same route must work across hosts (Claude Code, Cursor, VS Code, etc.).</li>
+<li><strong>Small context/token budget</strong>: limited context window or call budget; cannot stuff a whole repo or page in.</li>
+<li><strong>Audit/traceability</strong>: must keep version, scope, hash, and receipt for re-review.</li>
+</ul>
+<h3>Evidence tiers</h3>
+<p>Anchor pages in the matrix fall into three tiers; keep them distinct:</p>
+<ul>
+<li><strong>Verified (L3.5/L4 · T)</strong>: the page has local or host-side test records and read-back evidence, e.g. browser automation, tax planning, compliance and privacy audit, vector DB selection, knowledge base, API testing, prompt optimization.</li>
+<li><strong>Document-level (CP-A/B, L2 · H · untested)</strong>: capability comes from public README/config snapshots and bundles are hypotheses, e.g. customer service, cross-border e-commerce, contract review, UI design.</li>
+<li><strong>Supply audit (CP-C, L2 · below threshold)</strong>: supply is insufficient; the page itself is a constraint guide, e.g. inventory management, database migration, code completion.</li>
+</ul>
+<p>Date basis: supply sampling is a 2026-12-11 snapshot, A/B evidence packs are 2026-12-12, and local integration and audit are 2026-12-15/16. Any &quot;latest&quot; judgment is anchored to these snapshots.</p>
+<h2>The constraint × solution matrix</h2>
+<p>The table maps 11 constraint classes to routes, anchors, costs, verification, and fallbacks. The evidence tier of each anchor page follows the page&#39;s own labels; do not read CP document-level as verified.</p>
+<div class="table-wrap"><table><thead><tr><th>Constraint</th><th>Usable route</th><th>Anchor skill/page</th><th>Cost/risk</th><th>Verification method</th><th>Fallback when unmet</th></tr></thead><tbody>
+<tr><td>Local/no-cloud</td><td>Local stdio MCP + local model/files</td><td><a href="../compliance-privacy-audit/">Compliance and privacy audit</a>, <a href="../tax-planning/">Tax planning</a>, <a href="../knowledge-base/">Knowledge base</a></td><td>No cloud scale; you run the ops</td><td>Offline re-run, packet capture, receipt scope</td><td>Read-only export + manual handling</td></tr>
+<tr><td>Read-only/no-write</td><td>Read-only token/scope, read-only tools, dry-run</td><td><a href="../api-testing/">API testing</a>, <a href="../customer-service/">Customer service</a> (CP-A), <a href="../cross-border-ecommerce/">Cross-border e-commerce</a> (CP-A)</td><td>Limited function; writes need a human</td><td>Check scope, negative 401, dry-run</td><td>Export CSV + manual action</td></tr>
+<tr><td>No API key</td><td>Local models, fixtures, keyless tools</td><td><a href="../browser-automation/">Browser automation</a>, <a href="../vector-db-selection/">Vector DB selection</a>, <a href="../knowledge-base/">Knowledge base</a></td><td>Local compute and quality ceiling</td><td>Keyless startup, local endpoint check</td><td>Synthetic fixture + manual spot check</td></tr>
+<tr><td>Offline/deterministic</td><td>Deterministic engine, local CLI, local compile</td><td><a href="../tax-planning/">Tax planning</a>, <a href="../invoice-management/">Invoice management</a>, <a href="../academic-writing/">Academic writing</a></td><td>Narrow coverage; out-of-range is rejected</td><td>Same input same output, trace, fail closed</td><td>Official tables / manual review</td></tr>
+<tr><td>PII/compliance</td><td>Local scrubbing + synthetic data + human gate</td><td><a href="../compliance-privacy-audit/">Compliance and privacy audit</a>, <a href="../tax-planning/">Tax planning</a>, <a href="../contract-review/">Contract review</a> (CP-A)</td><td>Scrubbing may break syntax or lose info</td><td>Known-sample scrub/restore, receipt hash</td><td>Synthetic fixture + manual review</td></tr>
+<tr><td>Low budget</td><td>Free tier, local compute, small samples</td><td><a href="../compliance-privacy-audit/">Compliance and privacy audit</a>, <a href="../vector-db-selection/">Vector DB selection</a></td><td>Limits on quota and scale</td><td>check_status, batching, sample-size record</td><td>Shrink scope or switch to local tools</td></tr>
+<tr><td>Single-user/no OAuth</td><td>Local stdio, single profile, single account</td><td><a href="../browser-automation/">Browser automation</a>, <a href="../tax-planning/">Tax planning</a></td><td>No multi-tenant, no concurrency</td><td>Single-process/single-profile re-run</td><td>Shared token violates least privilege; go read-only</td></tr>
+<tr><td>No code execution/no sandbox</td><td>Read-only tools, controlled execution, no third-party scripts</td><td><a href="../api-testing/">API testing</a>, <a href="../browser-automation/">Browser automation</a></td><td>Limited capability; needs human fallback</td><td>No script execution, read-only schema</td><td>Manual execution + receipt record</td></tr>
+<tr><td>Multi-host portability</td><td>stdio + standard config + lowest common denominator</td><td><a href="../browser-automation/">Browser automation</a>, <a href="../api-testing/">API testing</a>, <a href="../prompt-optimization/">Prompt optimization</a></td><td>Host differences; take the common denominator</td><td>Per-host tools/list + end-to-end</td><td>Single host + record differences</td></tr>
+<tr><td>Small context/token budget</td><td>Structured extraction, chunking, on-demand reads</td><td><a href="../browser-automation/">Browser automation</a>, <a href="../academic-writing/">Academic writing</a>, <a href="../vector-db-selection/">Vector DB selection</a></td><td>May lose info or miss fields</td><td>Read-back values, hit rate, chunk check</td><td>Persist to disk, process in segments</td></tr>
+<tr><td>Audit/traceability</td><td>trace, receipt digest, version and scope records</td><td><a href="../tax-planning/">Tax planning</a>, <a href="../compliance-privacy-audit/">Compliance and privacy audit</a>, <a href="../knowledge-base/">Knowledge base</a></td><td>Stores only digests, not raw text</td><td>Receipt hash, version, scope check</td><td>Manual version and scope record</td></tr>
+</tbody></table></div>
+<blockquote><p>Reading note: within one row, the anchor may include both verified and CP pages. Check the page&#39;s evidence label first, then decide whether to adopt directly or run a minimal verification.</p></blockquote>
+<h2>Common constraint combinations</h2>
+<p>Constraints rarely appear alone, and combinations change the conclusion. These four judgments matter more than any single row.</p>
+<h3>Local + PII → local CLI / deterministic engine</h3>
+<p>When &quot;data cannot leave the machine&quot; and &quot;contains personal data&quot; both hold, cloud MCP is essentially excluded. The tax planning page&#39;s local CLI is the model case: <code>template</code>/<code>validate</code>/<code>plan</code> do not start MCP, do not call a model, and do not use the network; the facts file is 0600 and unknown fields (like a name) are rejected. The compliance page&#39;s local scrubbing is the same idea: <code>mask_text</code> before the model or logs. Judgment: under local + PII, prefer a deterministic engine or local CLI over a &quot;locally deployed cloud model&quot;.</p>
+<h3>Read-only + production → do not request write scope</h3>
+<p>Read-only is a hard constraint in production. The API testing page does write-after-read on a fixture, but production runs read-only smoke tests; CP-A pages like customer service and cross-border e-commerce also stress &quot;read-only first, then small-scope write-back&quot;. Judgment: under read-only + production, do not request write permission for &quot;feature completeness&quot;; keep writes in the test environment or with a human.</p>
+<h3>No key → local models / fixtures</h3>
+<p>Without an API key, cloud tools that need one are out. Vector DB selection uses local Qdrant + Ollama embedding, knowledge base uses local FAISS + Ollama, and browser automation uses local Playwright, none of which depend on a cloud key. Judgment: with no key, first confirm the tool can start locally and return a readable result, then talk about quality; if quality is short, add fixtures + manual spot checks.</p>
+<h3>Audit → trace / receipt digest, not raw text</h3>
+<p>The audit constraint matches the &quot;store only digests&quot; product red line: it must be re-reviewable without keeping raw input/output. Tax planning&#39;s <code>plan --json</code> gives a 9-step calculationTrace, assumptions, sources, and a privacy field; the compliance receipt carries <code>receipt_sha256</code> and scan scope; the knowledge base audit log stores only paths and hashes, not body text. Judgment: for audit, record version, scope, hash, and trace; keep raw text in a controlled local location, not in the receipt.</p>
+<h2>Failure modes and verification</h2>
+<p>Constraint-based selection usually fails as &quot;I thought it was met, but it wasn&#39;t&quot;. The table lists 12 typical failure modes.</p>
+<div class="table-wrap"><table><thead><tr><th>Failure mode</th><th>Symptom</th><th>How to verify or mitigate</th></tr></thead><tbody>
+<tr><td>Treating &quot;local&quot; as &quot;isolated&quot;</td><td>Receipt says 0 bytes egress but self-reports it was not measured</td><td>Packet capture or offline re-run; don&#39;t treat an architecture claim as evidence</td></tr>
+<tr><td>Read-only token actually carries write scope</td><td>Unauthorized write to the target</td><td>Check scope; run negative cases (no permission should be 401/403)</td></tr>
+<tr><td>Keyless route secretly goes online</td><td>Data leaves the machine</td><td>Offline re-run; audit endpoints and dependencies</td></tr>
+<tr><td>Deterministic engine still answers out of range</td><td>Approximate value for an uncovered year/jurisdiction</td><td>Check fail closed; reject when uncovered</td></tr>
+<tr><td>Scrubbing breaks syntax</td><td>Code no longer parses</td><td>Run lint/test after scrubbing; back up first</td></tr>
+<tr><td>Free-tier quota hit mid-run</td><td>Scan/eval aborts</td><td>check_status first; batch the work</td></tr>
+<tr><td>Single-user assumption broken by multiple processes</td><td>Profile lock, corrupted concurrent write</td><td>Isolate context; verify serially</td></tr>
+<tr><td>Small context truncates and drops fields</td><td>Missing or misaligned conclusions</td><td>Read-back check; verify chunk by chunk</td></tr>
+<tr><td>Audit stores only digests and cannot reproduce</td><td>Mismatch on re-review</td><td>Store version, scope, hash, and trace together</td></tr>
+<tr><td>Multi-host config drift</td><td>Works on host A, fails on host B</td><td>Per-host tools/list + end-to-end re-verify</td></tr>
+<tr><td>Treating CP document-level as verified</td><td>Fails right after launch</td><td>Run a sandbox/read-only token/demo minimal verification first</td></tr>
+<tr><td>Treating a report as a conclusion</td><td>Deciding directly from it</td><td>Fix a human review gate; reports are triggers only</td></tr>
+</tbody></table></div>
+<h3>Minimum verification checklist</h3>
+<p>Every claim that &quot;the constraint is met&quot; needs at least:</p>
+<ol>
+<li>The constraint&#39;s test (what counts as &quot;local&quot;, &quot;read-only&quot;, &quot;no key&quot;);</li>
+<li>Route and tool version (including run mode: stdio/CLI/local service);</li>
+<li>Verification action and result (offline, scope check, fail closed, read-back);</li>
+<li>Fallback path (where to retreat when the constraint cannot be met);</li>
+<li>Evidence tier (verified / document-level / supply audit);</li>
+<li>Unverified items (state explicitly what was not done).</li>
+</ol>
+<p>If any item is missing, &quot;meets the constraint&quot; is only a verbal claim.</p>
+<h2>Not recommended / switch routes</h2>
+<p>The constraint matrix <strong>cannot prove</strong> the following:</p>
+<ul>
+<li>It cannot prove that &quot;local&quot; equals &quot;secure&quot; or &quot;compliant&quot;; local still needs access control, encryption, and audit.</li>
+<li>It cannot prove CP-A/B pages work in a real host; they are only document-level candidates.</li>
+<li>It cannot prove CP-C scenarios &quot;have no tools&quot;; it only says current supply is below threshold.</li>
+<li>It cannot replace a single scenario page&#39;s prerequisites, steps, and failure modes; the matrix only navigates.</li>
+<li>It cannot guarantee the snapshot still holds; versions and supply change.</li>
+</ul>
+<p>When not to use it, and where to switch:</p>
+<div class="table-wrap"><table><thead><tr><th>Situation</th><th>More suitable route</th></tr></thead><tbody>
+<tr><td>Need organization-wide DLP / cross-SaaS coverage</td><td>Enterprise DLP / CASB, not local scrubbing</td></tr>
+<tr><td>Need a formal compliance audit/certification</td><td>Professional auditors + legal; tools are triggers only</td></tr>
+<tr><td>Need multi-tenant / strong permissions</td><td>A platform with RBAC, not single-user local tools</td></tr>
+<tr><td>Need large scale / high concurrency</td><td>Managed service or dedicated benchmark, not single-machine small samples</td></tr>
+<tr><td>Need end-to-end production verification</td><td>Re-verify in your environment; don&#39;t rely on the matrix alone</td></tr>
+<tr><td>CP-C scenarios with insufficient supply</td><td>Read the alternative flow and build conditions first; don&#39;t force low-star tools</td></tr>
+</tbody></table></div>
+<h2>Non-obvious trade-offs</h2>
+<ol>
+<li><strong>Local is more private but has less orchestration</strong>: tax planning&#39;s local CLI does not use the network or call a model, which suits sensitive facts; the 45-tool MCP is better for interactive comparison. Real flows are often &quot;local CLI does the math + MCP/human organizes the questions&quot;, not either/or.</li>
+<li><strong>Fail closed beats &quot;give me a rough number&quot;</strong>: rejecting an uncovered year, state, or table interrupts the flow, but it is safer than fudging with a nearby year.</li>
+<li><strong>Read-only is not &quot;less function&quot;, it is &quot;less blast radius&quot;</strong>: read-only gives up write-back but avoids corrupting production; writes stay in the test environment or with a human.</li>
+<li><strong>No key does not mean no cost</strong>: local models save the key but consume compute and cap quality; you save credential management and pay in local resources and manual spot checks.</li>
+<li><strong>Audit stores only digests: traceable but without raw text</strong>: a receipt proves &quot;ran, scope, version, hash&quot; but cannot replace the source; reproduction relies on version + scope + local retention.</li>
+<li><strong>A small context forces structured extraction</strong>: under a tight token budget, <code>evaluate</code> field reads, per-section extraction, and top-k retrieval are more verifiable than stuffing a whole page in.</li>
+<li><strong>Multi-host portability costs the lowest common denominator</strong>: to work across hosts, the route retreats to stdio + standard config and gives up some host-specific capability.</li>
+</ol>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Source</th><th>Content</th><th>Snapshot/date</th><th>Confidence and basis</th></tr></thead><tbody>
+<tr><td>M9.8</td><td>Multi-dimensional admission, 59-scenario supply sampling, constraint-solution threshold</td><td>2026-12-11</td><td>Desktop research, claimed</td></tr>
+<tr><td>M9.9</td><td>A-class 19-scenario D4–D6 evidence pack</td><td>2026-12-12</td><td>Document-level + partial tests, per-scenario labels</td></tr>
+<tr><td>M9.10</td><td>B-class 25-scenario D4–D6 evidence pack</td><td>2026-12-12</td><td>Document-level, D4–D6 pending</td></tr>
+<tr><td>M9.20</td><td>D5 bundle integration log (local tests)</td><td>2026-12-15/16</td><td>Local tests, verified (behavior)</td></tr>
+<tr><td>M9.24</td><td>Scenario admission audit (published/blocked/C)</td><td>2026-12-16</td><td>Audit record, publication gate basis</td></tr>
+<tr><td>M9.35</td><td>Full-scenario coverage and CP class definitions</td><td>2026-12-16</td><td>Coverage-publication exception, CP-A/B/C</td></tr>
+<tr><td>Published scenario pages</td><td>21 scenarios / 20 posts, tests and read-back</td><td>2026-12-15/16</td><td>Verified L3.5/L4 · T</td></tr>
+</tbody></table></div>
+<p>Confidence labels: local test items = verified; README/document and desktop research items = claimed. This page does not present CP document-level as verified, nor &quot;local&quot; as &quot;compliant&quot;.</p>
+<h2>Further reading</h2>
+<ul>
+<li><a href="../matrix-scenario-skill-stacks/">Scenario × skill stack overview</a>: evidence tiers and selection entry for 59 scenarios.</li>
+<li><a href="../matrix-host-scenario/">Host × scenario matrix</a>: compatibility differences across 8 host classes.</li>
+<li><a href="../matrix-role-host/">Role × host matrix</a>: recommended bundles and permission conflicts for 7 roles.</li>
+<li><a href="../matrix-skill-alternatives/">Skill alternatives and bundles</a>: alternative routes and switching costs per scenario.</li>
+<li><a href="../matrix-failure-mode/">Failure mode × troubleshooting matrix</a>: symptom to verification and mitigation.</li>
+<li><a href="../matrix-data-boundary/">Data boundary × scenario matrix</a>: local/model/remote MCP/OAuth/sensitive data.</li>
+<li><a href="../matrix-evidence-level/">Evidence level × scenario matrix</a>: honest L1–L4 and H-T-G grading.</li>
+<li><a href="../matrix-workflow-bundle/">Multi-skill workflow matrix</a>: 2–4 skill chains with breakpoints and fallbacks.</li>
+<li><a href="../matrix-industry-scenario/">Industry × scenario matrix</a>: industry priorities and compliance differences.</li>
+<li><a href="../compliance-privacy-audit/">Compliance and privacy audit</a>: local scrubbing, rule matching, and code scanning.</li>
+<li><a href="../tax-planning/">Tax planning</a>: local deterministic engine and fail-closed boundaries.</li>
+<li><a href="../contract-review/">Contract review</a>: clause extraction, legal-source lookup, and human review.</li>
+<li><a href="../vector-db-selection/">Vector DB selection</a>: local Qdrant evaluation and dimension traps.</li>
+<li><a href="../prompt-optimization/">Prompt optimization</a>: versioning, evaluation sets, and strict output contracts.</li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

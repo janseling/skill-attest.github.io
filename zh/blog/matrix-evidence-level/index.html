@@ -1,0 +1,281 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>证据等级 × 场景矩阵：59 个场景到底验证到哪一级 · Skill Attest 博客</title>
+    <meta name="description" content="把 59 个合格场景按证据等级放进同一张矩阵：21 个已验证场景（D4 L3.5/L4、D5 T、D6 A）、23 个 CP-A/B 文档级页面（L2、H、未实测）、15 个 CP-C 供给审计页面。给出 L1–L4、H/T/G、O/A/G、D7、D8/D10 与 Tier A/B/C 的读法，升级与复验清单，12 类证据误用失败模式与边界。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/matrix-evidence-level/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="证据等级 × 场景矩阵：59 个场景到底验证到哪一级 · Skill Attest 博客" />
+    <meta property="og:description" content="把 59 个合格场景按证据等级放进同一张矩阵：21 个已验证场景（D4 L3.5/L4、D5 T、D6 A）、23 个 CP-A/B 文档级页面（L2、H、未实测）、15 个 CP-C 供给审计页面。给出 L1–L4、H/T/G、O/A/G、D7、D8/D10 与 Tier A/B/C 的读法，升级与复验清单，12 类证据误用失败模式与边界。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/matrix-evidence-level/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/matrix-evidence-level/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">内容矩阵</span><span class="tag">证据等级</span><span class="tag">准入审计</span><span class="tag">场景分级</span><span class="tag">MCP</span></p>
+    <h1>证据等级 × 场景矩阵：59 个场景到底验证到哪一级</h1>
+    <p class="blog-lede">把 59 个合格场景按证据等级放进同一张矩阵：21 个已验证场景（D4 L3.5/L4、D5 T、D6 A）、23 个 CP-A/B 文档级页面（L2、H、未实测）、15 个 CP-C 供给审计页面。给出 L1–L4、H/T/G、O/A/G、D7、D8/D10 与 Tier A/B/C 的读法，升级与复验清单，12 类证据误用失败模式与边界。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>每篇场景页都写着“已发布”，但“已发布”不等于“已验证”。这条矩阵回答四个问题：</p>
+<ol>
+<li><strong>证据到哪一级</strong>：是 L1 声称、L2 文档、L3 本地启动、L3.5 真实工具调用，还是 L4 宿主端到端；</li>
+<li><strong>组合和成稿到什么程度</strong>：D5 是假设（H）还是已联调（T），D6 是大纲（O）还是成稿（A）；</li>
+<li><strong>哪些页面能信到什么程度</strong>：21 个已验证、23 个文档级、15 个供给审计，三档不能混读；</li>
+<li><strong>怎么升级</strong>：从当前等级到下一级要补哪些证据、按什么清单复验。</li>
+</ol>
+<blockquote><p>一句话：证据等级不是排行榜，而是“被证明到什么程度”的声明。它告诉你哪些结论可以直接用、哪些必须先验证、哪些根本不该当推荐。</p></blockquote>
+<h2>维度与读法</h2>
+<h3>D4 宿主兼容：L1–L4</h3>
+<div class="table-wrap"><table><thead><tr><th>等级</th><th>含义</th><th>能证明</th><th>不能证明</th></tr></thead><tbody>
+<tr><td>L1 claimed</td><td>仅声称支持某宿主，无配置/命令</td><td>作者声称支持</td><td>任何可执行路径</td></tr>
+<tr><td>L2 documented</td><td>README 给出宿主配置、安装命令或认证步骤</td><td>按文档可以配置</td><td>本机能否启动、宿主能否跑通</td></tr>
+<tr><td>L3 local startup</td><td>本地启动成功，<code>tools/list</code> 返回工具 schema</td><td>进程能起、工具能列</td><td>工具能否真实执行、宿主内能否用</td></tr>
+<tr><td>L3.5 real stdio</td><td>本地 MCP 客户端经 stdio 调用真实工具，输入/输出真实</td><td>工具在本机真实执行过</td><td>宿主编排、权限、端到端任务</td></tr>
+<tr><td>L4 host end-to-end</td><td>在真实宿主中完成一次真实任务（含凭证/权限）</td><td>该宿主 + 该任务跑通</td><td>其他宿主、其他任务、生产规模</td></tr>
+</tbody></table></div>
+<p>关键区分：L3.5 是“本地 stdio 真实调用”，不是“宿主编排”；L4 是“真实宿主里完成一次真实任务”，不是“生产可用”。两者都不能外推到你自己的环境。</p>
+<h3>D5 组合 / D6 编辑深度</h3>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th>等级</th><th>含义</th><th>读法</th></tr></thead><tbody>
+<tr><td>D5</td><td>H hypothesis</td><td>基于工具能力的组合假设，未联调</td><td>只能当方向，不能当“可用组合”</td></tr>
+<tr><td>D5</td><td>T tested</td><td>已联调，链路在本机跑通</td><td>证明链路可执行，不证明生产可用</td></tr>
+<tr><td>D5</td><td>G not viable</td><td>组合不成立</td><td>不要硬凑</td></tr>
+<tr><td>D6</td><td>O outline</td><td>大纲就绪（JTBD、步骤、≥4 维度、失败模式、边界、取舍）</td><td>有框架，未成稿</td></tr>
+<tr><td>D6</td><td>A draft</td><td>已成稿</td><td>页面写完，不等于工具验证</td></tr>
+<tr><td>D6</td><td>G insufficient</td><td>深度不足</td><td>不发布</td></tr>
+</tbody></table></div>
+<h3>D7 来源与合规</h3>
+<p>D7 是硬门槛：每个事实字段要有 <code>source_url</code>、<code>fetched_at</code>、抓取方式、许可证、置信度；不采集用户输入输出、Key、PII；不镜像技能代码；安全/性能表述必须有证据或明确标为未知；页面展示来源与抓取时间。D7 不通过，页面不生成。</p>
+<h3>D8 / D10 软评分</h3>
+<p>D8 差异化、D10 战略契合，均为 0–5 分。Tier A 要求 D8 ≥ 3、D10 ≥ 3。本页只记录已知分数：<code>浏览器自动化</code> D8=4、D10=4（M9.8/M9.12）；其余场景 D8/D10 待评分，不虚构分数。</p>
+<h3>Tier A / B / C</h3>
+<div class="table-wrap"><table><thead><tr><th>分层</th><th>条件</th><th>处理</th></tr></thead><tbody>
+<tr><td>Tier A</td><td>D1–D7 全过；D8 ≥ 3；D10 ≥ 3；新鲜度 ≤ 90 天</td><td>可发布</td></tr>
+<tr><td>Tier B</td><td>D1–D3 通过，但 D4/D5/D6 未满足</td><td>观察/补数据，不生成页面</td></tr>
+<tr><td>Tier C</td><td>D1 或 D2/D3 或 D7 失败</td><td>淘汰，不再投入采集</td></tr>
+</tbody></table></div>
+<h3>CP-A / CP-B / CP-C 覆盖发布类别</h3>
+<p>M9.35 在 Tier A/B/C 之外新增覆盖发布类别，用于“用户要求全部发布、但不把未验证写成已验证”：</p>
+<div class="table-wrap"><table><thead><tr><th>类别</th><th>适用场景</th><th>证据口径</th><th>页面必须披露</th></tr></thead><tbody>
+<tr><td>CP-A/B</td><td>阻塞 A 类 9 + 阻塞 B 类 14</td><td>公开 README/配置快照（L2）、组合假设（H）、编辑成稿（A）；不声称 L3.5/L4/T</td><td>文档级证据、未实测、需先做最小验证</td></tr>
+<tr><td>CP-C</td><td>Tier C 15</td><td>供给审计桌面研究（M9.8 §10，2026-12-11）；D2/D3 未达标</td><td>当前供给不足/不建议直接采用、替代路线与自建条件</td></tr>
+</tbody></table></div>
+<h3>证据不是背书，报告是触发器</h3>
+<p>证据等级只说明“被证明到什么程度”，不说明“值得买、值得用、官方推荐”。审计报告、评分、回执都是触发器：它们提示你去看什么、验什么，不是结论本身。任何“通过”都要回到具体证据与你的环境复验。</p>
+<h2>证据等级 × 场景矩阵</h2>
+<p>下表覆盖全部 59 个场景。A12 科研助手与 A13 文献综述共用 <code>research-literature-review</code>，分列两行以便按搜索意图检索。D8/D10 只记录已知值，其余标“待评分”；CP-C 的 D4/D5 未评估，标“—”。</p>
+<div class="table-wrap"><table><thead><tr><th>#</th><th>场景</th><th>CP/Tier</th><th>D4</th><th>D5</th><th>D6</th><th>D8/D10</th><th>页面状态</th></tr></thead><tbody>
+<tr><td>1</td><td><a href="../system-design/">系统设计</a></td><td>B（已发布）</td><td>L3.5</td><td>T</td><td>A</td><td>待评分</td><td>已验证</td></tr>
+<tr><td>2</td><td><a href="../procurement/">采购管理</a></td><td>CP-B</td><td>L2</td><td>H</td><td>A</td><td>待评分</td><td>文档级</td></tr>
+<tr><td>3</td><td><a href="../ui-design/">UI 设计</a></td><td>CP-A</td><td>L2</td><td>H</td><td>A</td><td>待评分</td><td>文档级</td></tr>
+<tr><td>4</td><td><a href="../user-research/">用户研究</a></td><td>CP-B</td><td>L2</td><td>H</td><td>A</td><td>待评分</td><td>文档级</td></tr>
+<tr><td>5</td><td><a href="../financial-analysis/">财务分析</a></td><td>CP-A</td><td>L2</td><td>H</td><td>A</td><td>待评分</td><td>文档级</td></tr>
+<tr><td>6</td><td><a href="../inventory-management/">库存管理</a></td><td>CP-C</td><td>—</td><td>—</td><td>A（约束型）</td><td>未评分</td><td>供给审计</td></tr>
+<tr><td>7</td><td><a href="../invoice-management/">发票管理</a></td><td>B（已发布）</td><td>L3.5</td><td>T</td><td>A</td><td>待评分</td><td>已验证</td></tr>
+<tr><td>8</td><td><a href="../growth-analytics/">增长分析</a></td><td>CP-C</td><td>—</td><td>—</td><td>A（约束型）</td><td>未评分</td><td>供给审计</td></tr>
+<tr><td>9</td><td><a href="../market-research/">市场调研</a></td><td>CP-B</td><td>L2</td><td>H</td><td>A</td><td>待评分</td><td>文档级</td></tr>
+<tr><td>10</td><td><a href="../data-visualization/">数据可视化</a></td><td>B（已发布）</td><td>L3.5</td><td>T</td><td>A</td><td>待评分</td><td>已验证</td></tr>
+<tr><td>11</td><td><a href="../data-modeling/">数据建模</a></td><td>CP-A</td><td>L2</td><td>H</td><td>A</td><td>待评分</td><td>文档级</td></tr>
+<tr><td>12</td><td><a href="../customer-service/">智能客服</a></td><td>CP-A</td><td>L2</td><td>H</td><td>A</td><td>待评分</td><td>文档级</td></tr>
+<tr><td>13</td><td><a href="../ppt-creation/">PPT 制作</a></td><td>A（已发布）</td><td>L3.5</td><td>T</td><td>A</td><td>待评分</td><td>已验证</td></tr>
+<tr><td>14</td><td><a href="../customer-success/">客户成功</a></td><td>CP-A</td><td>L2</td><td>H</td><td>A</td><td>待评分</td><td>文档级</td></tr>
+<tr><td>15</td><td><a href="../document-generation/">文档生成</a></td><td>CP-C</td><td>—</td><td>—</td><td>A（约束型）</td><td>未评分</td><td>供给审计</td></tr>
+<tr><td>16</td><td><a href="../after-sales-support/">售后支持</a></td><td>CP-B</td><td>L2</td><td>H</td><td>A</td><td>待评分</td><td>文档级</td></tr>
+<tr><td>17</td><td><a href="../logistics-optimization/">物流优化</a></td><td>CP-B</td><td>L2</td><td>H</td><td>A</td><td>待评分</td><td>文档级</td></tr>
+<tr><td>18</td><td><a href="../sales-training/">销售培训</a></td><td>CP-C</td><td>—</td><td>—</td><td>A（约束型）</td><td>未评分</td><td>供给审计</td></tr>
+<tr><td>19</td><td><a href="../automated-testing/">自动化测试</a></td><td>A（已发布）</td><td>L4</td><td>T</td><td>A</td><td>待评分</td><td>已验证</td></tr>
+<tr><td>20</td><td><a href="../unit-testing/">单元测试</a></td><td>CP-B</td><td>L2</td><td>H</td><td>A</td><td>待评分</td><td>文档级</td></tr>
+<tr><td>21</td><td><a href="../cross-border-ecommerce/">跨境电商</a></td><td>CP-A</td><td>L2</td><td>H</td><td>A</td><td>待评分</td><td>文档级</td></tr>
+<tr><td>22</td><td><a href="../sql-analysis/">SQL 查询与数据分析</a></td><td>B（已发布）</td><td>L3.5</td><td>T</td><td>A</td><td>待评分</td><td>已验证</td></tr>
+<tr><td>23</td><td><a href="../supply-chain-management/">供应链管理</a></td><td>CP-C</td><td>—</td><td>—</td><td>A（约束型）</td><td>未评分</td><td>供给审计</td></tr>
+<tr><td>24</td><td><a href="../api-testing/">接口测试</a></td><td>A（已发布）</td><td>L3.5</td><td>T</td><td>A</td><td>待评分</td><td>已验证</td></tr>
+<tr><td>25</td><td><a href="../ecommerce-operations/">电商运营</a></td><td>CP-A</td><td>L2</td><td>H</td><td>A</td><td>待评分</td><td>文档级</td></tr>
+<tr><td>26</td><td><a href="../excel-automation/">Excel 自动化</a></td><td>A（已发布）</td><td>L3.5</td><td>T</td><td>A</td><td>待评分</td><td>已验证</td></tr>
+<tr><td>27</td><td><a href="../research-literature-review/">科研助手</a></td><td>A（已发布，合并）</td><td>L3.5</td><td>T（arXiv-only）</td><td>A</td><td>待评分</td><td>已验证</td></tr>
+<tr><td>28</td><td><a href="../database-design/">数据库设计</a></td><td>CP-C</td><td>—</td><td>—</td><td>A（约束型）</td><td>未评分</td><td>供给审计</td></tr>
+<tr><td>29</td><td><a href="../code-review/">代码审查</a></td><td>CP-B</td><td>L2</td><td>H</td><td>A</td><td>待评分</td><td>文档级</td></tr>
+<tr><td>30</td><td><a href="../academic-writing/">学术写作</a></td><td>B（已发布）</td><td>L3.5</td><td>T</td><td>A</td><td>待评分</td><td>已验证</td></tr>
+<tr><td>31</td><td><a href="../research-literature-review/">文献综述</a></td><td>A（已发布，合并）</td><td>L3.5</td><td>T（arXiv-only）</td><td>A</td><td>待评分</td><td>已验证</td></tr>
+<tr><td>32</td><td><a href="../meeting-notes/">会议纪要</a></td><td>CP-B</td><td>L2</td><td>H</td><td>A</td><td>待评分</td><td>文档级</td></tr>
+<tr><td>33</td><td><a href="../code-refactoring/">代码重构</a></td><td>B（已发布）</td><td>L3.5</td><td>T</td><td>A</td><td>待评分</td><td>已验证</td></tr>
+<tr><td>34</td><td><a href="../database-performance/">数据库性能优化</a></td><td>CP-C</td><td>—</td><td>—</td><td>A（约束型）</td><td>未评分</td><td>供给审计</td></tr>
+<tr><td>35</td><td><a href="../official-writing/">公文写作</a></td><td>CP-C</td><td>—</td><td>—</td><td>A（约束型）</td><td>未评分</td><td>供给审计</td></tr>
+<tr><td>36</td><td><a href="../code-completion/">代码补全</a></td><td>CP-C</td><td>—</td><td>—</td><td>A（约束型）</td><td>未评分</td><td>供给审计</td></tr>
+<tr><td>37</td><td><a href="../database-migration/">数据库迁移</a></td><td>CP-C</td><td>—</td><td>—</td><td>A（约束型）</td><td>未评分</td><td>供给审计</td></tr>
+<tr><td>38</td><td><a href="../translation-localization/">翻译与本地化</a></td><td>CP-B</td><td>L2</td><td>H</td><td>A</td><td>待评分</td><td>文档级</td></tr>
+<tr><td>39</td><td><a href="../architecture-review/">架构评审</a></td><td>CP-B</td><td>L2</td><td>H</td><td>A</td><td>待评分</td><td>文档级</td></tr>
+<tr><td>40</td><td><a href="../compliance-privacy-audit/">合规与隐私审计</a></td><td>B（已发布）</td><td>L3.5</td><td>T</td><td>A</td><td>待评分</td><td>已验证</td></tr>
+<tr><td>41</td><td><a href="../e2e-testing/">E2E 测试</a></td><td>A（已发布）</td><td>L4</td><td>T</td><td>A</td><td>待评分</td><td>已验证</td></tr>
+<tr><td>42</td><td><a href="../web-scraping/">爬虫与数据采集</a></td><td>B（已发布）</td><td>L4</td><td>T（抽取侧）</td><td>A</td><td>待评分</td><td>已验证</td></tr>
+<tr><td>43</td><td><a href="../vector-db-selection/">向量数据库选型</a></td><td>B（已发布）</td><td>L3.5</td><td>T</td><td>A</td><td>待评分</td><td>已验证</td></tr>
+<tr><td>44</td><td><a href="../log-analysis/">日志分析与故障排查</a></td><td>CP-B</td><td>L2</td><td>H</td><td>A</td><td>待评分</td><td>文档级</td></tr>
+<tr><td>45</td><td><a href="../enterprise-knowledge-management/">企业知识管理</a></td><td>CP-B</td><td>L2</td><td>H</td><td>A</td><td>待评分</td><td>文档级</td></tr>
+<tr><td>46</td><td><a href="../knowledge-base/">知识库建设</a></td><td>B（已发布）</td><td>L3.5</td><td>T</td><td>A</td><td>待评分</td><td>已验证</td></tr>
+<tr><td>47</td><td><a href="../browser-automation/">浏览器自动化</a></td><td>A（已发布）</td><td>L4</td><td>T</td><td>A</td><td>D8=4 / D10=4</td><td>已验证（Tier A 候选）</td></tr>
+<tr><td>48</td><td><a href="../paper-search-review/">论文检索与综述</a></td><td>CP-B</td><td>L3</td><td>H</td><td>A</td><td>待评分</td><td>文档级</td></tr>
+<tr><td>49</td><td><a href="../spreadsheet-reporting/">表格处理与报表</a></td><td>CP-B</td><td>L2</td><td>H</td><td>A</td><td>待评分</td><td>文档级</td></tr>
+<tr><td>50</td><td><a href="../tax-planning/">税务筹划</a></td><td>B（已发布）</td><td>L3.5</td><td>T</td><td>A</td><td>待评分</td><td>已验证</td></tr>
+<tr><td>51</td><td><a href="../cross-browser-testing/">跨浏览器兼容测试</a></td><td>A（已发布）</td><td>L4+L3.5</td><td>T</td><td>A</td><td>待评分</td><td>已验证</td></tr>
+<tr><td>52</td><td><a href="../ai-code-generation/">AI 代码生成</a></td><td>CP-C</td><td>—</td><td>—</td><td>A（约束型）</td><td>未评分</td><td>供给审计</td></tr>
+<tr><td>53</td><td><a href="../contract-review/">合同条款审查</a></td><td>CP-A</td><td>L2</td><td>H</td><td>A</td><td>待评分</td><td>文档级</td></tr>
+<tr><td>54</td><td><a href="../ux-optimization/">用户体验优化</a></td><td>CP-C</td><td>—</td><td>—</td><td>A（约束型）</td><td>未评分</td><td>供给审计</td></tr>
+<tr><td>55</td><td><a href="../competitor-research/">竞品调研</a></td><td>CP-C</td><td>—</td><td>—</td><td>A（约束型）</td><td>未评分</td><td>供给审计</td></tr>
+<tr><td>56</td><td><a href="../dependency-upgrade/">依赖升级与漏洞修复</a></td><td>CP-C</td><td>—</td><td>—</td><td>A（约束型）</td><td>未评分</td><td>供给审计</td></tr>
+<tr><td>57</td><td><a href="../design-to-code/">设计稿转代码</a></td><td>CP-A</td><td>L2</td><td>H</td><td>A</td><td>待评分</td><td>文档级</td></tr>
+<tr><td>58</td><td><a href="../prompt-optimization/">提示词工程优化</a></td><td>A（已发布）</td><td>L3.5</td><td>T</td><td>A</td><td>待评分</td><td>已验证</td></tr>
+<tr><td>59</td><td><a href="../ticket-handling/">工单处理</a></td><td>CP-C</td><td>—</td><td>—</td><td>A（约束型）</td><td>未评分</td><td>供给审计</td></tr>
+</tbody></table></div>
+<blockquote><p>读表提醒：CP-A/B 的 D6 A 是编辑成稿，不是实测；CP-C 的 A 是约束型成稿，D4/D5 未评估。D8/D10 只有浏览器自动化有已知分数，其余待评分。</p></blockquote>
+<h2>如何读“已验证”与“未验证”</h2>
+<ol>
+<li><strong>“已验证”= D4 L3.5/L4 + D5 T + D6 A，不等于 Tier A。</strong> 21 个场景（20 篇，A12/A13 合并）达到这个口径；但只有 <code>浏览器自动化</code> 记录了 D8=4、D10=4，是 Tier A 候选。其余 20 个场景 D8/D10 待评分，只能叫“证据已验证”，不能叫“Tier A”。</li>
+<li><strong>L3.5 不是 L4。</strong> L3.5 证明工具在本机 stdio 真实执行过；它不证明宿主内编排、权限、端到端任务。把 L3.5 写成 L4 是最常见的越级。</li>
+<li><strong>D6 A 不是工具可用。</strong> D6 A 只说明页面已成稿；CP-A/B 的 A 是编辑成稿，不是实测。页面写完和工具跑通是两件事。</li>
+<li><strong>D5 T 不是生产可用。</strong> T 证明 2–4 个技能的链路在本机跑通；它不证明 CI、并发、登录态、生产数据。T 之后仍要补宿主级与生产级验证。</li>
+<li><strong>CP-C“不建议”是供给结论，不是永久判决。</strong> 它说明当前抽样未达 D2/D3；供给会变化，重新抽样后可能升级。</li>
+<li><strong>D8/D10 待评分不是“默认通过”。</strong> 软门槛没打分，就不能判定 Tier A；不要把“待评分”读成“应该没问题”。</li>
+</ol>
+<h2>升级路径与复验清单</h2>
+<h3>CP-A/B → L3.5 / L4 / T</h3>
+<p>CP-A/B 页面是 L2 · H · A。升级要按顺序补证据，不能跳级：</p>
+<div class="table-wrap"><table><thead><tr><th>步骤</th><th>要做什么</th><th>通过标准</th><th>记录什么</th></tr></thead><tbody>
+<tr><td>1. L2 → L3</td><td>本地启动 MCP，调用 <code>tools/list</code></td><td>进程启动、工具 schema 返回</td><td>版本、工具数、启动命令</td></tr>
+<tr><td>2. L3 → L3.5</td><td>用真实输入调用至少一个业务工具</td><td>输入/输出真实、可读回</td><td>调用参数、输出摘要、读回方式</td></tr>
+<tr><td>3. L3.5 → L4</td><td>在真实宿主完成一次真实任务</td><td>宿主内任务完成、含凭证/权限</td><td>宿主、任务、凭证边界、证据</td></tr>
+<tr><td>4. H → T</td><td>跑通 2–4 技能组合链</td><td>链路可执行、结果可核对</td><td>组合、顺序、失败点、替代路线</td></tr>
+<tr><td>5. O → A</td><td>成稿并人工评审</td><td>结构完整、边界清晰</td><td>评审记录、D6 状态</td></tr>
+<tr><td>6. D7 审计</td><td>逐字段来源/许可证/合规</td><td>全部可回溯、无 PII/Key</td><td>来源表、抓取时间</td></tr>
+<tr><td>7. D8/D10</td><td>打分</td><td>D8 ≥ 3、D10 ≥ 3</td><td>分数与理由</td></tr>
+</tbody></table></div>
+<h3>CP-C 重新抽样</h3>
+<p>CP-C 不是“永远没有工具”，而是“当前抽样未达 D2/D3”。重新抽样时：</p>
+<ol>
+<li>用更贴近真实工具名的查询复测，而不是只搜场景关键词；</li>
+<li>检查许可证、最近 12 个月更新、可描述接口、是否同一仓库别名；</li>
+<li>至少 2 个核心适配 + 1 个能力证据，才考虑从 C 升 B；</li>
+<li>升级后仍按 CP-A/B → L3.5/L4 的路径补证据，不能直接标已验证。</li>
+</ol>
+<h2>失败模式与验证</h2>
+<p>证据误用比工具误用更常见。下表列出 12 类。</p>
+<div class="table-wrap"><table><thead><tr><th>失败模式</th><th>表现</th><th>如何验证或缓解</th></tr></thead><tbody>
+<tr><td>把 CP 文档级当已验证</td><td>直接上线，未做沙箱或读回</td><td>先看“页面状态”列；CP 页面必须补最小验证</td></tr>
+<tr><td>把 L3.5 当 L4</td><td>本地 stdio 跑通就宣称宿主可用</td><td>区分 L3.5 与 L4；L4 必须有宿主内真实任务</td></tr>
+<tr><td>把 D6 A 当工具可用</td><td>页面写完就认为工具没问题</td><td>D6 A 只是成稿；工具可用要看 D4/D5</td></tr>
+<tr><td>把 D5 T 当生产可用</td><td>本机链路跑通就上生产</td><td>T 只证明链路可执行；补 CI/并发/登录态/生产数据</td></tr>
+<tr><td>把 D8/D10 待评分当 Tier A</td><td>未打分就称 Tier A</td><td>软门槛未打分不能判 Tier A；补 D8/D10</td></tr>
+<tr><td>用星级/热度代替证据</td><td>高星即推荐</td><td>星级只是线索；看 D4/D5/D6 与 D7</td></tr>
+<tr><td>把合并场景当独立证据</td><td>A12/A13 被当成两份证据</td><td>同一锚点只算一份；按搜索意图区分</td></tr>
+<tr><td>忽略 D7 来源/合规</td><td>无 source_url/fetched_at 就写结论</td><td>逐字段来源审计；无来源不写</td></tr>
+<tr><td>把报告当结论</td><td>审计/评分/回执直接当“通过”</td><td>报告是触发器；人工复核具体证据</td></tr>
+<tr><td>把 CP-C“不建议”当永久结论</td><td>一次抽样就否定整个场景</td><td>供给会变化；重新抽样后再判断</td></tr>
+<tr><td>跨宿主直接套配置</td><td>A 宿主可用，B 宿主失败</td><td>逐宿主复验；区分 claimed/verified</td></tr>
+<tr><td>忽略快照日期</td><td>用过期数据做“最新”判断</td><td>标注快照日期；Tier A 新鲜度 ≤ 90 天</td></tr>
+</tbody></table></div>
+<h2>不建议使用 / 误用边界</h2>
+<p>这张矩阵<strong>不能证明</strong>：</p>
+<ul>
+<li>不能证明 CP-A/B 场景在真实宿主里可用；它们只是文档级候选。</li>
+<li>不能证明 CP-C 场景“没有工具”；只说明当前供给抽样未达 D2/D3。</li>
+<li>不能证明 D5 T 是生产可用；T 只是本机链路。</li>
+<li>不能证明 D8/D10 待评分等于 Tier A；软门槛未打分。</li>
+<li>不能保证快照之后仍然成立；供给、版本、宿主都会变化。</li>
+</ul>
+<p>不建议使用的情形：把矩阵当唯一选型依据直接上生产；把“已发布”读成“已验证”；用 CP-C 页面硬推低星工具；把证据等级当产品背书；跳过 D7 来源审计。</p>
+<h2>非显而易见取舍</h2>
+<ol>
+<li><strong>覆盖发布 ≠ 验证通过</strong>：59 个场景全部发布，但证据分三档；“已发布”是最容易被误读的词。</li>
+<li><strong>合并 A12/A13 省重复，但牺牲搜索意图</strong>：一页覆盖“科研助手/文献综述”两个意图，代价是两个入口挤在一起。</li>
+<li><strong>L3.5 便宜且诚实，但不证明宿主编排</strong>：本地 stdio 调用成本低，能挡住“文档级冒充已验证”；但它跨不到 L4。</li>
+<li><strong>D6 A 是编辑状态，不是技术状态</strong>：成稿快，但写完不等于跑通；CP 页面尤其如此。</li>
+<li><strong>D8/D10 待评分是诚实，但让 Tier A 悬空</strong>：不打分就不能叫 Tier A；打分是独立门禁，不能省略。</li>
+<li><strong>CP-C 约束页比硬凑工具页更有用，但不满足“工具推荐”意图</strong>：它回答“没有工具时怎么做”，不是“用哪个工具”。</li>
+<li><strong>快照日期让证据可复现，但会过期</strong>：Tier A 要求新鲜度 ≤ 90 天；超过就要重取。</li>
+</ol>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>来源</th><th>内容</th><th>快照/日期</th><th>置信度与口径</th></tr></thead><tbody>
+<tr><td>M9.8 §10</td><td>59 场景供给抽样、A/B/C 分层</td><td>2026-12-11</td><td>桌面研究，claimed；非最终 D2 数据</td></tr>
+<tr><td>M9.9</td><td>A 类 19 场景 D4–D6 证据包</td><td>2026-12-12</td><td>文档级 + 部分实测；逐场景标注</td></tr>
+<tr><td>M9.10</td><td>B 类 25 场景 D4–D6 证据包</td><td>2026-12-12</td><td>文档级；D4–D6 待验</td></tr>
+<tr><td>M9.11 / M9.20</td><td>L3.5/L4 实测与 D5 联调日志</td><td>2026-12-13/16</td><td>本机实测；不含 PII/Key</td></tr>
+<tr><td>M9.24</td><td>场景准入审计（21 发布 / 23 阻塞 / 15 C）</td><td>2026-12-16</td><td>审计记录；发布门禁口径</td></tr>
+<tr><td>M9.35</td><td>全场景覆盖与 CP 类别</td><td>2026-12-16</td><td>覆盖发布例外；CP-A/B/C 定义</td></tr>
+<tr><td>已发布场景页</td><td>21 场景 / 20 篇的实测与读回</td><td>2026-12-15/16</td><td>已验证 L3.5/L4 · T；D8/D10 除浏览器自动化外待评分</td></tr>
+</tbody></table></div>
+<blockquote><p>口径提醒：M9.24 早于 38 篇 CP 页面；按 M9.35，59 个场景现已全部发布（21 已验证 + 23 CP-A/B + 15 CP-C）。本页不把 CP 页面写成已验证，也不虚构 D8/D10 分数。</p></blockquote>
+<h2>延伸阅读</h2>
+<ul>
+<li><a href="../matrix-scenario-skill-stacks/">场景 × 技能栈总览</a>：59 场景的总览入口。</li>
+<li><a href="../matrix-host-scenario/">宿主 × 场景矩阵</a>：8 类宿主的接入与支持等级。</li>
+<li><a href="../matrix-role-host/">角色 × 宿主矩阵</a>：7 类角色的推荐组合与权限冲突。</li>
+<li><a href="../matrix-constraint-solution/">约束 × 方案矩阵</a>：本地、只读、无 Key、低预算下的路线。</li>
+<li><a href="../matrix-skill-alternatives/">技能替代与组合矩阵</a>：同场景替代路线与切换成本。</li>
+<li><a href="../browser-automation/">浏览器自动化怎么选</a>：首个 Tier A 候选的实测路线。</li>
+<li><a href="../tax-planning/">税务筹划怎么做到确定性可复核</a>：L3.5 · T 的本地确定性引擎。</li>
+<li><a href="../ui-design/">UI 设计怎么做得可控</a>：CP-A 文档级页面的边界。</li>
+<li><a href="../sales-training/">销售培训为什么没有可推荐的技能</a>：CP-C 供给审计页。</li>
+<li><a href="../automated-testing/">自动化测试怎么落地</a>：L4 · T 的 Playwright 路线。</li>
+<li><a href="../compliance-privacy-audit/">合规与隐私审计怎么做</a>：L3.5 · T 的脱敏+法规+扫描。</li>
+<li><a href="../research-literature-review/">科研助手与文献综述</a>：A12/A13 合并页。</li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

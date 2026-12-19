@@ -1,0 +1,224 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Running cross-border e-commerce with a skill stack: Shopify read-only analysis, scoped write-back, and fulfillment checks · Skill Attest Blog</title>
+    <meta name="description" content="Combine Shopify-family MCP servers (GeLi2001, Ryze, antoineschaller, amir-bengherbi) into an &quot;order/inventory read → analysis → scoped write-back → fulfillment check&quot; cross-border operations chain. This page is document-level evidence (L2) plus a combination hypothesis (H); it states read/write boundaries, multi-store credential isolation, and currency/tax/logistics gaps, with 12 failure modes and a local verification checklist." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/cross-border-ecommerce/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Running cross-border e-commerce with a skill stack: Shopify read-only analysis, scoped write-back, and fulfillment checks · Skill Attest Blog" />
+    <meta property="og:description" content="Combine Shopify-family MCP servers (GeLi2001, Ryze, antoineschaller, amir-bengherbi) into an &quot;order/inventory read → analysis → scoped write-back → fulfillment check&quot; cross-border operations chain. This page is document-level evidence (L2) plus a combination hypothesis (H); it states read/write boundaries, multi-store credential isolation, and currency/tax/logistics gaps, with 12 failure modes and a local verification checklist." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/cross-border-ecommerce/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/cross-border-ecommerce/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">cross-border e-commerce</span><span class="tag">Shopify</span><span class="tag">order fulfillment</span><span class="tag">MCP</span></p>
+    <h1>Running cross-border e-commerce with a skill stack: Shopify read-only analysis, scoped write-back, and fulfillment checks</h1>
+    <p class="blog-lede">Combine Shopify-family MCP servers (GeLi2001, Ryze, antoineschaller, amir-bengherbi) into an &quot;order/inventory read → analysis → scoped write-back → fulfillment check&quot; cross-border operations chain. This page is document-level evidence (L2) plus a combination hypothesis (H); it states read/write boundaries, multi-store credential isolation, and currency/tax/logistics gaps, with 12 failure modes and a local verification checklist.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>What a cross-border seller really wants is not &quot;a Shopify MCP is connected&quot; but four things:</p>
+<ol>
+<li><strong>Read accurately</strong>: orders, refunds, inventory, and product performance can be read from the store reliably, with fields and definitions that line up;</li>
+<li><strong>Change safely</strong>: when write-back is needed (inventory, fulfillment status), only scoped, auditable changes are made, not bulk repricing or automatic refunds;</li>
+<li><strong>State the boundaries</strong>: make clear which capabilities are document-level and which must be revalidated in your own development store, especially currency, tax, and logistics—the real cross-border difficulties;</li>
+<li><strong>Control credentials</strong>: across multiple stores and currencies, store domain, access token, and API version are never mixed.</li>
+</ol>
+<blockquote><p>In one sentence: the core of cross-border e-commerce is not &quot;connecting Shopify to an agent&quot;, but <strong>making reads, analysis, write-back, and fulfillment checks traceable and reversible without damaging store data</strong>.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>What happens when missing</th></tr></thead><tbody>
+<tr><td>Shopify development store</td><td>A test store separate from production</td><td>Trying write-back on production, uncontrolled risk</td></tr>
+<tr><td>Custom app and scopes</td><td>Request least-privilege read/write scopes</td><td>Reads or writes rejected when scopes are insufficient</td></tr>
+<tr><td>Auth method</td><td>OAuth client credentials or static token (per repo docs)</td><td>Token expires or wrong permission, calls fail</td></tr>
+<tr><td>Store domain and API version</td><td>Explicit store domain and API version</td><td>Cross-store mixups or version incompatibility</td></tr>
+<tr><td>Test orders and inventory</td><td>Synthetic or redacted order/inventory data</td><td>Testing with real PII, compliance risk</td></tr>
+<tr><td>Analysis definitions</td><td>Definitions of GMV, refunds, cohort</td><td>Metrics do not line up, conclusions unusable</td></tr>
+<tr><td>Fulfillment and logistics info</td><td>Carrier, lead time, tracking-number source</td><td>Fulfillment checks lack evidence</td></tr>
+<tr><td>Currency and tax conventions</td><td>Settlement currency, display currency, tax rules</td><td>Amounts and tax do not match</td></tr>
+</tbody></table></div>
+<h2>Recommended flow and verification order</h2>
+<p>Below, &quot;document-level capability&quot; and &quot;steps that need local verification&quot; are separated. <strong>Document-level capability comes from repo READMEs and config examples (L2 snapshot 2026-12-12); the combination chain is a hypothesis (H); this page was not tested end-to-end locally or in a host.</strong></p>
+<p><strong>Document-level capability (README provides config/commands)</strong></p>
+<ol>
+<li>Selection: <code>GeLi2001/shopify-mcp</code> (253★, MIT, 2026-12-08, Shopify Admin API, Claude Desktop/Cursor, npx, supports OAuth client credentials and legacy static token); <code>Ryze-AI-Adgent/shopify-mcp</code> (243★, MIT, 2026-12-11, order/refund/customer cohort/product analysis, Claude Code plugin + Claude skills + offline CSV); <code>antoineschaller/shopify-mcp-server</code> (20★, MIT, 2026-10-27, Claude Desktop, npx); <code>amir-bengherbi/shopify-mcp-server</code> (19★, MIT, 2026-11-16, Claude Desktop/Cursor, npx).</li>
+<li>Configure the host per docs: GeLi2001 provides Claude Desktop JSON and Shopify app scopes; Ryze provides <code>/plugin install shopify@shopify-mcp</code> and a skill ZIP; antoineschaller provides global install and Claude config.</li>
+<li>Confirm auth: Shopify Admin API token/OAuth, scopes, store domain; note that new apps after 2026-01-01 go through the Dev Dashboard.</li>
+</ol>
+<p><strong>Steps that need local verification (not executed here)</strong></p>
+<ol>
+<li>Do read-only pulls in the development store: read orders, refunds, inventory, and products first, verify fields and definitions, no write-back.</li>
+<li>Generate an action plan: write down &quot;what to change, by how much, which SKUs/orders are affected&quot; as a list, confirm manually before executing.</li>
+<li>Scoped write-back: update inventory or fulfillment status for only a few SKUs/orders; confirm scopes and inventory version before writing.</li>
+<li>Verify results: read back inventory levels, order status, and refund records; confirm they match the plan.</li>
+<li>Record changes: save before/after values, time, operator, and API version for rollback and audit.</li>
+<li>Negative cases: token expiry, insufficient scope, rate limiting, webhook delay, currency/tax errors; record error text and whether recovery is possible.</li>
+</ol>
+<h2>5 comparison dimensions</h2>
+<h3>Read/write scope: read-only analysis vs scoped write-back</h3>
+<p>The safest starting point for cross-border operations is read-only. Ryze&#39;s order/refund/cohort/product analysis can run on offline CSV without write permission; GeLi2001 and others go through the Admin API and can read and write, but write-back needs separate authorization.</p>
+<div class="table-wrap"><table><thead><tr><th>Route</th><th>Read</th><th>Write</th><th>Suitable for</th></tr></thead><tbody>
+<tr><td>Ryze offline CSV</td><td>Exported files</td><td>None</td><td>Analysis first, no store changes</td></tr>
+<tr><td>GeLi2001 Admin API</td><td>Orders/inventory/products</td><td>Writable (by scope)</td><td>When write-back is needed</td></tr>
+<tr><td>antoineschaller / amir</td><td>Admin API read</td><td>Depends on scope</td><td>Lightweight reads</td></tr>
+</tbody></table></div>
+<p>Judgment: use offline CSV to get definitions right first, then decide whether to open write permission; do not grant write scope up front.</p>
+<h3>Multi-store and credential isolation</h3>
+<p>Multi-store is normal in cross-border, but none of the four repos documents &quot;multi-store isolation&quot; as a first-class capability. Store domain, access token, and API version must be isolated per store.</p>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>Single store</th><th>Multiple stores</th></tr></thead><tbody>
+<tr><td>Credentials</td><td>One token</td><td>Independent token/domain per store</td></tr>
+<tr><td>Risk</td><td>Low</td><td>Cross-store mixups, writing to the wrong store</td></tr>
+<tr><td>Verification</td><td>Read back this store&#39;s data</td><td>Read back and compare per store</td></tr>
+</tbody></table></div>
+<p>Judgment: in multi-store scenarios, put credentials in separate config or secret management; do not switch multiple tokens within one session.</p>
+<h3>Auth model: OAuth client credentials vs static token</h3>
+<p>GeLi2001 supports both OAuth client credentials and legacy static token. OAuth suits long-running operation and permission narrowing; static tokens are simpler but carry higher rotation and leak risk.</p>
+<div class="table-wrap"><table><thead><tr><th>Auth</th><th>Advantage</th><th>Risk</th></tr></thead><tbody>
+<tr><td>OAuth client credentials</td><td>Narrow permissions, rotatable</td><td>More setup steps</td></tr>
+<tr><td>Static token</td><td>Fast to start</td><td>Larger leak surface, hard to rotate</td></tr>
+</tbody></table></div>
+<p>Judgment: prefer OAuth for production-oriented write-back; static tokens are acceptable for temporary read-only analysis, but constrain scope and lifetime.</p>
+<h3>Analysis depth: Ryze analysis vs generic CRUD</h3>
+<p>Ryze&#39;s differentiation is order/refund/cohort/product-performance analysis, not CRUD; GeLi2001 and others lean toward generic Admin API read/write.</p>
+<div class="table-wrap"><table><thead><tr><th>Capability</th><th>Ryze</th><th>Generic Shopify MCP</th></tr></thead><tbody>
+<tr><td>Order/refund analysis</td><td>Yes (skills)</td><td>Must assemble yourself</td></tr>
+<tr><td>Cohort/product performance</td><td>Yes</td><td>No</td></tr>
+<tr><td>Offline CSV</td><td>Supported</td><td>Generally not emphasized</td></tr>
+<tr><td>Write-back</td><td>Weak</td><td>Strong (by scope)</td></tr>
+</tbody></table></div>
+<p>Judgment: use Ryze for analysis and the Admin API route for write-back; combine them rather than choosing one.</p>
+<h3>Cross-border compliance: currency/tax/logistics vs generic Shopify MCP</h3>
+<p>The real cross-border difficulties are currency conversion, tax conventions, and logistics lead time, while generic Shopify MCP often covers only CRUD and not these.</p>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>Generic Shopify MCP</th><th>What cross-border actually needs</th></tr></thead><tbody>
+<tr><td>Currency</td><td>Mostly single-currency fields</td><td>Settlement/display currency conversion</td></tr>
+<tr><td>Tax</td><td>Does not handle tax-rate rules</td><td>Jurisdiction rates and tax-inclusive/exclusive</td></tr>
+<tr><td>Logistics</td><td>Does not cover carrier lead time</td><td>Fulfillment lead time and tracking</td></tr>
+</tbody></table></div>
+<p>Judgment: treat currency/tax/logistics as a separate validation layer; do not expect the MCP to handle them automatically.</p>
+<h2>Failure modes and validation</h2>
+<p>Cross-border chain failures split into six layers: <strong>environment, auth, read/write, data, fulfillment, compliance</strong>. The table below is document-level and general experience; all must be revalidated in a development store.</p>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Failure mode</th><th>Typical symptom</th><th>Root cause</th><th>Detection method</th><th>Mitigation / verification</th></tr></thead><tbody>
+<tr><td>Environment</td><td>Host config drift</td><td>Tool does not appear</td><td>JSON/plugin version mismatch</td><td>Compare against README config</td><td>Pin and version the config</td></tr>
+<tr><td>Auth</td><td>Token expiry</td><td>Calls rejected</td><td>Static token expired</td><td>Check error text</td><td>Switch to OAuth or rotate</td></tr>
+<tr><td>Auth</td><td>Insufficient scope</td><td>Read/write rejected</td><td>Least privilege not requested</td><td>Check scopes</td><td>Add scope as needed and record</td></tr>
+<tr><td>Auth</td><td>Multi-store token mixup</td><td>Writes to wrong store</td><td>Credentials not isolated</td><td>Read back store domain</td><td>Independent credentials per store</td></tr>
+<tr><td>Read/write</td><td>Rate limiting</td><td>Requests fail/delay</td><td>API rate limit</td><td>Check response code</td><td>Backoff retry, batch</td></tr>
+<tr><td>Read/write</td><td>No backup before write</td><td>Hard to roll back mistakes</td><td>Before-values not saved</td><td>Compare before/after</td><td>Snapshot before write + record</td></tr>
+<tr><td>Data</td><td>Inventory version conflict</td><td>Overwrites others&#39; changes</td><td>Concurrent writes</td><td>Read back inventory levels</td><td>Optimistic lock/version check</td></tr>
+<tr><td>Data</td><td>Refund lag</td><td>Metrics too high</td><td>Refunds not yet booked</td><td>Reconcile GMV/refunds in same window</td><td>Recheck with settlement basis</td></tr>
+<tr><td>Data</td><td>Currency conversion error</td><td>Amounts do not match</td><td>Settlement/display currency mixed</td><td>Check currency field</td><td>Unify conversion basis</td></tr>
+<tr><td>Fulfillment</td><td>Webhook delay</td><td>Status out of sync</td><td>Event delay</td><td>Poll and read back status</td><td>Trust read-back</td></tr>
+<tr><td>Compliance</td><td>Real PII in tests</td><td>Data leak</td><td>Testing with real orders</td><td>Inspect fixtures</td><td>Synthetic/redacted data only</td></tr>
+<tr><td>Compliance</td><td>Wrong tax convention</td><td>Tax amount off</td><td>Jurisdiction rates not aligned</td><td>Compare against jurisdiction rules</td><td>Manual/tax review</td></tr>
+</tbody></table></div>
+<h2>Evidence checklist and boundaries</h2>
+<p>This page is CP-A: public repo README/config doc snapshot (L2), combination hypothesis (H), editorial draft (A). <strong>None of it is local or host end-to-end testing.</strong></p>
+<div class="table-wrap"><table><thead><tr><th>Item</th><th>Content</th><th>Status</th></tr></thead><tbody>
+<tr><td>Four repos exist with stars/licenses</td><td>GeLi2001 253★, Ryze 243★, antoineschaller 20★, amir 19★, all MIT</td><td>claimed (README snapshot 2026-12-12)</td></tr>
+<tr><td>Host config commands</td><td>Claude Desktop JSON, <code>/plugin install</code>, skill ZIP, npx</td><td>claimed (README)</td></tr>
+<tr><td>Auth methods</td><td>OAuth client credentials / static token / scopes</td><td>claimed (README)</td></tr>
+<tr><td>Combination chain (read→analyze→write→verify)</td><td>Hypothesis</td><td>unverified (H)</td></tr>
+<tr><td>Development-store read-only pull</td><td>Not executed</td><td>unverified</td></tr>
+<tr><td>Scoped write-back and inventory check</td><td>Not executed</td><td>unverified</td></tr>
+<tr><td>Multi-store/currency/tax/logistics</td><td>Not executed</td><td>unverified</td></tr>
+<tr><td>Host end-to-end (L4)</td><td>Not executed</td><td>unverified</td></tr>
+</tbody></table></div>
+<p>Must be verified locally before launch: development-store read-only field/definition pulls, inventory levels before/after write-back, refund and currency reconciliation, multi-store credential isolation, rate-limit and webhook-delay behavior.</p>
+<h2>Not recommended and when to switch routes</h2>
+<ul>
+<li><strong>Do not auto-reprice or auto-refund</strong>: amounts and refunds are high-risk writes and should require manual confirmation or approval.</li>
+<li><strong>Do not share tokens across stores</strong>: multi-store must isolate credentials, otherwise cross-store risk is uncontrolled.</li>
+<li><strong>Do not test with real PII</strong>: fixtures must be synthetic or redacted.</li>
+<li><strong>Do not treat a generic Shopify MCP as a cross-border compliance solution</strong>: currency/tax/logistics need a separate validation layer.</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>Situation</th><th>More suitable route</th></tr></thead><tbody>
+<tr><td>Only want analysis first</td><td>Ryze offline CSV + manual operation</td></tr>
+<tr><td>Need write-back but want safety</td><td>Admin API read-only + scoped write-back + read-back check</td></tr>
+<tr><td>Multi-store operations</td><td>Independent credentials per store + unified definition template</td></tr>
+<tr><td>Need official capability</td><td>Shopify official MCP (not probed in this batch)</td></tr>
+</tbody></table></div>
+<h2>Non-obvious trade-offs</h2>
+<h3>The cross-border difficulty is currency/tax/logistics, not CRUD</h3>
+<p>Many assume connecting a Shopify MCP solves cross-border; in fact generic MCP mostly covers CRUD, while currency conversion, tax-rate rules, and logistics lead time are often missing. The page must list these three as a validation layer rather than assume the tool handles them.</p>
+<h3>Read-only first is less work than doing it all at once</h3>
+<p>Getting definitions right read-only first, then opening write permission, looks slower but avoids rework from &quot;writing wrong before realizing the definition is wrong&quot;. Write-back is irreversible; read-back is reversible.</p>
+<h3>Analysis tools and write-back tools should be split</h3>
+<p>Ryze is strong at analysis and weak at write-back; the Admin API route is strong at write-back and weak at analysis. Combining them is more stable than forcing one tool to cover the whole chain.</p>
+<h3>Multi-store isolation is a config problem, not a model problem</h3>
+<p>Cross-store mixups are usually not the agent judging wrong but credentials not being isolated. Binding store domain and token to separate config is more reliable than repeatedly telling the prompt &quot;don&#39;t write to the wrong store&quot;.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Source URL</th><th>Fetched</th><th>License</th><th>Confidence</th></tr></thead><tbody>
+<tr><td>GeLi2001/shopify-mcp 253★</td><td>M9.9 A8</td><td>https://github.com/GeLi2001/shopify-mcp</td><td>2026-12-12</td><td>MIT (per repo)</td><td>claimed</td></tr>
+<tr><td>Ryze-AI-Adgent/shopify-mcp 243★</td><td>M9.9 A8</td><td>https://github.com/Ryze-AI-Adgent/shopify-mcp</td><td>2026-12-12</td><td>MIT (per repo)</td><td>claimed</td></tr>
+<tr><td>antoineschaller/shopify-mcp-server 20★</td><td>M9.9 A8</td><td>https://github.com/antoineschaller/shopify-mcp-server</td><td>2026-12-12</td><td>MIT (per repo)</td><td>claimed</td></tr>
+<tr><td>amir-bengherbi/shopify-mcp-server 19★</td><td>M9.9 A8</td><td>https://github.com/amir-bengherbi/shopify-mcp-server</td><td>2026-12-12</td><td>MIT (per repo)</td><td>claimed</td></tr>
+<tr><td>Combination chain and failure modes</td><td>M9.9 A8 D5/D6</td><td>See M9.9 §2 A8</td><td>2026-12-12</td><td>—</td><td>unverified (H)</td></tr>
+</tbody></table></div>
+<p>Confidence annotations: README/doc items = claimed; combination chain and local behavior = unverified. This page contains no &quot;production-ready/verified&quot; phrasing.</p>
+<h2>Further reading</h2>
+<ul>
+<li><a href="../ui-design/">UI design: Figma read/write and token consistency</a></li>
+<li><a href="../api-testing/">API testing: OpenAPI import and auth negative cases</a></li>
+<li><a href="../system-design/">System design: multi-component composition and boundaries</a></li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

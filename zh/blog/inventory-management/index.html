@@ -1,0 +1,201 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>库存管理为什么暂不建议直接采用技能：供给审计、替代流程与自建条件 · Skill Attest 博客</title>
+    <meta name="description" content="这是一篇约束型供给审计页，不是工具推荐。M9.8 供给审计（2026-12-11 快照）显示库存管理仅有 1 个可信候选 test-inventory(3★)，未达 D2/D3 门槛。本文说明需求与供给的错配、用 CSV/Excel/SQL 的替代流程、5 个对比维度、失败模式与自建/补测条件，不声称任何本地或宿主验证。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/inventory-management/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="库存管理为什么暂不建议直接采用技能：供给审计、替代流程与自建条件 · Skill Attest 博客" />
+    <meta property="og:description" content="这是一篇约束型供给审计页，不是工具推荐。M9.8 供给审计（2026-12-11 快照）显示库存管理仅有 1 个可信候选 test-inventory(3★)，未达 D2/D3 门槛。本文说明需求与供给的错配、用 CSV/Excel/SQL 的替代流程、5 个对比维度、失败模式与自建/补测条件，不声称任何本地或宿主验证。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/inventory-management/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/inventory-management/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">场景技能组合</span><span class="tag">库存管理</span><span class="tag">约束型方案</span><span class="tag">供应链</span><span class="tag">MCP</span></p>
+    <h1>库存管理为什么暂不建议直接采用技能：供给审计、替代流程与自建条件</h1>
+    <p class="blog-lede">这是一篇约束型供给审计页，不是工具推荐。M9.8 供给审计（2026-12-11 快照）显示库存管理仅有 1 个可信候选 test-inventory(3★)，未达 D2/D3 门槛。本文说明需求与供给的错配、用 CSV/Excel/SQL 的替代流程、5 个对比维度、失败模式与自建/补测条件，不声称任何本地或宿主验证。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>库存管理是搜索热度很高、但技能供给极弱的典型场景。这条页面不推荐任何工具，而是回答四个问题：</p>
+<ol>
+<li><strong>需求到底有多大</strong>：库存管理在 M9.8 供给抽样中的热度为 1550 万，属于业务运营类的高需求场景；</li>
+<li><strong>供给为什么不够</strong>：可信候选只有 1 个（<code>test-inventory</code>，3★），低于场景页 D2 门槛（≥3 个可信技能）与 D3 门槛（≥2 个核心适配）；</li>
+<li><strong>不采用技能时怎么做</strong>：用 CSV/Excel/SQL 与人工审批搭一条可核对、可回滚的替代流程；</li>
+<li><strong>什么时候才值得自建或补测</strong>：给出可执行的决策条件，而不是笼统地说“以后再说”。</li>
+</ol>
+<blockquote><p>一句话：这条页面是“当前不建议直接采用 / 替代路线与自建条件”的约束型指南，不是经过验证的工具指南。M9.8 供给审计（2026-12-11 快照）判定库存管理为 C 类（供给不足），本页不声称任何本地或宿主端到端验证。</p></blockquote>
+<h2>前置条件</h2>
+<div class="table-wrap"><table><thead><tr><th>前置</th><th>说明</th><th>缺失时的表现</th></tr></thead><tbody>
+<tr><td>SKU 主数据</td><td>唯一编码、名称、单位、分类、供应商</td><td>同一物料多种写法，汇总对不上</td></tr>
+<tr><td>库存快照</td><td>某时点的在库、在途、预留数量</td><td>用实时数当快照，补货建议漂移</td></tr>
+<tr><td>补货规则</td><td>安全库存、再订货点、订货批量、提前期</td><td>只能凭经验下单，无法复核</td></tr>
+<tr><td>需求历史</td><td>出库流水、季节性、促销计划</td><td>预测失真，缺货与积压并存</td></tr>
+<tr><td>仓库与批次</td><td>多仓、批次/效期、序列号（如适用）</td><td>跨仓调拨与先进先出无法执行</td></tr>
+<tr><td>输出与校验</td><td>建议清单、差异报告、审批记录</td><td>只知道“算完了”，不知道对不对</td></tr>
+<tr><td>权限边界</td><td>谁能改库存、谁能批准采购</td><td>误改或越权下单</td></tr>
+</tbody></table></div>
+<h2>为什么当前不建议直接采用</h2>
+<p>M9.8 §10 的供给抽样（2026-12-11）对库存管理的结论是：热度 1550 万，可信候选 1 个，核心候选示例为 <code>test-inventory</code>（3★），供给层判定为 <strong>C（供给不足）</strong>。这是桌面研究结论，标注为 claimed，未在本机或宿主端实测。</p>
+<div class="table-wrap"><table><thead><tr><th>审计项</th><th>门槛（M9.8 §2）</th><th>库存管理实测值</th><th>结论</th></tr></thead><tbody>
+<tr><td>D2 可信技能数量</td><td>场景页 ≥ 3</td><td>1（<code>test-inventory</code>，3★）</td><td>不达标</td></tr>
+<tr><td>D3 核心适配</td><td>≥ 2 个核心</td><td>仅 1 个候选，且名称偏测试/演示</td><td>不达标</td></tr>
+<tr><td>D3 能力证据</td><td>≥ 1 个可核验证据</td><td>桌面研究未确认</td><td>未确认</td></tr>
+<tr><td>供给层判定</td><td>—</td><td>C（供给不足）</td><td>不投入</td></tr>
+</tbody></table></div>
+<p>判断要点：数量不足（1 个候选无法支撑组合页与降级路径）；质量存疑（<code>test-inventory</code> 仅 3★，名称偏测试/演示，桌面研究未确认补货/批次/多仓）；不虚构替代（本页不补充 M9.8 之外的仓库或星级，任何“还有 X 个工具”都需重新取数）。</p>
+<p>因此本页的定位是：<strong>先别把库存管理交给一个未验证的低星技能，改用可核对的通用流程，等供给或自建条件成熟再评估。</strong></p>
+<h2>可行的替代流程（通用工具，非技能推荐）</h2>
+<p>以下流程用 CSV/Excel/SQL 与人工审批完成，不依赖任何 MCP 技能，也不声称已在本机验证；它是可复制的工程做法，需在你的环境复验。</p>
+<ol>
+<li><strong>导出库存快照</strong>：从 ERP/WMS 导出某时点的在库、在途、预留数量为 CSV，记录导出时间与口径。</li>
+<li><strong>规范化 SKU</strong>：用 Excel 或 SQL 统一编码、单位与分类，建立 SKU 主数据表，标记重复与缺失。</li>
+<li><strong>计算补货建议</strong>：在 SQL 或表格里按“再订货点 = 日均需求 × 提前期 + 安全库存”计算建议补货量，公式写进模板而不是手算。</li>
+<li><strong>生成差异报告</strong>：对比建议补货与实际在途，列出缺货风险、积压风险与异常 SKU。</li>
+<li><strong>人工审批</strong>：采购负责人逐条复核建议，记录批准/驳回理由，形成审批台账。</li>
+<li><strong>回写与对账</strong>：把批准结果回写采购系统，下一周期用新快照对账，检查建议是否被正确执行。</li>
+<li><strong>留证</strong>：保存快照 CSV、SKU 主数据、计算公式、建议清单、审批记录与对账结果。</li>
+</ol>
+<h2>5 个对比维度</h2>
+<h3>单一低星仓库 vs 通用表格/SQL 流程</h3>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th><code>test-inventory</code>（3★，桌面研究）</th><th>CSV/Excel/SQL 流程</th></tr></thead><tbody>
+<tr><td>可核对性</td><td>未确认输出结构</td><td>公式与查询可逐行复核</td></tr>
+<tr><td>覆盖范围</td><td>未确认补货/批次/多仓</td><td>按需覆盖，缺什么补什么</td></tr>
+<tr><td>维护成本</td><td>依赖单一仓库活跃度</td><td>依赖你自己的模板与脚本</td></tr>
+<tr><td>风险</td><td>低星、用途不明</td><td>人为操作错误，但可审计</td></tr>
+</tbody></table></div>
+<p>判断：在供给不足时，通用流程的可核对性优于一个用途未确认的低星技能。技能的价值在于自动化，而不是替代你对库存口径的理解。</p>
+<h3>库存快照 vs 实时事务</h3>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th>快照式分析</th><th>实时事务式</th></tr></thead><tbody>
+<tr><td>一致性</td><td>同一时点，易对账</td><td>并发写入，需事务保证</td></tr>
+<tr><td>适用</td><td>补货计划、周期盘点</td><td>下单扣减、预留释放</td></tr>
+<tr><td>风险</td><td>快照过期导致建议漂移</td><td>并发冲突、超卖</td></tr>
+</tbody></table></div>
+<p>判断：补货决策用快照足够；扣减与预留必须走事务系统。不要把“分析用的快照”当成“可写回的实时库存”。</p>
+<h3>补货建议 vs 自动下单</h3>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th>建议模式</th><th>自动下单</th></tr></thead><tbody>
+<tr><td>人工介入</td><td>每条需审批</td><td>规则触发即下单</td></tr>
+<tr><td>风险</td><td>慢，但可控</td><td>规则错误会放大为真实采购</td></tr>
+<tr><td>适用</td><td>供给未验证、金额敏感</td><td>规则成熟、有回滚</td></tr>
+</tbody></table></div>
+<p>判断：在技能供给与规则都未验证前，只做建议、不做自动下单；自动下单需要幂等、额度上限与回滚。</p>
+<h3>单仓 vs 多仓、批次与效期</h3>
+<p>单仓的补货逻辑简单；多仓要处理调拨、跨仓可用量、批次先进先出与效期预警。M9.8 快照没有证据表明 <code>test-inventory</code> 覆盖这些，因此多仓/批次场景应默认走 ERP 或自建，而不是套用单仓模板。</p>
+<h3>桌面研究证据 vs 本地验证</h3>
+<p>本页所有供给事实来自 M9.8 §10 的桌面研究（2026-12-11），置信度为 claimed。它足以支撑“供给不足、暂不采用”的判断，但不足以支撑“某工具能正确处理批次/多仓”。任何正向推荐都需要重新取数并做本地验证。</p>
+<h2>失败模式与验证</h2>
+<p>库存管理的失败按六层拆：<strong>数据、口径、计算、审批、回写、合规</strong>。下表为通用工程经验，需在目标环境复验；本页不含实测项。</p>
+<div class="table-wrap"><table><thead><tr><th>层次</th><th>失败模式</th><th>典型现象</th><th>根因</th><th>检测方法</th><th>缓解 / 验证</th></tr></thead><tbody>
+<tr><td>数据</td><td>SKU 重复/别名</td><td>汇总数量翻倍或漏算</td><td>主数据未统一</td><td>统计编码重复率</td><td>建 SKU 主数据并去重</td></tr>
+<tr><td>数据</td><td>快照时间不一致</td><td>建议与实际对不上</td><td>多源导出时点不同</td><td>记录并比对导出时间</td><td>统一时点导出</td></tr>
+<tr><td>数据</td><td>在途未计入</td><td>重复下单</td><td>只看到在库</td><td>核对在途字段</td><td>可用量 = 在库 + 在途 − 预留</td></tr>
+<tr><td>口径</td><td>单位不统一</td><td>箱/件混算</td><td>单位未规范化</td><td>抽查单位字段</td><td>统一到最小单位</td></tr>
+<tr><td>口径</td><td>安全库存拍脑袋</td><td>缺货或积压</td><td>无需求历史支撑</td><td>回测历史缺货率</td><td>用历史需求校准</td></tr>
+<tr><td>计算</td><td>提前期用错</td><td>补货太晚</td><td>用供应商承诺而非实际</td><td>对比实际到货周期</td><td>用实测提前期</td></tr>
+<tr><td>计算</td><td>浮点/取整误差</td><td>批量差 1</td><td>未定义取整规则</td><td>对照手算样例</td><td>明确取整与最小批量</td></tr>
+<tr><td>审批</td><td>越权下单</td><td>未经批准采购</td><td>权限未隔离</td><td>审计审批台账</td><td>建议与下单权限分离</td></tr>
+<tr><td>回写</td><td>回写失败未发现</td><td>系统与台账不一致</td><td>无回执校验</td><td>回写后读回比对</td><td>回写后对账</td></tr>
+<tr><td>回写</td><td>重复回写</td><td>重复采购</td><td>无幂等键</td><td>检查重复单据</td><td>用唯一键幂等</td></tr>
+<tr><td>合规</td><td>真实数据外泄</td><td>供应商/价格进入公开页</td><td>用真实数据做样例</td><td>检查样例与产物</td><td>只用合成/脱敏数据</td></tr>
+</tbody></table></div>
+<h3>最小证据清单</h3>
+<p>每次补货决策至少保留：快照 CSV 与导出时间、SKU 主数据、计算公式与参数、建议清单、审批记录、回写与对账结果。缺任意一项，“算完了”只是数字存在，不是可核对的库存流程。</p>
+<h2>证据清单与边界</h2>
+<div class="table-wrap"><table><thead><tr><th>证据项</th><th>来源</th><th>状态</th></tr></thead><tbody>
+<tr><td>热度 1550 万</td><td>M9.8 §10（2026-12-11）</td><td>claimed（桌面研究）</td></tr>
+<tr><td>可信候选 1 个、<code>test-inventory</code>(3★)</td><td>M9.8 §10（2026-12-11）</td><td>claimed（桌面研究）</td></tr>
+<tr><td>供给层 C（供给不足）</td><td>M9.8 §10 / M9.24 §5</td><td>claimed（审计结论）</td></tr>
+<tr><td>工具是否覆盖补货/批次/多仓</td><td>未取数</td><td>未验证</td></tr>
+<tr><td>本地或宿主端到端</td><td>未执行</td><td>未验证</td></tr>
+</tbody></table></div>
+<p>边界：本页不声称任何工具可用、不声称任何本地或宿主验证、不补充 M9.8 之外的仓库或星级。它只支撑“当前供给不足、暂不直接采用”的判断。</p>
+<h2>什么条件下值得自建/补测</h2>
+<div class="table-wrap"><table><thead><tr><th>条件</th><th>判断</th><th>动作</th></tr></thead><tbody>
+<tr><td>单仓、SKU 少、补货靠经验</td><td>通用流程足够</td><td>用 CSV/Excel/SQL + 审批</td></tr>
+<tr><td>多仓/批次/效期</td><td>通用流程吃力</td><td>走 ERP 或自建，先做数据模型</td></tr>
+<tr><td>需要自动下单</td><td>风险高</td><td>先做建议模式，规则成熟再自动化</td></tr>
+<tr><td>出现 ≥3 个可信技能且 ≥2 个核心</td><td>供给达标</td><td>重新取数，做 D4/D5 验证后再评估</td></tr>
+<tr><td>有明确 ROI 且团队能维护</td><td>值得自建</td><td>先写验收标准与回滚方案</td></tr>
+</tbody></table></div>
+<p>补测的正确做法是按 M9.8 §4 的替换规则重新取数，而不是直接写稿或直接上线。</p>
+<h2>非显而易见的取舍</h2>
+<p><strong>低星不等于不能用，但等于不能推荐。</strong> <code>test-inventory</code> 只有 3★，这不证明它差，只证明它缺少可核验的采用信号。在没有本地验证前，把它写成“推荐工具”就是把 claimed 当 verified。</p>
+<p><strong>库存准确性是流程问题，不是工具问题。</strong> 大多数库存错误来自主数据不统一、快照时点不一致、在途未计入，而不是算法不够聪明。先修流程，再谈自动化。</p>
+<p><strong>快照式分析会掩盖并发问题。</strong> 用快照算补货很稳，但一旦把建议直接写回实时库存，就会遇到并发与超卖。分析与写入必须分层。</p>
+<p><strong>自动下单把“建议错误”放大成“真实采购”。</strong> 建议错了只是清单难看；自动下单错了就是真金白银。供给未验证时，人工审批不是低效，而是必要的闸门。</p>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>来源</th><th>快照时间</th><th>置信度</th></tr></thead><tbody>
+<tr><td>库存管理热度 1550 万</td><td>M9.8 §10</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>可信候选 1 个、<code>test-inventory</code>(3★)</td><td>M9.8 §10</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>供给层 C（供给不足）</td><td>M9.8 §10 / M9.24 §5</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>D2/D3 门槛定义</td><td>M9.8 §2</td><td>2026-12-13</td><td>文档口径</td></tr>
+</tbody></table></div>
+<p>置信度说明：本页全部供给事实为桌面研究（claimed），不含本地或宿主实测；替代流程为通用工程做法，需在你的环境复验。</p>
+<h2>延伸阅读</h2>
+<ul>
+<li><a href="../excel-automation/">Excel 自动化怎么写才不把工作簿写坏</a>：库存快照与补货模板的读写与读回校验；</li>
+<li><a href="../sql-analysis/">SQL 查询与数据分析怎么做得可核对</a>：用 SQL 计算再订货点与差异报告；</li>
+<li><a href="../invoice-management/">发票管理怎么做得可核对</a>：对账与金额重算的通用思路，可迁移到库存对账。</li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

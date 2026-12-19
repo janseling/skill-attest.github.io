@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Why code completion has no trustworthy MCP: a supply audit after Tabby terminal control was misclassified · Skill Attest Blog</title>
+    <meta name="description" content="The M9.8 supply audit (2026-12-11) found that the three first-round candidates for code completion were actually Tabby terminal-control MCPs (98/83/7 stars), not editor completion; after review the core candidate count was zero. This page explains why direct adoption is not recommended and gives alternative flows (IDE/LSP/typechecker/test suite), acceptance checks, and build criteria." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/code-completion/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Why code completion has no trustworthy MCP: a supply audit after Tabby terminal control was misclassified · Skill Attest Blog" />
+    <meta property="og:description" content="The M9.8 supply audit (2026-12-11) found that the three first-round candidates for code completion were actually Tabby terminal-control MCPs (98/83/7 stars), not editor completion; after review the core candidate count was zero. This page explains why direct adoption is not recommended and gives alternative flows (IDE/LSP/typechecker/test suite), acceptance checks, and build criteria." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/code-completion/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/code-completion/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">code completion</span><span class="tag">constraint solution</span><span class="tag">MCP</span></p>
+    <h1>Why code completion has no trustworthy MCP: a supply audit after Tabby terminal control was misclassified</h1>
+    <p class="blog-lede">The M9.8 supply audit (2026-12-11) found that the three first-round candidates for code completion were actually Tabby terminal-control MCPs (98/83/7 stars), not editor completion; after review the core candidate count was zero. This page explains why direct adoption is not recommended and gives alternative flows (IDE/LSP/typechecker/test suite), acceptance checks, and build criteria.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>Code completion is a high-volume search term, but &quot;findable&quot; does not mean &quot;trustworthy skills exist&quot;. This page answers four things:</p>
+<ol>
+<li><strong>Demand side</strong>: users want a skill that lets an AI complete code inside the editor; M9.8 records a heat value of 2.93 million for this scenario.</li>
+<li><strong>Supply side</strong>: M9.8 §10 found three first-round candidates, but after review the core candidate count was zero; the Tabby terminal-control MCP that was counted is not code completion.</li>
+<li><strong>Judgment side</strong>: distinguish &quot;terminal control&quot;, &quot;code generation&quot;, and &quot;editor completion&quot; as three capabilities, so keyword hits are not mistaken for core fit.</li>
+<li><strong>Decision side</strong>: when supply is insufficient, give alternative flows that do not depend on MCP plus build and re-test criteria.</li>
+</ol>
+<blockquote><p>In one sentence: the problem with code completion is not &quot;there are no tools&quot;, but &quot;the tools that get found are not completion tools&quot;.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>What happens when missing</th></tr></thead><tbody>
+<tr><td>Editor and language</td><td>Clear IDE/editor, language, and version</td><td>Cannot judge completion source or compatibility</td></tr>
+<tr><td>Completion source</td><td>Built-in LSP, cloud assistant, local model</td><td>Terminal control mistaken for completion</td></tr>
+<tr><td>Privacy boundary</td><td>Whether code may leave the machine</td><td>Code leakage or compliance risk</td></tr>
+<tr><td>Acceptance means</td><td>Compile, typecheck, tests</td><td>Relying on &quot;looks right&quot;</td></tr>
+<tr><td>Offline requirement</td><td>Whether offline is mandatory</td><td>Cloud options unavailable</td></tr>
+</tbody></table></div>
+<h2>Why direct adoption is not recommended now</h2>
+<p>M9.8 §10 (2026-12-11) sampled supply across 59 scenarios. The audit result for code completion is:</p>
+<ul>
+<li>Heat 2.93 million, three first-round trusted candidates, <strong>zero core candidates after review</strong>.</li>
+<li>The first-round candidate was <strong>Tabby terminal-control MCP (98/83/7 stars)</strong>; the review conclusion is that Tabby is terminal control, not code completion, and the scenario does not match. M9.8 v0.3 therefore dropped this scenario from B to C.</li>
+<li>D2 requires at least three trusted skills and D3 at least two core-fit; this scenario has zero core, so both fail.</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>Audit item</th><th>Result</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>Heat</td><td>2.93 million</td><td>Demand exists</td></tr>
+<tr><td>First-round trusted candidates</td><td>3</td><td>Keyword hits</td></tr>
+<tr><td>Core candidates after review</td><td>0</td><td>No core fit</td></tr>
+<tr><td>Misclassification cause</td><td>Tabby is terminal control</td><td>Capability mismatch</td></tr>
+<tr><td>Evidence level</td><td>Desktop research (claimed)</td><td>Not tested locally or on a host</td></tr>
+</tbody></table></div>
+<p>This page is therefore a <strong>constraint solution / supply audit</strong>, not a &quot;verified tool guide&quot;. It has no local run and no host end-to-end verification, and it does not describe any candidate as &quot;usable&quot;.</p>
+<h2>Feasible alternative flows</h2>
+<p>When trustworthy completion skills are insufficient, prefer mature, checkable alternatives instead of forcing an MCP.</p>
+<div class="table-wrap"><table><thead><tr><th>Alternative</th><th>Fits</th><th>Cost</th><th>Acceptance</th></tr></thead><tbody>
+<tr><td>Built-in IDE LSP</td><td>Single-file, symbol-level completion</td><td>Limited context</td><td>Compiles</td></tr>
+<tr><td>Cloud completion assistant</td><td>Multi-line generation</td><td>Code leaves the machine</td><td>Human review + tests</td></tr>
+<tr><td>Local model completion</td><td>Offline/privacy-sensitive</td><td>Resource usage</td><td>Latency and quality sampling</td></tr>
+<tr><td>Typechecker/compiler</td><td>All code</td><td>Types and syntax only</td><td>Zero errors</td></tr>
+<tr><td>Test suite</td><td>Behavioral correctness</td><td>Tests must be maintained</td><td>Pass rate</td></tr>
+</tbody></table></div>
+<p>A safe rollout order:</p>
+<ol>
+<li><strong>Decide the completion source and privacy boundary first</strong>: built-in LSP, cloud assistant, or local model; state which repos may send code out and which must stay offline.</li>
+<li><strong>Use the typechecker and compiler as the first gate</strong>: completion output must compile before discussing experience.</li>
+<li><strong>Use the test suite as the second gate</strong>: behavioral correctness cannot rely on &quot;looks right&quot;.</li>
+<li><strong>Record latency and adoption rate, and keep a fallback</strong>: built-in IDE completion should still work when the assistant is unavailable.</li>
+</ol>
+<h2>Five comparison dimensions</h2>
+<h3>Terminal control vs editor completion</h3>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>Terminal-control MCP</th><th>Editor completion</th></tr></thead><tbody>
+<tr><td>Target</td><td>Terminal session/commands</td><td>Source text</td></tr>
+<tr><td>Output</td><td>Command results</td><td>Completion suggestions</td></tr>
+<tr><td>Editor integration</td><td>Weak</td><td>Strong (LSP/plugin)</td></tr>
+</tbody></table></div>
+<p>Judgment: Tabby terminal-control MCP sits in the left column; it can drive a terminal but does not provide in-editor completion suggestions. Treating the two as one is the root of this misclassification.</p>
+<h3>Cloud completion vs local/offline completion</h3>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>Cloud completion</th><th>Local/offline completion</th></tr></thead><tbody>
+<tr><td>Privacy</td><td>Code may leave the machine</td><td>Code stays local</td></tr>
+<tr><td>Quality</td><td>Usually stronger</td><td>Limited by model size</td></tr>
+<tr><td>Latency</td><td>Network-dependent</td><td>Hardware-dependent</td></tr>
+<tr><td>Cost</td><td>Subscription/usage</td><td>Hardware and maintenance</td></tr>
+</tbody></table></div>
+<p>Judgment: privacy-sensitive repos should prefer local or offline; cloud options need a compliance review first and should not be on by default.</p>
+<h3>Keyword hit vs core fit</h3>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>Keyword hit</th><th>Core fit</th></tr></thead><tbody>
+<tr><td>Basis</td><td>Name/description contains keyword</td><td>Capability matches scenario</td></tr>
+<tr><td>This result</td><td>3 candidates</td><td>0 core</td></tr>
+</tbody></table></div>
+<p>Judgment: the D2/D3 thresholds exist to block &quot;keyword hit but capability mismatch&quot; candidates; this scenario dropping to zero shows the threshold working.</p>
+<h3>Completion suggestion vs verifiable code</h3>
+<p>Completion is only a suggestion and must pass compile and tests to count as &quot;usable code&quot;. Do not replace acceptance with &quot;the completion looks reasonable&quot;; the compiler and test suite are the signals that can be judged automatically.</p>
+<h3>Single-file completion vs repo-level context</h3>
+<p>Repo-level completion needs indexing and context management and is scarcer; when supply is insufficient, single-file LSP is the steadier starting point, and cross-file completion should be a later enhancement.</p>
+<h2>Failure modes and validation</h2>
+<div class="table-wrap"><table><thead><tr><th>Failure mode</th><th>Symptom</th><th>Root cause</th><th>Detection</th><th>Mitigation</th></tr></thead><tbody>
+<tr><td>Misclassified as completion</td><td>Terminal control treated as completion</td><td>Keyword hit</td><td>Check capability description</td><td>Classify by capability, not keyword</td></tr>
+<tr><td>Terminal control misuse</td><td>Expecting completion, running commands</td><td>Capability mismatch</td><td>Inspect output type</td><td>Define tool responsibility</td></tr>
+<tr><td>Insufficient context</td><td>Completion references missing symbols</td><td>Single-file context</td><td>Compile error</td><td>Provide cross-file context</td></tr>
+<tr><td>High latency</td><td>Completion lags</td><td>Network or oversized model</td><td>Measure latency</td><td>Local model or degrade</td></tr>
+<tr><td>Code leakage</td><td>Private code uploaded</td><td>Cloud on by default</td><td>Audit network requests</td><td>Privacy boundary and allowlist</td></tr>
+<tr><td>Hallucinated API</td><td>Calls a nonexistent method</td><td>Model fabrication</td><td>Compile/test</td><td>Compiler first</td></tr>
+<tr><td>License contamination</td><td>Incompatible code introduced</td><td>Unclear training data</td><td>License scan</td><td>Human review</td></tr>
+<tr><td>Offline unavailable</td><td>No completion when disconnected</td><td>Cloud dependency</td><td>Offline test</td><td>Keep local fallback</td></tr>
+<tr><td>Trusting generation without validation</td><td>Committed without compiling</td><td>Skipped acceptance</td><td>Check CI</td><td>Enforce compile and tests</td></tr>
+<tr><td>Version drift</td><td>Behavior changes after upgrade</td><td>Version not pinned</td><td>Record version</td><td>Pin and regress</td></tr>
+</tbody></table></div>
+<h2>Evidence checklist and boundaries</h2>
+<div class="table-wrap"><table><thead><tr><th>Evidence item</th><th>Status</th><th>Note</th></tr></thead><tbody>
+<tr><td>Heat 2.93 million</td><td>claimed</td><td>M9.8 §10, desktop research</td></tr>
+<tr><td>Three first-round candidates</td><td>claimed</td><td>Desktop research, not exhaustive</td></tr>
+<tr><td>Zero core after review</td><td>claimed</td><td>Human review conclusion</td></tr>
+<tr><td>Tabby terminal-control MCP 98/83/7 stars</td><td>claimed</td><td>Recorded in M9.8 §10</td></tr>
+<tr><td>Local testing / host end-to-end</td><td>Not done</td><td>No local run or L4 verification on this page</td></tr>
+</tbody></table></div>
+<p>Boundaries: this page recommends no specific completion tool and does not claim any candidate is &quot;usable&quot;; star and candidate counts come from 2026-12-11 desktop research and may change; alternative flows are general engineering experience and were not individually tested here.</p>
+<h2>When building or re-testing is worth it</h2>
+<p>Only when all of the following hold is it worth re-testing or building for code completion:</p>
+<ol>
+<li>At least three trusted completion skills can be found, with at least two core-fit;</li>
+<li>At least one skill has verifiable capability evidence (doc examples, Tool Schema, demo);</li>
+<li>There is a clear host compatibility path (native MCP, official extension, config example);</li>
+<li>The privacy boundary is acceptable (local or controlled egress);</li>
+<li>There is an executable acceptance means (compile, typecheck, tests).</li>
+</ol>
+<p>Re-test checklist: latency, context scope, privacy, license, offline capability, multi-language support, version pinning.</p>
+<h2>Non-obvious trade-offs</h2>
+<h3>High heat does not mean sufficient supply</h3>
+<p>Code completion has 2.93 million heat but zero core candidates after review. Heat only decides the candidate pool, not whether a page can be built; this is exactly why M9.8 uses multi-dimensional thresholds.</p>
+<h3>Terminal control and completion are two capabilities</h3>
+<p>Tabby terminal-control MCP can operate a terminal but does not provide editor completion. Treating &quot;can control the dev environment&quot; as &quot;can complete code&quot; overstates supply and misleads selection.</p>
+<h3>Completion quality is hard to accept automatically</h3>
+<p>Whether a completion is &quot;good&quot; is hard to judge automatically; what can be judged is compile, types, and tests. Acceptance should therefore center on verifiable signals, not subjective feel.</p>
+<h3>The privacy cost of cloud completion is underestimated</h3>
+<p>Cloud completion is usually stronger, but code egress is a real cost; privacy-sensitive repos should default to local or offline rather than remediate afterward.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Date</th><th>Confidence</th></tr></thead><tbody>
+<tr><td>Heat 2.93 million</td><td>M9.8 §10</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>3 first-round / 0 after review</td><td>M9.8 §10</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>Alternative flows and acceptance</td><td>General engineering experience</td><td>—</td><td>Unverified</td></tr>
+</tbody></table></div>
+<p>Confidence annotations: all supply data on this page is desktop research (claimed), with no local or host testing; alternative flows are general experience and need revalidation in the target environment.</p>
+<h2>Further reading</h2>
+<ul>
+<li><a href="../code-refactoring/">How to make code refactoring verifiable</a></li>
+<li><a href="../automated-testing/">How to land automated testing</a></li>
+<li><a href="../system-design/">How to review system design</a></li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

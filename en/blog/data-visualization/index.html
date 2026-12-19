@@ -1,0 +1,264 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How to Choose Data Visualization: The Boundaries of Local SVG, Remote Charts, and Interactive HTML · Skill Attest Blog</title>
+    <meta name="description" content="Let AI turn a table into a chart that can be embedded in a page, while keeping data from leaving the local machine. Compares local ECharts SVG with remote chart services, SVG/PNG/HTML, static vs. interactive CDN, single charts vs. dashboards, zero native dependencies vs. native graphics libraries, with 14 failure modes and a six-item evidence checklist." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/data-visualization/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="How to Choose Data Visualization: The Boundaries of Local SVG, Remote Charts, and Interactive HTML · Skill Attest Blog" />
+    <meta property="og:description" content="Let AI turn a table into a chart that can be embedded in a page, while keeping data from leaving the local machine. Compares local ECharts SVG with remote chart services, SVG/PNG/HTML, static vs. interactive CDN, single charts vs. dashboards, zero native dependencies vs. native graphics libraries, with 14 failure modes and a six-item evidence checklist." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/data-visualization/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/data-visualization/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-14">2026-12-14</time><span class="tag">Scenario skill stack</span><span class="tag">Data visualization</span><span class="tag">ECharts</span><span class="tag">MCP</span></p>
+    <h1>How to Choose Data Visualization: The Boundaries of Local SVG, Remote Charts, and Interactive HTML</h1>
+    <p class="blog-lede">Let AI turn a table into a chart that can be embedded in a page, while keeping data from leaving the local machine. Compares local ECharts SVG with remote chart services, SVG/PNG/HTML, static vs. interactive CDN, single charts vs. dashboards, zero native dependencies vs. native graphics libraries, with 14 failure modes and a six-item evidence checklist.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>What users really want is not &quot;generate a chart&quot; but three things:</p>
+<ol>
+<li><strong>Data stays on the machine</strong>: sensitive data is not sent to third-party chart services;</li>
+<li><strong>Output can be embedded</strong>: SVG / HTML can go directly into a page without depending on remote image URLs;</li>
+<li><strong>Charts are readable</strong>: the right chart type, axes, and labels are chosen, rather than &quot;a chart is enough&quot;.</li>
+</ol>
+<blockquote><p>In one sentence: the core of data visualization is not &quot;can render&quot; but <strong>generating readable, reproducible charts under data-compliance and embedding constraints</strong>.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>Symptom when missing</th></tr></thead><tbody>
+<tr><td>Structured data</td><td>Arrays / tables with clear field types</td><td>Blank chart or garbled types</td></tr>
+<tr><td>Chart intent</td><td>Comparison, trend, proportion, distribution, relationship</td><td>Wrong chart type chosen, misleading readers</td></tr>
+<tr><td>Output format</td><td>SVG / PNG / HTML; whether interaction is needed</td><td>Embedding fails or file is too large</td></tr>
+<tr><td>Runtime environment</td><td>Local Node / Python; whether native graphics libraries exist</td><td>Native dependency installation fails</td></tr>
+<tr><td>Data compliance</td><td>Whether sending to remote services is allowed</td><td>Data leakage / compliance risk</td></tr>
+<tr><td>Verification method</td><td>Local files, remote request checks, size / content checks</td><td>Only a URL is obtained, content unknown</td></tr>
+</tbody></table></div>
+<h2>Recommended workflow (tested)</h2>
+<p>The following workflow passed testing on 2026-12-13: ECharts MCP local rendering → SVG / HTML output → embedding verification.</p>
+<ol>
+<li><strong>Prepare data</strong>: organize into arrays with clear fields; handle nulls, dates, and units.</li>
+<li><strong>Choose chart type</strong>: bar / horizontal bar for comparison, line for trend, pie / donut for proportion, histogram / box plot for distribution, scatter for relationship.</li>
+<li><strong>Write the option</strong>: the ECharts option includes title, xAxis, yAxis, series; run <code>validate_echart_option</code> first.</li>
+<li><strong>Render</strong>: <code>render_echart</code> with <code>formats: [&quot;svg&quot;]</code> (or <code>[&quot;svg&quot;,&quot;html&quot;]</code>) and width/height; render locally.</li>
+<li><strong>Verify locally</strong>: check that the output file exists, has a reasonable size, and has no remote references; open the HTML preview if needed.</li>
+<li><strong>Embed</strong>: inline the SVG directly / use it as a file; for HTML, watch out for CDN dependencies and CSP.</li>
+<li><strong>Keep evidence</strong>: record the input data, option, output format, file path / size, and library version.</li>
+</ol>
+<p>Test records:</p>
+<ul>
+<li>Chart.js MCP 3.2.1: the <code>canvas</code> native dependency failed (<code>pkg-config pixman-1</code> not found), did not reach L3.5.</li>
+<li>AntV <code>mcp-server-chart</code> 0.9.10: bar chart / pie chart succeeded, returned a 1800×1200 PNG URL; data was sent to a remote service and the image was hosted on Alibaba Cloud Object Storage.</li>
+<li>ECharts MCP 1.0.0: bar chart returned a 4,246-character SVG + 1,315-character HTML; pie chart 2,585-character SVG; the SVG contains only the W3C namespace with no remote references; the HTML references <code>cdn.jsdelivr.net</code>.</li>
+<li>Bundle 1–3: local SVG 2,059 / 3,841 / 6,381 bytes, used for test results and reports.</li>
+</ul>
+<h2>5 comparison dimensions</h2>
+<h3>Local SVG vs. remote image services</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>Local ECharts SVG</th><th>AntV remote service</th></tr></thead><tbody>
+<tr><td>Data location</td><td>Local machine</td><td>Sent to a remote service</td></tr>
+<tr><td>Output</td><td>Local SVG / HTML</td><td>Remote PNG URL</td></tr>
+<tr><td>Compliance</td><td>Data stays on the machine</td><td>Must confirm data residency and terms</td></tr>
+<tr><td>Dependencies</td><td>Local Node</td><td>Network + service availability</td></tr>
+<tr><td>Suitable for</td><td>Sensitive data, offline, page embedding</td><td>Public data, quick chart generation</td></tr>
+</tbody></table></div>
+<p>Conclusion: <strong>when customer data, financial data, or internal metrics are involved, default to local rendering</strong>; use remote services only for public data, and disclose it on the page.</p>
+<h3>SVG vs. PNG vs. HTML</h3>
+<div class="table-wrap"><table><thead><tr><th>Format</th><th>Pros</th><th>Cons</th><th>Suitable for</th></tr></thead><tbody>
+<tr><td>SVG</td><td>Vector, inlineable, scalable, text is searchable</td><td>May be large; many complex primitives</td><td>Page embedding, static reports</td></tr>
+<tr><td>PNG</td><td>Good compatibility, controllable size</td><td>Requires rasterization / native dependencies; not scalable</td><td>Chat / document images</td></tr>
+<tr><td>HTML</td><td>Interactive, responsive</td><td>Depends on CDN by default; CSP / offline must be handled</td><td>Interactive dashboards</td></tr>
+</tbody></table></div>
+<p>This page recommends SVG by default, and evaluates HTML only when interaction is needed.</p>
+<h3>Static vs. interactive: CDN dependency</h3>
+<p>ECharts HTML output references <code>cdn.jsdelivr.net</code> by default; offline / intranet / strict-CSP environments will fail to load it. Before choosing interactive charts, confirm:</p>
+<ul>
+<li>whether external CDNs are allowed;</li>
+<li>whether offline operation is needed;</li>
+<li>whether there is a CSP <code>script-src</code> restriction;</li>
+<li>whether the echarts script needs to be self-hosted.</li>
+</ul>
+<p>Static SVG does not have this problem, but it loses interactions such as tooltip / zoom.</p>
+<h3>Single chart vs. dashboard</h3>
+<p>A single chart is easy to verify; a dashboard involves layout, shared filters, data consistency, responsiveness, and performance. Order of complexity:</p>
+<ol>
+<li>Single chart, fixed size;</li>
+<li>Multiple charts, unified theme;</li>
+<li>Dashboard, linked filters;</li>
+<li>Real-time data, large screen.</li>
+</ol>
+<p>Do not assume that &quot;can draw a bar chart&quot; means you can deliver a dashboard.</p>
+<h3>Zero native dependencies vs. native graphics libraries</h3>
+<p>Chart.js MCP depends on <code>canvas</code>, which requires cairo / pixman / node-gyp; on macOS, a missing <code>pkg-config pixman-1</code> causes installation to fail outright. The ECharts SVG route has zero native dependencies and low installation cost. Selection order:</p>
+<ol>
+<li>Only need SVG → ECharts / server-side SVG;</li>
+<li>Must have PNG and the environment is controllable → native graphics library / <code>@napi-rs/canvas</code>;</li>
+<li>Cannot install native dependencies → avoid the Chart.js canvas route.</li>
+</ol>
+<h2>Failure modes and verification methods</h2>
+<p>Data visualization failures are broken down into six layers: <strong>environment, configuration, data, network, evidence, orchestration</strong>. Items marked <code>[tested]</code> come from local verification on 2026-12-13; the rest are general ECharts / chart-engineering experience and must be re-verified in the target environment.</p>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Failure mode</th><th>Typical symptom</th><th>Root cause</th><th>Detection method</th><th>Mitigation / verification</th></tr></thead><tbody>
+<tr><td>Environment</td><td>Missing native dependency</td><td>Installation fails / startup error</td><td>canvas needs cairo / pixman</td><td>Check node-gyp logs</td><td>Switch to the SVG route <code>[tested]</code></td></tr>
+<tr><td>Environment</td><td>Missing fonts</td><td>Chinese turns into boxes / labels misaligned</td><td>Container has no Chinese fonts</td><td>Check the rendered result</td><td>Install fonts / specify fonts</td></tr>
+<tr><td>Environment</td><td>CDN unreachable</td><td>Blank HTML</td><td>Offline / CSP / network</td><td>Open the console / network</td><td>Self-host echarts; use SVG <code>[tested]</code></td></tr>
+<tr><td>Configuration</td><td>option schema error</td><td>Blank chart / error</td><td>series / axis type mismatch</td><td><code>validate_echart_option</code></td><td>Validate before rendering</td></tr>
+<tr><td>Configuration</td><td>Wrong axis type</td><td>Categories treated as numbers</td><td>category / value mixed up</td><td>Check the axis type</td><td>Specify <code>type</code> explicitly</td></tr>
+<tr><td>Configuration</td><td>Unreadable colors / labels</td><td>Overlapping legends / low contrast</td><td>Default styles don&#39;t fit the data</td><td>Inspect manually</td><td>Adjust legend / labels / theme</td></tr>
+<tr><td>Data</td><td>Nulls / NaN</td><td>Broken lines / blanks</td><td>Data not cleaned</td><td>Check the input</td><td>Clean / skip / annotate</td></tr>
+<tr><td>Data</td><td>Wrong dates / units</td><td>Misaligned trend</td><td>String dates / inconsistent units</td><td>Read back the data</td><td>Unify format / units</td></tr>
+<tr><td>Data</td><td>Too much data</td><td>Slow rendering / huge file</td><td>Not aggregated</td><td>Check the output size</td><td>Aggregate / sample</td></tr>
+<tr><td>Network</td><td>Remote service timeout</td><td>No chart / invalid URL</td><td>Service unavailable / rate-limited</td><td>Check the request</td><td>Render locally; retry a limited number of times</td></tr>
+<tr><td>Network</td><td>Remote data-leak risk</td><td>Data leaves the machine</td><td>Using a remote chart service</td><td>Check network requests</td><td>Disable remote for sensitive data</td></tr>
+<tr><td>Evidence</td><td>Only a URL obtained</td><td>Image content unknown</td><td>Not downloaded / checked</td><td>Download and inspect</td><td>Save the local file / hash</td></tr>
+<tr><td>Evidence</td><td>Chart inconsistent with data</td><td>Chart looks right but values are wrong</td><td>Data / option mismatch</td><td>Compare against input data</td><td>Read back / spot-check</td></tr>
+<tr><td>Orchestration</td><td>Inconsistent themes across charts</td><td>Page looks messy</td><td>Theme not unified</td><td>Inspect manually</td><td>Unify theme / palette</td></tr>
+<tr><td>Orchestration</td><td>Concurrent generation conflict</td><td>Files overwritten</td><td>Same output path</td><td>Check the files</td><td>Unique paths / serialize</td></tr>
+</tbody></table></div>
+<h3>Minimum evidence checklist</h3>
+<p>Every chart generation must satisfy all six of six:</p>
+<ol>
+<li>Input data (or hash);</li>
+<li>ECharts option (or equivalent configuration);</li>
+<li>Output format;</li>
+<li>Local file path and size;</li>
+<li>Remote request check (should be none for the local route);</li>
+<li>Library / version + render dimensions.</li>
+</ol>
+<p>If any item is missing, &quot;the chart was generated&quot; just means you saw a chart, not a reproducible result.</p>
+<h2>Applicable boundaries and &quot;not recommended&quot;</h2>
+<h3>Technical boundaries</h3>
+<ul>
+<li><strong>Native dependencies</strong>: PNG / Canvas require graphics libraries; switch to SVG when they cannot be installed.</li>
+<li><strong>CDN / CSP</strong>: interactive HTML depends on a CDN by default; offline / strict CSP requires self-hosting.</li>
+<li><strong>Fonts</strong>: Chinese / special characters require fonts; pay special attention in container environments.</li>
+<li><strong>Complex charts</strong>: maps, 3D, Gantt, Sankey, etc. have varying levels of support; verify each one.</li>
+<li><strong>Large data</strong>: aggregate / sample first; do not render a million points directly.</li>
+<li><strong>Dashboards</strong>: layout, linkage, and performance are additional engineering, not single-chart capability.</li>
+</ul>
+<h3>Legal and compliance boundaries</h3>
+<ul>
+<li><strong>Sensitive data</strong>: customer data, financial data, and internal metrics default to local rendering.</li>
+<li><strong>Remote services</strong>: usable for public data, but the data flow and service terms must be disclosed.</li>
+<li><strong>Image hosting</strong>: remote PNG URLs may be cached / indexed; do not upload sensitive images.</li>
+<li><strong>Licenses</strong>: chart library / theme / font licenses must be checked.</li>
+<li><strong>Accessibility</strong>: charts need text alternatives / data tables and must not rely on color alone.</li>
+</ul>
+<h3>Output and verification boundaries</h3>
+<div class="table-wrap"><table><thead><tr><th>Output</th><th>Verification</th></tr></thead><tbody>
+<tr><td>SVG</td><td>File exists, no remote references, dimensions / text correct</td></tr>
+<tr><td>PNG</td><td>Dimensions, content, no blanks</td></tr>
+<tr><td>HTML</td><td>Opens offline or has explicit CDN dependency</td></tr>
+<tr><td>Dashboard</td><td>Consistent data across charts, linked filters, responsive</td></tr>
+</tbody></table></div>
+<p>Do not use &quot;got a URL&quot; alone as the success criterion.</p>
+<h3>Operational boundaries</h3>
+<ul>
+<li><strong>Local first</strong>: sensitive data does not leave the machine.</li>
+<li><strong>Unique output paths</strong>: avoid concurrent overwrites.</li>
+<li><strong>Fixed dimensions</strong>: determine width and height before embedding in a page.</li>
+<li><strong>Unified theme</strong>: multiple charts use the same palette / fonts.</li>
+<li><strong>Version records</strong>: library versions affect rendering results.</li>
+</ul>
+<h3>When to switch routes</h3>
+<div class="table-wrap"><table><thead><tr><th>Scenario</th><th>More suitable route</th></tr></thead><tbody>
+<tr><td>Only need static charts</td><td>Local SVG</td></tr>
+<tr><td>Need interaction and can be online</td><td>Self-hosted ECharts HTML</td></tr>
+<tr><td>Need PNG and environment is controllable</td><td>Native graphics library / <code>@napi-rs/canvas</code></td></tr>
+<tr><td>Quick charts from public data</td><td>Remote chart service (disclosed)</td></tr>
+<tr><td>Large data / real-time</td><td>BI tools / data warehouse</td></tr>
+<tr><td>Complex maps / 3D</td><td>Professional visualization libraries</td></tr>
+</tbody></table></div>
+<h2>7 non-obvious trade-offs</h2>
+<h3>SVG is text, PNG is a dependency</h3>
+<p>SVG can be inlined directly, is searchable, is scalable, and does not need native graphics libraries; PNG has good compatibility but requires dependencies such as canvas / cairo. Many cases of &quot;the chart library won&#39;t install&quot; are not chart-library problems but native-dependency problems. Prefer SVG, and introduce native dependencies only when PNG is mandatory.</p>
+<h3>HTML interaction depends on a CDN by default</h3>
+<p>ECharts HTML output loads scripts from <code>cdn.jsdelivr.net</code> by default; offline, intranet, and strict-CSP environments will show a blank page. When interaction is needed, first confirm whether the script can be self-hosted; if not, fall back to static SVG.</p>
+<h3>The convenience of remote chart services is bought with data</h3>
+<p>AntV remote services can produce charts quickly, but data is sent externally and images are hosted on third-party storage. When customer / financial / internal data is involved, this is not a &quot;performance trade-off&quot; but a compliance boundary.</p>
+<h3>Chart.js&#39;s canvas dependency is a common trap on macOS</h3>
+<p><code>canvas</code> requires cairo / pixman / node-gyp; a missing <code>pkg-config pixman-1</code> causes installation to fail outright. When choosing, first ask &quot;can the target environment install native dependencies&quot; rather than &quot;which library is more popular&quot;.</p>
+<h3>The ECharts option is powerful but verbose; validate before rendering</h3>
+<p>The option&#39;s axis types, series, and data dimensions are easy to mismatch; running <code>validate_echart_option</code> before rendering is cheaper than &quot;render, fail, then guess&quot;. This is especially true for complex charts.</p>
+<h3>Choosing the wrong chart type is worse than having no chart</h3>
+<p>Pie charts are unsuitable for comparing multiple categories, line charts are unsuitable for unordered categories, and dual axes easily mislead. First clarify &quot;what question the reader needs to answer&quot;, then choose the chart; do not use a chart type just because the library supports it.</p>
+<h3>&quot;Rendered&quot; and &quot;understandable&quot; are two levels apart</h3>
+<p>Successful chart generation only proves &quot;there are pixels / paths&quot;; being understandable also requires: title, units, legend, labels, contrast, and data source. When choosing, users should look at readability and reproducibility, not at a chart that merely opens.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Source URL</th><th>Retrieval time</th><th>License</th><th>Confidence</th></tr></thead><tbody>
+<tr><td>Chart.js MCP installation failure (pixman-1)</td><td>Skill Attest local test</td><td>—</td><td>2026-12-13</td><td>Own records</td><td>verified</td></tr>
+<tr><td>AntV 0.9.10 remote PNG and data risk</td><td>Local test</td><td>—</td><td>2026-12-13</td><td>Own records</td><td>verified (behavior) / claimed (terms)</td></tr>
+<tr><td>ECharts MCP 1.0.0 local SVG / HTML</td><td>Local test</td><td>https://www.npmjs.com/package/@ryuk3nd0/echarts-mcp</td><td>2026-12-13</td><td>Apache-2.0 (package declaration)</td><td>verified (behavior) / claimed (license)</td></tr>
+<tr><td>Bundle SVG 2,059 / 3,841 / 6,381 bytes</td><td>Local test</td><td>—</td><td>2026-12-13</td><td>Own records</td><td>verified</td></tr>
+<tr><td>SVG spec / W3C namespace</td><td>W3C SVG spec</td><td>https://www.w3.org/TR/SVG2/</td><td>2026-12-13</td><td>W3C document license</td><td>claimed</td></tr>
+<tr><td>ECharts option documentation</td><td>Apache ECharts documentation</td><td>https://echarts.apache.org/</td><td>2026-12-13</td><td>Apache-2.0</td><td>claimed</td></tr>
+</tbody></table></div>
+<p>Confidence labels: tested items = verified; README / documentation items = claimed. This page contains no &quot;verified production-ready&quot; statements; dashboards, complex charts, large screens, and real-time data are explicitly marked as unverified.</p>
+<h2>Evidence coverage</h2>
+<ul>
+<li><strong>Completed</strong>: ECharts MCP 1.0.0 locally rendered a bar chart, returning a 4,246-character SVG + 1,315-character HTML; pie chart 2,585-character SVG; the SVG has no remote references.</li>
+<li><strong>Completed</strong>: Chart.js MCP 3.2.1 reproduced the <code>canvas</code> native dependency failure (<code>pkg-config pixman-1</code>).</li>
+<li><strong>Completed</strong>: AntV 0.9.10 returned a remote PNG URL, confirming that data is sent to a remote service and the image is hosted on third-party storage.</li>
+<li><strong>Completed</strong>: Bundle 1–3 generated 2,059 / 3,841 / 6,381 bytes of local SVG.</li>
+<li><strong>Unverified</strong>: dashboards, complex charts (maps / 3D / Gantt / Sankey), large screens, real-time data, self-hosted ECharts HTML, and accessibility alternatives. These need to be re-verified in your environment; this page does not write them as completed.</li>
+</ul>
+<blockquote><p>This page is a scenario skill stack article and does not constitute a &quot;production-ready&quot; promise. If you re-verify it in your own project, keep the input data, option, output format, file path / size, library version, and remote request records.</p></blockquote>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

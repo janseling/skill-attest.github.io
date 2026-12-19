@@ -1,0 +1,252 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How to Combine SQL Queries with Data Analysis — Read-Only, Aggregation, and Charts · Skill Attest Blog</title>
+    <meta name="description" content="Let AI safely query a local SQLite database and turn results into charts. Compares database types, read-only vs. write, schema discovery, aggregation definitions, result row counts, and chart handoff, with 15 failure modes and a six-item evidence checklist." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/sql-analysis/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="How to Combine SQL Queries with Data Analysis — Read-Only, Aggregation, and Charts · Skill Attest Blog" />
+    <meta property="og:description" content="Let AI safely query a local SQLite database and turn results into charts. Compares database types, read-only vs. write, schema discovery, aggregation definitions, result row counts, and chart handoff, with 15 failure modes and a six-item evidence checklist." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/sql-analysis/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/sql-analysis/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-14">2026-12-14</time><span class="tag">Scenario skill stack</span><span class="tag">SQL</span><span class="tag">Data analysis</span><span class="tag">SQLite</span></p>
+    <h1>How to Combine SQL Queries with Data Analysis — Read-Only, Aggregation, and Charts</h1>
+    <p class="blog-lede">Let AI safely query a local SQLite database and turn results into charts. Compares database types, read-only vs. write, schema discovery, aggregation definitions, result row counts, and chart handoff, with 15 failure modes and a six-item evidence checklist.</p>
+  </header>
+  <div class="prose">
+<h2>What problem does this page solve</h2>
+<p>What users actually want is not &quot;have the AI write a SQL query&quot; but three things:</p>
+<ol>
+<li><strong>Query safety</strong>: don&#39;t run destructive statements, don&#39;t drag out the entire database;</li>
+<li><strong>Verifiable definitions</strong>: aggregation results can be reconciled against the raw data;</li>
+<li><strong>Deliverable results</strong>: query results can connect to charts or reports instead of stopping in the terminal.</li>
+</ol>
+<blockquote><p>In one sentence: the core of SQL analysis is not &quot;knowing how to write SELECT&quot; but <strong>turning a query into verifiable analysis under the constraints of permissions, definitions, and result sets</strong>.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>Symptom when missing</th></tr></thead><tbody>
+<tr><td>Database type</td><td>SQLite / Postgres / MySQL / data warehouse, different dialects</td><td>SQL syntax or function errors</td></tr>
+<tr><td>Connection method</td><td>Local file / connection string / MCP stdio / SSE</td><td>Tool fails to start or permission denied</td></tr>
+<tr><td>Permissions</td><td>Read-only account or read-only connection; whether writes are needed</td><td>Accidental writes, accidental deletes, table locks</td></tr>
+<tr><td>schema</td><td>Tables, columns, types, primary keys, indexes</td><td>Guessing fields, wrong aggregation definitions</td></tr>
+<tr><td>Metric definitions</td><td>Status definitions such as paid / refunded / pending</td><td>The same metric computed multiple ways</td></tr>
+<tr><td>Result set limits</td><td>Row count, timeout, memory</td><td>Large queries overwhelm the host or time out</td></tr>
+<tr><td>Evidence output</td><td>Query SQL, parameters, results, database version</td><td>Only a chart, with no way to re-check</td></tr>
+</tbody></table></div>
+<h2>Recommended workflow (tested: SQLite → chart)</h2>
+<p>The following workflow passed testing on 2026-12-14: <code>mcp-sqlite</code> creates a table → writes 12 rows → aggregates → ECharts MCP validates → renders SVG. The database type is SQLite only.</p>
+<ol>
+<li><strong>Confirm the database and permissions</strong>: read-only first; when writes are needed, back up first and restrict to a test database.</li>
+<li><strong>Discover the schema</strong>: use <code>list_tables</code> / <code>get_table_schema</code> to see columns, types, and primary keys; don&#39;t guess fields from table names.</li>
+<li><strong>Write the query</strong>: filter first, then aggregate; list columns explicitly, don&#39;t deliver with <code>SELECT *</code>.</li>
+<li><strong>Limit the result set</strong>: add <code>LIMIT</code>, a time range, or aggregation; avoid pulling all detail rows back.</li>
+<li><strong>Verify definitions</strong>: do an independent calculation for key summaries (sum the raw rows or run a second SQL query).</li>
+<li><strong>Hand off results</strong>: pass results as structured JSON to the chart / report; check field names and types.</li>
+<li><strong>Keep evidence</strong>: record the database path, version, SQL, parameters, result row count, aggregation values, and output files.</li>
+</ol>
+<p>Test record:</p>
+<ul>
+<li><code>mcp-sqlite</code> (<code>npx -y mcp-sqlite</code>) has 8 tools; created <code>sales(id, region, channel, amount, status)</code> and wrote 12 rows.</li>
+<li>Aggregation returned <code>华东 paid 3200 / 华北 paid 1200 refunded 400 pending 300 / 华南 paid 2600 refunded 450 pending 600</code>.</li>
+<li>Total verification: paid 7000 / refunded 850 / pending 900, consistent with independently summing the 12 raw rows.</li>
+<li>ECharts <code>validate_echart_option</code> returned <code>valid: true</code>; <code>render_echart</code> output a 7,509-byte SVG containing only W3C namespace URIs, with no remote resources.</li>
+<li>Limitations: covers SQLite only; Postgres/MySQL/data warehouse, permissions, locks, dialects, and large data volumes are unverified.</li>
+</ul>
+<h2>5 comparison dimensions</h2>
+<h3>SQLite vs Postgres / MySQL / data warehouse</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>SQLite</th><th>Postgres / MySQL</th><th>Data warehouse</th></tr></thead><tbody>
+<tr><td>Deployment</td><td>Single file, zero service</td><td>Requires an instance and account</td><td>Managed cluster</td></tr>
+<tr><td>Permissions</td><td>Filesystem permissions</td><td>Roles / row-level permissions</td><td>Project / dataset permissions</td></tr>
+<tr><td>Concurrency</td><td>Mostly single writer</td><td>Multi-user concurrency</td><td>High concurrency, batch processing</td></tr>
+<tr><td>Dialect</td><td>Close to standard, fewer functions</td><td>Each has extensions</td><td>Strong extensions, columnar</td></tr>
+<tr><td>Best for</td><td>Local analysis, prototypes, single-machine reports</td><td>Business databases, transactions</td><td>Large-scale analysis</td></tr>
+</tbody></table></div>
+<p>SQLite suits &quot;local file + single user + small-to-medium data&quot;; enterprise data mostly lives in Postgres/MySQL/data warehouses. When choosing, confirm the database type first, then talk about MCP.</p>
+<h3>Read-only vs writable</h3>
+<p>Read-only is the default safety line: the AI can query and aggregate but cannot <code>UPDATE</code> / <code>DELETE</code> / <code>DROP</code>. When writes are needed:</p>
+<ul>
+<li>Use a test database or a copy;</li>
+<li>Back up before writing, read back after writing;</li>
+<li>Forbid updates/deletes without <code>WHERE</code>;</li>
+<li>Record the number of affected rows.</li>
+</ul>
+<p>&quot;Can connect&quot; does not mean &quot;should be given write permission&quot;.</p>
+<h3>Schema discovery vs guessing fields</h3>
+<p><code>list_tables</code> / <code>get_table_schema</code> is the cheapest validation. The cost of guessing fields is: wrong column names, wrong types, wrong aggregation definitions, empty charts. The correct order is schema → query → result verification, not query → error → guess again.</p>
+<h3>Detail vs aggregation</h3>
+<p>Detail suits investigating a single record; aggregation suits answering business questions. Pulling all detail back to the host and then having the model summarize is both slow and error-prone. What can be aggregated in SQL should not be left to the LLM&#39;s mental arithmetic.</p>
+<h3>Query results vs chart delivery</h3>
+<p>A successful query does not mean a correct chart. Field names, types, null values, sorting, units, and time ranges all affect the chart. At handoff, check at least:</p>
+<ul>
+<li>Result fields correspond one-to-one with series;</li>
+<li>Numeric types are not strings;</li>
+<li>Null values are distinguished from 0;</li>
+<li>Sorting matches labels;</li>
+<li>The chart title states the definition and time range.</li>
+</ul>
+<h2>Failure modes and verification methods</h2>
+<p>SQL analysis failures break down into six layers: <strong>environment, permissions, schema, data, results, orchestration</strong>. Items marked <code>[tested]</code> come from local verification on 2026-12-14; the rest are general SQL engineering experience and need re-verification on the target database.</p>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Failure mode</th><th>Typical symptom</th><th>Root cause</th><th>Detection method</th><th>Mitigation / verification</th></tr></thead><tbody>
+<tr><td>Environment</td><td>Database file does not exist</td><td>Startup error / empty database</td><td>Wrong path / not initialized</td><td><code>db_info</code></td><td>Confirm the path; create the database <code>[tested]</code></td></tr>
+<tr><td>Environment</td><td>Incompatible dialect</td><td>Function/syntax error</td><td>Differences between SQLite and Postgres</td><td>Read the error message</td><td>Rewrite for the target database; record the dialect</td></tr>
+<tr><td>Environment</td><td>Connection string leak</td><td>Credentials appear in logs</td><td>Printing the connection string as a parameter</td><td>Check the logs</td><td>Use environment variables; don&#39;t log credentials</td></tr>
+<tr><td>Permissions</td><td>Accidental write / delete</td><td>Data loss</td><td>Write permission granted</td><td>Check affected row count</td><td>Read-only account; backup; <code>WHERE</code> required</td></tr>
+<tr><td>Permissions</td><td>Table lock / timeout</td><td>Query blocked</td><td>Long transaction / large query</td><td>Check locks and execution plan</td><td>Rate limiting; timeout; offline copy</td></tr>
+<tr><td>schema</td><td>Wrong column name guessed</td><td>Error / empty result</td><td>Schema not checked</td><td><code>get_table_schema</code></td><td>Discover first, then query <code>[tested]</code></td></tr>
+<tr><td>schema</td><td>Type mismatch</td><td>Numbers treated as text</td><td>Column type / import format</td><td>Check result types</td><td>Explicit <code>CAST</code>; clean the import</td></tr>
+<tr><td>schema</td><td>Inconsistent definitions across tables</td><td>Summaries don&#39;t reconcile</td><td>Different status enums</td><td>Group-count on the source tables</td><td>Unify definitions; dictionary table</td></tr>
+<tr><td>Data</td><td>NULL participates in aggregation</td><td>Total is too small</td><td><code>SUM</code> ignores NULL</td><td>Compare with <code>COUNT(*)</code></td><td><code>COALESCE</code>; annotate null values</td></tr>
+<tr><td>Data</td><td>Duplicate rows</td><td>Amounts doubled</td><td>Missing unique key / JOIN amplification</td><td>Count before and after deduplication</td><td><code>DISTINCT</code>; check granularity first</td></tr>
+<tr><td>Data</td><td>Time zone / date boundary</td><td>Daily report misaligned</td><td>Timestamps without time zone</td><td>Check boundary-day data</td><td>Unify on UTC / business time zone</td></tr>
+<tr><td>Results</td><td>Full detail pulled back</td><td>Host stalls / times out</td><td>No <code>LIMIT</code></td><td>Check result row count</td><td>Aggregate / paginate <code>[tested]</code></td></tr>
+<tr><td>Results</td><td>JSON handoff loses types</td><td>Empty chart / strings</td><td>Text serialization</td><td>Check field types</td><td>Explicit schema; validate <code>[tested]</code></td></tr>
+<tr><td>Orchestration</td><td>SQL injection</td><td>Parameters concatenated</td><td>String concatenation</td><td>Review query construction</td><td>Parameterize; allowlist</td></tr>
+<tr><td>Orchestration</td><td>Chart inconsistent with query</td><td>Chart looks right but numbers are wrong</td><td>Field mismatch / different filter conditions</td><td>Compare SQL with the option</td><td>Same-source results; spot-check <code>[tested]</code></td></tr>
+</tbody></table></div>
+<h3>Minimum evidence checklist</h3>
+<p>Every SQL analysis must have all six:</p>
+<ol>
+<li>Database type, path / connection identifier, and version;</li>
+<li>Permissions (read-only / writable) and account scope;</li>
+<li>The SQL actually executed and its parameters;</li>
+<li>Result row count and key aggregation values;</li>
+<li>Independently verified results (summing raw rows or a second query);</li>
+<li>Downstream deliverables (chart / report) and field mapping.</li>
+</ol>
+<p>If any item is missing, &quot;it came back&quot; is just a local result, not a re-checkable analysis.</p>
+<h2>Applicable boundaries and &quot;not recommended&quot;</h2>
+<h3>Technical boundaries</h3>
+<ul>
+<li><strong>Database type</strong>: the SQLite route cannot be applied directly to Postgres/MySQL; dialects, permissions, and locks all differ.</li>
+<li><strong>Large data volumes</strong>: aggregate / paginate first; don&#39;t pull everything back to the host.</li>
+<li><strong>Complex JOINs</strong>: inconsistent granularity across tables amplifies row counts; confirm granularity before JOINing.</li>
+<li><strong>Writes</strong>: production databases are read-only by default; writes go through a test database or a transaction + backup.</li>
+<li><strong>Real-time</strong>: a local file is a snapshot; real-time data requires connecting to a production read replica or data warehouse.</li>
+<li><strong>Permissions</strong>: the permissions of the MCP connection account are the AI&#39;s permissions; don&#39;t use an administrator account.</li>
+</ul>
+<h3>Legal and compliance boundaries</h3>
+<ul>
+<li><strong>PII / financial data</strong>: query only authorized data; mask results; don&#39;t write to logs.</li>
+<li><strong>Credentials</strong>: connection strings, passwords, and tokens must not go into chat, into the repository, or be printed.</li>
+<li><strong>Data residency</strong>: remote databases / remote MCP transfer data to third parties; prefer local.</li>
+<li><strong>Audit</strong>: retain query SQL and access records; restrict sensitive tables with column-level permissions.</li>
+</ul>
+<h3>Result and verification boundaries</h3>
+<div class="table-wrap"><table><thead><tr><th>Verification layer</th><th>Method</th><th>Applies to</th></tr></thead><tbody>
+<tr><td>Connectivity</td><td><code>db_info</code> / simple <code>SELECT 1</code></td><td>Every connection</td></tr>
+<tr><td>schema</td><td><code>list_tables</code> / <code>get_table_schema</code></td><td>New database / new table</td></tr>
+<tr><td>Definitions</td><td>Group counts / independent summation</td><td>Every aggregation</td></tr>
+<tr><td>Result set</td><td>Row count / <code>LIMIT</code> / timeout</td><td>Every query</td></tr>
+<tr><td>Delivery</td><td>Field mapping / chart comparison</td><td>Chart / report</td></tr>
+</tbody></table></div>
+<p>Don&#39;t use &quot;SQL didn&#39;t error&quot; as the only success criterion.</p>
+<h3>Operational boundaries</h3>
+<ul>
+<li><strong>Read-only first</strong>: read-only connection by default.</li>
+<li><strong>Parameterization</strong>: don&#39;t concatenate user input.</li>
+<li><strong>Row limits / timeouts</strong>: default <code>LIMIT</code> and query timeout.</li>
+<li><strong>Backup</strong>: back up before writing; read back after writing.</li>
+<li><strong>Version</strong>: record the database and MCP versions.</li>
+</ul>
+<h3>When to switch approaches</h3>
+<div class="table-wrap"><table><thead><tr><th>Scenario</th><th>More suitable approach</th></tr></thead><tbody>
+<tr><td>Production business database</td><td>Read replica / data warehouse</td></tr>
+<tr><td>Large-scale analysis</td><td>DuckDB / data warehouse</td></tr>
+<tr><td>Multi-person collaboration</td><td>Managed database + permission system</td></tr>
+<tr><td>Only need tables</td><td>CSV / Excel</td></tr>
+<tr><td>Real-time dashboards</td><td>BI tools / streaming pipelines</td></tr>
+</tbody></table></div>
+<h2>7 non-obvious trade-offs</h2>
+<h3>SQLite has plenty of supply, but enterprise data isn&#39;t in SQLite</h3>
+<p>The SQLite MCP ecosystem is the richest and the lightest to start; but enterprise data mostly lives in Postgres/MySQL/data warehouses. When choosing, first ask &quot;where is the data&quot;, then ask &quot;which MCP has more stars&quot;. SQLite suits local analysis and prototypes, not replacing a business database.</p>
+<h3>Read-only is not a restriction, it&#39;s the default safety line</h3>
+<p>Giving the AI write permission turns one wrong query into a data incident. Read-only by default, with writes going through a copy or a transaction + backup, is far cheaper than recovering afterward.</p>
+<h3>What can be aggregated in SQL should not be left to the LLM&#39;s mental arithmetic</h3>
+<p>Pulling detail back to the host and having the model summarize is both slow and prone to errors in long contexts. SQL&#39;s <code>GROUP BY</code> is re-checkable; the model&#39;s &quot;mental arithmetic&quot; is not.</p>
+<h3>NULL silently makes totals too small</h3>
+<p><code>SUM</code> ignores NULL, and <code>COUNT(column)</code> doesn&#39;t count NULL either; only comparing against <code>COUNT(*)</code> reveals the gap. In financial/order analysis, this kind of deviation is often more dangerous than a syntax error.</p>
+<h3>JOIN row amplification is the most common &quot;wrong number&quot;</h3>
+<p>When granularity differs across tables, a JOIN produces duplicate rows and doubles amounts. Confirm primary keys and granularity before JOINing; aggregate in a subquery first when necessary.</p>
+<h3>There is another schema layer between query results and charts</h3>
+<p>The column names, types, sorting, and null values returned by SQL all affect the chart. When handing off across tools, you must map fields explicitly and cannot assume &quot;the column names are the same&quot;.</p>
+<h3>&quot;It came back&quot; and &quot;re-checkable&quot; are two levels apart</h3>
+<p>&quot;It came back&quot; only proves this query succeeded; being re-checkable also requires the SQL, parameters, database version, permissions, result row count, and independent verification. When choosing, users should look at the evidence chain, not a single query demo.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Source URL</th><th>Retrieval time</th><th>License</th><th>Confidence</th></tr></thead><tbody>
+<tr><td><code>mcp-sqlite</code> 8 tools / 12-row aggregation</td><td>Skill Attest local test</td><td>https://www.npmjs.com/package/mcp-sqlite</td><td>2026-12-14</td><td>MIT (package declaration)</td><td>verified (behavior) / claimed (license)</td></tr>
+<tr><td>ECharts MCP 1.0.0 SVG 7,509 bytes</td><td>Local test</td><td>https://www.npmjs.com/package/@ryuk3nd0/echarts-mcp</td><td>2026-12-14</td><td>Apache-2.0 (package declaration)</td><td>verified (behavior)</td></tr>
+<tr><td>Aggregation totals 7000 / 850 / 900</td><td>Local test, independent summation</td><td>—</td><td>2026-12-14</td><td>Own records</td><td>verified</td></tr>
+<tr><td>Differences between SQLite and Postgres</td><td>SQLite / PostgreSQL documentation</td><td>https://www.sqlite.org/; https://www.postgresql.org/docs/</td><td>2026-12-14</td><td>Respective terms</td><td>claimed</td></tr>
+<tr><td>NULL semantics of <code>SUM</code> / <code>COUNT</code></td><td>SQL standard / database documentation</td><td>https://www.sqlite.org/lang_aggfunc.html</td><td>2026-12-14</td><td>Public documentation</td><td>claimed</td></tr>
+</tbody></table></div>
+<p>Confidence labels: tested items = verified; README / documentation items = claimed. This page contains no &quot;verified production-ready&quot; type statements; Postgres/MySQL/data warehouse, permissions, locks, and large data volumes are explicitly marked as unverified.</p>
+<h2>Evidence coverage</h2>
+<ul>
+<li><strong>Completed</strong>: <code>mcp-sqlite</code> created the <code>sales</code> table, wrote 12 rows, aggregated by region, and returned 3 rows; independent summation verified paid 7000 / refunded 850 / pending 900.</li>
+<li><strong>Completed</strong>: ECharts MCP validated the option successfully and rendered a 7,509-byte SVG with no remote resource references.</li>
+<li><strong>Unverified</strong>: Postgres/MySQL/data warehouse, real business permissions, locks and concurrency, large data volumes, production read replicas, and the actual blocking of SQL injection protection. These need re-verification in your environment; this page does not present them as completed.</li>
+</ul>
+<blockquote><p>This page is a scenario skill stack article and does not constitute a &quot;production-ready&quot; promise. If you re-verify it in your own project, please retain the database type and version, permissions, SQL and parameters, result row count, independently verified values, and downstream field mapping.</p></blockquote>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,247 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PPT 制作怎么做得可交付：文件型 MCP、版式与读回校验 · Skill Attest 博客</title>
+    <meta name="description" content="用文件型 PowerPoint MCP 把大纲变成可读回的演示文稿。对比实时 PowerPoint 与文件型生成、模板保真度、表格与图表能力、OS 依赖、单页与整套 deck，附 15 类失败模式与六项证据清单。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/ppt-creation/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="PPT 制作怎么做得可交付：文件型 MCP、版式与读回校验 · Skill Attest 博客" />
+    <meta property="og:description" content="用文件型 PowerPoint MCP 把大纲变成可读回的演示文稿。对比实时 PowerPoint 与文件型生成、模板保真度、表格与图表能力、OS 依赖、单页与整套 deck，附 15 类失败模式与六项证据清单。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/ppt-creation/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/ppt-creation/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-15">2026-12-15</time><span class="tag">场景技能组合</span><span class="tag">PPT</span><span class="tag">演示文稿</span><span class="tag">MCP</span></p>
+    <h1>PPT 制作怎么做得可交付：文件型 MCP、版式与读回校验</h1>
+    <p class="blog-lede">用文件型 PowerPoint MCP 把大纲变成可读回的演示文稿。对比实时 PowerPoint 与文件型生成、模板保真度、表格与图表能力、OS 依赖、单页与整套 deck，附 15 类失败模式与六项证据清单。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>用户真正要的不是“生成一个 pptx 文件”，而是三件事：</p>
+<ol>
+<li><strong>文件能打开</strong>：不是损坏的包，也不是只有空白页；</li>
+<li><strong>内容能核对</strong>：标题、正文、表格、图表都能读回；</li>
+<li><strong>版式可交付</strong>：模板、字体、页数与结构符合预期。</li>
+</ol>
+<blockquote><p>一句话：PPT 制作的核心不是“生成了幻灯片”，而是<strong>在模板与文件约束下，把内容变成可打开、可读回、可交付的 deck</strong>。</p></blockquote>
+<h2>前置条件</h2>
+<div class="table-wrap"><table><thead><tr><th>前置</th><th>说明</th><th>缺失时的表现</th></tr></thead><tbody>
+<tr><td>模板 / 版式</td><td>母版、占位符、品牌色、字体</td><td>生成后风格不一致</td></tr>
+<tr><td>内容大纲</td><td>每页标题与要点</td><td>页数膨胀或内容空洞</td></tr>
+<tr><td>图表 / 表格数据</td><td>结构化数组、字段名</td><td>图表空白或类别错乱</td></tr>
+<tr><td>字体</td><td>中文字体、品牌字体</td><td>缺字 / 替换 / 方框</td></tr>
+<tr><td>输出目录</td><td>绝对路径、可写权限</td><td>保存报 No such file</td></tr>
+<tr><td>运行方式</td><td>实时 PowerPoint / 文件型库</td><td>OS 依赖或权限失败</td></tr>
+<tr><td>校验手段</td><td>读回页数 / 文本 / 表格 / 图表 / 导出 PDF</td><td>只知道“保存成功”</td></tr>
+</tbody></table></div>
+<h2>推荐流程（已实测文件型路线）</h2>
+<p>以下流程在 2026-12-15 实测通过：文件型 PowerPoint MCP 创建 5 页 deck（标题、要点、表格、图表、对比）→ 保存 → python-pptx 读回校验。实时 PowerPoint、模板保真与 PDF 导出未验证。</p>
+<ol>
+<li><strong>先定大纲与页数</strong>：每页一个主题；不要一次性生成几十页。</li>
+<li><strong>准备输出目录</strong>：用绝对路径；确认目录存在且可写。</li>
+<li><strong>创建演示文稿</strong>：先 <code>create-presentation</code>，再逐页添加。</li>
+<li><strong>逐页填内容</strong>：标题页、要点页、表格页、图表页、对比页；数据用结构化对象。</li>
+<li><strong>保存</strong>：调用 <code>save-presentation</code>；记录输出路径与文件大小。</li>
+<li><strong>读回校验</strong>：用 python-pptx 或宿主打开，检查页数、文本、表格行列、图表系列与类别。</li>
+<li><strong>留证</strong>：记录工具版本、页数、文件哈希、读回结果。</li>
+</ol>
+<p>实测记录：</p>
+<ul>
+<li><code>Ichigo3766/powerpoint-mcp</code>（python-pptx 路线，11 个工具）通过 <code>uv run powerpoint --folder-path &lt;abs&gt;</code> 启动。</li>
+<li>创建 <code>q4-review</code>：标题页 + 要点页 + 4×4 表格页 + 柱状图页 + 对比页，共 5 页。</li>
+<li>首次用相对 <code>--folder-path .tmp-ppt/decks</code> 保存失败：<code>No such file or directory: &#39;.tmp-ppt/decks/q4-review.pptx&#39;</code>；改为绝对路径后保存成功，文件 38,406 字节。</li>
+<li>python-pptx 读回：5 页；表格 4 行 4 列；图表类型 <code>COLUMN_CLUSTERED</code>，1 个系列，类别 <code>[&#39;华东&#39;,&#39;华北&#39;,&#39;华南&#39;]</code>；正文与对比页文本一致。</li>
+<li>局限：未在真实 PowerPoint / Keynote 打开；未导出 PDF；未验证模板/品牌保真、动画、图片生成、超大 deck。</li>
+</ul>
+<h2>5 个对比维度</h2>
+<h3>实时 PowerPoint vs 文件型生成</h3>
+<div class="table-wrap"><table><thead><tr><th></th><th>实时 PowerPoint MCP</th><th>文件型（python-pptx 等）</th></tr></thead><tbody>
+<tr><td>依赖</td><td>桌面 PowerPoint + OS 权限</td><td>Python 库，跨平台</td></tr>
+<tr><td>效果</td><td>可调用真实排版 / 动画</td><td>基础形状 / 表格 / 图表</td></tr>
+<tr><td>模板保真</td><td>较高</td><td>取决于库能力</td></tr>
+<tr><td>自动化</td><td>受桌面应用与权限限制</td><td>易批量、易 CI</td></tr>
+<tr><td>适合</td><td>需要真实 PowerPoint 行为</td><td>结构化生成、批量报表</td></tr>
+</tbody></table></div>
+<p>实时路线效果好但依赖桌面应用；文件型可移植但会丢失动画与部分版式。选型先问“目标环境有没有 PowerPoint”。</p>
+<h3>模板保真 vs 从零生成</h3>
+<p>从零生成快，但品牌色、母版、字体、页脚都不一致；套模板保真度高，但占位符、版式选择与内容长度更难。复杂度顺序：</p>
+<ol>
+<li>从零、单页、固定版式；</li>
+<li>多页、统一主题；</li>
+<li>套模板、占位符填充；</li>
+<li>品牌审查、跨团队复用。</li>
+</ol>
+<p>不要假设“能生成一页”就能交付品牌 deck。</p>
+<h3>表格 / 图表 vs 纯文本</h3>
+<p>纯文本最容易验证；表格会暴露行列数与单元格文本；图表会暴露系列、类别、图表类型与数据源。实测中图表类型由数据自动选择为 <code>COLUMN_CLUSTERED</code>，但自动选择不等于业务上最合适。</p>
+<h3>OS 依赖 vs 跨平台</h3>
+<p>实时 PowerPoint 路线通常绑定 Windows/macOS 与桌面应用权限；文件型路线可在 Linux/CI 跑，但字体与渲染可能与桌面版不同。跨平台交付前必须在目标打开环境验证。</p>
+<h3>单页 vs 整套 deck</h3>
+<p>单页验证工具能力；整套 deck 验证页数、结构、主题一致、表格/图表、文件大小与打开速度。复杂度跳跃点在“结构与校验”，不是“再加一页”。</p>
+<h2>失败模式与验证方法</h2>
+<p>PPT 制作失败按六层拆：<strong>环境、路径、内容、版式、文件、编排</strong>。标 <code>[实测]</code> 的来自 2026-12-15 的本地验证，其余为演示文稿工程通用经验，需在目标环境复验。</p>
+<div class="table-wrap"><table><thead><tr><th>层次</th><th>失败模式</th><th>典型现象</th><th>根因</th><th>检测方法</th><th>缓解 / 验证</th></tr></thead><tbody>
+<tr><td>环境</td><td>未安装 PowerPoint</td><td>实时工具无法启动</td><td>OS / 桌面应用缺失</td><td>看启动错误</td><td>改用文件型路线 <code>[实测]</code></td></tr>
+<tr><td>环境</td><td>Python 版本不符</td><td>依赖安装失败</td><td>项目要求 3.12+</td><td>看 uv 日志</td><td>固定 Python 版本 <code>[实测]</code></td></tr>
+<tr><td>环境</td><td>字体缺失</td><td>中文方框 / 替换</td><td>目标机器无字体</td><td>打开检查</td><td>嵌入 / 指定字体</td></tr>
+<tr><td>路径</td><td>相对路径解析错</td><td>保存报 No such file</td><td>工具 cwd 与预期不同</td><td>看错误路径</td><td>用绝对路径 <code>[实测]</code></td></tr>
+<tr><td>路径</td><td>输出目录不存在</td><td>保存失败</td><td>未创建目录</td><td>检查目录</td><td>先建目录</td></tr>
+<tr><td>路径</td><td>无写权限</td><td>Permission denied</td><td>目录只读</td><td>看错误</td><td>换可写目录 / 修权限</td></tr>
+<tr><td>内容</td><td>要点过多</td><td>文本溢出</td><td>超过版式容量</td><td>打开检查</td><td>每页 ≤4 要点；拆页</td></tr>
+<tr><td>内容</td><td>表格行列错</td><td>数据错位</td><td>headers/rows 不对齐</td><td>读回表格</td><td>校验行列数 <code>[实测]</code></td></tr>
+<tr><td>内容</td><td>图表数据错</td><td>类别/系列错乱</td><td>数据对象结构错</td><td>读回 chart</td><td>校验 series/categories <code>[实测]</code></td></tr>
+<tr><td>内容</td><td>自动图表类型不合适</td><td>选了柱状但应折线</td><td>库自动判断</td><td>打开检查</td><td>显式指定类型（如支持）</td></tr>
+<tr><td>版式</td><td>模板占位符未填</td><td>空占位 / 默认文字</td><td>未匹配 layout</td><td>读回文本</td><td>检查每页占位符</td></tr>
+<tr><td>版式</td><td>动画 / 切换丢失</td><td>生成 deck 无动画</td><td>文件型库不支持</td><td>对比模板</td><td>明确不支持；换实时路线</td></tr>
+<tr><td>版式</td><td>图片生成依赖外部 API</td><td>图片失败</td><td>未配置 T2I 服务</td><td>看环境变量</td><td>不生成图；用本地图片</td></tr>
+<tr><td>文件</td><td>未调用 save</td><td>文件不存在</td><td>只加了内存中的页</td><td>检查输出目录</td><td>保存并读回 <code>[实测]</code></td></tr>
+<tr><td>编排</td><td>超大 deck</td><td>打开慢 / 内存高</td><td>一次生成太多页</td><td>看大小/页数</td><td>分批；分文件</td></tr>
+</tbody></table></div>
+<h3>最小证据清单</h3>
+<p>每次生成 deck 必须六项齐备：</p>
+<ol>
+<li>工具与版本（及运行方式：实时 / 文件型）；</li>
+<li>输出绝对路径与文件大小 / 哈希；</li>
+<li>页数与每页类型（标题 / 要点 / 表格 / 图表 / 对比）；</li>
+<li>表格行列数与关键单元格；</li>
+<li>图表类型、系列与类别；</li>
+<li>读回结果（python-pptx / PowerPoint 打开 / PDF 导出）。</li>
+</ol>
+<p>缺任意一项，“保存成功”就只是文件存在，不是可交付的 deck。</p>
+<h2>适用边界与“不建议”</h2>
+<h3>技术边界</h3>
+<ul>
+<li><strong>动画 / 切换 / 视频</strong>：文件型库通常不支持；需要实时 PowerPoint 或人工补充。</li>
+<li><strong>复杂模板</strong>：母版、占位符、SmartArt、透视表支持有限，逐项验证。</li>
+<li><strong>实时 PowerPoint</strong>：依赖桌面应用、OS 权限与文件锁；CI 不友好。</li>
+<li><strong>图片生成</strong>：外部 T2I API 需要配置；失败应可降级到本地图片。</li>
+<li><strong>超大 deck</strong>：分批生成；打开速度与内存需实测。</li>
+<li><strong>跨平台字体</strong>：生成机器与展示机器字体不同会替换；关键 deck 需目标机验证。</li>
+</ul>
+<h3>合规与安全边界</h3>
+<ul>
+<li><strong>敏感数据</strong>：客户数据、财务数据放本地文件；远程 T2I / 云端模板需确认数据流向。</li>
+<li><strong>凭证</strong>：图片生成 API key 用环境变量，不进 prompt / 仓库。</li>
+<li><strong>版权</strong>：模板、图片、字体许可证需核对。</li>
+<li><strong>Macro</strong>：不生成 / 不执行宏；打开未知宏 deck 需人工确认。</li>
+</ul>
+<h3>验证边界</h3>
+<div class="table-wrap"><table><thead><tr><th>验证层</th><th>方法</th><th>适用</th></tr></thead><tbody>
+<tr><td>文件</td><td>存在 / 大小 / 可解压</td><td>每次保存</td></tr>
+<tr><td>结构</td><td>页数 / slide 类型</td><td>每次生成</td></tr>
+<tr><td>文本</td><td>标题 / 正文读回</td><td>每页</td></tr>
+<tr><td>表格</td><td>行列 / 单元格</td><td>表格页</td></tr>
+<tr><td>图表</td><td>类型 / 系列 / 类别</td><td>图表页</td></tr>
+<tr><td>视觉</td><td>PowerPoint 打开 / PDF 导出</td><td>交付前</td></tr>
+</tbody></table></div>
+<p>不要只用“保存成功”作为成功标准。</p>
+<h3>运行边界</h3>
+<ul>
+<li><strong>绝对路径</strong>：输出目录用绝对路径。</li>
+<li><strong>先建目录</strong>：保存前确认目录存在。</li>
+<li><strong>小步生成</strong>：先 1 页，再整套。</li>
+<li><strong>保存后读回</strong>：文件级校验 + 内容级校验。</li>
+<li><strong>目标环境验证</strong>：关键 deck 在展示机器打开。</li>
+</ul>
+<h3>何时换路线</h3>
+<div class="table-wrap"><table><thead><tr><th>场景</th><th>更合适的路线</th></tr></thead><tbody>
+<tr><td>需要动画 / 真实排版</td><td>实时 PowerPoint MCP / 人工</td></tr>
+<tr><td>批量报表 deck</td><td>文件型 python-pptx / 模板填充</td></tr>
+<tr><td>品牌模板严格</td><td>模板 + 人工审查</td></tr>
+<tr><td>交互式演示</td><td>Web 幻灯片 / HTML</td></tr>
+<tr><td>超大 deck</td><td>拆分文件 / 专业工具</td></tr>
+</tbody></table></div>
+<h2>7 条非显而易见的取舍</h2>
+<h3>相对路径会在保存时翻车</h3>
+<p>实测 <code>--folder-path .tmp-ppt/decks</code> 在保存时报 <code>No such file or directory</code>；改成绝对路径后成功。文件型 MCP 的工作目录不总等于调用方目录，输出路径默认用绝对路径。</p>
+<h3>能生成页，不等于能交付 deck</h3>
+<p>生成 5 页只证明工具能加页；交付还需要模板、字体、表格/图表正确、目标机可打开、内容不溢出。选型时看读回与目标环境验证，不看“生成了 5 页”。</p>
+<h3>自动图表类型是默认值，不是业务判断</h3>
+<p>实测柱状数据被识别为 <code>COLUMN_CLUSTERED</code>；库能选类型，但不等于理解业务意图。图表类型、坐标轴、单位、标签仍需人工确认。</p>
+<h3>文件型路线用可移植换掉了动画</h3>
+<p>python-pptx 路线跨平台、易批量，但不保留动画、切换和部分 SmartArt。需要真实 PowerPoint 行为时，必须换实时路线或人工补。</p>
+<h3>图片生成是外部依赖，不是本地能力</h3>
+<p>图片工具依赖外部 T2I 服务；没配置就失败。把它当可选增强，默认用本地图片或纯版式，避免生成流程被外部 API 卡住。</p>
+<h3>表格读回能发现“看起来对”的错误</h3>
+<p>PPT 打开时表格可能看起来正常，但行列错位只有读回单元格才容易发现。生成后至少读回表头、行列数与关键单元格。</p>
+<h3>“生成完成”与“可展示”差两级</h3>
+<p>生成完成只证明文件写出；可展示还需要目标机打开、字体正常、内容不溢出、图表类别正确、无占位符残留。用户验收时应看这些，不是看文件大小。</p>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>来源</th><th>来源 URL</th><th>抓取时间</th><th>许可证</th><th>置信度</th></tr></thead><tbody>
+<tr><td><code>Ichigo3766/powerpoint-mcp</code> 11 工具</td><td>Skill Attest 本地实测</td><td>https://github.com/Ichigo3766/powerpoint-mcp</td><td>2026-12-15</td><td>MIT（仓库声明）</td><td>verified（行为）/ claimed（许可证）</td></tr>
+<tr><td>5 页 deck / 38,406 字节</td><td>本地实测</td><td>—</td><td>2026-12-15</td><td>自有记录</td><td>verified</td></tr>
+<tr><td>python-pptx 读回 4×4 表格 / COLUMN_CLUSTERED</td><td>本地实测</td><td>https://python-pptx.readthedocs.io/</td><td>2026-12-15</td><td>MIT</td><td>verified（行为）</td></tr>
+<tr><td>相对路径保存失败</td><td>本地实测</td><td>—</td><td>2026-12-15</td><td>自有记录</td><td>verified</td></tr>
+<tr><td>实时 PowerPoint 路线</td><td><code>ykuwai/ppt-mcp</code> README</td><td>https://github.com/ykuwai/ppt-mcp</td><td>2026-12-15</td><td>MIT（仓库声明）</td><td>claimed</td></tr>
+</tbody></table></div>
+<p>置信度标注：实测项 = verified；README / 文档项 = claimed。本页不含“已验证生产可用”类表述；实时 PowerPoint、模板保真、动画、PDF 导出、图片生成、跨平台字体明确标注为未验证。</p>
+<h2>证据覆盖范围</h2>
+<ul>
+<li><strong>已完成</strong>：文件型 PowerPoint MCP 创建 5 页 deck（标题、要点、4×4 表格、柱状图、对比页），保存为 38,406 字节 pptx。</li>
+<li><strong>已完成</strong>：python-pptx 读回：5 页、表格 4×4、图表 <code>COLUMN_CLUSTERED</code> / 1 系列 / 3 类别，正文一致。</li>
+<li><strong>已完成</strong>：复现相对 <code>--folder-path</code> 保存失败，绝对路径成功。</li>
+<li><strong>未验证</strong>：真实 PowerPoint / Keynote 打开、模板/品牌保真、动画/切换、PDF 导出、图片生成 API、大 deck、跨平台字体。这些需要在你的环境复验，本页不把它们写成已完成。</li>
+</ul>
+<blockquote><p>本页是场景技能组合文章，不构成“生产可用”承诺。若你在自己的项目复验，请保留工具版本、输出路径、页数、表格/图表读回结果、文件哈希与目标环境打开结果。</p></blockquote>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

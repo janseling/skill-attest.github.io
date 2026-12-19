@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Skill Attest 博客 · 2/3</title>
+    <meta name="description" content="关于 Agent Skill、MCP 生态与技能路由的不定期文章。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/page/2/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Skill Attest 博客 · 2/3" />
+    <meta property="og:description" content="关于 Agent Skill、MCP 生态与技能路由的不定期文章。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/page/2/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../../assets/blog.css" />
+    <script src="../../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../../#capabilities">能力</a>
+          <a href="../../../#how">工作方式</a>
+          <a href="../../../#quickstart">接入</a>
+          <a href="../../../#pricing">订阅</a>
+          <a href="../../../#boundaries">设计原则</a>
+          <a href="../../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../../en/blog/index.html" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<header class="blog-head">
+  <h1>Agent Skill 观察</h1>
+  <p class="blog-lede">关于技能路由、MCP 生态与 AI Agent 工具链的不定期笔记。</p>
+</header>
+<ul class="post-list">
+  <li>
+    <a class="post-card" href="matrix-failure-mode/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">内容矩阵</span><span class="tag">失败模式</span><span class="tag">故障排查</span><span class="tag">症状排查</span><span class="tag">MCP</span></p>
+      <h2>失败模式 × 排查矩阵：从症状到验证与缓解的排查入口</h2>
+      <p>把 14 类高频失败模式（静默重算、路径写歪、环境未激活、版本/年度错配、解析截断、选择器 flaky、PII 越界、假成功等）对照症状、高概率原因、验证动作、缓解/降级与对应场景页。区分 M9.20 本机实测（verified）与 CP 文档级（claimed），给出排查顺序、判定规则与证据边界。</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="matrix-host-scenario/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">内容矩阵</span><span class="tag">宿主 × 场景</span><span class="tag">MCP</span><span class="tag">宿主兼容</span></p>
+      <h2>宿主 × 场景矩阵：8 类宿主怎么接、能跑到哪一级</h2>
+      <p>把 Claude Code、Claude Desktop、Cursor、VS Code、Windsurf、Cline、Codex/CLI 与通用 MCP/HTTP 八类宿主，对照 12 个场景的接入方式、支持等级、认证与数据边界。区分文档级 L2 与本机实测 L4，附 14 类失败模式、选型判断与换路线条件。</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="matrix-industry-scenario/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">内容矩阵</span><span class="tag">行业 × 场景</span><span class="tag">行业优先级</span><span class="tag">合规边界</span><span class="tag">MCP</span></p>
+      <h2>行业 × 场景矩阵：8 类行业的场景优先级、合规差异与误用边界</h2>
+      <p>把软件/SaaS、电商/零售、金融/会计/税务、法律/专业服务、科研/教育、运营/供应链、客服/支持、内容/设计/营销 8 类行业，对照 59 个场景中的高优先项、关键数据与合规约束、已验证与待验证路线、不建议直接用的场景。区分已验证 L3.5/L4 与 CP 文档级，附 12 类失败模式、行业优先级判断与证据边界。</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="matrix-role-host/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">内容矩阵</span><span class="tag">角色 × 宿主</span><span class="tag">权限边界</span><span class="tag">宿主兼容</span><span class="tag">MCP</span></p>
+      <h2>角色 × 宿主矩阵：7 类角色在 7 类宿主上的推荐组合与权限边界</h2>
+      <p>把 7 类角色（软件工程、QA/测试、数据分析、产品/设计、业务运营、财务/法务、科研/内容）与 7 类宿主（Claude Code、Claude Desktop、Cursor、VS Code、Windsurf、Cline、通用 MCP）放进同一张矩阵。给出每格推荐场景与技能、主要风险、组合判断、权限/凭证冲突、12 类失败模式与证据边界；区分已验证（L4）与文档级（L2/CP）。</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="matrix-scenario-skill-stacks/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">内容矩阵</span><span class="tag">场景技能组合</span><span class="tag">场景总览</span><span class="tag">证据等级</span><span class="tag">MCP</span></p>
+      <h2>场景 × 技能栈总览：59 个场景的证据分层与选型入口</h2>
+      <p>把 59 个合格场景放进同一张矩阵：21 个已验证场景页、23 个 CP-A/B 文档级页面、15 个 CP-C 约束型页面。给出按证据等级选型的规则、10 个高置信组合、10 个需先验证的组合、12 类矩阵误用失败模式与证据边界。</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="matrix-skill-alternatives/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">内容矩阵</span><span class="tag">技能替代</span><span class="tag">技能组合</span><span class="tag">切换成本</span><span class="tag">MCP</span></p>
+      <h2>技能替代与组合矩阵：同场景换路线、降级与角色分工</h2>
+      <p>把 19 个场景的锚点技能、替代/降级路线、角色分工、切换成本与证据口径放进同一张矩阵。对比 Playwright MCP 与 Puppeteer/openchrome/测试运行器、Figma 桥接与官方只读、arxiv 与 arxiv-latex、本地发票 PDF 与地区电子发票、本地 Qdrant 与托管、确定性税务引擎与 LLM 估算、本地知识库与企业权限，附 10 类失败模式与换路线规则。</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="matrix-workflow-bundle/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">内容矩阵</span><span class="tag">工作流</span><span class="tag">技能组合</span><span class="tag">交接契约</span><span class="tag">MCP</span></p>
+      <h2>多技能工作流怎么组合：2–4 技能链、交接契约与降级路线</h2>
+      <p>把已验证的多技能工作流放进同一张矩阵：浏览器→测试→报表、SQL→图表、arXiv→PDF、ast-grep→测试、API 契约→流程、PPT/发票/学术写作的生成→读回、提示词版本→评估集、税务 MCP/CLI 交叉核对、知识库与向量库评测。给出角色分工、入口/出口产物、交接契约、失败处理与降级路线，附 12 类失败模式与证据口径。</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="meeting-notes/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">场景技能组合</span><span class="tag">会议纪要</span><span class="tag">语音转写</span><span class="tag">待办</span><span class="tag">MCP</span></p>
+      <h2>会议纪要怎么做得可执行：转写、说话人分段与待办模板</h2>
+      <p>用文档级证据梳理会议纪要场景的技能组合：Parakeet 本地转写、Whisper 实时转写、Apple SpeechAnalyzer 本地转写，以及“先转写再分段再摘要”的顺序。明确这是 L2 文档证据与组合假设，转写不等于纪要，附 12 类失败模式与本地验证清单。</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="official-writing/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">场景技能组合</span><span class="tag">公文写作</span><span class="tag">约束型方案</span><span class="tag">供给审计</span><span class="tag">MCP</span></p>
+      <h2>公文写作为什么暂不建议直接采用技能组合：误判复核、供给审计与模板/人工路线</h2>
+      <p>M9.8 供给审计（2026-12-11）显示公文写作热度约 297 万，首轮 8 个候选经复核后核心供给为 0：word-mcp-live（303★）是 Word 文档工具而非公文写作，其余多为 WordPress 关键词擦边。本文是约束型供给审计页，不是工具推荐：说明为何不建议直接采用、如何用模板/结构化输出/人工复核替代、5 个对比维度、12 类失败模式与自建/补测条件。</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="paper-search-review/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">场景技能组合</span><span class="tag">论文检索</span><span class="tag">文献综述</span><span class="tag">MCP</span></p>
+      <h2>论文检索与综述怎么做得可追溯：多源检索、筛选与引用链</h2>
+      <p>论文检索与综述的重点是多源检索、可复现筛选与引用链核对，而不是只查 arXiv。对比 arXiv 单源与多源数据库、检索式与筛选协议、引用链前向/后向追踪、BibTeX 与 DOI 核对，说明 arXiv-only 的覆盖局限，附 11 类失败模式与证据清单。文档级证据（L2），需本地复验。</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="procurement/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">场景技能组合</span><span class="tag">采购管理</span><span class="tag">ERP</span><span class="tag">招标</span><span class="tag">MCP</span></p>
+      <h2>采购管理怎么组合才可核对：外部招标、内部 ERP 与审批草稿</h2>
+      <p>用地区招标 MCP 检索公开采购信息，再用 ERP MCP 核对供应商、物料与采购单，最后生成审批草稿。本文按文档级证据（L2）与组合假设（H）说明这条链路，覆盖地区覆盖错、ERP 字段不匹配、汇率与税、审批链缺失等失败模式，并列出必须在本机复验的清单。</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="prompt-optimization/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">场景技能组合</span><span class="tag">提示词工程</span><span class="tag">评估</span><span class="tag">回归</span><span class="tag">MCP</span></p>
+      <h2>提示词工程优化怎么做得可回归：版本化、20 条评估集与严格输出契约</h2>
+      <p>用本地提示词 MCP 管理提示词版本，并用 20 条合成工单评估集做 v1→v2 回归：对比 JSON 可解析率、枚举合规率与完全匹配率（0/20 → 20/20），覆盖参数校验、版本历史/对比、%clean 修饰符位置、推理模型输出预算与云端模型数据边界，附 15 类失败模式与六项证据清单。</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="sales-training/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">场景技能组合</span><span class="tag">销售培训</span><span class="tag">约束型方案</span><span class="tag">内容运营</span><span class="tag">MCP</span></p>
+      <h2>销售培训为什么没有可推荐的技能：零供给审计、人工+内容路线与自建条件</h2>
+      <p>这是一篇约束型供给审计页，不是工具推荐。M9.8 供给审计（2026-12-11 快照）显示销售培训可信候选为 0，没有任何核心技能，供给层判定为 C（供给不足）。本文说明需求与供给的错配、人工+内容+通用工具的替代流程、5 个对比维度、失败模式与自建/补测条件，不声称任何本地或宿主验证。</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="spreadsheet-reporting/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">场景技能组合</span><span class="tag">表格处理</span><span class="tag">报表</span><span class="tag">MCP</span></p>
+      <h2>表格处理与报表怎么做得可复核：报表组装、校验与对账</h2>
+      <p>报表的重点不是读写单元格，而是把多源数据组装成可复核的报表：口径一致、合计可重算、跨表可对账、格式与公式保真。对比本地 XLSX 与 Google Sheets、写值与写公式、单表与多源、生成与对账，附 11 类失败模式与证据清单。文档级证据（L2），需本地复验。</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="supply-chain-management/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">场景技能组合</span><span class="tag">供应链管理</span><span class="tag">约束型方案</span><span class="tag">供给审计</span><span class="tag">MCP</span></p>
+      <h2>供应链管理为什么暂不建议直接采用技能组合：供给审计、拆分路线与自建条件</h2>
+      <p>M9.8 供给审计（2026-12-11）显示供应链管理热度约 690 万，但复核后仅 2 个可信候选（supply-chain-mcp 5★、inventory 3★），D2/D3 未达标。本文是约束型供给审计页，不是工具推荐：说明为何不建议直接采用、如何拆入采购/物流/库存、用 SQL/表格/人工复核的替代流程、5 个对比维度、12 类失败模式与自建/补测条件。</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="system-design/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">场景技能组合</span><span class="tag">系统设计</span><span class="tag">架构图</span><span class="tag">UML</span><span class="tag">MCP</span></p>
+      <h2>系统设计怎么做得可评审：UML 时序、AWS 架构图与校验先行</h2>
+      <p>用两个本地 MCP 把需求变成可校验的时序图与 AWS 架构图：UML 生成 SVG/PNG、架构模型校验（悬空端点/孤立节点/自动修复）、自包含交互 HTML、相对输出路径陷阱、远程 PlantUML 数据出境风险，附 15 类失败模式与六项证据清单。</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="tax-planning/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">场景技能组合</span><span class="tag">税务筹划</span><span class="tag">美国个税</span><span class="tag">MCP</span></p>
+      <h2>美国个税筹划怎么做到确定性可复核：本地税务引擎、45 个 MCP 工具与 fail-closed 边界</h2>
+      <p>用 irs-taxpayer-mcp 1.3.1 的 45 个本地工具做 TY2024–TY2026 美国个人税务测算：联邦税、标准/分项扣除、Roth 转换情景、季度预缴、资本利得、州税对比与本地 CLI；覆盖缺字段、错误年度、未覆盖州、旧年州税率表、明细与汇总差异、PII 字段拒绝与隐私边界，附 16 类失败模式与六项证据清单。</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="ticket-handling/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">场景技能组合</span><span class="tag">工单处理</span><span class="tag">约束型方案</span><span class="tag">客服运营</span><span class="tag">MCP</span></p>
+      <h2>工单处理为什么暂时没有可推荐的技能组合：供给审计、与智能客服/售后支持的边界与替代流程</h2>
+      <p>基于 M9.8 §10（2026-12-11）供给审计，工单处理只有 2 个可信候选（Invgate 4★、Jitbit 3★），低于场景页 ≥3 的门槛，且与智能客服、售后支持共享供给。本页不推荐直接采用，而是给出工单导出/CSV 替代流程、验收检查、失败模式与自建条件。</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="translation-localization/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">场景技能组合</span><span class="tag">翻译与本地化</span><span class="tag">术语表</span><span class="tag">i18n</span><span class="tag">MCP</span></p>
+      <h2>翻译与本地化怎么做得可审校：术语表、占位符保护与回译</h2>
+      <p>用文档级证据梳理翻译与本地化场景的技能组合：Lara Translate 的术语表/翻译记忆、Folio 的排版保留、fukidashi 的漫画本地化，以及“先术语再翻译再排版”的顺序。明确区分内容翻译与软件本地化，附 12 类失败模式与本地验证清单。</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="ui-design/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">场景技能组合</span><span class="tag">UI 设计</span><span class="tag">Figma</span><span class="tag">MCP</span></p>
+      <h2>UI 设计怎么做得可控：Figma 读取、Token 提取与受控修改的边界</h2>
+      <p>用 Figma MCP 桥接把设计文件读成可评审的结构化信息（设计上下文、变量/Token、自动布局），并在受控范围内小步修改。对比只读与可写、npx 与插件、限流与稳定性、宿主覆盖与误改风险，附 12 类失败模式与文档级证据清单。本文为文档级证据，需在本机与宿主端复验。</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="unit-testing/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">场景技能组合</span><span class="tag">单元测试</span><span class="tag">测试执行</span><span class="tag">flaky</span><span class="tag">MCP</span></p>
+      <h2>单元测试怎么做得可验证：先跑后生成、沙箱执行与 flaky 隔离</h2>
+      <p>用文档级证据梳理单元测试场景的技能组合：court-jester 的静态分析与沙箱执行、ureport 的报告与 flaky 隔离、pytest 调试工具，以及“先跑现有测试再生成”的顺序。明确这是 L2 文档证据与组合假设，附 12 类失败模式与本地验证清单。</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="user-research/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">场景技能组合</span><span class="tag">用户研究</span><span class="tag">问卷</span><span class="tag">MCP</span></p>
+      <h2>用户研究怎么用问卷做得可核对：生成、分发、回收与分析</h2>
+      <p>用问卷 MCP 把研究问题变成结构化问卷，完成分发、回收、清洗与分析。本文按文档级证据（L2）与组合假设（H）说明这条链路，并明确它只覆盖问卷，不替代访谈、可用性测试与画像；覆盖样本偏差、低回收、开放题编码主观与 PII 等失败模式。</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="ux-optimization/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">场景技能组合</span><span class="tag">用户体验优化</span><span class="tag">约束型方案</span><span class="tag">MCP</span></p>
+      <h2>用户体验优化为什么没有可信 MCP：2 个候选下的可用性测试审计</h2>
+      <p>M9.8 供给审计（2026-12-11）记录用户体验优化热度 125 万、可信候选 2 个（accessibility 2★），供给不足。本文说明为什么当前不建议直接采用，给出可用性测试、无障碍审计、埋点与 A/B 等替代流程、验收检查与自建条件。</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="api-testing/">
+      <p class="post-meta"><time datetime="2026-12-15">2026-12-15</time><span class="tag">场景技能组合</span><span class="tag">接口测试</span><span class="tag">OpenAPI</span><span class="tag">MCP</span></p>
+      <h2>接口测试怎么做得安全：OpenAPI、鉴权与写后读</h2>
+      <p>让 AI 在本地完成 API 冒烟、契约与回归测试。对比 OpenAPI 与 Postman Collection、本地与远程 MCP、只读与写操作、单请求与请求流、断言与响应 diff，附 15 类失败模式与六项证据清单。</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="compliance-privacy-audit/">
+      <p class="post-meta"><time datetime="2026-12-15">2026-12-15</time><span class="tag">场景技能组合</span><span class="tag">合规审计</span><span class="tag">隐私保护</span><span class="tag">MCP</span></p>
+      <h2>合规与隐私审计怎么做得可追溯：本地脱敏、规则对照与代码扫描</h2>
+      <p>用本地 MCP 把“先脱敏、再对照规则、再代码扫描、最后留证”串成可复查链路。对比本地脱敏与云端 DLP、规则知识库与代码扫描、正则与 AST、可逆脱敏与就地红字，附 15 类失败模式与六项证据清单。</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="knowledge-base/">
+      <p class="post-meta"><time datetime="2026-12-15">2026-12-15</time><span class="tag">场景技能组合</span><span class="tag">知识库</span><span class="tag">RAG</span><span class="tag">MCP</span></p>
+      <h2>知识库建设怎么做得可维护：本地索引、检索、新增与删除</h2>
+      <p>用本地知识库 MCP 把 Markdown 笔记建成可检索、可引用、可更新的语料：覆盖多知识库、dense 与 hybrid、标签筛选、路由推荐、新增与删除刷新、变更审计，附 15 类失败模式与六项证据清单。</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="ppt-creation/">
+      <p class="post-meta"><time datetime="2026-12-15">2026-12-15</time><span class="tag">场景技能组合</span><span class="tag">PPT</span><span class="tag">演示文稿</span><span class="tag">MCP</span></p>
+      <h2>PPT 制作怎么做得可交付：文件型 MCP、版式与读回校验</h2>
+      <p>用文件型 PowerPoint MCP 把大纲变成可读回的演示文稿。对比实时 PowerPoint 与文件型生成、模板保真度、表格与图表能力、OS 依赖、单页与整套 deck，附 15 类失败模式与六项证据清单。</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="vector-db-selection/">
+      <p class="post-meta"><time datetime="2026-12-15">2026-12-15</time><span class="tag">场景技能组合</span><span class="tag">向量数据库</span><span class="tag">Qdrant</span><span class="tag">选型</span></p>
+      <h2>向量数据库选型怎么做得可复现：本地 Qdrant 评测、维度与依赖陷阱</h2>
+      <p>用本地 Qdrant + Ollama embedding 跑固定查询集，记录召回、延迟、过滤与 hybrid 结果。对比托管与自托管、维度兼容、dense 与 hybrid、延迟与召回、依赖稳定性，附 15 类失败模式与六项证据清单。</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="automated-testing/">
+      <p class="post-meta"><time datetime="2026-12-14">2026-12-14</time><span class="tag">场景技能组合</span><span class="tag">自动化测试</span><span class="tag">Playwright</span><span class="tag">MCP</span></p>
+      <h2>自动化测试怎么落地：Playwright MCP 与 Test 的分工</h2>
+      <p>让 AI 助手把一段浏览器操作变成可重复、可核查的测试。对比 MCP 探索与 Playwright Test 执行、快照与语义定位、单用例与套件、本地与 CI、单引擎与多引擎，附 14 类失败模式与六项证据清单。</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="code-refactoring/">
+      <p class="post-meta"><time datetime="2026-12-14">2026-12-14</time><span class="tag">场景技能组合</span><span class="tag">代码重构</span><span class="tag">ast-grep</span><span class="tag">代码质量</span></p>
+      <h2>代码重构怎么做得可验证：结构搜索、重写与测试</h2>
+      <p>用 ast-grep 做结构化搜索与重写，而不是正则硬替换。对比语法匹配与语义重命名、预览与应用、单文件与跨文件、重写与测试、AST 与正则，附 15 类失败模式与六项证据清单。</p>
+    </a>
+  </li>
+</ul>
+<nav class="blog-pagination" aria-label="分页">
+  <ol class="pagination-list">
+    <li class="page-prev"><a href="../../">← 上一页</a></li>
+    <li class="page-summary">第 2 页 / 共 3 页</li>
+    <li class="page-next"><a href="../3/">下一页 →</a></li>
+  </ol>
+</nav>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

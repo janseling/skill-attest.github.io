@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>供应链管理为什么暂不建议直接采用技能组合：供给审计、拆分路线与自建条件 · Skill Attest 博客</title>
+    <meta name="description" content="M9.8 供给审计（2026-12-11）显示供应链管理热度约 690 万，但复核后仅 2 个可信候选（supply-chain-mcp 5★、inventory 3★），D2/D3 未达标。本文是约束型供给审计页，不是工具推荐：说明为何不建议直接采用、如何拆入采购/物流/库存、用 SQL/表格/人工复核的替代流程、5 个对比维度、12 类失败模式与自建/补测条件。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/supply-chain-management/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="供应链管理为什么暂不建议直接采用技能组合：供给审计、拆分路线与自建条件 · Skill Attest 博客" />
+    <meta property="og:description" content="M9.8 供给审计（2026-12-11）显示供应链管理热度约 690 万，但复核后仅 2 个可信候选（supply-chain-mcp 5★、inventory 3★），D2/D3 未达标。本文是约束型供给审计页，不是工具推荐：说明为何不建议直接采用、如何拆入采购/物流/库存、用 SQL/表格/人工复核的替代流程、5 个对比维度、12 类失败模式与自建/补测条件。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/supply-chain-management/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/supply-chain-management/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">场景技能组合</span><span class="tag">供应链管理</span><span class="tag">约束型方案</span><span class="tag">供给审计</span><span class="tag">MCP</span></p>
+    <h1>供应链管理为什么暂不建议直接采用技能组合：供给审计、拆分路线与自建条件</h1>
+    <p class="blog-lede">M9.8 供给审计（2026-12-11）显示供应链管理热度约 690 万，但复核后仅 2 个可信候选（supply-chain-mcp 5★、inventory 3★），D2/D3 未达标。本文是约束型供给审计页，不是工具推荐：说明为何不建议直接采用、如何拆入采购/物流/库存、用 SQL/表格/人工复核的替代流程、5 个对比维度、12 类失败模式与自建/补测条件。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>用户搜“供应链管理 技能 / MCP”时，真正要的是四件事：</p>
+<ol>
+<li><strong>需求与供给对得上</strong>：先知道这个场景到底有没有可用技能，而不是被“热度高”误导；</li>
+<li><strong>边界说得清</strong>：供应链横跨采购、物流、库存，单一技能很难覆盖全链路；</li>
+<li><strong>有替代路线</strong>：在没有合格技能时，用 ERP 导出 + SQL + 表格 + 人工复核也能跑通；</li>
+<li><strong>有自建/补测判据</strong>：什么条件下值得自己写或继续补测，而不是盲目接入一个低星仓库。</li>
+</ol>
+<blockquote><p>一句话：本页不是“推荐一个供应链 MCP”，而是<strong>用供给审计说明当前为什么不建议直接采用，并给出拆分与替代路线</strong>。</p></blockquote>
+<h2>前置条件</h2>
+<div class="table-wrap"><table><thead><tr><th>前置</th><th>说明</th><th>缺失时的表现</th></tr></thead><tbody>
+<tr><td>主数据</td><td>SKU、供应商、BOM、仓库编码</td><td>对账口径对不上，指标失真</td></tr>
+<tr><td>需求预测口径</td><td>预测周期、粒度、误差容忍</td><td>补货与库存策略无依据</td></tr>
+<tr><td>库存策略</td><td>安全库存、补货点、周转目标</td><td>缺货与积压无法判断</td></tr>
+<tr><td>物流与承运商数据</td><td>在途、时效、运费、追踪号</td><td>履约核对缺依据</td></tr>
+<tr><td>系统访问</td><td>ERP/OMS 只读导出权限</td><td>只能手工抄数，易错</td></tr>
+<tr><td>指标口径</td><td>周转率、缺货率、履约时效定义</td><td>结论不可比</td></tr>
+<tr><td>数据脱敏</td><td>供应商与价格属敏感信息</td><td>合规风险</td></tr>
+<tr><td>合规边界</td><td>是否涉及招投标、合同、税务</td><td>越界操作</td></tr>
+</tbody></table></div>
+<h2>为什么当前不建议直接采用</h2>
+<p>M9.8 §10（2026-12-11）供给审计对“供应链管理”的结论是 <strong>C 类：供给不足</strong>。事实如下：</p>
+<ul>
+<li><strong>热度约 690 万</strong>（Bing 中文结果数代理值，D1 通过）；</li>
+<li><strong>首轮可信候选 3 个，复核后 2 个</strong>：<code>supply-chain-mcp</code>（5★）、<code>inventory</code>（3★）；</li>
+<li><strong>供给层判定 C</strong>：D2（场景页最低 ≥3 个可信技能）与 D3（≥2 个核心适配）均未达标；</li>
+<li><strong>复核说明</strong>：供给不足，拆入采购 / 物流 / 库存。</li>
+</ul>
+<p>这意味着两件事。第一，数量不够：2 个候选低于 D2 的 3 个门槛，且星级很低，无法组成“检索 / 执行 / 校验”分工明确的组合（D5）。第二，质量存疑：D3 要求至少 2 个核心适配、至少 1 个有可核验能力证据，而这两个候选的适配度与证据都未在本轮审计中确认。</p>
+<p>因此本页<strong>不提供“推荐组合”</strong>，只提供约束、替代路线与自建判据。以上均为桌面研究（<code>gh search repos</code> 快照），标注为 claimed，<strong>未在本机或宿主端到端实测</strong>。</p>
+<h2>可行的替代流程</h2>
+<p>在没有合格技能时，供应链管理可以拆成三条独立路线，各自用通用工具跑通：</p>
+<ol>
+<li><strong>采购</strong>：走 <code>../procurement/</code> 的路线，用 ERP 导出采购订单与供应商主数据，做比价、到货与对账；</li>
+<li><strong>物流</strong>：走 <code>../logistics-optimization/</code> 的路线，用运费与在途数据做时效与成本分析；</li>
+<li><strong>库存</strong>：走 <code>../inventory-management/</code> 的路线，用库存快照做周转、缺货与补货建议。</li>
+</ol>
+<p>通用工具替代流程（不依赖专用技能）：</p>
+<ol>
+<li>从 ERP/OMS 导出只读 CSV（采购订单、库存快照、在途、收货记录）；</li>
+<li>用 SQL 做对账与指标计算（周转率、缺货率、履约时效），口径写进查询而不是口头约定；</li>
+<li>用表格做人工复核与例外清单（超期未到、负库存、异常价格）；</li>
+<li>需要写回时走人工审批，小范围、可回滚，并记录变更前后值；</li>
+<li>留证：导出文件、SQL、指标结果、例外清单与审批记录。</li>
+</ol>
+<h2>5 个对比维度</h2>
+<h3>一体化供应链套件 vs 拆分场景</h3>
+<div class="table-wrap"><table><thead><tr><th>路线</th><th>覆盖范围</th><th>供给现状（M9.8）</th><th>判断</th></tr></thead><tbody>
+<tr><td>一体化供应链技能</td><td>采购 + 物流 + 库存</td><td>复核后仅 2 个低星候选</td><td>不建议直接采用</td></tr>
+<tr><td>拆分三场景</td><td>各自独立</td><td>采购/物流为 B 类，库存为 C 类</td><td>按场景分别评估</td></tr>
+</tbody></table></div>
+<p>供应链的“一体化”在业务上成立，但在技能供给上不成立：没有一个候选能同时覆盖三条链路。强行用一个低星仓库当“全链路方案”，会把采购、物流、库存的失败模式混在一起，难以定位。</p>
+<h3>通用 ERP 接口 vs 供应链专用技能</h3>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th>通用 ERP 接口</th><th>供应链专用技能</th></tr></thead><tbody>
+<tr><td>覆盖</td><td>宽但浅，需自己编排</td><td>窄但可能更深</td></tr>
+<tr><td>供给</td><td>取决于你的 ERP 是否有 API</td><td>审计显示不足</td></tr>
+<tr><td>风险</td><td>权限大、写回需审批</td><td>低星仓库维护不确定</td></tr>
+</tbody></table></div>
+<p>通用 ERP 接口的优势是“你本来就有”，劣势是权限大、需要自己写编排与校验；专用技能的优势是开箱即用，但当前供给不足以支撑推荐。</p>
+<h3>只读分析 vs 写回执行</h3>
+<div class="table-wrap"><table><thead><tr><th>动作</th><th>风险</th><th>建议</th></tr></thead><tbody>
+<tr><td>只读导出 + SQL 分析</td><td>低</td><td>默认起点</td></tr>
+<tr><td>小范围写回（补货、状态）</td><td>中</td><td>人工审批 + 回滚</td></tr>
+<tr><td>批量改价/自动下单</td><td>高</td><td>不建议在供给未验证时做</td></tr>
+</tbody></table></div>
+<p>供应链写回直接影响采购与履约，供给未验证时只做只读分析，写回一律走人工审批。</p>
+<h3>桌面研究供给 vs 实际可用性</h3>
+<div class="table-wrap"><table><thead><tr><th>证据层</th><th>含义</th><th>本页状态</th></tr></thead><tbody>
+<tr><td>桌面研究（claimed）</td><td>仓库存在、星级、描述</td><td>有（M9.8 快照）</td></tr>
+<tr><td>文档级（L2）</td><td>README 给出配置/命令</td><td>未复核</td></tr>
+<tr><td>本地实测（verified）</td><td>本机跑通</td><td>未做</td></tr>
+</tbody></table></div>
+<p>星级与描述只能说明“仓库存在”，不能说明“能跑通你的供应链流程”。本页不把 claimed 写成 verified。</p>
+<h3>自建轻量技能 vs 采购 SaaS</h3>
+<div class="table-wrap"><table><thead><tr><th>路线</th><th>成本</th><th>可控性</th><th>适用</th></tr></thead><tbody>
+<tr><td>自建轻量技能</td><td>中（开发 + 维护）</td><td>高</td><td>流程稳定、数据敏感</td></tr>
+<tr><td>采购 SaaS</td><td>高（订阅）</td><td>低</td><td>需要成熟全链路</td></tr>
+<tr><td>通用工具 + 人工</td><td>低</td><td>中</td><td>先验证需求</td></tr>
+</tbody></table></div>
+<h2>失败模式与验证</h2>
+<div class="table-wrap"><table><thead><tr><th>层次</th><th>失败模式</th><th>典型现象</th><th>根因</th><th>检测方法</th><th>缓解 / 验证</th></tr></thead><tbody>
+<tr><td>供给</td><td>低星仓库停更</td><td>安装后无法启动</td><td>维护不足</td><td>看最近提交与 issue</td><td>先做最小验证再依赖</td></tr>
+<tr><td>供给</td><td>关键词擦边</td><td>功能与供应链无关</td><td>检索命中描述词</td><td>读 README 与工具列表</td><td>人工复核核心适配</td></tr>
+<tr><td>数据</td><td>主数据不一致</td><td>对账对不上</td><td>SKU/供应商编码不统一</td><td>抽样比对</td><td>先做主数据清洗</td></tr>
+<tr><td>数据</td><td>库存快照过期</td><td>补货建议失真</td><td>导出时间与口径不明</td><td>记录导出时间</td><td>固定快照时点</td></tr>
+<tr><td>指标</td><td>周转率口径不一</td><td>结论不可比</td><td>分子分母定义不同</td><td>写死 SQL 口径</td><td>口径进查询</td></tr>
+<tr><td>流程</td><td>只读与写回混用</td><td>误改生产数据</td><td>权限未隔离</td><td>检查 scope</td><td>读写分离</td></tr>
+<tr><td>流程</td><td>批量写回无审批</td><td>错误放大</td><td>缺人工闸门</td><td>审计变更记录</td><td>小范围 + 审批</td></tr>
+<tr><td>物流</td><td>在途数据缺失</td><td>履约时效算不出</td><td>承运商数据未接入</td><td>检查字段</td><td>补数据源</td></tr>
+<tr><td>合规</td><td>供应商价格外泄</td><td>敏感信息进公开页</td><td>用真实数据做样例</td><td>检查样例</td><td>只用脱敏数据</td></tr>
+<tr><td>集成</td><td>多系统字段映射错</td><td>数量/金额错位</td><td>字段名相似含义不同</td><td>字段映射表</td><td>显式映射 + 校验</td></tr>
+<tr><td>规模</td><td>大批量导出超时</td><td>任务中断</td><td>未分页/分批</td><td>监控耗时</td><td>分批 + 断点续跑</td></tr>
+<tr><td>验证</td><td>只信“跑通了”</td><td>结果错未发现</td><td>无对账</td><td>独立重算</td><td>抽样对账</td></tr>
+</tbody></table></div>
+<h2>证据清单与边界</h2>
+<div class="table-wrap"><table><thead><tr><th>项</th><th>状态</th><th>说明</th></tr></thead><tbody>
+<tr><td>热度约 690 万</td><td>claimed</td><td>M9.8 §10，Bing 中文结果数代理值</td></tr>
+<tr><td>复核后 2 个可信候选</td><td>claimed</td><td>supply-chain-mcp 5★、inventory 3★</td></tr>
+<tr><td>供给层 C</td><td>claimed</td><td>D2/D3 未达标</td></tr>
+<tr><td>拆分建议（采购/物流/库存）</td><td>claimed</td><td>M9.8 复核说明</td></tr>
+<tr><td>本机/宿主实测</td><td>未验证</td><td>本页未执行</td></tr>
+<tr><td>组合可行性（D5）</td><td>未验证</td><td>供给不足，未组组合</td></tr>
+</tbody></table></div>
+<p>边界：本页是约束型供给审计，不是工具评测；不声称任何仓库“可用/生产就绪”；不虚构版本、运行结果或基准。</p>
+<h2>什么条件下值得自建/补测</h2>
+<ul>
+<li><strong>需求稳定且高频</strong>：供应链流程每月重复、口径固定，自建轻量技能摊薄成本；</li>
+<li><strong>数据敏感</strong>：供应商价格、合同不宜走第三方 SaaS，自建更可控；</li>
+<li><strong>已有 ERP API</strong>：只读导出与写回接口齐全，自建只是编排与校验；</li>
+<li><strong>补测触发</strong>：出现新的高星、核心适配候选，且 README 给出可复制配置，再按 D2/D3 复核；</li>
+<li><strong>不建议补测</strong>：仅关键词擦边、无工具列表、无维护迹象的仓库。</li>
+</ul>
+<h2>非显而易见取舍</h2>
+<h3>拆分比一体化更接近现实</h3>
+<p>业务上“供应链一体化”很诱人，但技能供给上三条链路成熟度不同。拆成采购/物流/库存分别评估，能避免用一个低星仓库掩盖另外两条链路的缺口。</p>
+<h3>热度高不等于可落地</h3>
+<p>690 万热度说明需求真实，但供给审计显示只有 2 个低星候选。热度筛选必须与供给门槛组合使用，否则会写出“看起来有需求、实际没工具”的页面。</p>
+<h3>只读先行是成本最低的验证</h3>
+<p>在供给未验证时，先做只读导出 + SQL 分析，既能验证数据口径，又不触碰生产写回。写回留到流程与权限都清楚之后。</p>
+<h3>通用工具不是“降级”，是基线</h3>
+<p>ERP 导出 + SQL + 表格 + 人工复核不是“凑合”，而是可审计的基线。专用技能只有在明显降低人工成本且通过验证时才值得替换基线。</p>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>来源</th><th>来源 URL</th><th>抓取时间</th><th>许可证</th><th>置信度</th></tr></thead><tbody>
+<tr><td>热度约 690 万</td><td>M9.8 §10</td><td>见 M9.8 §10 第 23 行</td><td>2026-12-11</td><td>—</td><td>claimed</td></tr>
+<tr><td>复核后 2 个可信候选（supply-chain-mcp 5★、inventory 3★）</td><td>M9.8 §10</td><td>见 M9.8 §10 第 23 行</td><td>2026-12-11</td><td>各仓库声明</td><td>claimed</td></tr>
+<tr><td>供给层 C、拆入采购/物流/库存</td><td>M9.8 §10</td><td>见 M9.8 §10 第 23 行</td><td>2026-12-11</td><td>—</td><td>claimed</td></tr>
+<tr><td>C 类不生成/需复核口径</td><td>M9.24 §5</td><td>见 M9.24 §5</td><td>2026-12-16</td><td>—</td><td>claimed</td></tr>
+</tbody></table></div>
+<p>置信度标注：桌面研究项 = claimed；本机/宿主实测 = 未验证。本页不含“生产可用/已验证”类表述。</p>
+<h2>延伸阅读</h2>
+<ul>
+<li><a href="../procurement/">采购管理：外部招标 + 内部 ERP + 审批组合</a></li>
+<li><a href="../logistics-optimization/">物流优化：运费查询与路线/仓储缺口</a></li>
+<li><a href="../sql-analysis/">SQL 查询与数据分析：查询 + 分析 + 图表</a></li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

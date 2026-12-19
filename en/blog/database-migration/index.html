@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Why database migration has no trustworthy MCP: a migration-and-rollback audit with zero core candidates · Skill Attest Blog</title>
+    <meta name="description" content="The M9.8 supply audit (2026-12-11) records database migration at 2.67 million heat with zero trusted candidates; a few low-activity repos such as Flyway/Liquibase MCP did not form a complete &quot;migration + schema diff + rollback&quot; combination. This page explains why direct adoption is not recommended and gives alternative flows (migration scripts, version control, backup, rehearsal), acceptance checks, and build criteria." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/database-migration/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Why database migration has no trustworthy MCP: a migration-and-rollback audit with zero core candidates · Skill Attest Blog" />
+    <meta property="og:description" content="The M9.8 supply audit (2026-12-11) records database migration at 2.67 million heat with zero trusted candidates; a few low-activity repos such as Flyway/Liquibase MCP did not form a complete &quot;migration + schema diff + rollback&quot; combination. This page explains why direct adoption is not recommended and gives alternative flows (migration scripts, version control, backup, rehearsal), acceptance checks, and build criteria." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/database-migration/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/database-migration/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">database migration</span><span class="tag">constraint solution</span><span class="tag">MCP</span></p>
+    <h1>Why database migration has no trustworthy MCP: a migration-and-rollback audit with zero core candidates</h1>
+    <p class="blog-lede">The M9.8 supply audit (2026-12-11) records database migration at 2.67 million heat with zero trusted candidates; a few low-activity repos such as Flyway/Liquibase MCP did not form a complete &quot;migration + schema diff + rollback&quot; combination. This page explains why direct adoption is not recommended and gives alternative flows (migration scripts, version control, backup, rehearsal), acceptance checks, and build criteria.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>Database migration is a high-risk operation, but &quot;a tool name exists&quot; does not mean &quot;a trustworthy skill exists&quot;. This page answers four things:</p>
+<ol>
+<li><strong>Demand side</strong>: users want a skill that can safely run database migrations; M9.8 records a heat value of 2.67 million for this scenario.</li>
+<li><strong>Supply side</strong>: M9.8 §10 records zero trusted candidates; the §9 sample only saw a few low-activity repos such as Flyway/Liquibase MCP.</li>
+<li><strong>Judgment side</strong>: migration is not a single step but a combination of &quot;migration + schema diff + rollback + validation&quot;; missing any link means it is incomplete.</li>
+<li><strong>Decision side</strong>: when supply is insufficient, give alternative flows that do not depend on MCP plus build and re-test criteria.</li>
+</ol>
+<blockquote><p>In one sentence: the core of database migration is not &quot;run one SQL statement&quot;, but &quot;rollback-able, checkable, auditable&quot;.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>What happens when missing</th></tr></thead><tbody>
+<tr><td>Database type and version</td><td>Clear engine, version, dialect</td><td>Scripts incompatible</td></tr>
+<tr><td>Migration tool</td><td>Flyway/Liquibase/custom scripts</td><td>No versioned migration</td></tr>
+<tr><td>Version control</td><td>Migration scripts in Git</td><td>No traceability or rollback</td></tr>
+<tr><td>Rollback plan</td><td>Each migration has a matching rollback</td><td>Stuck on failure</td></tr>
+<tr><td>Validation means</td><td>Schema diff, row counts, constraint checks</td><td>Only know &quot;execution succeeded&quot;</td></tr>
+<tr><td>Environment isolation</td><td>Dev/staging/prod separated</td><td>Trial and error in production</td></tr>
+</tbody></table></div>
+<h2>Why direct adoption is not recommended now</h2>
+<p>M9.8 §10 (2026-12-11) sampled supply across 59 scenarios. The audit result for database migration is:</p>
+<ul>
+<li>Heat 2.67 million, <strong>zero trusted candidates</strong>, supply layer judged C.</li>
+<li>The M9.8 §9 six-scenario sample records: a few low-activity repos such as Flyway MCP and Liquibase MCP; no continuously maintained core candidate.</li>
+<li>Host compatibility is only partial: the Flyway README mentions Claude Code/Desktop, but no reproducible configuration was formed; combination feasibility is weak: migration + schema diff + rollback did not form a complete combination.</li>
+<li>D2 requires at least three trusted skills and D3 at least two core-fit; this scenario fails both.</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>Audit item</th><th>Result</th><th>Meaning</th></tr></thead><tbody>
+<tr><td>Heat</td><td>2.67 million</td><td>Demand exists</td></tr>
+<tr><td>Trusted candidates</td><td>0</td><td>No core supply</td></tr>
+<tr><td>Evidence level</td><td>Desktop research (claimed)</td><td>Not tested locally or on a host</td></tr>
+</tbody></table></div>
+<p>This page is therefore a <strong>constraint solution / supply audit</strong>, not a &quot;verified tool guide&quot;. It has no local run and no host end-to-end verification, and it does not describe any candidate as &quot;usable&quot;.</p>
+<h2>Feasible alternative flows</h2>
+<p>When trustworthy migration skills are insufficient, prefer mature, checkable alternatives instead of forcing an MCP.</p>
+<div class="table-wrap"><table><thead><tr><th>Alternative</th><th>Fits</th><th>Cost</th><th>Acceptance</th></tr></thead><tbody>
+<tr><td>Versioned migration scripts</td><td>All schema changes</td><td>Manual authoring</td><td>Scripts replayable</td></tr>
+<tr><td>Migration tool CLI</td><td>Flyway/Liquibase etc.</td><td>Learning curve</td><td>Migration history table</td></tr>
+<tr><td>Schema diff</td><td>Structure comparison</td><td>Needs a baseline</td><td>Diff list</td></tr>
+<tr><td>Staging rehearsal</td><td>Pre-release validation</td><td>Environment cost</td><td>Staging passes</td></tr>
+</tbody></table></div>
+<p>A safe rollout order:</p>
+<ol>
+<li><strong>Decide database type and version first</strong>: dialect and version determine script compatibility.</li>
+<li><strong>Put migration scripts under version control</strong>: each migration has a unique version and a matching rollback.</li>
+<li><strong>Back up before migrating and verify restore</strong>: full or incremental, and only continue after a restore rehearsal passes.</li>
+<li><strong>Rehearse in staging</strong>: run against a production-scale data subset.</li>
+<li><strong>Run schema diff and data checks after execution</strong>: compare structure, row counts, and constraints item by item, and keep a rollback path.</li>
+</ol>
+<h2>Five comparison dimensions</h2>
+<h3>Migration scripts vs migration MCP</h3>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>Migration scripts</th><th>Migration MCP</th></tr></thead><tbody>
+<tr><td>Controllability</td><td>High (reviewable)</td><td>Depends on tool behavior</td></tr>
+<tr><td>Rollback</td><td>Explicit rollback scripts</td><td>Not always provided</td></tr>
+<tr><td>Supply</td><td>Mature (Flyway/Liquibase)</td><td>Scarce</td></tr>
+<tr><td>Acceptance</td><td>Migration history + diff</td><td>Needs extra validation</td></tr>
+</tbody></table></div>
+<p>Judgment: when MCP supply is insufficient, versioned migration scripts are the more controllable route; an MCP can at most be an orchestration layer and cannot replace rollback and validation.</p>
+<h3>Forward migration vs rollback</h3>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>Forward migration</th><th>Rollback</th></tr></thead><tbody>
+<tr><td>Purpose</td><td>Apply change</td><td>Undo change</td></tr>
+<tr><td>Risk</td><td>Data loss</td><td>Incomplete rollback</td></tr>
+</tbody></table></div>
+<p>Judgment: writing only forward migrations without rollback is a common but dangerous omission; every migration should have a matching rollback that has been rehearsed.</p>
+<h3>Schema change vs data change</h3>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>Schema change</th><th>Data change</th></tr></thead><tbody>
+<tr><td>Target</td><td>Tables/columns/indexes</td><td>Row data</td></tr>
+<tr><td>Rollback difficulty</td><td>Higher</td><td>Depends on backup</td></tr>
+<tr><td>Validation</td><td>Schema diff</td><td>Row counts and checksums</td></tr>
+</tbody></table></div>
+<p>Judgment: schema and data changes should be managed separately; mixing them in one script makes both rollback and validation harder.</p>
+<h3>Single-database migration vs multi-environment/multi-database</h3>
+<p>Multiple environments need a unified migration history and aligned versions; otherwise dev, staging, and production drift and you get &quot;staging passes, production fails&quot;. Single-database migration is low-complexity, but multi-database scenarios must add orchestration and consistency checks.</p>
+<h3>Automated execution vs human approval</h3>
+<p>High-risk migrations should keep human approval and a maintenance window; automation speeds things up but also amplifies misoperation and cannot replace approval.</p>
+<h2>Failure modes and validation</h2>
+<div class="table-wrap"><table><thead><tr><th>Failure mode</th><th>Symptom</th><th>Root cause</th><th>Detection</th><th>Mitigation</th></tr></thead><tbody>
+<tr><td>No rollback script</td><td>Stuck after failure</td><td>Only forward written</td><td>Check migration dir</td><td>Pair every migration with rollback</td></tr>
+<tr><td>Wrong migration order</td><td>Version conflict</td><td>Missing version management</td><td>Migration history table</td><td>Unique version numbers</td></tr>
+<tr><td>Dialect incompatibility</td><td>Script errors</td><td>Engine/version difference</td><td>Staging execution</td><td>Test per dialect</td></tr>
+<tr><td>No backup</td><td>Cannot recover on failure</td><td>Backup skipped</td><td>Check backup records</td><td>Force backup before migration</td></tr>
+<tr><td>Data loss</td><td>Row count drops</td><td>Destructive change</td><td>Row-count comparison</td><td>Back up before changing</td></tr>
+<tr><td>Table lock blocking</td><td>Business outage</td><td>Large-table DDL</td><td>Monitor lock waits</td><td>Maintenance window/online DDL</td></tr>
+<tr><td>Environment drift</td><td>Staging passes, prod fails</td><td>Inconsistent environments</td><td>Compare schemas</td><td>Unified migration history</td></tr>
+<tr><td>Trusting execution success</td><td>Data errors unnoticed</td><td>No validation</td><td>Schema diff + assertions</td><td>Validate after execution</td></tr>
+<tr><td>Concurrent migration</td><td>Conflict/duplicate</td><td>Multiple instances run at once</td><td>Migration lock</td><td>Single-instance execution</td></tr>
+<tr><td>Version drift</td><td>Behavior changes after upgrade</td><td>Version not pinned</td><td>Record version</td><td>Pin and regress</td></tr>
+</tbody></table></div>
+<h2>Evidence checklist and boundaries</h2>
+<div class="table-wrap"><table><thead><tr><th>Evidence item</th><th>Status</th><th>Note</th></tr></thead><tbody>
+<tr><td>Heat 2.67 million</td><td>claimed</td><td>M9.8 §10, desktop research</td></tr>
+<tr><td>Zero trusted candidates</td><td>claimed</td><td>Desktop research</td></tr>
+<tr><td>Flyway/Liquibase MCP low activity</td><td>claimed</td><td>M9.8 §9 sample</td></tr>
+<tr><td>Local testing / host end-to-end</td><td>Not done</td><td>No local run or L4 verification on this page</td></tr>
+</tbody></table></div>
+<p>Boundaries: this page recommends no specific migration tool and does not claim any candidate is &quot;usable&quot;; candidates and activity come from 2026-12-11 desktop research and may change; alternative flows are general engineering experience and were not individually tested here.</p>
+<h2>When building or re-testing is worth it</h2>
+<p>Only when all of the following hold is it worth re-testing or building for database migration:</p>
+<ol>
+<li>At least three trusted migration skills can be found, with at least two core-fit;</li>
+<li>At least one skill has verifiable capability evidence (doc examples, Tool Schema, demo);</li>
+<li>There is a clear host compatibility path and reproducible configuration;</li>
+<li>Migration + schema diff + rollback can form a complete combination;</li>
+<li>There is an executable acceptance means (migration history, diff, data assertions).</li>
+</ol>
+<p>Re-test checklist: dialect compatibility, rollback completeness, lock impact, concurrency, permissions, backup restore, multi-environment consistency.</p>
+<h2>Non-obvious trade-offs</h2>
+<h3>A migration tool is not a migration plan</h3>
+<p>Flyway/Liquibase can manage versioned migrations, but rollback, backup, and validation still need to be designed; treating the tool as a complete plan leaves no retreat on failure.</p>
+<h3>Rollback is harder than forward migration</h3>
+<p>Forward migration only applies changes, while rollback must return both data and structure to baseline; destructive changes (dropping columns, changing types) often cannot roll back losslessly and depend on backup.</p>
+<h3>Low activity does not mean unusable, but it is not enough to recommend</h3>
+<p>Repos such as Flyway/Liquibase MCP exist but are low-activity and lack continuous maintenance; under the supply-audit standard they cannot support a &quot;recommendation page&quot; and are only observation targets.</p>
+<h3>Automated execution amplifies risk</h3>
+<p>Migration automation speeds things up but also amplifies misoperation; high-risk changes should keep human approval and a maintenance window rather than being fully automated.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Date</th><th>Confidence</th></tr></thead><tbody>
+<tr><td>Heat 2.67 million / zero trusted candidates</td><td>M9.8 §10</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>Flyway/Liquibase MCP low activity</td><td>M9.8 §9</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>Migration + diff + rollback not combined</td><td>M9.8 §9</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>Alternative flows and acceptance</td><td>General engineering experience</td><td>—</td><td>Unverified</td></tr>
+</tbody></table></div>
+<p>Confidence annotations: all supply data on this page is desktop research (claimed), with no local or host testing; alternative flows are general experience and need revalidation in the target environment.</p>
+<h2>Further reading</h2>
+<ul>
+<li><a href="../database-design/">Why database design supply is insufficient</a></li>
+<li><a href="../database-performance/">How database performance optimization starts with measurement</a></li>
+<li><a href="../system-design/">How to review system design</a></li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

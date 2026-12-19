@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>架构评审怎么做得可治理：评审清单、AWS 偏向与多视图核对 · Skill Attest 博客</title>
+    <meta name="description" content="用文档级证据梳理架构评审场景的技能组合：AWS 网络架构评审的韧性评分、AWS 架构图、MagicReview 的本地评审，以及“先发现资源再评分再出图”的顺序。明确这是 L2 文档证据与组合假设，重点讲评审清单、AWS 偏向与多视图治理，附 12 类失败模式与本地验证清单。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/architecture-review/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="架构评审怎么做得可治理：评审清单、AWS 偏向与多视图核对 · Skill Attest 博客" />
+    <meta property="og:description" content="用文档级证据梳理架构评审场景的技能组合：AWS 网络架构评审的韧性评分、AWS 架构图、MagicReview 的本地评审，以及“先发现资源再评分再出图”的顺序。明确这是 L2 文档证据与组合假设，重点讲评审清单、AWS 偏向与多视图治理，附 12 类失败模式与本地验证清单。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/architecture-review/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/architecture-review/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">场景技能组合</span><span class="tag">架构评审</span><span class="tag">评审清单</span><span class="tag">AWS</span><span class="tag">MCP</span></p>
+    <h1>架构评审怎么做得可治理：评审清单、AWS 偏向与多视图核对</h1>
+    <p class="blog-lede">用文档级证据梳理架构评审场景的技能组合：AWS 网络架构评审的韧性评分、AWS 架构图、MagicReview 的本地评审，以及“先发现资源再评分再出图”的顺序。明确这是 L2 文档证据与组合假设，重点讲评审清单、AWS 偏向与多视图治理，附 12 类失败模式与本地验证清单。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>用户真正要的不是“生成一张架构图”，而是四件事：</p>
+<ol>
+<li><strong>评审有清单</strong>：韧性、安全、成本、可运维性逐项检查，而不是凭感觉点头；</li>
+<li><strong>结论有依据</strong>：评分与风险来自真实资源或明确规则，而不是 LLM 泛评；</li>
+<li><strong>多视图一致</strong>：网络拓扑、部署图、数据流图之间能交叉核对；</li>
+<li><strong>治理可追溯</strong>：评审记录、改进项与责任人能进入后续跟踪。</li>
+</ol>
+<blockquote><p>一句话：架构评审的核心不是“画图”，而是<strong>用清单、真实资源与多视图把评审变成可治理的流程</strong>。</p></blockquote>
+<h2>前置条件</h2>
+<div class="table-wrap"><table><thead><tr><th>前置</th><th>说明</th><th>缺失时的表现</th></tr></thead><tbody>
+<tr><td>评审范围</td><td>系统边界、变更范围、关注点</td><td>评审发散，结论不可比</td></tr>
+<tr><td>评审清单</td><td>韧性/安全/成本/可运维性条目</td><td>只讨论“看起来对不对”</td></tr>
+<tr><td>资源发现</td><td>云账号只读凭证、区域、资源清单</td><td>评分基于假设而非真实资源</td></tr>
+<tr><td>多视图</td><td>网络拓扑、部署、数据流</td><td>单一视图漏掉依赖</td></tr>
+<tr><td>评分规则</td><td>韧性/风险评分口径</td><td>分数不可解释</td></tr>
+<tr><td>评审记录</td><td>问题、改进项、责任人、截止</td><td>评审后无人跟进</td></tr>
+<tr><td>数据边界</td><td>架构是否含敏感信息</td><td>拓扑外泄</td></tr>
+</tbody></table></div>
+<h2>推荐流程与验证顺序</h2>
+<p>以下流程是<strong>组合假设（H）</strong>，基于 2026-12-12 的公开 README/配置快照整理；标“文档级”的步骤只有仓库文档支持，标“需本地验证”的步骤必须在你的环境复跑。</p>
+<ol>
+<li><strong>定评审范围与清单</strong>：明确边界、关注点与检查项（需本地验证）。</li>
+<li><strong>发现资源</strong>：AWS 网络架构评审的 README 声称可读取真实资源并做韧性评分（文档级，未本地验证）。</li>
+<li><strong>拓扑与评分</strong>：按规则生成拓扑与风险清单，记录评分口径（文档级，未本地验证）。</li>
+<li><strong>出图</strong>：AWS 架构图工具生成架构图（文档级，未本地验证）。</li>
+<li><strong>多视图核对</strong>：网络拓扑、部署图与真实资源逐项对照（需本地验证）。</li>
+<li><strong>评审会</strong>：按清单逐项讨论，记录问题与改进项（需本地验证）。</li>
+<li><strong>跟踪</strong>：把改进项映射到责任人与截止，进入后续评审（需本地验证）。</li>
+</ol>
+<blockquote><p>顺序要点：<strong>先发现资源再评分再出图</strong>。先出图再找资源，图会与真实环境脱节。</p></blockquote>
+<h2>5 个对比维度</h2>
+<h3>评审清单 vs 自由讨论</h3>
+<div class="table-wrap"><table><thead><tr><th>方式</th><th>覆盖</th><th>可复现</th><th>风险</th></tr></thead><tbody>
+<tr><td>清单驱动</td><td>高，逐项检查</td><td>高</td><td>清单过时</td></tr>
+<tr><td>自由讨论</td><td>低，依赖经验</td><td>低</td><td>漏项</td></tr>
+<tr><td>清单 + 专家判断</td><td>最高</td><td>中</td><td>需维护清单</td></tr>
+</tbody></table></div>
+<p>判断：架构评审的价值在清单；没有清单，评审会变成“谁声音大谁对”。</p>
+<h3>AWS 专用 vs 通用架构</h3>
+<div class="table-wrap"><table><thead><tr><th>维度</th><th>AWS 专用工具</th><th>通用评审</th></tr></thead><tbody>
+<tr><td>资源发现</td><td>可读真实 AWS 资源（文档）</td><td>需自建</td></tr>
+<tr><td>评分规则</td><td>内置韧性评分（文档）</td><td>需自定义</td></tr>
+<tr><td>覆盖</td><td>仅 AWS</td><td>跨云/混合</td></tr>
+<tr><td>风险</td><td>非 AWS 组件漏评</td><td>规则不统一</td></tr>
+</tbody></table></div>
+<p>判断：AWS 专用工具在 AWS 环境里强，但跨云/混合云会漏评；通用评审需要自建清单与规则。</p>
+<h3>真实资源 vs 文档描述</h3>
+<div class="table-wrap"><table><thead><tr><th>依据</th><th>准确性</th><th>成本</th><th>风险</th></tr></thead><tbody>
+<tr><td>真实资源（只读凭证）</td><td>高</td><td>需权限</td><td>权限不足/区域遗漏</td></tr>
+<tr><td>文档/图描述</td><td>低</td><td>低</td><td>与真实环境脱节</td></tr>
+<tr><td>两者交叉</td><td>最高</td><td>高</td><td>需人工核对</td></tr>
+</tbody></table></div>
+<p>判断：评分应基于真实资源；文档描述只能作为补充，不能作为评分唯一依据。</p>
+<h3>单视图 vs 多视图</h3>
+<div class="table-wrap"><table><thead><tr><th>方式</th><th>覆盖</th><th>维护成本</th><th>风险</th></tr></thead><tbody>
+<tr><td>单视图</td><td>低</td><td>低</td><td>漏掉依赖</td></tr>
+<tr><td>多视图</td><td>高</td><td>高</td><td>视图不一致</td></tr>
+<tr><td>多视图 + 交叉核对</td><td>最高</td><td>最高</td><td>需流程保障</td></tr>
+</tbody></table></div>
+<p>判断：网络、部署、数据流是不同关注点；多视图必须交叉核对，否则各画各的。</p>
+<h3>评分 vs 人工判断</h3>
+<div class="table-wrap"><table><thead><tr><th>方式</th><th>可解释</th><th>覆盖</th><th>风险</th></tr></thead><tbody>
+<tr><td>自动评分（文档）</td><td>中，依赖规则透明度</td><td>高</td><td>规则不透明</td></tr>
+<tr><td>人工判断</td><td>高</td><td>低</td><td>主观</td></tr>
+<tr><td>评分 + 人工复核</td><td>最高</td><td>高</td><td>成本高</td></tr>
+</tbody></table></div>
+<p>判断：评分是触发器，不是结论；规则不透明时，分数只能作为讨论起点。</p>
+<h2>失败模式与验证</h2>
+<p>架构评审失败按六层拆：<strong>环境、权限、资源、评分、视图、治理</strong>。本页为 CP-B，全部条目需在目标环境复验；标“文档级”的仅表示仓库 README 有相关描述。</p>
+<div class="table-wrap"><table><thead><tr><th>层次</th><th>失败模式</th><th>典型现象</th><th>根因</th><th>检测方法</th><th>缓解 / 验证</th></tr></thead><tbody>
+<tr><td>环境</td><td>工具/依赖缺失</td><td>评审起不来</td><td>包或 boto3 未装</td><td>看启动日志</td><td>预装依赖</td></tr>
+<tr><td>权限</td><td>只读凭证不足</td><td>资源读不全</td><td>IAM 权限不够</td><td>看错误响应</td><td>最小只读权限</td></tr>
+<tr><td>权限</td><td>区域遗漏</td><td>部分资源未评</td><td>只查了部分区域</td><td>对照区域清单</td><td>全区域扫描</td></tr>
+<tr><td>资源</td><td>资源与图不一致</td><td>图有服务、资源没有</td><td>图未同步</td><td>交叉核对</td><td>从资源生成图</td></tr>
+<tr><td>资源</td><td>非 AWS 组件漏评</td><td>外部系统未纳入</td><td>工具只覆盖 AWS</td><td>对照系统清单</td><td>补充外部标注</td></tr>
+<tr><td>评分</td><td>规则不透明</td><td>分数无法解释</td><td>评分逻辑未公开</td><td>抽查评分</td><td>记录规则版本</td></tr>
+<tr><td>评分</td><td>评分当结论</td><td>高分=安全</td><td>过度信任分数</td><td>人工复核</td><td>评分只作触发器</td></tr>
+<tr><td>视图</td><td>单视图漏依赖</td><td>数据流未画</td><td>只看网络图</td><td>多视图核对</td><td>补部署/数据流</td></tr>
+<tr><td>视图</td><td>多视图不一致</td><td>拓扑与部署矛盾</td><td>各画各的</td><td>逐项对照</td><td>交叉核对清单</td></tr>
+<tr><td>治理</td><td>评审无记录</td><td>改进项丢失</td><td>无跟踪</td><td>检查记录</td><td>问题→责任人→截止</td></tr>
+<tr><td>治理</td><td>评审后无跟进</td><td>问题重复出现</td><td>无闭环</td><td>复盘</td><td>纳入下次评审</td></tr>
+<tr><td>治理</td><td>敏感拓扑外泄</td><td>架构图公开</td><td>未脱敏</td><td>审查产物</td><td>脱敏/限制分发</td></tr>
+</tbody></table></div>
+<h3>最小证据清单</h3>
+<p>每次“Agent 架构评审”至少保留：评审范围与清单、资源发现范围（账号/区域）、评分规则与版本、多视图产物、问题与改进项、责任人与截止、数据边界判断。缺任意一项，“评审完成”只是开了一次会。</p>
+<h2>证据清单与边界</h2>
+<p>状态列取值：verified / claimed / 未验证。本页为 CP-B，<strong>没有 verified 项</strong>；claimed 指公开 README/配置快照（2026-12-12），未验证指需要本地复跑。</p>
+<div class="table-wrap"><table><thead><tr><th>项目</th><th>证据等级</th><th>状态</th><th>说明</th></tr></thead><tbody>
+<tr><td>AWS 网络架构评审提供韧性评分/13 工具</td><td>L2 文档</td><td>claimed</td><td>README 描述，未本地执行</td></tr>
+<tr><td>AWS 架构图工具</td><td>L2 文档</td><td>claimed</td><td>README 描述，未本地执行</td></tr>
+<tr><td>MagicReview 本地评审/MCP</td><td>L2 文档</td><td>claimed</td><td>README 描述，未本地执行</td></tr>
+<tr><td>各工具宿主列表</td><td>L2 文档</td><td>claimed</td><td>配置示例，未在宿主端到端</td></tr>
+<tr><td>组合链“发现→评分→出图→评审”可行</td><td>H 组合假设</td><td>未验证</td><td>需本地联调</td></tr>
+<tr><td>评分规则透明度</td><td>—</td><td>未验证</td><td>需读源码/文档</td></tr>
+<tr><td>多视图一致性</td><td>—</td><td>未验证</td><td>需交叉核对实验</td></tr>
+<tr><td>跨云/混合云覆盖</td><td>—</td><td>未验证</td><td>文档仅覆盖 AWS</td></tr>
+</tbody></table></div>
+<p>边界：本页不声称任何工具“已验证”“生产可用”或“宿主端到端可用”；AWS 偏向与跨云缺口需要本地复验。</p>
+<h2>不建议使用与换路线</h2>
+<ul>
+<li><strong>不建议把架构评审当安全审计</strong>：它不替代渗透测试/合规审计。</li>
+<li><strong>不建议只信自动评分</strong>：规则不透明时，分数只是讨论起点。</li>
+<li><strong>不建议跨云场景直接用 AWS 专用工具</strong>：非 AWS 组件会漏评。</li>
+<li><strong>不建议评审后无跟踪</strong>：没有责任人与截止，问题会重复。</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>场景</th><th>更合适的路线</th></tr></thead><tbody>
+<tr><td>AWS 网络架构</td><td>AWS 专用评审工具 + 人工复核</td></tr>
+<tr><td>跨云/混合云</td><td>通用清单 + 自建资源发现</td></tr>
+<tr><td>需要安全审计</td><td>专用安全审计/渗透测试</td></tr>
+<tr><td>需要成本评审</td><td>成本管理工具 + 架构清单</td></tr>
+<tr><td>需要治理闭环</td><td>评审记录 + 问题跟踪系统</td></tr>
+</tbody></table></div>
+<h2>非显而易见取舍</h2>
+<h3>评审清单比工具更重要</h3>
+<p>工具能发现资源与评分，但评审的价值在清单：韧性、安全、成本、可运维性逐项检查。没有清单，工具输出只是数据。</p>
+<h3>AWS 偏向是能力也是盲区</h3>
+<p>AWS 专用工具在 AWS 环境里强，但跨云/混合云会漏评。用之前先确认架构是否全在 AWS，否则需要补充外部组件。</p>
+<h3>评分是触发器，不是结论</h3>
+<p>自动评分能快速定位风险，但规则不透明时分数不可解释。把评分当讨论起点，人工复核才是结论。</p>
+<h3>多视图必须交叉核对</h3>
+<p>网络、部署、数据流各画各的，很容易矛盾。多视图的价值在交叉核对，而不是图的数量。</p>
+<h3>治理闭环决定评审价值</h3>
+<p>评审后没有责任人与截止，问题会重复出现。把改进项纳入跟踪，评审才有意义。</p>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>来源</th><th>抓取时间</th><th>置信度</th></tr></thead><tbody>
+<tr><td>AWS 网络评审 / AWS 架构图 / MagicReview 工具描述与宿主</td><td>M9.10 §2 B15（GitHub README 快照）</td><td>2026-12-12</td><td>claimed（L2 文档）</td></tr>
+<tr><td>组合链与顺序</td><td>M9.10 §2 B15 D5（H）</td><td>2026-12-12</td><td>未验证（组合假设）</td></tr>
+<tr><td>失败模式分层</td><td>架构评审工程通用经验 + M9.10</td><td>2026-12-12</td><td>未验证（需本地复验）</td></tr>
+</tbody></table></div>
+<h2>延伸阅读</h2>
+<ul>
+<li><a href="../system-design/">系统设计怎么做得可评审</a>：从需求到模型与图的生成流程。</li>
+<li><a href="../code-review/">代码审查怎么做得可执行</a>：代码级审查与架构级评审的分工。</li>
+<li><a href="../compliance-privacy-audit/">合规与隐私审计怎么做得可追溯</a>：评审后的合规与证据链验证。</li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

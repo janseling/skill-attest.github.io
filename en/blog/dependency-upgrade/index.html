@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Why dependency upgrade and vulnerability remediation has no recommended skill stack: bots are not MCP, supply audit, and alternative flow · Skill Attest Blog</title>
+    <meta name="description" content="Based on the M9.8 §10 supply audit (2026-12-11), dependency upgrade and vulnerability remediation has only 2 trusted candidates (renovate 14★, dependabot 2★), and they are dependency-update bots rather than MCP skills, so supply is insufficient. This page does not recommend direct adoption; it distinguishes bots from MCP, gives a config/CI-check alternative flow, acceptance checks, and build criteria." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/dependency-upgrade/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Why dependency upgrade and vulnerability remediation has no recommended skill stack: bots are not MCP, supply audit, and alternative flow · Skill Attest Blog" />
+    <meta property="og:description" content="Based on the M9.8 §10 supply audit (2026-12-11), dependency upgrade and vulnerability remediation has only 2 trusted candidates (renovate 14★, dependabot 2★), and they are dependency-update bots rather than MCP skills, so supply is insufficient. This page does not recommend direct adoption; it distinguishes bots from MCP, gives a config/CI-check alternative flow, acceptance checks, and build criteria." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/dependency-upgrade/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/dependency-upgrade/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">dependency upgrade</span><span class="tag">constraint solution</span><span class="tag">supply-chain security</span><span class="tag">MCP</span></p>
+    <h1>Why dependency upgrade and vulnerability remediation has no recommended skill stack: bots are not MCP, supply audit, and alternative flow</h1>
+    <p class="blog-lede">Based on the M9.8 §10 supply audit (2026-12-11), dependency upgrade and vulnerability remediation has only 2 trusted candidates (renovate 14★, dependabot 2★), and they are dependency-update bots rather than MCP skills, so supply is insufficient. This page does not recommend direct adoption; it distinguishes bots from MCP, gives a config/CI-check alternative flow, acceptance checks, and build criteria.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>&quot;Dependency upgrade and vulnerability remediation&quot; is a high-frequency need for engineering teams, but &quot;is there a ready MCP skill to install&quot; is a different question. This page answers four things:</p>
+<ol>
+<li><strong>Whether demand and supply match</strong>: users want to auto-upgrade dependencies, fix known vulnerabilities, and control upgrade risk, but trusted candidates are only 2 and neither is an MCP skill;</li>
+<li><strong>Why we cannot recommend directly</strong>: the M9.8 §10 supply audit (2026-12-11) classifies this scenario as C, with D2/D3 failing, so this is a constraint/supply-audit page, not a tool guide;</li>
+<li><strong>The difference between bots and MCP</strong>: Renovate and Dependabot are dependency-update bots that work through PRs/config, not MCP tools callable by a host; conflating them misleads selection;</li>
+<li><strong>What to do without MCP</strong>: a bot config + CI checks + human review alternative flow, plus acceptance checks and build criteria.</li>
+</ol>
+<blockquote><p>In one sentence: the current problem in dependency upgrade is not &quot;missing an MCP&quot; but <strong>insufficient trusted MCP supply, with existing candidates being bots rather than skills</strong>; the honest route is bots + CI gates + human review, not packaging a bot as an MCP recommendation.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>What happens when missing</th></tr></thead><tbody>
+<tr><td>Dependency inventory</td><td>Lockfiles, manifest files, SBOM</td><td>Do not know what to upgrade, miss transitive deps</td></tr>
+<tr><td>Vulnerability source</td><td>Advisory feeds and subscription</td><td>Cannot tell which upgrades are security fixes</td></tr>
+<tr><td>Upgrade policy</td><td>Rules for patch/minor/major</td><td>Major upgrades break the build directly</td></tr>
+<tr><td>CI gates</td><td>Build, tests, static checks, license checks</td><td>Post-upgrade issues flow into main</td></tr>
+<tr><td>Rollback plan</td><td>Version revert and release rollback path</td><td>Cannot recover quickly from a failed upgrade</td></tr>
+<tr><td>Review process</td><td>Who approves, when to merge</td><td>Bot PRs pile up or get merged wrongly</td></tr>
+<tr><td>Permission boundary</td><td>Bot credential repo/branch scope</td><td>Over-privileged or cannot open PRs</td></tr>
+<tr><td>Records and audit</td><td>Upgrade records, vulnerability-closure evidence</td><td>Cannot prove a vulnerability is fixed</td></tr>
+</tbody></table></div>
+<h2>Why direct adoption is not recommended now (supply audit facts)</h2>
+<p>M9.8 §10 sampled supply for 59 scenarios on 2026-12-11 using multi-query <code>gh search repos</code>, filtering for known license, updated within 12 months, not archived, at least 2 stars, and description/name matching scenario keywords, then manually reviewing &quot;core fit&quot;. For dependency upgrade and vulnerability remediation the result is:</p>
+<ul>
+<li><strong>Heat</strong>: 1.13 million (D1 demand passes);</li>
+<li><strong>Trusted candidates</strong>: 2, examples <code>renovate</code> (14★) and <code>dependabot</code> (2★);</li>
+<li><strong>Supply tier</strong>: C, review note &quot;insufficient supply&quot;;</li>
+<li><strong>Threshold check</strong>: a scenario page requires D2 ≥3 trusted skills, D3 ≥2 core-fit and ≥1 verifiable capability evidence. Two candidates fail on count, and they are dependency-update bots, not skills exposing MCP Tools/CLI interfaces.</li>
+</ul>
+<p>M9.24 §5 confirms the 15 C-class scenarios fail D1/D2/D3/D7 and do not generate pages; if rechecked, re-collect data per the replacement guidance. So this page <strong>claims no local or host end-to-end verification</strong>, and does not present <code>renovate</code>/<code>dependabot</code> as &quot;recommended MCP&quot;. They are candidate names from desktop research; stars come from the audit snapshot and are claimed, not run locally.</p>
+<h2>A workable alternative flow</h2>
+<p>Without a trusted MCP skill, turn dependency upgrade into a controllable process with &quot;bots + CI gates + human review&quot;:</p>
+<ol>
+<li><strong>Inventory dependencies and vulnerabilities</strong>: generate lockfiles/SBOM, subscribe to advisory feeds, and identify which dependencies need upgrading and which are security fixes.</li>
+<li><strong>Configure a dependency-update bot</strong>: use Renovate or Dependabot config (grouping, scheduling, auto-merge rules, ignore rules) to open upgrade PRs; the bot handles &quot;discovery and PR creation&quot;, not &quot;deciding whether it can merge&quot;.</li>
+<li><strong>Set CI gates</strong>: build, unit/integration tests, static checks, license and vulnerability scans must pass on the PR; a failing gate blocks merge.</li>
+<li><strong>Tiered upgrade policy</strong>: patch versions may auto-merge (after gates pass), minor versions need review, major versions require human assessment of breaking changes and migration steps.</li>
+<li><strong>Human review of key upgrades</strong>: security fixes, major versions, and upgrades touching core dependencies are reviewed by an owner against changelogs and test coverage.</li>
+<li><strong>Canary, rollback, and records</strong>: validate in non-production first and keep version revert and release rollback paths; record each upgrade&#39;s version, reason, test results, and vulnerability-closure evidence to form an auditable trail.</li>
+<li><strong>Periodic retrospective</strong>: track upgrade backlog, failure rate, and mean time to remediate, and adjust policy.</li>
+</ol>
+<h2>5 comparison dimensions</h2>
+<h3>Dependency-update bots vs MCP skills</h3>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>Renovate / Dependabot (bots)</th><th>MCP skills</th></tr></thead><tbody>
+<tr><td>How it works</td><td>Reads config, opens PRs, updates by rules</td><td>Called by a host, exposes Tools/CLI</td></tr>
+<tr><td>Interaction entry</td><td>Git platform PR/config</td><td>Host conversation/tool calls</td></tr>
+<tr><td>Judgment</td><td>Rule-driven, no semantic judgment</td><td>Can compose reasoning and validation</td></tr>
+<tr><td>Role in this scenario</td><td>Discovery and PR creation</td><td>Audit found no core MCP</td></tr>
+<tr><td>Audit conclusion</td><td>Candidate, but not MCP</td><td>Insufficient supply</td></tr>
+</tbody></table></div>
+<p>Judgment: recommending a bot as MCP is a category error; bots solve &quot;discovery and PR creation&quot;, not &quot;is the upgrade safe&quot;, which still needs CI and humans.</p>
+<h3>Auto-merge vs human review</h3>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>Auto-merge</th><th>Human review</th></tr></thead><tbody>
+<tr><td>Speed</td><td>Fast</td><td>Slow</td></tr>
+<tr><td>Risk</td><td>Regression when gates are weak</td><td>Controllable</td></tr>
+<tr><td>Applies to</td><td>Patch versions, complete gates</td><td>Major versions, core deps, security fixes</td></tr>
+<tr><td>Failure cost</td><td>May reach main</td><td>Backlog and delay</td></tr>
+</tbody></table></div>
+<p>Judgment: auto-merge only for low-risk upgrades when gates are complete; major versions and core dependencies need human review—do not trade correctness for speed.</p>
+<h3>Patch/minor vs major</h3>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>Patch/minor</th><th>Major</th></tr></thead><tbody>
+<tr><td>Breaking changes</td><td>Usually none</td><td>Possible</td></tr>
+<tr><td>Automation level</td><td>Can be higher</td><td>Low</td></tr>
+<tr><td>Migration cost</td><td>Low</td><td>High, read changelog</td></tr>
+<tr><td>Advice</td><td>Auto-merge after gates</td><td>Human assessment + canary</td></tr>
+</tbody></table></div>
+<p>Judgment: tiering is the core; treating all upgrades alike either slows security fixes or lets major versions break the build.</p>
+<h3>Vulnerability-driven vs version-driven</h3>
+<p>Vulnerability-driven is triggered by a known advisory, has high priority, and scopes to affected dependencies, with slow remediation as the risk; version-driven is triggered by &quot;a new version exists&quot;, proceeds as needed, covers all dependencies, and risks upgrade noise. Judgment: security fixes should be prioritized and traceable; version-driven upgrades proceed on a cadence to avoid being drowned by non-security PRs.</p>
+<h3>Single repo vs multi-repo/monorepo</h3>
+<p>A single repo has low config complexity, easy upgrade consistency, one gate set, and local failure impact; multi-repo/monorepo needs a unified policy, is prone to drift, has one gate set per repo, and broad failure impact. Judgment: multi-repo needs a unified config template and central dashboard, or upgrade policy drifts and vulnerability remediation becomes inconsistent.</p>
+<h2>Failure modes and validation</h2>
+<div class="table-wrap"><table><thead><tr><th>Failure mode</th><th>Symptom</th><th>Root cause</th><th>Detection method</th><th>Mitigation / verification</th></tr></thead><tbody>
+<tr><td>Major version merged directly</td><td>Build/runtime crash</td><td>Breaking changes not assessed</td><td>Check CI and changelog</td><td>Human assessment + canary for majors</td></tr>
+<tr><td>Missing gates</td><td>Regression reaches main</td><td>No tests/static checks</td><td>Inspect PR gates</td><td>Add build/test/scan</td></tr>
+<tr><td>Bot PR backlog</td><td>Many unhandled PRs</td><td>No review process</td><td>Count backlog</td><td>Assign owner and merge cadence</td></tr>
+<tr><td>Over-privileged bot</td><td>Bot can change protected branches</td><td>Credential scope too wide</td><td>Audit credential scope</td><td>Least privilege, protect branches</td></tr>
+<tr><td>Vulnerability not truly closed</td><td>Upgraded but vuln remains</td><td>Transitive deps unhandled</td><td>Rescan</td><td>Rescan after upgrade and keep evidence</td></tr>
+<tr><td>Over-broad ignore rules</td><td>Key upgrades skipped</td><td>Ignore rules too aggressive</td><td>Review ignore config</td><td>Periodically review ignores</td></tr>
+<tr><td>Lockfile drift</td><td>Local and CI differ</td><td>Lockfile not committed/synced</td><td>Compare lockfiles</td><td>Commit lockfile and verify</td></tr>
+<tr><td>Auto-merge misjudgment</td><td>Low-risk assumption wrong</td><td>Insufficient gate coverage</td><td>Review failure cases</td><td>Tighten auto-merge scope</td></tr>
+<tr><td>No rollback path</td><td>Hard to recover from failure</td><td>No revert prepared</td><td>Rehearse rollback</td><td>Keep version revert and release rollback</td></tr>
+<tr><td>License conflict</td><td>Incompatible license introduced</td><td>No license check</td><td>License scan</td><td>Add license check to gates</td></tr>
+<tr><td>Treating bot as MCP</td><td>Selection mismatch</td><td>Category confusion</td><td>Compare with this page&#39;s stance</td><td>State bot vs MCP boundary</td></tr>
+</tbody></table></div>
+<h2>Evidence checklist and boundaries</h2>
+<div class="table-wrap"><table><thead><tr><th>Evidence item</th><th>Status</th><th>Note</th></tr></thead><tbody>
+<tr><td>Heat 1.13 million</td><td>claimed</td><td>M9.8 §10 snapshot, Bing result-count proxy</td></tr>
+<tr><td>2 trusted candidates</td><td>claimed</td><td>Desktop-research count, not exhaustive over Smithery/Glama/npm</td></tr>
+<tr><td>renovate 14★, dependabot 2★</td><td>claimed</td><td>Audit snapshot stars, not run locally</td></tr>
+<tr><td>Supply tier C, insufficient supply</td><td>claimed</td><td>M9.8 §10 tiering, D2/D3 fail</td></tr>
+<tr><td>Candidates are bots, not MCP</td><td>claimed</td><td>Based on repo nature, no interface verification</td></tr>
+<tr><td>Local/host end-to-end verification</td><td>Not verified</td><td>This page runs no tool</td></tr>
+<tr><td>Bot config effectiveness</td><td>Not verified</td><td>No local config or run record</td></tr>
+</tbody></table></div>
+<p>Boundary: this is a constraint/supply-audit page, not a &quot;dependency upgrade tool recommendation&quot;. It cannot prove any bot config fits your repo, nor replace your own CI gates and review.</p>
+<h2>When it is worth building or retesting</h2>
+<p>Only invest in retesting or building when any of these holds:</p>
+<ol>
+<li><strong>Real MCP supply appears</strong>: ≥3 trusted candidates, with ≥2 core-fit and ≥1 verifiable capability evidence (Tool Schema, doc example, demo, or test), and they actually expose MCP/CLI interfaces;</li>
+<li><strong>Semantic judgment is needed</strong>: upgrade decisions require reading changelogs, assessing breaking changes, and generating migration steps, beyond rule-based bots;</li>
+<li><strong>Multi-repo governance</strong>: cross-repo unified policy, central dashboard, and audit are needed, making manual and per-repo config too costly;</li>
+<li><strong>Compliance is verifiable</strong>: you can define acceptance for &quot;safe upgrade&quot; (gates pass, vulnerability rescan closed, rollback rehearsed);</li>
+<li><strong>Differentiation is clear</strong>: the boundary with generic CI/dependency-management docs is clear and produces no homogeneous content.</li>
+</ol>
+<p>Suggested retest order: fill D2/D3 first (find real MCP candidates and core evidence), then D4/D5 (host compatibility and composition), and only then write D6; without evidence, do not generate a recommendation page.</p>
+<h2>Non-obvious trade-offs</h2>
+<h3>Bots are not MCP; category confusion misleads selection</h3>
+<p>Renovate and Dependabot work through config and PRs, not as MCP tools called by a host. Writing them as &quot;MCP recommendations&quot; makes readers think they can call upgrade capability in a conversation; in reality they solve &quot;discovery and PR creation&quot;, while judgment and merging still need CI and humans.</p>
+<h3>Auto-merge benefits and risks are asymmetric</h3>
+<p>Auto-merge saves review time at the cost of putting regressions into main when gates are weak. Patch versions can auto-merge with complete gates, but auto-merging major versions and core dependencies carries risk far exceeding benefit.</p>
+<h3>Vulnerability-driven should outrank version-driven</h3>
+<p>Version-driven upgrades are easily drowned by &quot;new version, upgrade&quot; noise; vulnerability-driven focuses on known risk with clear, traceable priority. Manage them separately rather than mixing them in one PR stream.</p>
+<h3>Without MCP, CI gates are the real &quot;skill&quot;</h3>
+<p>Many treat &quot;installed a bot&quot; as &quot;solved dependency upgrade&quot;. What actually determines upgrade safety is CI gates and review; the bot is only a trigger, and gates are the quality guarantee.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Snapshot</th><th>Confidence</th></tr></thead><tbody>
+<tr><td>Heat 1.13 million</td><td>M9.8 §10 row 56</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>2 trusted candidates, renovate 14★, dependabot 2★</td><td>M9.8 §10 row 56</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>Supply tier C, insufficient supply</td><td>M9.8 §10 row 56</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>C class does not generate pages, re-collect data</td><td>M9.24 §5</td><td>2026-12-16</td><td>claimed</td></tr>
+</tbody></table></div>
+<p>Confidence annotations: all tools and counts on this page are desktop-research claimed, with no local or host verification; no versions, run results, or benchmarks are invented.</p>
+<h2>Further reading</h2>
+<ul>
+<li><a href="../matrix-constraint-solution/">Constraint × solution matrix: choosing a route when supply is insufficient</a></li>
+<li><a href="../code-review/">Code review: model-key and repo-level context gaps</a></li>
+<li><a href="../unit-testing/">Unit testing: generation + execution + coverage validation</a></li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

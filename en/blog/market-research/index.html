@@ -1,0 +1,215 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How to make market research traceable: a source matrix for landscape, sizing, and trends · Skill Attest Blog</title>
+    <meta name="description" content="Use competitor/macro/finance MCPs and public data collection to form a sourced preliminary view of market landscape, sizing, and trends. This page explains the chain under document-level evidence (L2) and a combination hypothesis (H), stresses fragmented supply, source traceability, and &quot;AI visibility is not market share&quot;, and clarifies its overlap and merge boundary with competitor research." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/market-research/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="How to make market research traceable: a source matrix for landscape, sizing, and trends · Skill Attest Blog" />
+    <meta property="og:description" content="Use competitor/macro/finance MCPs and public data collection to form a sourced preliminary view of market landscape, sizing, and trends. This page explains the chain under document-level evidence (L2) and a combination hypothesis (H), stresses fragmented supply, source traceability, and &quot;AI visibility is not market share&quot;, and clarifies its overlap and merge boundary with competitor research." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/market-research/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/market-research/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">market research</span><span class="tag">market intelligence</span><span class="tag">MCP</span></p>
+    <h1>How to make market research traceable: a source matrix for landscape, sizing, and trends</h1>
+    <p class="blog-lede">Use competitor/macro/finance MCPs and public data collection to form a sourced preliminary view of market landscape, sizing, and trends. This page explains the chain under document-level evidence (L2) and a combination hypothesis (H), stresses fragmented supply, source traceability, and &quot;AI visibility is not market share&quot;, and clarifies its overlap and merge boundary with competitor research.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>Market research answers &quot;what does this market look like, how big is it, where is it going&quot;, not &quot;what did a particular competitor do&quot;. This page solves four things:</p>
+<ol>
+<li><strong>The landscape can be described</strong>: industry structure, key players, and supply/demand distribution are sourced;</li>
+<li><strong>Market size has a convention</strong>: TAM/SAM/SOM or industry size has explicit assumptions and sources, not guesswork;</li>
+<li><strong>Trends are traceable</strong>: growth/decline judgments map to specific data and time windows;</li>
+<li><strong>Sources are cross-validated</strong>: convention differences across sources are explicitly labeled, not blended into one number.</li>
+</ol>
+<blockquote><p>In one sentence: the core of market research is not &quot;find a data source&quot;, but <strong>using a source matrix to assemble landscape, sizing, and trends into a traceable, cross-validated judgment</strong>.</p></blockquote>
+<p>This page follows the Coverage Published (CP-B) convention: evidence comes from public repo READMEs and config docs (L2), a combination hypothesis (H), and an editorial draft (A). <strong>It was not tested end-to-end locally or in a host</strong>; below we separate document-level capability from steps you must verify first.</p>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>What happens when missing</th></tr></thead><tbody>
+<tr><td>Research question</td><td>Market question to answer and decision goal</td><td>Collection scatters; no focus</td></tr>
+<tr><td>Market boundary</td><td>Industry definition, region, time window</td><td>Sizing conventions get muddled</td></tr>
+<tr><td>Competitor/player list</td><td>Key participants and categories</td><td>Landscape description incomplete</td></tr>
+<tr><td>Data source list</td><td>Industry reports, public data, monitoring tools</td><td>Single source, no cross-check</td></tr>
+<tr><td>Sizing convention</td><td>TAM/SAM/SOM definitions and assumptions</td><td>Size numbers not comparable</td></tr>
+<tr><td>Time window</td><td>Data cutoff and trend interval</td><td>Trend judgment distorted</td></tr>
+<tr><td>Auth and permissions</td><td>Monitoring API key, data subscription</td><td>Cannot get paid/restricted data</td></tr>
+<tr><td>Compliance boundary</td><td>Whether paywalls may be bypassed, whether PII is involved</td><td>Compliance risk</td></tr>
+</tbody></table></div>
+<h2>Recommended flow and verification order</h2>
+<p>At the document level the chain is &quot;define boundary → collect → clean → analyze → cross-validate → report&quot;. <strong>Document-level capability</strong> means actions the repo README/config examples claim to support; <strong>needs local verification</strong> means steps you must run and record in your own environment.</p>
+<ol>
+<li><strong>Define the market boundary</strong>: write the industry definition, region, time window, and question to answer; unclear boundaries make sizing and trends incomparable.</li>
+<li><strong>Build a source matrix</strong>: list industry reports, public data, monitoring tools, and competitor info, labeling each source&#39;s convention and freshness.</li>
+<li><strong>Collect</strong>: use competitor/macro/finance MCPs and public data collection to pull data; record queries, sources, and fetch time.</li>
+<li><strong>Clean and align conventions</strong>: unify region, currency, time window, and statistical convention; label differences across sources explicitly.</li>
+<li><strong>Analyze landscape, sizing, and trends</strong>: describe industry structure, estimate size, judge trends; map each conclusion to a source.</li>
+<li><strong>Cross-validate</strong>: use multi-source comparison and time-series consistency to check conclusions; separate fact from inference.</li>
+<li><strong>Report and keep evidence</strong>: save the source matrix, query records, convention notes, and conclusion basis.</li>
+</ol>
+<blockquote><p>Suggested verification order: first verify &quot;sources are obtainable with clear conventions&quot;, then &quot;sizing assumptions are reasonable&quot;, and only then &quot;trend judgment&quot;. If sources are not traceable, everything downstream is built on sand.</p></blockquote>
+<h2>5 comparison dimensions</h2>
+<h3>Market research vs competitor research: overlap and boundary</h3>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>Market research</th><th>Competitor research</th></tr></thead><tbody>
+<tr><td>Core question</td><td>How big, what structure, where going</td><td>What a competitor did, where strong/weak</td></tr>
+<tr><td>Data focus</td><td>Industry size, trends, supply/demand</td><td>Competitor features, pricing, positioning</td></tr>
+<tr><td>Shared supply</td><td>Competitor/monitoring/macro tools</td><td>Same</td></tr>
+<tr><td>Merge boundary</td><td>Shared supply, different questions</td><td>Competitor detail sinks to competitor page</td></tr>
+</tbody></table></div>
+<p>Judgment: market research and competitor research share the same supply (competitor monitoring, macro data) but answer different questions. Market research looks at &quot;the pie&quot;, competitor research looks at &quot;the rival&quot;; this page focuses on landscape/sizing/trends, and competitor detail belongs on the competitor page to avoid duplication.</p>
+<h3>Data source: monitoring tools vs public data vs industry reports</h3>
+<div class="table-wrap"><table><thead><tr><th>Source type</th><th>Strength</th><th>Limitation</th><th>Typical tools (document-level)</th></tr></thead><tbody>
+<tr><td>Competitor/monitoring MCP</td><td>Structured, queryable</td><td>Limited coverage, self-defined convention</td><td>competlab (3★)</td></tr>
+<tr><td>Macro/finance MCP</td><td>Macro indicators, sector rotation</td><td>Finance-leaning, not industry detail</td><td>Bullrun (1★), financekit (10★)</td></tr>
+<tr><td>Public data collection</td><td>Flexible, fills gaps</td><td>Needs cleaning, compliance constraints</td><td>scraping MCP</td></tr>
+</tbody></table></div>
+<p>Judgment: no single source covers market research. Monitoring tools are structured but narrow, macro tools lean finance, public collection is flexible but needs cleaning. The right approach is a source matrix with multi-source cross-check, not faith in the &quot;strongest single tool&quot;.</p>
+<h3>Region and industry coverage</h3>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>Broad coverage</th><th>Narrow coverage</th></tr></thead><tbody>
+<tr><td>Fit</td><td>Cross-region macro judgment</td><td>Single-industry depth</td></tr>
+<tr><td>Risk</td><td>Coarse convention, little detail</td><td>Extrapolation errors</td></tr>
+<tr><td>Verification</td><td>Multi-region comparison</td><td>Industry report check</td></tr>
+</tbody></table></div>
+<p>Judgment: broad-coverage tools fit macro landscape, narrow-coverage tools fit industry depth. Cross-region extrapolation is the most common error—one region&#39;s size and trend cannot be directly applied to another.</p>
+<h3>Freshness and traceability</h3>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>High freshness</th><th>High traceability</th></tr></thead><tbody>
+<tr><td>Strength</td><td>Reflects latest changes</td><td>Conclusions checkable</td></tr>
+<tr><td>Cost</td><td>Sources may be unstable</td><td>Slow updates</td></tr>
+<tr><td>Fit</td><td>Trend monitoring</td><td>Sizing estimation</td></tr>
+</tbody></table></div>
+<p>Judgment: freshness and traceability often conflict. Trend monitoring needs new data, sizing needs stable sources; handle them separately and do not treat &quot;newest&quot; as &quot;most accurate&quot;.</p>
+<h3>Analysis depth and cost</h3>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>Shallow quick check</th><th>Deep research</th></tr></thead><tbody>
+<tr><td>Output</td><td>Preliminary judgment</td><td>Decision-grade conclusion</td></tr>
+<tr><td>Cost</td><td>Low</td><td>High (time/data subscription)</td></tr>
+<tr><td>Risk</td><td>Coarse conclusion</td><td>Over-investment</td></tr>
+</tbody></table></div>
+<p>Judgment: this chain fits &quot;quickly forming a sourced preliminary judgment&quot; and does not replace full consulting research. Treating a shallow check as a decision basis, or cramming deep research into a quick-check flow, is a mismatch.</p>
+<h2>Failure modes and validation</h2>
+<p>The table splits failures into four layers: <strong>source, convention, analysis, compliance</strong>. All items are document-level inferences or general market-research experience and <strong>must be revalidated in the target environment</strong>; they are not test results.</p>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Failure mode</th><th>Typical symptom</th><th>Root cause</th><th>Detection method</th><th>Mitigation / verification</th></tr></thead><tbody>
+<tr><td>Source</td><td>Single source</td><td>Conclusion rests on one source</td><td>No source matrix</td><td>Check source count</td><td>Multi-source cross-check</td></tr>
+<tr><td>Source</td><td>Untraceable source</td><td>Cannot reconstruct data origin</td><td>Queries not recorded</td><td>Check evidence</td><td>Save queries and sources</td></tr>
+<tr><td>Source</td><td>Stale data</td><td>Old data used for trends</td><td>Time window not labeled</td><td>Check data dates</td><td>Label time window</td></tr>
+<tr><td>Convention</td><td>Mixed regional convention</td><td>Sizing not comparable</td><td>Direct cross-region extrapolation</td><td>Compare region definitions</td><td>Handle per region</td></tr>
+<tr><td>Convention</td><td>Currency/unit mismatch</td><td>Numbers do not line up</td><td>Currency not unified</td><td>Check units</td><td>Unify currency and units</td></tr>
+<tr><td>Convention</td><td>Unclear sizing assumptions</td><td>TAM guessed</td><td>No assumption statement</td><td>Check assumptions</td><td>State assumptions and sources</td></tr>
+<tr><td>Analysis</td><td>AI visibility as market share</td><td>Distorted conclusion</td><td>Confused metrics</td><td>Check metric definition</td><td>Separate visibility from share</td></tr>
+<tr><td>Analysis</td><td>Correlation as causation</td><td>Trend misjudgment</td><td>No causal design</td><td>Check inference</td><td>Describe correlation only</td></tr>
+<tr><td>Analysis</td><td>Sample bias</td><td>Landscape skewed</td><td>Sources favor one player type</td><td>Compare multiple sources</td><td>Balance sources</td></tr>
+<tr><td>Compliance</td><td>Bypassing paywalls</td><td>Legal/terms risk</td><td>Scraping restricted content</td><td>Check source terms</td><td>Use authorized data only</td></tr>
+<tr><td>Compliance</td><td>Scraping PII</td><td>Privacy risk</td><td>Not redacted</td><td>Check fields</td><td>Redact and minimize</td></tr>
+<tr><td>Compliance</td><td>Source copyright issue</td><td>Citation infringement</td><td>Authorization unconfirmed</td><td>Check license</td><td>Compliant citation</td></tr>
+</tbody></table></div>
+<h2>Evidence checklist and boundaries</h2>
+<div class="table-wrap"><table><thead><tr><th>Item</th><th>Status</th><th>Note</th></tr></thead><tbody>
+<tr><td>competlab supports competitor/AI visibility monitoring</td><td>claimed</td><td>From README, not tested</td></tr>
+<tr><td>Bullrun supports macro/sector rotation</td><td>claimed</td><td>From repo description, not tested</td></tr>
+<tr><td>financekit supports financial market data</td><td>claimed</td><td>From repo description, not tested</td></tr>
+<tr><td>Chain &quot;collect → clean → analyze → report&quot; is feasible</td><td>unverified</td><td>Combination hypothesis (H), not integrated</td></tr>
+<tr><td>Sizing estimation can be automated</td><td>unverified</td><td>Requires assumptions and sources</td></tr>
+<tr><td>Trend judgment can be automatically credible</td><td>unverified</td><td>Requires multi-source cross-check</td></tr>
+<tr><td>Covers full industry-report data</td><td>not covered</td><td>Supply leans competitor/finance/macro</td></tr>
+<tr><td>Host end-to-end (L4)</td><td>unverified</td><td>Not claimed here</td></tr>
+<tr><td>Real tool execution (L3.5)</td><td>unverified</td><td>Not claimed here</td></tr>
+</tbody></table></div>
+<blockquote><p>Boundary: all tool capabilities on this page are document-level (L2) evidence, the combination is a hypothesis (H), and the draft is editorial (A). <strong>There is no L3.5/L4 testing and no host end-to-end verification</strong>; this page explicitly notes fragmented supply and does not write &quot;can collect&quot; as &quot;can replace consulting research&quot;.</p></blockquote>
+<h2>Not recommended and when to switch routes</h2>
+<ul>
+<li><strong>Do not treat AI visibility as market share</strong>: visibility is an exposure metric, not revenue share; mixing them yields wrong conclusions.</li>
+<li><strong>Do not draw sizing conclusions from a single source</strong>: sizing must be cross-checked across sources with stated assumptions.</li>
+<li><strong>Do not bypass paywalls to scrape</strong>: compliance risk is high; use authorized data only.</li>
+<li><strong>Do not treat a shallow quick check as a decision basis</strong>: for decision-grade conclusions, go to deep research or consulting.</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>Situation</th><th>More suitable route</th></tr></thead><tbody>
+<tr><td>Need competitor feature/pricing detail</td><td>Competitor research page + human check</td></tr>
+<tr><td>Need authoritative industry size</td><td>Industry reports + human interpretation</td></tr>
+<tr><td>Need real-time trend monitoring</td><td>Monitoring tools + time series</td></tr>
+<tr><td>Need decision-grade strategy conclusion</td><td>Full consulting research</td></tr>
+</tbody></table></div>
+<h2>Non-obvious trade-offs</h2>
+<h3>The core of market research is research design, not tools</h3>
+<p>Tools can collect and monitor, but &quot;what to ask, what convention to use, how to cross-validate&quot; is the core of market research. Treating tools as the answer yields lots of data and no conclusion; this page stresses the source matrix and question list.</p>
+<h3>Fragmented supply is the norm, not a defect</h3>
+<p>Competitor monitoring, macro, finance, and public collection each cover a segment; there is no general market-research data source. This is not because tools are bad, but because market research spans multiple data domains; accepting fragmentation and combining via a matrix is more realistic than seeking an &quot;all-in-one tool&quot;.</p>
+<h3>AI visibility is not market share</h3>
+<p>Monitoring tools often report &quot;AI visibility/mentions&quot;, which looks like share but is an exposure metric. Treating visibility as share is the most dangerous misreading of this chain; conclusions must distinguish metric definitions.</p>
+<h3>Shared supply with competitor research, but different questions</h3>
+<p>Market research and competitor research use the same tools, but one looks at the pie and the other at the rival. If the two pages duplicate content they lose meaning; this page focuses on landscape/sizing/trends, and competitor detail sinks to the competitor page.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Source URL</th><th>Fetched</th><th>License</th><th>Confidence</th></tr></thead><tbody>
+<tr><td>competlab (3★)</td><td>M9.10 desktop research</td><td>https://github.com/competlab/competlab-mcp-server</td><td>2026-12-12</td><td>MIT (per repo)</td><td>claimed</td></tr>
+<tr><td>Bullrun market-intelligence (1★)</td><td>M9.10 desktop research</td><td>https://github.com/BullrunData/market-intelligence-mcp</td><td>2026-12-12</td><td>Other (per repo)</td><td>claimed</td></tr>
+<tr><td>financekit (10★)</td><td>M9.10 desktop research</td><td>https://github.com/vdalhambra/financekit-mcp</td><td>2026-12-12</td><td>MIT (per repo)</td><td>claimed</td></tr>
+<tr><td>Combination hypothesis and failure modes</td><td>M9.10 §2 B5</td><td>See M9.10</td><td>2026-12-12</td><td>—</td><td>unverified (H)</td></tr>
+</tbody></table></div>
+<p>Confidence annotations: README/doc and desktop-research items = claimed; combination and flow = unverified (H). This page contains no &quot;verified/production-ready/enterprise-grade&quot; phrasing.</p>
+<h2>Further reading</h2>
+<ul>
+<li><a href="../user-research/">How to make user research checkable with surveys</a>: surveys are often one data source for market research; compare its sample and analysis conventions.</li>
+<li><a href="../web-scraping/">How to make web data collection checkable</a>: public data collection fills gaps in market research; see its compliance and structuring boundaries.</li>
+<li><a href="../knowledge-base/">How to make a knowledge base maintainable</a>: market intelligence needs to become searchable knowledge; see its citation and update practices.</li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

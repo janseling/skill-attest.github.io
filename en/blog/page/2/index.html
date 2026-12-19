@@ -1,0 +1,293 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Skill Attest Blog · 2/3</title>
+    <meta name="description" content="Occasional writing on agent skills, the MCP ecosystem and skill routing." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/page/2/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Skill Attest Blog · 2/3" />
+    <meta property="og:description" content="Occasional writing on agent skills, the MCP ecosystem and skill routing." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/page/2/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../../assets/blog.css" />
+    <script src="../../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../../#capabilities">Capabilities</a>
+          <a href="../../../#how">How it works</a>
+          <a href="../../../#quickstart">Get started</a>
+          <a href="../../../#pricing">Pricing</a>
+          <a href="../../../#boundaries">Design principles</a>
+          <a href="../../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../../zh/blog/index.html" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<header class="blog-head">
+  <h1>Writing on agent skills</h1>
+  <p class="blog-lede">Occasional notes on skill routing, the MCP ecosystem and the AI agent toolchain.</p>
+</header>
+<ul class="post-list">
+  <li>
+    <a class="post-card" href="matrix-failure-mode/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Content matrix</span><span class="tag">Failure mode</span><span class="tag">Troubleshooting</span><span class="tag">Symptom triage</span><span class="tag">MCP</span></p>
+      <h2>Failure Mode × Troubleshooting Matrix: From Symptom to Verification and Mitigation</h2>
+      <p>Maps 14 high-frequency failure classes (silent recalculation, path drift, unactivated environments, version/year mismatch, parser truncation, flaky selectors, PII leakage, false success, and more) to symptoms, likely causes, verification actions, mitigations, and the matching scenario pages. Separates M9.20 local tests (verified) from CP document-level pages (claimed), with a troubleshooting order, decision rules, and evidence boundaries.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="matrix-host-scenario/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Content matrix</span><span class="tag">Host × scenario</span><span class="tag">MCP</span><span class="tag">Host compatibility</span></p>
+      <h2>Host × Scenario Matrix: How 8 Host Types Connect and How Far They Get</h2>
+      <p>Map Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Cline, Codex/CLI, and generic MCP/HTTP against 12 scenarios by connection method, support level, auth, and data boundary. Separates document-level L2 from locally tested L4, with 14 failure modes, selection judgments, and route-switch conditions.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="matrix-industry-scenario/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Content matrix</span><span class="tag">Industry × scenario</span><span class="tag">Industry priority</span><span class="tag">Compliance boundary</span><span class="tag">MCP</span></p>
+      <h2>Industry × Scenario Matrix: Scenario Priorities, Compliance Differences, and Misuse Boundaries Across 8 Industries</h2>
+      <p>Maps 8 industries (software/SaaS, e-commerce/retail, finance/accounting/tax, legal/professional services, research/education, operations/supply chain, customer service/support, content/design/marketing) to high-priority scenarios among the 59, key data and compliance constraints, verified vs pending routes, and scenarios not to use directly. Separates verified L3.5/L4 from CP document-level, with 12 failure modes, industry priority judgments, and evidence boundaries.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="matrix-role-host/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Content matrix</span><span class="tag">Role × host</span><span class="tag">Permission boundary</span><span class="tag">Host compatibility</span><span class="tag">MCP</span></p>
+      <h2>Role × Host Matrix: Recommended Bundles and Permission Boundaries for 7 Roles Across 7 Hosts</h2>
+      <p>Puts 7 roles (software engineer, QA/testing, data analysis, product/design, business operations, finance/legal, research/content) and 7 hosts (Claude Code, Claude Desktop, Cursor, VS Code, Windsurf, Cline, generic MCP) into one matrix. Gives a recommended scenario and skill per cell, main risks, bundle judgments, permission/credential conflicts, 12 failure modes, and evidence boundaries; separates verified (L4) from document-level (L2/CP).</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="matrix-scenario-skill-stacks/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Content matrix</span><span class="tag">Scenario skill stack</span><span class="tag">Scenario overview</span><span class="tag">Evidence tier</span><span class="tag">MCP</span></p>
+      <h2>Scenario × Skill Stack Overview: Evidence Tiers and Selection Entry for 59 Scenarios</h2>
+      <p>Puts all 59 qualified scenarios into one matrix: 21 verified scenario pages, 23 CP-A/B document-level pages, and 15 CP-C constraint pages. Gives selection rules by evidence tier, 10 high-confidence bundles, 10 bundles to verify first, 12 matrix-misuse failure modes, and evidence boundaries.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="matrix-skill-alternatives/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Content matrix</span><span class="tag">Skill alternatives</span><span class="tag">Skill bundles</span><span class="tag">Switching cost</span><span class="tag">MCP</span></p>
+      <h2>Skill Alternatives and Bundles Matrix: Route Switches, Downgrades, and Role Division</h2>
+      <p>Puts 19 scenarios&#39; anchor skills, alternative/downgrade routes, role division, switching costs, and evidence basis into one matrix. Compares Playwright MCP vs Puppeteer/openchrome/test runner, Figma bridge vs official read-only, arxiv vs arxiv-latex, local invoice PDF vs regional e-invoice, local Qdrant vs managed, deterministic tax engine vs LLM estimate, and local knowledge base vs enterprise permissions, with 10 failure modes and route-switch rules.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="matrix-workflow-bundle/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Content matrix</span><span class="tag">Workflow</span><span class="tag">Skill bundle</span><span class="tag">Handoff contract</span><span class="tag">MCP</span></p>
+      <h2>How to Compose Multi-Skill Workflows: 2–4 Skill Chains, Handoff Contracts, and Degradation Routes</h2>
+      <p>Puts verified multi-skill workflows into one matrix: browser→test→report, SQL→chart, arXiv→PDF, ast-grep→test, API contract→flow, PPT/invoice/academic generate→read-back, prompt version→eval set, tax MCP/CLI cross-check, knowledge base and vector DB evaluation. Gives role split, entry/exit artifacts, handoff contracts, failure handling, and degradation routes, with 12 failure modes and evidence tiers.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="meeting-notes/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">meeting notes</span><span class="tag">speech transcription</span><span class="tag">action items</span><span class="tag">MCP</span></p>
+      <h2>How to make meeting notes actionable: transcription, speaker segmentation, and action-item templates</h2>
+      <p>A document-level look at the meeting-notes skill stack: Parakeet local transcription, Whisper real-time transcription, Apple SpeechAnalyzer local transcription, and the &quot;transcribe, then segment, then summarize&quot; order. This is L2 document evidence and a combination hypothesis; transcription is not notes. Includes 12 failure modes and a local verification checklist.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="official-writing/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">official document writing</span><span class="tag">constraint solution</span><span class="tag">supply audit</span><span class="tag">MCP</span></p>
+      <h2>Why official document writing is not recommended for direct adoption yet: misjudgment review, supply audit, and template/manual route</h2>
+      <p>The M9.8 supply audit (2026-12-11) found official document writing has about 2.97M heat, but after reviewing 8 first-round candidates the core supply is 0: word-mcp-live (303★) is a Word document tool, not an official-writing tool, and the rest are mostly WordPress keyword edge cases. This is a constraint/supply-audit page, not a tool recommendation: it explains why direct adoption is not advised, how to substitute with templates/structured output/manual review, 5 comparison dimensions, 12 failure modes, and build/retest criteria.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="paper-search-review/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">paper search</span><span class="tag">literature review</span><span class="tag">MCP</span></p>
+      <h2>How to make paper search and review traceable: multi-source search, screening, and citation chains</h2>
+      <p>The point of paper search and review is multi-source search, reproducible screening, and citation-chain verification, not querying arXiv alone. Compares arXiv-only vs multi-source databases, query strings vs screening protocols, forward/backward citation chaining, BibTeX and DOI verification, and explains arXiv-only coverage limits, plus 11 failure modes and an evidence checklist. Document-level evidence (L2); revalidate locally.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="procurement/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">procurement</span><span class="tag">ERP</span><span class="tag">tenders</span><span class="tag">MCP</span></p>
+      <h2>How to make procurement checkable: external tenders, internal ERP, and approval drafts</h2>
+      <p>Use a regional tender MCP to search public procurement, then an ERP MCP to verify suppliers, materials, and purchase orders, and finally generate an approval draft. This page explains the chain under document-level evidence (L2) and a combination hypothesis (H), covering wrong region coverage, ERP field mismatches, FX and tax, and missing approval chains, plus a checklist you must revalidate locally.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="prompt-optimization/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">prompt engineering</span><span class="tag">evaluation</span><span class="tag">regression</span><span class="tag">MCP</span></p>
+      <h2>How to make prompt optimization regressable: versioning, a 20-case evaluation set, and a strict output contract</h2>
+      <p>Use a local prompt MCP to manage prompt versions and run a v1→v2 regression on a 20-case synthetic ticket set: compare JSON parse rate, enum compliance, and exact-match rate (0/20 → 20/20). Covers argument validation, version history/diff, %clean modifier placement, reasoning-model output budget, and cloud-model data boundaries, plus 15 failure modes and a six-item evidence checklist.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="sales-training/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">sales training</span><span class="tag">constraint solution</span><span class="tag">content operations</span><span class="tag">MCP</span></p>
+      <h2>Why there is no recommendable skill for sales training: a zero-supply audit, a human + content route, and build criteria</h2>
+      <p>This is a constraint/supply-audit page, not a tool recommendation. The M9.8 supply audit (2026-12-11 snapshot) found zero trusted candidates for sales training, with no core skill at all, and classified it as Tier C (insufficient supply). It covers the demand-supply mismatch, a human + content + general-tools fallback flow, five comparison dimensions, failure modes, and build/retest criteria, without claiming any local or host verification.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="spreadsheet-reporting/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">spreadsheet processing</span><span class="tag">reporting</span><span class="tag">MCP</span></p>
+      <h2>How to make spreadsheet processing and reporting checkable: report assembly, validation, and reconciliation</h2>
+      <p>The point of reporting is not reading and writing cells but assembling multi-source data into a checkable report: consistent definitions, recomputable totals, cross-table reconciliation, and format/formula fidelity. Compares local XLSX vs Google Sheets, writing values vs formulas, single-table vs multi-source, generation vs reconciliation, plus 11 failure modes and an evidence checklist. Document-level evidence (L2); revalidate locally.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="supply-chain-management/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">supply chain management</span><span class="tag">constraint solution</span><span class="tag">supply audit</span><span class="tag">MCP</span></p>
+      <h2>Why supply chain management is not recommended for direct adoption yet: supply audit, split routes, and build criteria</h2>
+      <p>The M9.8 supply audit (2026-12-11) found supply chain management has about 6.9M heat but only 2 trusted candidates after review (supply-chain-mcp 5★, inventory 3★), failing D2/D3. This is a constraint/supply-audit page, not a tool recommendation: it explains why direct adoption is not advised, how to split into procurement/logistics/inventory, alternative workflows with SQL/spreadsheets/manual review, 5 comparison dimensions, 12 failure modes, and build/retest criteria.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="system-design/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">system design</span><span class="tag">architecture diagram</span><span class="tag">UML</span><span class="tag">MCP</span></p>
+      <h2>How to make system design reviewable: UML sequence diagrams, AWS architecture diagrams, and validation first</h2>
+      <p>Use two local MCPs to turn requirements into checkable sequence diagrams and AWS architecture diagrams: UML SVG/PNG generation, architecture model validation (dangling endpoints, orphan nodes, auto-repair), self-contained interactive HTML, relative output-path traps, remote PlantUML data-egress risk, plus 15 failure modes and a six-item evidence checklist.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="tax-planning/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">tax planning</span><span class="tag">US individual tax</span><span class="tag">MCP</span></p>
+      <h2>How to make US individual tax planning deterministic and verifiable: a local tax engine, 45 MCP tools, and fail-closed boundaries</h2>
+      <p>Use irs-taxpayer-mcp 1.3.1 and its 45 local tools for TY2024–TY2026 US individual tax estimates: federal tax, standard vs itemized deductions, Roth conversion scenarios, quarterly estimates, capital gains, state comparisons, and a local CLI. Covers missing fields, unsupported years, uncovered states, older state rate tables, detail/summary differences, PII field rejection, and privacy boundaries, plus 16 failure modes and a six-item evidence checklist.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="ticket-handling/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">ticket handling</span><span class="tag">constraint solution</span><span class="tag">support operations</span><span class="tag">MCP</span></p>
+      <h2>Why ticket handling has no recommended skill stack yet: supply audit, boundaries with customer service/after-sales support, and alternative flow</h2>
+      <p>Based on the M9.8 §10 supply audit (2026-12-11), ticket handling has only 2 trusted candidates (Invgate 4★, Jitbit 3★), below the ≥3 threshold for a scenario page, and shares supply with customer service and after-sales support. This page does not recommend direct adoption; it gives a ticket export/CSV alternative flow, acceptance checks, failure modes, and build criteria.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="translation-localization/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">translation and localization</span><span class="tag">glossary</span><span class="tag">i18n</span><span class="tag">MCP</span></p>
+      <h2>How to make translation and localization reviewable: glossaries, placeholder protection, and back-translation</h2>
+      <p>A document-level look at the translation and localization skill stack: Lara Translate&#39;s glossary/translation memory, Folio&#39;s layout-preserving translation, fukidashi&#39;s comic localization, and the &quot;terminology, then translation, then layout&quot; order. Clearly separates content translation from software localization, with 12 failure modes and a local verification checklist.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="ui-design/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">UI design</span><span class="tag">Figma</span><span class="tag">MCP</span></p>
+      <h2>Keeping UI design work controllable: Figma reads, token extraction, and bounded edits</h2>
+      <p>Use a Figma MCP bridge to turn a design file into reviewable structured information (design context, variables/tokens, auto layout) and make small, reversible edits within a controlled scope. Compares read-only vs writable, npx vs plugin, rate limits vs stability, host coverage, and mis-edit risk, with 12 failure modes and a document-level evidence checklist. This is document-level evidence and needs local and host verification.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="unit-testing/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">unit testing</span><span class="tag">test execution</span><span class="tag">flaky</span><span class="tag">MCP</span></p>
+      <h2>How to make unit testing verifiable: run first, generate second, sandbox execution, and flaky isolation</h2>
+      <p>A document-level look at the unit-testing skill stack: court-jester&#39;s static analysis and sandbox execution, ureport&#39;s reporting and flaky isolation, pytest debugging tools, and the &quot;run existing tests before generating&quot; order. This is L2 document evidence and a combination hypothesis, with 12 failure modes and a local verification checklist.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="user-research/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">user research</span><span class="tag">survey</span><span class="tag">MCP</span></p>
+      <h2>How to make user research checkable with surveys: generate, distribute, collect, analyze</h2>
+      <p>Use a survey MCP to turn research questions into structured surveys, then distribute, collect, clean, and analyze. This page explains the chain under document-level evidence (L2) and a combination hypothesis (H), and makes clear it covers surveys only, not interviews, usability tests, or personas; it covers sample bias, low response, subjective open-ended coding, and PII.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="ux-optimization/">
+      <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">UX optimization</span><span class="tag">constraint solution</span><span class="tag">MCP</span></p>
+      <h2>Why UX optimization has no trustworthy MCP: a usability-testing audit with two candidates</h2>
+      <p>The M9.8 supply audit (2026-12-11) records UX optimization at 1.25 million heat with two trusted candidates (accessibility, 2 stars); supply is insufficient. This page explains why direct adoption is not recommended and gives alternative flows (usability testing, accessibility audit, instrumentation, A/B), acceptance checks, and build criteria.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="api-testing/">
+      <p class="post-meta"><time datetime="2026-12-15">2026-12-15</time><span class="tag">Scenario skill stack</span><span class="tag">API testing</span><span class="tag">OpenAPI</span><span class="tag">MCP</span></p>
+      <h2>How to Make API Testing Safe with OpenAPI, Auth, and Read-After-Write</h2>
+      <p>Let AI run API smoke, contract, and regression tests locally. Compares OpenAPI vs Postman Collection, local vs remote MCP, read-only vs write operations, single requests vs request flows, assertions vs response diffs, with 15 failure modes and a six-item evidence checklist.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="compliance-privacy-audit/">
+      <p class="post-meta"><time datetime="2026-12-15">2026-12-15</time><span class="tag">Scenario skill stack</span><span class="tag">compliance audit</span><span class="tag">privacy protection</span><span class="tag">MCP</span></p>
+      <h2>Making compliance and privacy auditing traceable: local scrubbing, rule matching, and code scanning</h2>
+      <p>Chain &quot;scrub first, then match rules, then scan code, then leave evidence&quot; into a re-checkable trail using local MCP. Compares local scrubbing vs cloud DLP, a rule knowledge base vs code scanning, regex vs AST, and reversible scrubbing vs in-place redaction, with 15 failure modes and a six-item evidence checklist.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="knowledge-base/">
+      <p class="post-meta"><time datetime="2026-12-15">2026-12-15</time><span class="tag">Scenario skill stack</span><span class="tag">knowledge base</span><span class="tag">RAG</span><span class="tag">MCP</span></p>
+      <h2>How to make a knowledge base maintainable: local indexing, retrieval, and add/delete refresh</h2>
+      <p>Use a local knowledge-base MCP to build Markdown notes into a searchable, citable, updatable corpus: covers multi-knowledge-base, dense and hybrid, tag filtering, routing recommendation, add/delete refresh, change audit, plus 15 failure modes and a six-item evidence checklist.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="ppt-creation/">
+      <p class="post-meta"><time datetime="2026-12-15">2026-12-15</time><span class="tag">Scenario skill stack</span><span class="tag">PPT</span><span class="tag">presentation</span><span class="tag">MCP</span></p>
+      <h2>How to make PPT production deliverable: file-based MCP, templates, and read-back validation</h2>
+      <p>Use file-based PowerPoint MCP to turn outlines into readable-back presentations. Compare live PowerPoint vs file-based generation, template fidelity, table and chart capabilities, OS dependencies, single slide vs full deck, with 15 failure modes and a six-item evidence checklist.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="vector-db-selection/">
+      <p class="post-meta"><time datetime="2026-12-15">2026-12-15</time><span class="tag">Scenario skill stack</span><span class="tag">Vector database</span><span class="tag">Qdrant</span><span class="tag">Selection</span></p>
+      <h2>How to Make Vector Database Selection Reproducible: Local Qdrant Evaluation, Dimensions, and Dependency Traps</h2>
+      <p>Run a fixed query set with local Qdrant + Ollama embeddings, recording recall, latency, filtering, and hybrid results. Compare managed vs self-hosted, dimension compatibility, dense vs hybrid, latency vs recall, and dependency stability, with 15 failure modes and a six-item evidence checklist.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="automated-testing/">
+      <p class="post-meta"><time datetime="2026-12-14">2026-12-14</time><span class="tag">Scenario skill stack</span><span class="tag">Automated testing</span><span class="tag">Playwright</span><span class="tag">MCP</span></p>
+      <h2>How to Land Automated Testing: The Division of Labor Between Playwright MCP and Test</h2>
+      <p>Let an AI assistant turn a browser interaction into a repeatable, verifiable test. Compares MCP exploration vs Playwright Test execution, snapshots vs semantic locators, single cases vs suites, local vs CI, single engine vs multiple engines, with 14 failure modes and a six-item evidence checklist.</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="code-refactoring/">
+      <p class="post-meta"><time datetime="2026-12-14">2026-12-14</time><span class="tag">Scenario skill stack</span><span class="tag">code refactoring</span><span class="tag">ast-grep</span><span class="tag">code quality</span></p>
+      <h2>Making code refactoring verifiable: structural search, rewrite, and testing</h2>
+      <p>Use ast-grep for structural search and rewriting instead of regex brute-force replacement. Compares syntax matching vs semantic renaming, preview vs apply, single-file vs cross-file, rewrite vs testing, AST vs regex, with 15 failure modes and a six-item evidence checklist.</p>
+    </a>
+  </li>
+</ul>
+<nav class="blog-pagination" aria-label="Pagination">
+  <ol class="pagination-list">
+    <li class="page-prev"><a href="../../">← Previous</a></li>
+    <li class="page-summary">Page 2 of 3</li>
+    <li class="page-next"><a href="../3/">Next →</a></li>
+  </ol>
+</nav>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

@@ -1,0 +1,212 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>How to make user research checkable with surveys: generate, distribute, collect, analyze · Skill Attest Blog</title>
+    <meta name="description" content="Use a survey MCP to turn research questions into structured surveys, then distribute, collect, clean, and analyze. This page explains the chain under document-level evidence (L2) and a combination hypothesis (H), and makes clear it covers surveys only, not interviews, usability tests, or personas; it covers sample bias, low response, subjective open-ended coding, and PII." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/user-research/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="How to make user research checkable with surveys: generate, distribute, collect, analyze · Skill Attest Blog" />
+    <meta property="og:description" content="Use a survey MCP to turn research questions into structured surveys, then distribute, collect, clean, and analyze. This page explains the chain under document-level evidence (L2) and a combination hypothesis (H), and makes clear it covers surveys only, not interviews, usability tests, or personas; it covers sample bias, low response, subjective open-ended coding, and PII." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/user-research/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/user-research/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">user research</span><span class="tag">survey</span><span class="tag">MCP</span></p>
+    <h1>How to make user research checkable with surveys: generate, distribute, collect, analyze</h1>
+    <p class="blog-lede">Use a survey MCP to turn research questions into structured surveys, then distribute, collect, clean, and analyze. This page explains the chain under document-level evidence (L2) and a combination hypothesis (H), and makes clear it covers surveys only, not interviews, usability tests, or personas; it covers sample bias, low response, subjective open-ended coding, and PII.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>User research is broad, but current tool supply covers almost only &quot;surveys&quot;. This page solves four things:</p>
+<ol>
+<li><strong>Research questions become surveys</strong>: turn a vague hypothesis into a structured survey with branching logic that can be collected;</li>
+<li><strong>Distribution and collection are traceable</strong>: know who received it, how many came back, and whether the sample is representative;</li>
+<li><strong>Analysis is checkable</strong>: open-ended coding and NPS/CSAT calculation follow explicit rules, not gut feeling;</li>
+<li><strong>Boundaries are clear</strong>: this is the &quot;survey route&quot;, not a replacement for interviews, usability tests, or personas.</li>
+</ol>
+<blockquote><p>In one sentence: the core of user research is not &quot;send a survey&quot;, but <strong>using structured surveys to quickly validate hypotheses while being clear it cannot cover interviews and observation</strong>.</p></blockquote>
+<p>This page follows the Coverage Published (CP-B) convention: evidence comes from public repo READMEs and config docs (L2), a combination hypothesis (H), and an editorial draft (A). <strong>It was not tested end-to-end locally or in a host</strong>; below we separate document-level capability from steps you must verify first.</p>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>What happens when missing</th></tr></thead><tbody>
+<tr><td>Research question</td><td>Hypothesis to validate and decision goal</td><td>Survey has no focus; questions scatter</td></tr>
+<tr><td>Sample definition</td><td>Target population, sample size, recruitment</td><td>Sample bias; conclusions unusable</td></tr>
+<tr><td>Survey template</td><td>Question types, branching logic, scales</td><td>Collected data cannot be analyzed</td></tr>
+<tr><td>Distribution channel</td><td>Email, link, platform invite</td><td>Low response or wrong audience</td></tr>
+<tr><td>Analysis convention</td><td>Open-ended coding rules, NPS/CSAT formulas</td><td>Subjective, non-checkable conclusions</td></tr>
+<tr><td>Data ownership</td><td>Where survey data lives, who can access</td><td>PII leak or compliance risk</td></tr>
+<tr><td>Auth and permissions</td><td>Supabase key, JWT/OAuth, email service</td><td>Cannot create or distribute surveys</td></tr>
+<tr><td>Ethics boundary</td><td>Whether sensitive populations/questions are involved</td><td>Out-of-bounds research or compliance issues</td></tr>
+</tbody></table></div>
+<h2>Recommended flow and verification order</h2>
+<p>At the document level the chain is &quot;research question → survey generation → distribution/collection → cleaning → analysis → report&quot;. <strong>Document-level capability</strong> means actions the repo README/config examples claim to support; <strong>needs local verification</strong> means steps you must run and record in your own environment.</p>
+<ol>
+<li><strong>Define the research question and sample</strong>: first write what to validate, whom to ask, and how large the sample is; this is the premise of survey design.</li>
+<li><strong>Generate the survey</strong>: use a survey MCP (e.g., survey-mcp, agentic-survey) to generate question types, branching logic, and scales; pilot-test on a small scale first.</li>
+<li><strong>Distribute and collect</strong>: distribute via email/link/platform, record sent and returned counts; monitor response rate.</li>
+<li><strong>Clean data</strong>: remove invalid responses, handle missing values, redact PII; cleaning rules must be reproducible.</li>
+<li><strong>Analyze</strong>: run statistics on closed questions, categorize open-ended answers by coding rules; compute NPS/CSAT with fixed formulas.</li>
+<li><strong>Cross-validate</strong>: check whether conclusions are credible using sample representativeness, response rate, and cross-question consistency.</li>
+<li><strong>Report and keep evidence</strong>: save survey version, sample definition, cleaning rules, analysis scripts, and conclusion sources.</li>
+</ol>
+<blockquote><p>Suggested verification order: first verify &quot;the survey generates with correct branching&quot;, then &quot;it can be distributed and collected&quot;, and only then &quot;the analysis convention&quot;. If the survey itself is wrong, no amount of analysis precision helps.</p></blockquote>
+<h2>5 comparison dimensions</h2>
+<h3>Survey type: conversational vs form-based</h3>
+<div class="table-wrap"><table><thead><tr><th>Type</th><th>Characteristics</th><th>Typical tools (document-level)</th><th>Fit</th></tr></thead><tbody>
+<tr><td>Conversational survey</td><td>Turn-by-turn interaction, branching, session resume</td><td>survey-mcp (4★)</td><td>Complex logic, long surveys</td></tr>
+<tr><td>Form-based survey</td><td>Traditional form, batch collection</td><td>agentic-survey (2★), mcp-survey (1★)</td><td>Simple scales, fast collection</td></tr>
+</tbody></table></div>
+<p>Judgment: conversational surveys fit research needing branching and personalized follow-ups; form-based fits standardized scales and high-volume collection. Choosing the wrong type makes collected data hard to analyze, rather than &quot;either works&quot;.</p>
+<h3>Branching and logic capability</h3>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>With branching</th><th>Without branching</th></tr></thead><tbody>
+<tr><td>Survey complexity</td><td>Branching, conditional questions</td><td>Linear only</td></tr>
+<tr><td>Analysis difficulty</td><td>Must handle branch paths</td><td>Simple structure</td></tr>
+<tr><td>Tool requirement</td><td>Must support logic config</td><td>Basic form suffices</td></tr>
+</tbody></table></div>
+<p>Judgment: branching logic is key to survey quality. A survey without logic shows irrelevant questions, causing drop-off; but the more complex the logic, the more you must record which path each respondent took during analysis.</p>
+<h3>Distribution channel and response rate</h3>
+<div class="table-wrap"><table><thead><tr><th>Channel</th><th>Reach</th><th>Response rate</th><th>Risk</th></tr></thead><tbody>
+<tr><td>Email invite</td><td>Precise but list-dependent</td><td>Medium</td><td>Spam folder</td></tr>
+<tr><td>Public link</td><td>Broad but generic</td><td>Low</td><td>Sample bias</td></tr>
+<tr><td>In-platform invite</td><td>Precise</td><td>Higher</td><td>Platform-dependent</td></tr>
+</tbody></table></div>
+<p>Judgment: low response is the number-one problem of the survey route. Channel determines sample quality; public links collect fast but bias heavily. Estimate response rate before launch, or the sample will be too small and conclusions unusable.</p>
+<h3>Analysis capability: closed vs open-ended</h3>
+<div class="table-wrap"><table><thead><tr><th>Question type</th><th>Analysis method</th><th>Checkability</th></tr></thead><tbody>
+<tr><td>Closed (scale/single choice)</td><td>Distribution, cross-tabulation</td><td>High, fixed formulas</td></tr>
+<tr><td>Open-ended (text)</td><td>Coding, thematic analysis</td><td>Low, depends on coding rules</td></tr>
+</tbody></table></div>
+<p>Judgment: closed-question conclusions are checkable; open-ended conclusions depend heavily on coding rules. Open-ended questions need double coding or explicit rules, or &quot;analysis&quot; becomes subjective interpretation; this is where the survey route is most often overestimated.</p>
+<h3>Data ownership and host</h3>
+<div class="table-wrap"><table><thead><tr><th>Dimension</th><th>Local/self-hosted</th><th>Cloud SaaS</th></tr></thead><tbody>
+<tr><td>Data control</td><td>Strong</td><td>Vendor-dependent</td></tr>
+<tr><td>Compliance</td><td>Self-defined</td><td>Depends on terms</td></tr>
+<tr><td>Maintenance cost</td><td>High</td><td>Low</td></tr>
+</tbody></table></div>
+<p>Judgment: surveys often contain PII and sensitive feedback, so data ownership matters more than features. Self-hosting is controllable but costly; cloud is convenient but read the compliance terms carefully and do not hand sensitive data to a third party by default.</p>
+<h2>Failure modes and validation</h2>
+<p>The table splits failures into five layers: <strong>sample, survey, collection, analysis, compliance</strong>. All items are document-level inferences or general user-research experience and <strong>must be revalidated in the target environment</strong>; they are not test results.</p>
+<div class="table-wrap"><table><thead><tr><th>Layer</th><th>Failure mode</th><th>Typical symptom</th><th>Root cause</th><th>Detection method</th><th>Mitigation / verification</th></tr></thead><tbody>
+<tr><td>Sample</td><td>Sample bias</td><td>Conclusions represent only one group</td><td>Single recruitment channel</td><td>Compare against target population</td><td>Multi-channel recruitment</td></tr>
+<tr><td>Sample</td><td>Insufficient sample size</td><td>Not statistically significant</td><td>Low response</td><td>Check valid sample count</td><td>Estimate response and top up</td></tr>
+<tr><td>Survey</td><td>Wrong branching logic</td><td>Respondents see irrelevant questions</td><td>Logic misconfigured</td><td>Pilot walkthrough</td><td>Test all paths before launch</td></tr>
+<tr><td>Survey</td><td>Wrong question type</td><td>Data cannot be analyzed</td><td>Bad scale/option design</td><td>Pre-test</td><td>Pilot on a small scale</td></tr>
+<tr><td>Collection</td><td>Low response rate</td><td>Sample too small</td><td>Weak channel/incentive</td><td>Monitor collection progress</td><td>Improve channel and reminders</td></tr>
+<tr><td>Collection</td><td>Duplicate/invalid responses</td><td>Data polluted</td><td>No dedup/validation</td><td>Check duplicates and duration</td><td>Dedup and quality checks</td></tr>
+<tr><td>Analysis</td><td>Subjective open-ended coding</td><td>Conclusions vary by person</td><td>No coding rules</td><td>Double-coding comparison</td><td>Explicit coding manual</td></tr>
+<tr><td>Analysis</td><td>Wrong NPS/CSAT</td><td>Distorted metric</td><td>Wrong formula/convention</td><td>Recompute metric</td><td>Fix formula and recompute</td></tr>
+<tr><td>Analysis</td><td>Correlation as causation</td><td>Overstated conclusion</td><td>No causal design</td><td>Check inference</td><td>Describe correlation only</td></tr>
+<tr><td>Compliance</td><td>PII leak</td><td>Sensitive info leaks</td><td>Not redacted</td><td>Check data fields</td><td>Redact and minimize</td></tr>
+<tr><td>Compliance</td><td>Sensitive population overreach</td><td>Ethical/compliance issue</td><td>Population not assessed</td><td>Ethics review</td><td>Exclude sensitive populations</td></tr>
+<tr><td>Compliance</td><td>Unclear data ownership</td><td>Compliance risk</td><td>Storage location unconfirmed</td><td>Check terms</td><td>Clarify data ownership</td></tr>
+</tbody></table></div>
+<h2>Evidence checklist and boundaries</h2>
+<div class="table-wrap"><table><thead><tr><th>Item</th><th>Status</th><th>Note</th></tr></thead><tbody>
+<tr><td>survey-mcp supports conversational surveys and branching</td><td>claimed</td><td>From README, not tested</td></tr>
+<tr><td>agentic-survey supports Supabase surveys</td><td>claimed</td><td>From repo description, not tested</td></tr>
+<tr><td>mcp-survey supports NPS/CSAT</td><td>claimed</td><td>From repo description, not tested</td></tr>
+<tr><td>Chain &quot;generate → distribute → collect → analyze&quot; is feasible</td><td>unverified</td><td>Combination hypothesis (H), not integrated</td></tr>
+<tr><td>Open-ended coding can be automated</td><td>unverified</td><td>Requires coding rules and human review</td></tr>
+<tr><td>Sample representativeness can be auto-assessed</td><td>unverified</td><td>Requires comparison to target population</td></tr>
+<tr><td>Covers interviews/usability tests/personas</td><td>not covered</td><td>Supply is surveys only</td></tr>
+<tr><td>Host end-to-end (L4)</td><td>unverified</td><td>Not claimed here</td></tr>
+<tr><td>Real tool execution (L3.5)</td><td>unverified</td><td>Not claimed here</td></tr>
+</tbody></table></div>
+<blockquote><p>Boundary: all tool capabilities on this page are document-level (L2) evidence, the combination is a hypothesis (H), and the draft is editorial (A). <strong>There is no L3.5/L4 testing and no host end-to-end verification</strong>; this page explicitly covers surveys only and does not write &quot;survey tool&quot; as &quot;complete user research&quot;.</p></blockquote>
+<h2>Not recommended and when to switch routes</h2>
+<ul>
+<li><strong>Do not treat surveys as complete user research</strong>: interviews, usability tests, observation, and personas are out of scope; use humans or specialized tools for those.</li>
+<li><strong>Do not use public links for research needing representativeness</strong>: public links bias heavily; fit for exploration, not quantitative conclusions.</li>
+<li><strong>Do not use automated surveys for sensitive populations/questions</strong>: ethical and compliance risk is high; needs human assessment.</li>
+<li><strong>Do not skip pilot testing and distribute at scale</strong>: logic errors pollute the whole batch.</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>Situation</th><th>More suitable route</th></tr></thead><tbody>
+<tr><td>Need deep understanding of motivation</td><td>Human interviews + note tools</td></tr>
+<tr><td>Need to validate usability</td><td>Usability tests + screen recording</td></tr>
+<tr><td>Need to build personas</td><td>Mixed methods (interviews + data)</td></tr>
+<tr><td>Only need quick satisfaction validation</td><td>Survey MCP + fixed analysis convention</td></tr>
+</tbody></table></div>
+<h2>Non-obvious trade-offs</h2>
+<h3>Many survey tools, but user research really lacks interviews</h3>
+<p>Supply has plenty of survey tools, but &quot;user research&quot; really lacks interviews, observation, and usability tests. Treating survey tools as the whole of user research overestimates capability; this page explicitly narrows to the &quot;survey route&quot;.</p>
+<h3>Response rate decides whether conclusions hold</h3>
+<p>However good the survey, low response and heavy sample bias make conclusions unusable. The survey route succeeds or fails at distribution and recruitment, not survey design; estimate response rate before launch.</p>
+<h3>Open-ended questions are an analysis trap</h3>
+<p>Open-ended questions look information-rich but coding is subjective and non-checkable. Without coding rules and double review, &quot;analysis&quot; easily becomes subjective interpretation; quantitative conclusions should rely on closed questions first.</p>
+<h3>Data ownership matters more than features</h3>
+<p>Surveys often contain PII and sensitive feedback, so cloud vs self-hosted has more compliance impact than feature differences. Decide data ownership first, then choose the tool.</p>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Field</th><th>Source</th><th>Source URL</th><th>Fetched</th><th>License</th><th>Confidence</th></tr></thead><tbody>
+<tr><td>survey-mcp (4★)</td><td>M9.10 desktop research</td><td>https://github.com/cyanheads/survey-mcp-server</td><td>2026-12-12</td><td>Apache-2.0 (per repo)</td><td>claimed</td></tr>
+<tr><td>agentic-survey (2★)</td><td>M9.10 desktop research</td><td>https://github.com/netmonty/agentic-survey-mcp</td><td>2026-12-12</td><td>MIT (per repo)</td><td>claimed</td></tr>
+<tr><td>mcp-survey (1★)</td><td>M9.10 desktop research</td><td>https://github.com/zavora-ai/mcp-survey</td><td>2026-12-12</td><td>Other (per repo)</td><td>claimed</td></tr>
+<tr><td>Combination hypothesis and failure modes</td><td>M9.10 §2 B3</td><td>See M9.10</td><td>2026-12-12</td><td>—</td><td>unverified (H)</td></tr>
+</tbody></table></div>
+<p>Confidence annotations: README/doc and desktop-research items = claimed; combination and flow = unverified (H). This page contains no &quot;verified/production-ready/enterprise-grade&quot; phrasing.</p>
+<h2>Further reading</h2>
+<ul>
+<li><a href="../market-research/">How to make market research traceable</a>: surveys are often one data source for market research; compare its source matrix and cross-validation.</li>
+<li><a href="../knowledge-base/">How to make a knowledge base maintainable</a>: research conclusions and interview notes often need to become searchable knowledge; see its citation and update practices.</li>
+<li><a href="../excel-automation/">How to automate Excel without corrupting the workbook</a>: survey data is often cleaned and analyzed in spreadsheets; see its read-back and validation principles.</li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

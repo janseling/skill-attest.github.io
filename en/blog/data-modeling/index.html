@@ -1,0 +1,202 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Making data modeling maintainable: dbt tests/docs/lineage vs graph modeling · Skill Attest Blog</title>
+    <meta name="description" content="Use dbt-mcp to turn business questions into relational models with tests, docs, and lineage, or use a Neo4j modeling assistant for relationship-heavy cases. Compares relational vs graph, host support, auth complexity, lineage depth, and maintenance cost, with 12 failure modes and a document-level evidence checklist. This is document-level evidence and needs local and host verification." />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/en/blog/data-modeling/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="Making data modeling maintainable: dbt tests/docs/lineage vs graph modeling · Skill Attest Blog" />
+    <meta property="og:description" content="Use dbt-mcp to turn business questions into relational models with tests, docs, and lineage, or use a Neo4j modeling assistant for relationship-heavy cases. Compares relational vs graph, host support, auth complexity, lineage depth, and maintenance cost, with 12 failure modes and a document-level evidence checklist. This is document-level evidence and needs local and host verification." />
+    <meta property="og:url" content="https://skill-attest.im-max.com/en/blog/data-modeling/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">Skip to content</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest home">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>Skill routing with receipts</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="Main navigation">
+          <a href="../../#capabilities">Capabilities</a>
+          <a href="../../#how">How it works</a>
+          <a href="../../#quickstart">Get started</a>
+          <a href="../../#pricing">Pricing</a>
+          <a href="../../#boundaries">Design principles</a>
+          <a href="../" class="is-active" aria-current="page">Blog</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../zh/blog/data-modeling/" hreflang="zh-CN" aria-label="切换到中文">中文</a>
+          <a class="button button-ghost" href="../../">Back to site</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">Scenario skill stack</span><span class="tag">data modeling</span><span class="tag">dbt</span><span class="tag">MCP</span></p>
+    <h1>Making data modeling maintainable: dbt tests/docs/lineage vs graph modeling</h1>
+    <p class="blog-lede">Use dbt-mcp to turn business questions into relational models with tests, docs, and lineage, or use a Neo4j modeling assistant for relationship-heavy cases. Compares relational vs graph, host support, auth complexity, lineage depth, and maintenance cost, with 12 failure modes and a document-level evidence checklist. This is document-level evidence and needs local and host verification.</p>
+  </header>
+  <div class="prose">
+<h2>What problem this page solves</h2>
+<p>What users actually want is not &quot;let the AI draw an ER diagram&quot; but four things:</p>
+<ol>
+<li><strong>Maintainable models</strong>: table/graph structures with naming conventions, tests, and docs, not a one-off generation.</li>
+<li><strong>Assessable changes</strong>: changing one model shows lineage and impact, instead of discovering broken downstreams after the fact.</li>
+<li><strong>The right paradigm</strong>: relational fits strong transactions and reporting; graph fits relationship-heavy queries.</li>
+<li><strong>Clear boundaries</strong>: small one-off analysis does not need dbt; graph models do not fit strong-transaction/reporting scenarios.</li>
+</ol>
+<blockquote><p>In one sentence: the core of data modeling is not &quot;generating a model&quot;, but <strong>making models carry tests, docs, and lineage, and being able to assess impact when they change</strong>.</p></blockquote>
+<h2>Prerequisites</h2>
+<div class="table-wrap"><table><thead><tr><th>Prerequisite</th><th>Description</th><th>What happens when missing</th></tr></thead><tbody>
+<tr><td>Data source connection</td><td>Warehouse connection such as Postgres/Snowflake</td><td>Model cannot compile or run</td></tr>
+<tr><td>dbt project or Neo4j instance</td><td>The modeling substrate</td><td>Nothing to generate into</td></tr>
+<tr><td>Modeling conventions</td><td>Naming, layering, metric definitions</td><td>Naming conflicts, duplicate metrics</td></tr>
+<tr><td>dbt profile / credentials</td><td>dbt Cloud token or local profile</td><td>Connection fails</td></tr>
+<tr><td>Business question</td><td>The question and entity relationships</td><td>Model drifts from requirements</td></tr>
+<tr><td>Test strategy</td><td>Uniqueness, not-null, foreign keys</td><td>No quality guarantees</td></tr>
+<tr><td>Lineage/doc tooling</td><td>dbt Mesh, doc generation</td><td>Change impact invisible</td></tr>
+</tbody></table></div>
+<h2>Recommended flow and verification order</h2>
+<p>Items marked <code>[documented]</code> come from public repo README/config snapshots (L2); items marked <code>[verify locally]</code> must be revalidated in your dbt project or Neo4j instance. This page does not claim they were executed.</p>
+<ol>
+<li><code>[documented]</code> Choose a paradigm: relational (dbt) or graph (Neo4j), based on query patterns and transaction needs.</li>
+<li><code>[documented]</code> Prepare the substrate: a dbt project (<code>dbt-labs/dbt-mcp</code>) or a Neo4j instance (<code>neo4j-field/data-modeling-assistant-demo</code>).</li>
+<li><code>[verify locally]</code> Collect business questions and draw entity relationships.</li>
+<li><code>[verify locally]</code> Generate models (dbt models or Cypher).</li>
+<li><code>[verify locally]</code> Add tests (dbt test / Cypher checks).</li>
+<li><code>[verify locally]</code> Generate docs and lineage.</li>
+<li><code>[verify locally]</code> Review lineage and do change-impact analysis.</li>
+<li><code>[verify locally]</code> Check coverage against the business questions.</li>
+</ol>
+<h2>5 comparison dimensions</h2>
+<h3>Modeling paradigm: relational vs graph</h3>
+<div class="table-wrap"><table><thead><tr><th>Paradigm</th><th>Fits</th><th>Does not fit</th><th>Representative tool</th></tr></thead><tbody>
+<tr><td>Relational (dbt)</td><td>Strong transactions, reporting, metric layer</td><td>Relationship-heavy multi-hop queries</td><td><code>dbt-labs/dbt-mcp</code></td></tr>
+<tr><td>Graph (Neo4j)</td><td>Relationship-heavy, multi-hop, path queries</td><td>Strong transactions, traditional reporting</td><td><code>neo4j-field/data-modeling-assistant-demo</code></td></tr>
+</tbody></table></div>
+<p>Judgment: use dbt for reporting and the metric layer; use graph models when entity relationships are complex and need multi-hop queries. They are not substitutes but a division of labor by query pattern.</p>
+<h3>Host support</h3>
+<div class="table-wrap"><table><thead><tr><th>Tool</th><th>Documented hosts</th><th>Access</th></tr></thead><tbody>
+<tr><td><code>dbt-labs/dbt-mcp</code></td><td>Claude, Cursor</td><td>MCPB one-click import + sample dir</td></tr>
+<tr><td><code>neo4j-field/data-modeling-assistant-demo</code></td><td>Claude Desktop/Code</td><td><code>uv</code> deps + modeling prompt</td></tr>
+<tr><td><code>postware-ai/postware</code></td><td>—</td><td>docs/start.md</td></tr>
+</tbody></table></div>
+<p>Judgment: dbt has the clearest host support; the Neo4j demo is sample-oriented, good for learning rather than production.</p>
+<h3>Auth complexity</h3>
+<div class="table-wrap"><table><thead><tr><th>Route</th><th>Auth</th><th>Complexity</th></tr></thead><tbody>
+<tr><td>dbt Cloud</td><td>token</td><td>Medium</td></tr>
+<tr><td>dbt local</td><td>profile</td><td>Low</td></tr>
+<tr><td>Neo4j</td><td>connection credentials</td><td>Medium</td></tr>
+<tr><td>postware</td><td>workspace</td><td>Low</td></tr>
+</tbody></table></div>
+<p>Judgment: local dbt profile is lightest; dbt Cloud needs token management; Neo4j needs an instance and credentials.</p>
+<h3>Lineage/doc depth</h3>
+<p>The real value of dbt is tests, docs, and lineage (dbt Mesh), not ERD generation. Graph model docs and lineage depend on instance configuration, and the demo does not show full lineage. Judgment: if the goal is a maintainable metric layer, dbt&#39;s tests and lineage are core; if it is just drawing relationship diagrams, the value is limited.</p>
+<h3>Maintenance cost and scale</h3>
+<div class="table-wrap"><table><thead><tr><th>Scale</th><th>Recommendation</th><th>Reason</th></tr></thead><tbody>
+<tr><td>One-off small analysis</td><td>Database MCP + SQL</td><td>No need for dbt</td></tr>
+<tr><td>Medium metric layer</td><td>dbt project</td><td>Tests/docs/lineage</td></tr>
+<tr><td>Relationship-heavy</td><td>Neo4j</td><td>Multi-hop queries</td></tr>
+<tr><td>Strong transactions/reporting</td><td>Relational</td><td>Graph does not fit</td></tr>
+</tbody></table></div>
+<p>Judgment: dbt&#39;s maintenance cost comes from project structure and tests, which is a burden at too small a scale; over-modeling a graph makes maintenance complex.</p>
+<h2>Failure modes and validation</h2>
+<div class="table-wrap"><table><thead><tr><th>Failure mode</th><th>Symptom</th><th>Verification or mitigation</th></tr></thead><tbody>
+<tr><td>Missing profile</td><td>Model cannot compile</td><td>Check dbt profile and connection</td></tr>
+<tr><td>Stale manifest</td><td>Lineage/docs not updated</td><td>Regenerate the manifest</td></tr>
+<tr><td>Insufficient permission</td><td>Reads/writes rejected</td><td>Retest with an authorized account</td></tr>
+<tr><td>Model naming conflict</td><td>Duplicate models/metrics</td><td>Unify naming conventions</td></tr>
+<tr><td>Duplicate metric definitions</td><td>Same metric defined in many places</td><td>Centralize in the metric layer</td></tr>
+<tr><td>Graph over-modeling</td><td>Entity/relationship explosion</td><td>Define boundaries before modeling</td></tr>
+<tr><td>Missing tests</td><td>Data quality issues slip through</td><td>Add uniqueness/not-null/FK tests</td></tr>
+<tr><td>Lineage not reviewed</td><td>Change impact invisible</td><td>Do impact analysis before changes</td></tr>
+<tr><td>Cypher errors</td><td>Query errors or wrong results</td><td>Validate with Cypher</td></tr>
+<tr><td>dbt on a small project</td><td>Maintenance burden too high</td><td>Switch to database MCP + SQL</td></tr>
+<tr><td>Graph used for reporting</td><td>Poor reporting performance</td><td>Switch to relational</td></tr>
+<tr><td>Only generating ERD</td><td>Thin page, no tests</td><td>Add tests/docs/lineage</td></tr>
+</tbody></table></div>
+<h2>Evidence checklist and boundaries</h2>
+<div class="table-wrap"><table><thead><tr><th>Fact</th><th>Label</th><th>Note</th></tr></thead><tbody>
+<tr><td>Three modeling repos exist, with stars and licenses</td><td>claimed</td><td>README/repo snapshot, 2026-12-11</td></tr>
+<tr><td>dbt-mcp official, 628★, Apache-2.0</td><td>claimed</td><td>Repo snapshot</td></tr>
+<tr><td>Documented hosts and config</td><td>claimed</td><td>README gives config</td></tr>
+<tr><td>dbt tests/docs/lineage capability</td><td>claimed</td><td>README states this</td></tr>
+<tr><td>Real dbt project run</td><td>unverified</td><td>Needs a local dbt demo</td></tr>
+<tr><td>Neo4j instance run</td><td>unverified</td><td>Needs a local instance</td></tr>
+<tr><td>Lineage impact-analysis flow</td><td>unverified</td><td>Must run on your project</td></tr>
+</tbody></table></div>
+<p>This page has no <code>verified</code> items: all capabilities are document-level (L2) evidence and must be revalidated locally and in the host before production use.</p>
+<h2>When not to use it, and alternative routes</h2>
+<ul>
+<li><strong>Not recommended</strong> to put dbt on small one-off analysis; maintenance cost exceeds benefit.</li>
+<li><strong>Not recommended</strong> to use graph models for strong-transaction/reporting scenarios.</li>
+<li><strong>Not recommended</strong> to claim &quot;modeling done&quot; after only generating an ERD; tests and lineage are missing.</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>Situation</th><th>More suitable route</th></tr></thead><tbody>
+<tr><td>One-off small analysis</td><td>Database MCP + SQL</td></tr>
+<tr><td>Medium metric layer</td><td>dbt project + tests/docs/lineage</td></tr>
+<tr><td>Relationship-heavy multi-hop</td><td>Neo4j graph model</td></tr>
+<tr><td>Strong transactions/reporting</td><td>Relational database</td></tr>
+</tbody></table></div>
+<h2>Non-obvious trade-offs</h2>
+<ol>
+<li><strong>dbt&#39;s value is tests and docs, not ERD</strong>: showing only &quot;generate a model&quot; makes a thin page; what is maintainable is tests, docs, and lineage.</li>
+<li><strong>Graph is not universal</strong>: strong for relationship-heavy cases, but worse for strong transactions and reporting.</li>
+<li><strong>Over-modeling is the common graph trap</strong>: more entities and relationships quickly raise maintenance cost, so define boundaries first.</li>
+<li><strong>dbt on a small project is a burden</strong>: project structure and tests need scale to pay off; too small slows you down.</li>
+<li><strong>Lineage is only useful when reviewed</strong>: generating lineage is not understanding impact; do impact analysis before changes.</li>
+</ol>
+<h2>Data sources</h2>
+<div class="table-wrap"><table><thead><tr><th>Source document</th><th>Snapshot date</th><th>Confidence</th></tr></thead><tbody>
+<tr><td>M9.9 §A3 data modeling (repo README/config)</td><td>2026-12-12</td><td>claimed (document-level)</td></tr>
+<tr><td>M9.8 §10 supply sampling (data modeling, class A)</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>M9.24 §3 blocked class A (A3 L2/H/O)</td><td>2026-12-16</td><td>claimed</td></tr>
+<tr><td>M9.35 coverage-publish policy (CP-A)</td><td>2026-12-16</td><td>policy</td></tr>
+</tbody></table></div>
+<h2>Further reading</h2>
+<ul>
+<li><a href="../sql-analysis/">SQL analysis: query, analysis, and charts</a></li>
+<li><a href="../system-design/">System design: multiple views and review checklists</a></li>
+<li><a href="../financial-analysis/">Financial analysis: data retrieval, deterministic math, and source labels</a></li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← Back to blog</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · Cross-platform skill routing and evidence layer for AI agents</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">Version</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">Health check</a>
+          <a href="../../../docs/subscription.md">Subscription &amp; login (Chinese)</a>
+          <a href="../../../docs/receipts.md">Receipt fields &amp; signing (Chinese)</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

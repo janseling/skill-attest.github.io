@@ -1,0 +1,139 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Skill Attest 博客 · 3/3</title>
+    <meta name="description" content="关于 Agent Skill、MCP 生态与技能路由的不定期文章。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/page/3/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:title" content="Skill Attest 博客 · 3/3" />
+    <meta property="og:description" content="关于 Agent Skill、MCP 生态与技能路由的不定期文章。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/page/3/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../../assets/blog.css" />
+    <script src="../../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../../#capabilities">能力</a>
+          <a href="../../../#how">工作方式</a>
+          <a href="../../../#quickstart">接入</a>
+          <a href="../../../#pricing">订阅</a>
+          <a href="../../../#boundaries">设计原则</a>
+          <a href="../../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../../en/blog/index.html" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<header class="blog-head">
+  <h1>Agent Skill 观察</h1>
+  <p class="blog-lede">关于技能路由、MCP 生态与 AI Agent 工具链的不定期笔记。</p>
+</header>
+<ul class="post-list">
+  <li>
+    <a class="post-card" href="cross-browser-testing/">
+      <p class="post-meta"><time datetime="2026-12-14">2026-12-14</time><span class="tag">场景技能组合</span><span class="tag">跨浏览器测试</span><span class="tag">Playwright</span><span class="tag">浏览器引擎</span></p>
+      <h2>跨浏览器测试怎么判断：引擎、品牌与真实设备不是一回事</h2>
+      <p>同一页面在 Chromium 通过、Firefox 或 WebKit 失败，怎么判断是引擎差异、字体布局、时序还是测试写错。对比引擎与品牌、功能断言与视觉 diff、本地引擎与真实设备、全矩阵与风险驱动，附近 14 类失败模式与七项证据清单。</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="data-visualization/">
+      <p class="post-meta"><time datetime="2026-12-14">2026-12-14</time><span class="tag">场景技能组合</span><span class="tag">数据可视化</span><span class="tag">ECharts</span><span class="tag">MCP</span></p>
+      <h2>数据可视化怎么选：本地 SVG、远程图表与交互 HTML 的边界</h2>
+      <p>让 AI 把一张表变成可嵌入页面的图表，同时避免数据离开本机。对比本地 ECharts SVG 与远程图表服务、SVG/PNG/HTML、静态与交互 CDN、单图与仪表盘、零原生依赖与原生图形库，附 14 类失败模式与六项证据清单。</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="e2e-testing/">
+      <p class="post-meta"><time datetime="2026-12-14">2026-12-14</time><span class="tag">场景技能组合</span><span class="tag">E2E 测试</span><span class="tag">Playwright</span><span class="tag">测试策略</span></p>
+      <h2>E2E 测试怎么设计：一条关键旅程，而不是一百条点击</h2>
+      <p>用真实浏览器验证用户从进入到完成目标的完整链路。对比旅程覆盖与用例数量、单页与跨页、数据复用与隔离、本地与 CI、E2E 与测试金字塔，附 14 类失败模式与七项证据清单。</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="excel-automation/">
+      <p class="post-meta"><time datetime="2026-12-14">2026-12-14</time><span class="tag">场景技能组合</span><span class="tag">Excel 自动化</span><span class="tag">MCP</span><span class="tag">数据处理</span></p>
+      <h2>Excel 自动化怎么写才不把工作簿写坏：读回、公式与单写者</h2>
+      <p>让 AI 助手读写本地 Excel 并保留公式。对比本地文件与云端表格、写值与写公式、单表与多表、写入成功与读回校验、单写者与并发写入，附 14 类失败模式与六项证据清单。</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="research-literature-review/">
+      <p class="post-meta"><time datetime="2026-12-14">2026-12-14</time><span class="tag">场景技能组合</span><span class="tag">科研助手</span><span class="tag">文献综述</span><span class="tag">arXiv</span></p>
+      <h2>科研阅读与文献综述怎么做才不编造引用</h2>
+      <p>用 arXiv MCP 检索、筛选、读全文并核对引用。对比单源与多源、摘要与全文、相关性与日期排序、自动摘要与人工筛选、本地与云端笔记，附 15 类失败模式与六项证据清单。</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="sql-analysis/">
+      <p class="post-meta"><time datetime="2026-12-14">2026-12-14</time><span class="tag">场景技能组合</span><span class="tag">SQL</span><span class="tag">数据分析</span><span class="tag">SQLite</span></p>
+      <h2>SQL 查询与数据分析怎么组合：只读、聚合与图表</h2>
+      <p>让 AI 安全地查询本地 SQLite 并把结果变成图表。对比数据库类型、只读与写入、schema 发现、聚合口径、结果行数与图表衔接，附 15 类失败模式与六项证据清单。</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="web-scraping/">
+      <p class="post-meta"><time datetime="2026-12-14">2026-12-14</time><span class="tag">场景技能组合</span><span class="tag">爬虫</span><span class="tag">数据采集</span><span class="tag">Playwright</span></p>
+      <h2>网页数据采集怎么做得可核查：抓取、结构化与合规边界</h2>
+      <p>用浏览器或采集 MCP 把公开网页变成可分析的结构化数据。对比静态与动态页面、本地与远程服务、快照与结构化抽取、单页与批量采集、合规与吞吐，附 14 类失败模式与六项证据清单。</p>
+    </a>
+  </li>
+  <li>
+    <a class="post-card" href="browser-automation/">
+      <p class="post-meta"><time datetime="2026-12-13">2026-12-13</time><span class="tag">场景技能组合</span><span class="tag">浏览器自动化</span><span class="tag">Playwright MCP</span></p>
+      <h2>浏览器自动化怎么选：Playwright MCP 与真实浏览器路线</h2>
+      <p>用 Playwright MCP 在真实浏览器里完成任务并留下可核查证据。对比内置浏览器与真实 Chrome、快照与坐标、截图与结构化抽取、MCP 与 CI、多引擎成本，附 14 类失败模式与最小证据清单。</p>
+    </a>
+  </li>
+</ul>
+<nav class="blog-pagination" aria-label="分页">
+  <ol class="pagination-list">
+    <li class="page-prev"><a href="../2/">← 上一页</a></li>
+    <li class="page-summary">第 3 页 / 共 3 页</li>
+    <li class="page-next"><span class="page-disabled">下一页 →</span></li>
+  </ol>
+</nav>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

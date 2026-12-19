@@ -1,0 +1,222 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>合同条款审查怎么做得可追溯：条款抽取、法源检索与人工复核 · Skill Attest 博客</title>
+    <meta name="description" content="用 legal-mcp 系工具（Mahender22、agentic-ops、JamesANZ、ayunis）组合出“合同摄入 → 条款抽取 → 法源检索 → 风险清单 → 摘要/红线建议 → 人工律师复核”的审查链路。本文是文档级证据（L2）与组合假设（H），强调辖区、引用可追溯与隐私边界，附 12 类失败模式与本地验证清单。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/contract-review/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="合同条款审查怎么做得可追溯：条款抽取、法源检索与人工复核 · Skill Attest 博客" />
+    <meta property="og:description" content="用 legal-mcp 系工具（Mahender22、agentic-ops、JamesANZ、ayunis）组合出“合同摄入 → 条款抽取 → 法源检索 → 风险清单 → 摘要/红线建议 → 人工律师复核”的审查链路。本文是文档级证据（L2）与组合假设（H），强调辖区、引用可追溯与隐私边界，附 12 类失败模式与本地验证清单。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/contract-review/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/contract-review/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">场景技能组合</span><span class="tag">合同条款审查</span><span class="tag">法源检索</span><span class="tag">人工复核</span><span class="tag">MCP</span></p>
+    <h1>合同条款审查怎么做得可追溯：条款抽取、法源检索与人工复核</h1>
+    <p class="blog-lede">用 legal-mcp 系工具（Mahender22、agentic-ops、JamesANZ、ayunis）组合出“合同摄入 → 条款抽取 → 法源检索 → 风险清单 → 摘要/红线建议 → 人工律师复核”的审查链路。本文是文档级证据（L2）与组合假设（H），强调辖区、引用可追溯与隐私边界，附 12 类失败模式与本地验证清单。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>合同审查真正要的不是“让模型读一遍合同”，而是四件事：</p>
+<ol>
+<li><strong>条款抽得全</strong>：把关键条款（责任、赔偿、终止、管辖、保密等）从 PDF/DOCX 中抽出来，不漏项；</li>
+<li><strong>法源可追溯</strong>：每条风险都对应可核对的法条/判例，而不是模型编出来的引用；</li>
+<li><strong>辖区说得清</strong>：明确适用哪个司法辖区，跨辖区复杂交易不硬套；</li>
+<li><strong>人工复核兜底</strong>：最终结论由律师签字，工具只做“问题识别 + 引用”，不提供法律意见。</li>
+</ol>
+<blockquote><p>一句话：合同条款审查的核心不是“自动给法律建议”，而是<strong>在明确辖区与免责边界内，让条款、法源与风险清单都可追溯、可复核</strong>。</p></blockquote>
+<h2>前置条件</h2>
+<div class="table-wrap"><table><thead><tr><th>前置</th><th>说明</th><th>缺失时的表现</th></tr></thead><tbody>
+<tr><td>合同文件</td><td>PDF/DOCX，可解析</td><td>解析失败或条款遗漏</td></tr>
+<tr><td>司法辖区</td><td>适用法律与管辖地</td><td>套错法源，结论无效</td></tr>
+<tr><td>风险清单模板</td><td>要检查的条款类型与阈值</td><td>漏检关键条款</td></tr>
+<tr><td>法源访问</td><td>法条/判例库或 API</td><td>无法给出可核对引用</td></tr>
+<tr><td>合同 ID 与哈希</td><td>唯一标识与版本</td><td>无法追溯审的是哪版</td></tr>
+<tr><td>脱敏要求</td><td>PII/商业机密处理</td><td>隐私泄露</td></tr>
+<tr><td>复核人</td><td>具备资质的律师</td><td>把工具输出当法律意见</td></tr>
+<tr><td>免责声明</td><td>明确非法律意见</td><td>误用风险</td></tr>
+</tbody></table></div>
+<h2>推荐流程与验证顺序</h2>
+<p>下面把“文档级能力”和“需要本地验证的步骤”分开。<strong>文档级能力来自仓库 README（L2 快照 2026-12-12），组合链路是假设（H），本页未在本机或宿主端到端实测。</strong></p>
+<p><strong>文档级能力（README 已给出配置/命令）</strong></p>
+<ol>
+<li>选型：<code>Mahender22/legal-mcp</code>（69★，MIT，2026-11-22，美国判例、引用、Clio、PACER，Claude Desktop/Code、Cursor、Windsurf，pip）；<code>agentic-ops/legal-mcp</code>（43★，AGPL-3.0，2026-12-08，法律工作流，stdio/SSE/HTTP，Claude/Cursor/Codex）；<code>JamesANZ/us-legal-mcp</code>（39★，MIT，2026-11-19，美国立法/判例，Cursor/Claude Desktop，npx，无 Key）；<code>ayunis-core/ayunis-legal-mcp</code>（91★，MIT，2026-11-08，德国法律代码，Docker/HTTP）。</li>
+<li>按文档配置：Mahender 给出 <code>claude mcp add legal-mcp</code> + Claude Desktop JSON；us-legal 给出 Cursor deeplink/npx；agentic-ops 给出 <code>python main.py --transport stdio</code>；ayunis 给出 Docker Compose。</li>
+<li>认证：判例/PACER/Clio API Key；ayunis 需 Ollama；us-legal 可选 Key。</li>
+</ol>
+<p><strong>需要本地验证的步骤（本页未执行）</strong></p>
+<ol>
+<li>解析合同：把 PDF/DOCX 转成可检索文本，记录解析工具与失败页。</li>
+<li>抽条款：按风险清单模板抽取关键条款，标注条款位置（页码/段落）。</li>
+<li>检索法源：按辖区检索法条/判例，记录来源与版本。</li>
+<li>标注风险：每条风险对应条款 + 法源 + 风险等级。</li>
+<li>生成摘要/红线建议：给出修改方向，但标注“建议，非法律意见”。</li>
+<li>人工复核：律师逐条核对引用与条款，签字确认。</li>
+<li>负向用例：辖区错误、引用幻觉、条款遗漏、格式解析失败、隐私泄露，记录表现与修正。</li>
+</ol>
+<h2>5 个对比维度</h2>
+<h3>司法辖区：美国 vs 德国 vs 跨辖区</h3>
+<p>四个仓库的辖区覆盖不同：Mahender 与 us-legal 偏美国，ayunis 偏德国，agentic-ops 偏通用工作流。跨辖区复杂交易不应硬套单一法源。</p>
+<div class="table-wrap"><table><thead><tr><th>工具</th><th>辖区侧重</th><th>适用</th></tr></thead><tbody>
+<tr><td>Mahender22/legal-mcp</td><td>美国判例/Clio/PACER</td><td>美国合同</td></tr>
+<tr><td>JamesANZ/us-legal-mcp</td><td>美国立法/判例</td><td>美国法源检索</td></tr>
+<tr><td>ayunis-core/ayunis-legal-mcp</td><td>德国法律代码</td><td>德国合同</td></tr>
+<tr><td>agentic-ops/legal-mcp</td><td>通用法律工作流</td><td>流程编排</td></tr>
+</tbody></table></div>
+<p>判断：先确定辖区，再选工具；跨辖区交易应分辖区检索并人工整合。</p>
+<h3>法源权威性：判例库 vs 通用 LLM</h3>
+<p>法律 MCP 强在法源，通用 LLM 强在解析但引用易幻觉。风险清单必须引用可核对来源。</p>
+<div class="table-wrap"><table><thead><tr><th>来源</th><th>优点</th><th>风险</th></tr></thead><tbody>
+<tr><td>法律 MCP（判例/法条）</td><td>可追溯</td><td>覆盖辖区有限</td></tr>
+<tr><td>通用 LLM</td><td>解析强</td><td>引用幻觉</td></tr>
+</tbody></table></div>
+<p>判断：解析可用通用 LLM，引用必须回到法律 MCP 或官方来源核对。</p>
+<h3>条款覆盖：模板驱动 vs 自由抽取</h3>
+<p>模板驱动能保证不漏关键条款；自由抽取灵活但易漏项。</p>
+<div class="table-wrap"><table><thead><tr><th>方式</th><th>优点</th><th>风险</th></tr></thead><tbody>
+<tr><td>模板驱动</td><td>覆盖可控</td><td>模板不全则漏检</td></tr>
+<tr><td>自由抽取</td><td>灵活</td><td>漏项、不可比</td></tr>
+</tbody></table></div>
+<p>判断：用模板驱动做基线，自由抽取做补充。</p>
+<h3>引用可追溯：逐条核对 vs 信任输出</h3>
+<p>引用幻觉是法律场景的高危失败。每条引用都要能回到原文。</p>
+<div class="table-wrap"><table><thead><tr><th>做法</th><th>结果</th><th>适用</th></tr></thead><tbody>
+<tr><td>逐条核对引用</td><td>可信</td><td>正式审查</td></tr>
+<tr><td>信任模型输出</td><td>高风险</td><td>不推荐</td></tr>
+</tbody></table></div>
+<p>判断：正式审查必须逐条核对，保留来源链接与版本。</p>
+<h3>隐私：本地/脱敏 vs 上传第三方</h3>
+<p>合同常含 PII 与商业机密。上传到不可信服务是主要风险。</p>
+<div class="table-wrap"><table><thead><tr><th>方式</th><th>风险</th><th>适用</th></tr></thead><tbody>
+<tr><td>本地/受控环境</td><td>低</td><td>敏感合同</td></tr>
+<tr><td>上传第三方</td><td>高</td><td>需先脱敏</td></tr>
+</tbody></table></div>
+<p>判断：敏感合同优先本地或受控环境，必要时先脱敏。</p>
+<h2>失败模式与验证</h2>
+<p>合同审查失败按六层拆：<strong>解析、条款、法源、引用、隐私、复核</strong>。下表为文档级与通用经验，均需在目标环境复验。</p>
+<div class="table-wrap"><table><thead><tr><th>层次</th><th>失败模式</th><th>典型现象</th><th>根因</th><th>检测方法</th><th>缓解 / 验证</th></tr></thead><tbody>
+<tr><td>解析</td><td>格式解析失败</td><td>文本缺失/乱码</td><td>PDF 扫描件/复杂版式</td><td>检查解析文本</td><td>换解析工具或 OCR</td></tr>
+<tr><td>解析</td><td>条款位置丢失</td><td>无法定位</td><td>未保留页码/段落</td><td>核对位置标注</td><td>保留页码/段落</td></tr>
+<tr><td>条款</td><td>关键条款遗漏</td><td>漏检责任/终止</td><td>模板不全</td><td>对照模板</td><td>补模板并抽查</td></tr>
+<tr><td>条款</td><td>条款理解偏差</td><td>风险误判</td><td>语义歧义</td><td>人工复核</td><td>律师确认</td></tr>
+<tr><td>法源</td><td>辖区错误</td><td>引用不适用</td><td>套错法律</td><td>核对辖区</td><td>先定辖区再检索</td></tr>
+<tr><td>法源</td><td>法源版本过旧</td><td>引用失效</td><td>未更新</td><td>核对版本</td><td>记录来源版本</td></tr>
+<tr><td>引用</td><td>引用幻觉</td><td>法条不存在</td><td>模型编造</td><td>逐条核对</td><td>回到官方来源</td></tr>
+<tr><td>引用</td><td>引用与条款不对应</td><td>张冠李戴</td><td>映射错误</td><td>逐条比对</td><td>条款-法源绑定</td></tr>
+<tr><td>隐私</td><td>未脱敏上传</td><td>数据泄露</td><td>上传第三方</td><td>审查上传目标</td><td>本地/脱敏</td></tr>
+<tr><td>隐私</td><td>合同哈希缺失</td><td>无法追溯</td><td>未记录版本</td><td>检查哈希</td><td>记录合同 ID/哈希</td></tr>
+<tr><td>复核</td><td>把输出当法律意见</td><td>误用</td><td>无免责声明</td><td>检查声明</td><td>明确非法律意见</td></tr>
+<tr><td>复核</td><td>无律师签字</td><td>责任不清</td><td>跳过复核</td><td>检查签字</td><td>律师签字兜底</td></tr>
+</tbody></table></div>
+<h2>证据清单与边界</h2>
+<p>本页是 CP-A：公开仓库 README/配置文档快照（L2）、组合假设（H）、编辑成稿（A）。<strong>没有任何一项是本机或宿主端到端实测。</strong></p>
+<div class="table-wrap"><table><thead><tr><th>项目</th><th>内容</th><th>状态</th></tr></thead><tbody>
+<tr><td>四个仓库存在与星级/许可证</td><td>Mahender 69★、agentic-ops 43★（AGPL-3.0）、us-legal 39★、ayunis 91★</td><td>claimed（README 快照 2026-12-12）</td></tr>
+<tr><td>辖区覆盖</td><td>美国（Mahender/us-legal）、德国（ayunis）、通用（agentic-ops）</td><td>claimed（README）</td></tr>
+<tr><td>宿主配置命令</td><td><code>claude mcp add</code>、Cursor deeplink、<code>python main.py</code>、Docker Compose</td><td>claimed（README）</td></tr>
+<tr><td>组合链路（解析→抽取→检索→复核）</td><td>假设</td><td>未验证（H）</td></tr>
+<tr><td>真实合同条款抽取</td><td>未执行</td><td>未验证</td></tr>
+<tr><td>辖区/免责声明验证</td><td>未执行</td><td>未验证</td></tr>
+<tr><td>引用逐条核对</td><td>未执行</td><td>未验证</td></tr>
+<tr><td>宿主端到端（L4）</td><td>未执行</td><td>未验证</td></tr>
+</tbody></table></div>
+<p>上线前必须本地验证：脱敏合同上的条款抽取完整性、辖区法源适用性、引用逐条核对、隐私边界、律师复核流程。</p>
+<h2>不建议使用与换路线</h2>
+<ul>
+<li><strong>不提供法律意见</strong>：工具只做问题识别与引用，结论由律师负责。</li>
+<li><strong>不处理跨辖区复杂交易</strong>：分辖区检索并人工整合。</li>
+<li><strong>不上传未脱敏合同到不可信服务</strong>：先脱敏或本地处理。</li>
+<li><strong>不把模型引用当权威</strong>：逐条回到官方来源核对。</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>场景</th><th>更合适的路线</th></tr></thead><tbody>
+<tr><td>美国合同</td><td>Mahender22 或 us-legal + 律师复核</td></tr>
+<tr><td>德国合同</td><td>ayunis + 律师复核</td></tr>
+<tr><td>通用工作流</td><td>agentic-ops + 人工复核</td></tr>
+<tr><td>只需条款抽取</td><td>合同专用 LLM + 风险清单 + 人工</td></tr>
+</tbody></table></div>
+<h2>非显而易见的取舍</h2>
+<h3>法律 MCP 强在法源，弱在合同解析</h3>
+<p>法律 MCP 的价值是可追溯的法条/判例，但合同解析往往不是它的强项。把“解析”和“引用”分开：解析用通用能力，引用回到法律 MCP。</p>
+<h3>引用幻觉是法律场景的头号风险</h3>
+<p>模型可能编出不存在的法条。正式审查必须逐条核对引用，保留来源与版本，而不是信任输出。</p>
+<h3>辖区决定一切</h3>
+<p>同一份合同在不同辖区结论可能相反。先定辖区，再选工具与法源，跨辖区交易分辖区处理。</p>
+<h3>工具输出不是法律意见</h3>
+<p>页面必须明确“问题识别 + 引用”，最终由律师签字。把工具输出当法律意见是误用。</p>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>字段</th><th>来源</th><th>来源 URL</th><th>抓取时间</th><th>许可证</th><th>置信度</th></tr></thead><tbody>
+<tr><td>Mahender22/legal-mcp 69★</td><td>M9.9 A17</td><td>https://github.com/Mahender22/legal-mcp</td><td>2026-12-12</td><td>MIT（仓库声明）</td><td>claimed</td></tr>
+<tr><td>agentic-ops/legal-mcp 43★</td><td>M9.9 A17</td><td>https://github.com/agentic-ops/legal-mcp</td><td>2026-12-12</td><td>AGPL-3.0（仓库声明）</td><td>claimed</td></tr>
+<tr><td>JamesANZ/us-legal-mcp 39★</td><td>M9.9 A17</td><td>https://github.com/JamesANZ/us-legal-mcp</td><td>2026-12-12</td><td>MIT（仓库声明）</td><td>claimed</td></tr>
+<tr><td>ayunis-core/ayunis-legal-mcp 91★</td><td>M9.9 A17</td><td>https://github.com/ayunis-core/ayunis-legal-mcp</td><td>2026-12-12</td><td>MIT（仓库声明）</td><td>claimed</td></tr>
+<tr><td>组合链路与失败模式</td><td>M9.9 A17 D5/D6</td><td>见 M9.9 §2 A17</td><td>2026-12-12</td><td>—</td><td>未验证（H）</td></tr>
+</tbody></table></div>
+<p>置信度标注：README/文档项 = claimed；组合链路与本地行为 = 未验证。本页不含“生产可用/已验证”类表述。</p>
+<h2>延伸阅读</h2>
+<ul>
+<li><a href="../compliance-privacy-audit/">合规与隐私审计：数据边界与脱敏</a></li>
+<li><a href="../knowledge-base/">知识库：检索与引用可追溯</a></li>
+<li><a href="../system-design/">系统设计：多组件组合与边界</a></li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

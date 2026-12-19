@@ -1,0 +1,205 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>智能客服怎么做得安全：Zendesk 工单检索、带引用草稿与人工门禁 · Skill Attest 博客</title>
+    <meta name="description" content="用 Zendesk MCP 在工单上下文里检索工单与知识库，生成带引用的回复草稿，并在人工确认后更新状态/标签。对比每用户 OAuth 与共享 token、读写范围、宿主覆盖、附件与部署方式，附 12 类失败模式与文档级证据清单。本文为文档级证据，需在本机与宿主端复验。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/customer-service/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="智能客服怎么做得安全：Zendesk 工单检索、带引用草稿与人工门禁 · Skill Attest 博客" />
+    <meta property="og:description" content="用 Zendesk MCP 在工单上下文里检索工单与知识库，生成带引用的回复草稿，并在人工确认后更新状态/标签。对比每用户 OAuth 与共享 token、读写范围、宿主覆盖、附件与部署方式，附 12 类失败模式与文档级证据清单。本文为文档级证据，需在本机与宿主端复验。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/customer-service/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/customer-service/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">场景技能组合</span><span class="tag">智能客服</span><span class="tag">Zendesk</span><span class="tag">MCP</span></p>
+    <h1>智能客服怎么做得安全：Zendesk 工单检索、带引用草稿与人工门禁</h1>
+    <p class="blog-lede">用 Zendesk MCP 在工单上下文里检索工单与知识库，生成带引用的回复草稿，并在人工确认后更新状态/标签。对比每用户 OAuth 与共享 token、读写范围、宿主覆盖、附件与部署方式，附 12 类失败模式与文档级证据清单。本文为文档级证据，需在本机与宿主端复验。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>用户真正要的不是“让 AI 自动回复客户”，而是四件事：</p>
+<ol>
+<li><strong>草稿有依据</strong>：回复草稿基于工单上下文与知识库命中，并带引用，而不是凭空生成。</li>
+<li><strong>写回有门禁</strong>：状态/标签更新前必须人工确认，不自动发送高风险回复。</li>
+<li><strong>权限最小化</strong>：用每用户 OAuth 与最小 scope，而不是共享 admin token。</li>
+<li><strong>边界清楚</strong>：不跨租户、不把客户 PII 写入日志、不自动发送高风险回复。</li>
+</ol>
+<blockquote><p>一句话：智能客服的核心不是“接上 Zendesk”，而是<strong>草稿 + 引用 + 人工门禁</strong>：让客服更快拿到有依据的回复，同时把写回控制在人工确认之后。</p></blockquote>
+<h2>前置条件</h2>
+<div class="table-wrap"><table><thead><tr><th>前置</th><th>说明</th><th>缺失时的表现</th></tr></thead><tbody>
+<tr><td>Zendesk 沙箱</td><td>用于测试的租户</td><td>直接动生产工单</td></tr>
+<tr><td>OAuth 客户端</td><td>subdomain、scope、redirect URI</td><td>认证失败</td></tr>
+<tr><td>每用户 token</td><td>每用户 OAuth（推荐）</td><td>共享 token 越权</td></tr>
+<tr><td>知识库</td><td>Help Center 文章</td><td>草稿无依据</td></tr>
+<tr><td>回复模板</td><td>语气与结构</td><td>草稿风格不一致</td></tr>
+<tr><td>人工确认流程</td><td>写回前的审批</td><td>误改工单状态</td></tr>
+<tr><td>附件/权限边界</td><td>附件大小与可见性</td><td>附件过大或越权</td></tr>
+</tbody></table></div>
+<h2>推荐流程与验证顺序</h2>
+<p>标注 <code>[文档级]</code> 的来自公开仓库 README/配置快照（L2），标注 <code>[需本地验证]</code> 的必须在你的 Zendesk 沙箱复验，本页不声称已执行。</p>
+<ol>
+<li><code>[文档级]</code> 选实现：<code>reminia/zendesk-mcp-server</code>（OAuth、Docker/HTTP）、<code>fruggr/zendesk-mcp-server</code>（OAuth 2.1 PKCE、每用户 token）、<code>koundinya/zd-mcp-server</code>（npx、API token）、<code>cookfood/zendesk-mcp</code>（Docker/自托管/Azure OAuth）。</li>
+<li><code>[文档级]</code> 注册 OAuth 客户端，配置 subdomain、scope、redirect URI。</li>
+<li><code>[需本地验证]</code> 在沙箱读取工单，确认 scope 足够且不越权。</li>
+<li><code>[需本地验证]</code> 检索 Help Center 文章，记录命中来源。</li>
+<li><code>[需本地验证]</code> 生成带引用的回复草稿。</li>
+<li><code>[需本地验证]</code> 人工确认草稿与引用。</li>
+<li><code>[需本地验证]</code> 更新状态/标签，记录来源与操作人。</li>
+<li><code>[需本地验证]</code> 做负向用例：token 过期、scope 不足、附件过大、知识库无命中。</li>
+</ol>
+<h2>5 个对比维度</h2>
+<h3>认证模型：每用户 OAuth vs 共享 token</h3>
+<div class="table-wrap"><table><thead><tr><th>模型</th><th>安全</th><th>配置成本</th><th>适用</th></tr></thead><tbody>
+<tr><td>每用户 OAuth（fruggr）</td><td>高，最小权限</td><td>重</td><td>多客服团队</td></tr>
+<tr><td>共享 API token（koundinya）</td><td>低，易越权</td><td>轻</td><td>单人/测试</td></tr>
+<tr><td>OAuth 客户端（reminia）</td><td>中高</td><td>中</td><td>标准部署</td></tr>
+</tbody></table></div>
+<p>判断：每用户 OAuth 更安全但配置重；共享 token 快但违反最小权限。生产环境优先每用户 OAuth。</p>
+<h3>读写范围</h3>
+<div class="table-wrap"><table><thead><tr><th>能力</th><th>风险</th><th>建议</th></tr></thead><tbody>
+<tr><td>读工单/用户</td><td>低</td><td>默认开启</td></tr>
+<tr><td>检索知识库</td><td>低</td><td>默认开启</td></tr>
+<tr><td>草稿回复</td><td>低</td><td>带引用</td></tr>
+<tr><td>更新状态/标签</td><td>中高</td><td>人工确认后</td></tr>
+<tr><td>自动发送</td><td>高</td><td>不建议</td></tr>
+</tbody></table></div>
+<p>判断：读与草稿风险低，写回风险高；写回必须有人工门禁，自动发送不建议。</p>
+<h3>宿主覆盖</h3>
+<div class="table-wrap"><table><thead><tr><th>实现</th><th>文档化宿主</th><th>部署</th></tr></thead><tbody>
+<tr><td><code>reminia/zendesk-mcp-server</code></td><td>Claude Desktop</td><td>Docker/HTTP</td></tr>
+<tr><td><code>fruggr/zendesk-mcp-server</code></td><td>Claude Desktop/Code、Cursor、VS Code</td><td>stdio/HTTP</td></tr>
+<tr><td><code>koundinya/zd-mcp-server</code></td><td>Claude Desktop、Cursor、Windsurf、Cline</td><td>npx</td></tr>
+<tr><td><code>cookfood/zendesk-mcp</code></td><td>Claude</td><td>Docker/自托管/Azure</td></tr>
+</tbody></table></div>
+<p>判断：fruggr 宿主覆盖最广且支持每用户 OAuth；koundinya 接入最轻但用共享 token。</p>
+<h3>附件与多语言</h3>
+<p>附件大小与可见性会影响草稿质量与隐私；多语言回复需要模板与知识库支持。文档未给出具体限制，本页不虚构。判断：附件与多语言是常见缺口，上线前需在沙箱验证。</p>
+<h3>审计与隐私</h3>
+<div class="table-wrap"><table><thead><tr><th>关注点</th><th>风险</th><th>缓解</th></tr></thead><tbody>
+<tr><td>客户 PII 入日志</td><td>隐私泄露</td><td>日志脱敏</td></tr>
+<tr><td>跨租户访问</td><td>越权</td><td>限定 subdomain</td></tr>
+<tr><td>写回无记录</td><td>无法审计</td><td>记录操作人与来源</td></tr>
+<tr><td>共享 token</td><td>越权</td><td>每用户 OAuth</td></tr>
+</tbody></table></div>
+<p>判断：审计与隐私是客服场景的硬约束，写回必须留痕，PII 不进日志。</p>
+<h2>失败模式与验证</h2>
+<div class="table-wrap"><table><thead><tr><th>失败模式</th><th>表现</th><th>验证或缓解</th></tr></thead><tbody>
+<tr><td>token 过期</td><td>请求被拒</td><td>刷新 token 并复验</td></tr>
+<tr><td>scope 不足</td><td>读/写被拒</td><td>补 scope 并最小化</td></tr>
+<tr><td>附件过大</td><td>上传/读取失败</td><td>限制附件大小</td></tr>
+<tr><td>知识库无命中</td><td>草稿无依据</td><td>标注无命中，转人工</td></tr>
+<tr><td>写错工单状态</td><td>工单流转异常</td><td>写回前人工确认</td></tr>
+<tr><td>共享 token 越权</td><td>访问超范围</td><td>改用每用户 OAuth</td></tr>
+<tr><td>跨租户访问</td><td>数据越界</td><td>限定 subdomain</td></tr>
+<tr><td>PII 入日志</td><td>隐私泄露</td><td>日志脱敏</td></tr>
+<tr><td>自动发送高风险回复</td><td>客诉风险</td><td>不自动发送</td></tr>
+<tr><td>草稿无引用</td><td>无法核对</td><td>强制带引用</td></tr>
+<tr><td>多语言不一致</td><td>回复风格错</td><td>模板 + 知识库校验</td></tr>
+<tr><td>只信成功文本</td><td>写回未生效未发现</td><td>读回工单状态</td></tr>
+</tbody></table></div>
+<h2>证据清单与边界</h2>
+<div class="table-wrap"><table><thead><tr><th>事实</th><th>标签</th><th>说明</th></tr></thead><tbody>
+<tr><td>四个 Zendesk 仓库存在、星数与许可证</td><td>claimed</td><td>README/仓库快照，2026-11/12</td></tr>
+<tr><td>文档化宿主与配置</td><td>claimed</td><td>README 给出配置</td></tr>
+<tr><td>fruggr 每用户 OAuth 2.1 PKCE</td><td>claimed</td><td>README 声明</td></tr>
+<tr><td>koundinya 用 API token</td><td>claimed</td><td>README 声明</td></tr>
+<tr><td>沙箱 OAuth 跑通</td><td>未验证</td><td>需 Zendesk 沙箱复验</td></tr>
+<tr><td>附件/权限边界</td><td>未验证</td><td>需沙箱复验</td></tr>
+<tr><td>写回与审计流程</td><td>未验证</td><td>需在你的租户执行</td></tr>
+</tbody></table></div>
+<p>本页无 <code>verified</code> 项：所有能力均为文档级（L2）证据，行为需在本机与宿主端复验后才能用于生产。</p>
+<h2>不建议使用与换路线</h2>
+<ul>
+<li><strong>不建议</strong>自动发送高风险回复，写回必须人工确认。</li>
+<li><strong>不建议</strong>用共享 admin token 做生产集成。</li>
+<li><strong>不建议</strong>跨租户访问或把客户 PII 写入日志。</li>
+</ul>
+<div class="table-wrap"><table><thead><tr><th>场景</th><th>更合适的路线</th></tr></thead><tbody>
+<tr><td>多客服团队</td><td>每用户 OAuth（fruggr）</td></tr>
+<tr><td>只需只读知识库</td><td>只读知识库 + 人工回复</td></tr>
+<tr><td>企业用 Intercom/Jitbit</td><td>对应 MCP（若已使用）</td></tr>
+<tr><td>高风险回复</td><td>人工处理，不自动发送</td></tr>
+</tbody></table></div>
+<h2>非显而易见取舍</h2>
+<ol>
+<li><strong>每用户 OAuth 更安全但配置重</strong>：共享 token 快但违反最小权限，生产环境应承担配置成本。</li>
+<li><strong>核心不是“接上 Zendesk”</strong>：而是草稿 + 引用 + 人工门禁，接上只是第一步。</li>
+<li><strong>写回风险远高于读取</strong>：读工单与检索知识库风险低，更新状态/标签必须有人工确认。</li>
+<li><strong>知识库无命中要显式标注</strong>：无依据的草稿比没有草稿更危险，应转人工。</li>
+<li><strong>审计留痕是硬约束</strong>：写回必须记录操作人与来源，否则无法追责。</li>
+</ol>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>来源文档</th><th>快照时间</th><th>置信度</th></tr></thead><tbody>
+<tr><td>M9.9 §A4 智能客服（仓库 README/配置）</td><td>2026-12-12</td><td>claimed（文档级）</td></tr>
+<tr><td>M9.8 §10 供给抽样（智能客服 A 类）</td><td>2026-12-11</td><td>claimed</td></tr>
+<tr><td>M9.24 §3 阻塞 A 类（A4 L2/H/O）</td><td>2026-12-16</td><td>claimed</td></tr>
+<tr><td>M9.35 覆盖发布口径（CP-A）</td><td>2026-12-16</td><td>口径</td></tr>
+</tbody></table></div>
+<h2>延伸阅读</h2>
+<ul>
+<li><a href="../customer-success/">客户成功：CRM 字段映射与健康度</a></li>
+<li><a href="../enterprise-knowledge-management/">企业知识管理：权限与治理</a></li>
+<li><a href="../knowledge-base/">知识库建设：本地索引与维护</a></li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

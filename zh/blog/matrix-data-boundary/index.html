@@ -1,0 +1,239 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>数据边界 × 场景矩阵：7 类数据边界、16 个场景与回执只存摘要 · Skill Attest 博客</title>
+    <meta name="description" content="把本地 CLI/文件、本地 stdio + 宿主模型、远程 MCP/HTTP、OAuth/API Key SaaS、数据库/数仓只读、邮件/CRM/ERP 生产写、浏览器登录态七类数据边界，对照 16 个场景的“数据进入哪里、凭证在哪、该走本地还是远程、必须避免什么、怎么验证”。区分工具执行位置与模型上下文，附 12 类失败模式、产品红线与审计口径。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/matrix-data-boundary/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="数据边界 × 场景矩阵：7 类数据边界、16 个场景与回执只存摘要 · Skill Attest 博客" />
+    <meta property="og:description" content="把本地 CLI/文件、本地 stdio + 宿主模型、远程 MCP/HTTP、OAuth/API Key SaaS、数据库/数仓只读、邮件/CRM/ERP 生产写、浏览器登录态七类数据边界，对照 16 个场景的“数据进入哪里、凭证在哪、该走本地还是远程、必须避免什么、怎么验证”。区分工具执行位置与模型上下文，附 12 类失败模式、产品红线与审计口径。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/matrix-data-boundary/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/matrix-data-boundary/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">内容矩阵</span><span class="tag">数据边界</span><span class="tag">隐私</span><span class="tag">MCP</span></p>
+    <h1>数据边界 × 场景矩阵：7 类数据边界、16 个场景与回执只存摘要</h1>
+    <p class="blog-lede">把本地 CLI/文件、本地 stdio + 宿主模型、远程 MCP/HTTP、OAuth/API Key SaaS、数据库/数仓只读、邮件/CRM/ERP 生产写、浏览器登录态七类数据边界，对照 16 个场景的“数据进入哪里、凭证在哪、该走本地还是远程、必须避免什么、怎么验证”。区分工具执行位置与模型上下文，附 12 类失败模式、产品红线与审计口径。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>用户真正要回答的不是“哪个工具更安全”，而是四个更具体的问题：</p>
+<ol>
+<li><strong>数据到底进了哪里</strong>：是留在本机文件、进了宿主模型上下文、发到远程 MCP，还是写进了生产系统；</li>
+<li><strong>凭证放在哪、谁能用</strong>：是本地文件、环境变量、每用户 OAuth，还是共享 admin token；</li>
+<li><strong>该走本地还是远程</strong>：哪些场景必须本地、哪些可以远程、哪些只能只读；</li>
+<li><strong>怎么证明边界成立</strong>：不是“看起来没出网”，而是有读回值、有回执摘要、有可复查的证据。</li>
+</ol>
+<blockquote><p>一句话：数据边界 × 场景矩阵不是“安全排行榜”，而是<strong>把“工具在哪执行”和“数据进了哪里”分开，再按场景给出本地/远程路线、必须避免的动作与验证方法</strong>。</p></blockquote>
+<h2>维度与读法</h2>
+<h3>七类数据边界</h3>
+<p>先分清两件事：<strong>工具执行位置</strong>（进程跑在本机还是远程）和<strong>数据进入哪里</strong>（文件、模型上下文、第三方服务、生产库）。本地工具也可能把结果送进宿主模型；远程工具也可能只返回公开数据。下表按“数据最终流向”分类。</p>
+<div class="table-wrap"><table><thead><tr><th>边界类别</th><th>工具执行位置</th><th>数据可能进入哪里</th><th>典型场景</th><th>读法</th></tr></thead><tbody>
+<tr><td>本地 CLI / 文件</td><td>本机进程</td><td>本机文件；不调用模型、不联网</td><td>税务本地 CLI、发票 PDF、本地编译</td><td>最严边界；敏感事实首选</td></tr>
+<tr><td>本地 stdio + 宿主模型</td><td>本机进程</td><td>本机工具 + 宿主模型上下文</td><td>SQLite、Excel、ECharts、本地 Qdrant</td><td>工具不出机，但结果可能进模型</td></tr>
+<tr><td>远程 MCP / HTTP</td><td>远程服务</td><td>第三方服务</td><td>远程图表、远程渲染、远程抓取</td><td>请求/响应经过第三方</td></tr>
+<tr><td>OAuth / API Key SaaS</td><td>远程服务</td><td>第三方 SaaS 租户</td><td>Zendesk、CRM、Shopify、翻译</td><td>凭证与 scope 决定权限</td></tr>
+<tr><td>数据库 / 数仓只读</td><td>本机或远程</td><td>数据库副本/只读账号</td><td>SQL、数据建模、BI</td><td>只读优先，方言与权限要验</td></tr>
+<tr><td>邮件 / CRM / ERP 生产写</td><td>远程服务</td><td>生产系统</td><td>客服写回、订单、采购</td><td>写操作必须人工门禁</td></tr>
+<tr><td>浏览器登录态</td><td>本机浏览器</td><td>真实 profile/cookie + 页面内容</td><td>浏览器自动化、登录站点</td><td>登录态是凭证，隔离 profile</td></tr>
+</tbody></table></div>
+<h3>工具执行位置 ≠ 模型上下文</h3>
+<p>这是本页最重要的一条读法：<strong>“本地工具”不等于“数据不出机”</strong>。本地 stdio 工具把查询结果、文件内容、设计 Token 返回给宿主后，宿主会把这些内容送进模型上下文。敏感数据要么先脱敏、要么走本地模型、要么明确不接受。反过来，远程工具如果只返回公开数据，风险也有限。判断边界时先问“数据最终进了哪里”，而不是“进程在哪跑”。</p>
+<h3>证据口径</h3>
+<ul>
+<li><strong>已验证（L3.5 / L4 · T）</strong>：本地 stdio 或宿主端真实执行，有读回值，如税务、合规、发票、提示词、向量库、知识库、SQLite、ECharts、Playwright。</li>
+<li><strong>文档级（L2 · H · 未实测）</strong>：能力来自公开 README/配置快照，组合为假设，如 Zendesk、CRM、Shopify、财务数据源、合同审查。</li>
+<li><strong>覆盖发布（CP-A/B/C）</strong>：按 M9.35 发布的页面，不等于已验证，也不等于生产可用。</li>
+</ul>
+<p>日期口径：供给抽样 2026-12-11，A/B 证据包 2026-12-12，本地联调 2026-12-13~16，审计与覆盖发布 2026-12-16。任何“最新”判断都以这些快照为准。</p>
+<h2>数据边界 × 场景矩阵</h2>
+<p>下表每行是一个场景，列出数据进入哪里、关键边界与凭证、推荐路线、必须避免的动作与验证方法。<code>L3.5/L4</code> 表示有本地或宿主实测，<code>CP</code> 表示文档级覆盖发布。</p>
+<div class="table-wrap"><table><thead><tr><th>场景</th><th>数据进入哪里</th><th>关键边界 / 凭证</th><th>推荐本地 / 远程路线</th><th>必须避免</th><th>验证方法</th></tr></thead><tbody>
+<tr><td><a href="../tax-planning/">税务筹划</a></td><td>本地 CLI 事实文件；MCP 参数可能进宿主模型</td><td>年度/身份/州；facts 0600；未知字段拒绝</td><td>敏感事实走本地 CLI（不调用模型）；解释走 MCP</td><td>真实姓名/SSN/账号进 prompt 或云端</td><td><code>plan --json</code> privacy 字段 + 独立复算</td></tr>
+<tr><td><a href="../compliance-privacy-audit/">合规与隐私审计</a></td><td>本机内存/文件；回执只存摘要</td><td>脱敏 profile、规则版本、免费层限额</td><td>本地脱敏 + 目录审计 + 代码扫描</td><td>真实 PII 进模型/日志；把回执当“已测量”</td><td>合成样本脱敏/恢复 + 双扫描器对比</td></tr>
+<tr><td><a href="../invoice-management/">发票管理</a></td><td>本地 PDF 文件</td><td>币种枚举、绝对路径、合成 fixture</td><td>本地生成 + 文本读回</td><td>真实客户/银行信息做 fixture</td><td>独立重算 + pypdf 读回 + 负向用例</td></tr>
+<tr><td><a href="../prompt-optimization/">提示词工程优化</a></td><td>本地提示词库；评估输入发云端模型</td><td>模型/端点归属、评估集来源</td><td>本地库 + 本地模型（敏感）；云端仅合成</td><td>真实工单/PII 发未确认云端</td><td>记录端点 + 逐条输出 + 数据分级</td></tr>
+<tr><td><a href="../vector-db-selection/">向量数据库选型</a></td><td>本地 Qdrant + 本地 Ollama embedding</td><td>维度、距离、集合配置</td><td>自托管本地评测</td><td>未鉴权实例暴露公网；真实数据未脱敏</td><td><code>get_collection_info</code> + 固定查询集</td></tr>
+<tr><td><a href="../knowledge-base/">知识库建设</a></td><td>本地 FAISS + 本地 embedding</td><td>语料目录、权限、审计</td><td>本地建库/检索</td><td>未授权文档入库；云端 embedding 未确认</td><td>已知问答 + 引用回源 + 增删复跑</td></tr>
+<tr><td><a href="../sql-analysis/">SQL 查询与数据分析</a></td><td>本地 SQLite 文件</td><td>只读、schema、行数上限</td><td>本地只读查询</td><td>破坏性 SQL；生产库直连</td><td>已知查询 + 备份 + 限制返回行</td></tr>
+<tr><td><a href="../data-visualization/">数据可视化</a></td><td>本地 ECharts SVG；AntV 远程</td><td>数据是否出机</td><td>本地 SVG 渲染</td><td>敏感数据发远程图表服务</td><td>检查 SVG 远程引用 + 本地文件</td></tr>
+<tr><td><a href="../browser-automation/">浏览器自动化</a></td><td>浏览器 profile/cookie；页面内容进模型</td><td>登录态、CDP 端口、下载目录</td><td>隔离 profile；真实登录站点用真实 profile</td><td>共享 cookie；多进程驱动同一 profile</td><td>最终 URL + 读回值 + 截图</td></tr>
+<tr><td><a href="../customer-service/">智能客服</a></td><td>Zendesk 租户；工单/客户 PII</td><td>每用户 OAuth vs 共享 token；scope</td><td>只读 token + 草稿 + 人工门禁</td><td>自动发送高风险回复；跨租户</td><td>沙箱工单写回 + scope 检查 + 引用核对</td></tr>
+<tr><td><a href="../customer-success/">客户成功</a></td><td>CRM 记录；客户 PII</td><td>CRM API Key、字段映射</td><td>只读 + 人工确认写回</td><td>自动外联；跨境传输 PII</td><td>沙箱客户写回 + 抽查评分</td></tr>
+<tr><td><a href="../cross-border-ecommerce/">跨境电商</a></td><td>Shopify 店铺数据；订单/客户</td><td>Admin API token/OAuth、scopes、store domain</td><td>开发店只读 + 小范围写回</td><td>自动改价/退款；跨店共享 token</td><td>开发店写回 + 核对库存/币种</td></tr>
+<tr><td><a href="../api-testing/">接口测试</a></td><td>本地 fixture；目标 API</td><td>环境变量、目标 API token</td><td>本地 fixture + 测试环境</td><td>生产跑写操作；真实 token 进 prompt</td><td>401/200 断言 + 写后读 + 环境隔离</td></tr>
+<tr><td><a href="../system-design/">系统设计</a></td><td>本地 stdio；远程 PlantUML</td><td>架构内容是否出境</td><td>本地渲染；敏感架构离线</td><td>敏感架构发远程渲染</td><td>检查远程引用 + 本地 SVG/HTML</td></tr>
+<tr><td><a href="../academic-writing/">学术写作</a></td><td>arXiv 源码；本地编译</td><td>源码可能含作者邮箱 PII</td><td>本地抽取 + 本地编译</td><td>公开页/仓库复制个人信息</td><td>pypdf 读回 + 引用核对</td></tr>
+<tr><td><a href="../financial-analysis/">财务分析</a></td><td>数据源 API；行情/财报</td><td>API Key、数据新鲜度</td><td>只读 API + 本地计算</td><td>把免费非官方数据当唯一依据</td><td>多源交叉 + 标注抓取时间</td></tr>
+</tbody></table></div>
+<p>读表要点：</p>
+<ul>
+<li><strong>同一场景可能跨两类边界</strong>。税务筹划的 MCP 路线是“本地 stdio + 宿主模型”，本地 CLI 路线是“本地 CLI/文件”；选哪条取决于事实是否敏感。</li>
+<li><strong>CP 行不是“推荐工具”，而是“先验证再采用”</strong>。Zendesk、CRM、Shopify、财务数据源、合同审查当前是文档级，采用前必须补沙箱与只读 token。</li>
+<li><strong>“必须避免”列比“推荐路线”列更重要</strong>。多数数据事故不是选错工具，而是把真实 PII 发进了不该去的地方。</li>
+</ul>
+<h2>典型边界组合</h2>
+<p>矩阵给的是单行入口，真实工作往往是组合。以下判断都基于已发布页面的证据口径，采用前仍建议在你的环境复验。</p>
+<h3>判断一：敏感税务事实走本地 CLI，不调用模型</h3>
+<p>税务筹划的本地 CLI（<code>template</code> / <code>validate</code> / <code>plan --json</code>）不启动 MCP、不调用模型、不联网，facts 文件权限 0600，未知字段（如姓名）被拒绝。<code>plan --json</code> 的 privacy 字段明确 <code>modelInvoked=false</code>、<code>networkRequests=false</code>。真实敏感事实应走这条路线；MCP 45 工具适合用合成数字做交互式比较与解释。把真实 SSN、账号填进 MCP 参数，等于把敏感事实交给宿主模型。</p>
+<h3>判断二：本地脱敏合规审计，回执只存摘要</h3>
+<p>合规与隐私审计先用合成 fixture 跑通 <code>mask_text</code> / <code>restore_text</code> / 目录审计 / 代码扫描，再处理真实数据。回执只存实体计数、哈希与风险等级，不存原文。注意回执里的“0 bytes egress”是架构声明，回执自述未测量；要把它当证据，需要抓包或断网复验。脱敏与规则对照都在本机完成，但扫描结论仍要人工复核。</p>
+<h3>判断三：生产 CRM / 客服只读优先，写回要人工门禁</h3>
+<p>智能客服、客户成功、跨境电商这类场景，数据在第三方 SaaS 租户里，含客户 PII。推荐路线是只读 token + 草稿 + 人工确认 + 写后读回；每用户 OAuth 比共享 admin token 更可追溯。必须避免自动发送高风险回复、自动改价/退款、跨租户操作。写操作前有人点头，是这类场景的底线。</p>
+<h3>判断四：浏览器登录态是凭证，隔离 profile</h3>
+<p>浏览器自动化会用到真实 profile 与 cookie，登录态本身就是凭证。推荐隔离 profile、单进程驱动、记录 CDP 端口与下载目录；必须避免共享 cookie、多进程驱动同一 profile（会锁死）、把登录态写进日志或对话。页面内容进入模型上下文时，同样按敏感数据处理。</p>
+<h3>判断五：合成 fixture 优先，真实 PII 不进测试</h3>
+<p>发票、合规、提示词、向量库、知识库的实测都用合成数据：虚构公司名、示例邮箱、全零账户字段、合成工单。真实 PII 只在必要环境处理，且日志与回执不留原始值。把真实客户数据当 fixture，是最常见也最不该犯的边界错误。</p>
+<h3>判断六：报告与回执只存 digest / 标签</h3>
+<p>产品侧的回执与账本只存哈希/摘要、结果标签、IOC、时间、计数与假名 <code>device_key</code>，不存入参原文、输出原文、文件内容、密钥或 PII。报告是触发器，不是结论；回执能证明“发生过什么类别的事件”，不能替代人工判断。这条口径同时约束 M4 回执、M5 账本、M8 采集与日志。</p>
+<h2>产品红线与审计口径</h2>
+<p>这一节是产品自身的边界，不是第三方工具的能力。它决定了“Skill Attest 能替你证明什么、不能证明什么”。</p>
+<h3>服务端零执行、不沙箱</h3>
+<p>服务端不执行用户技能、不提供沙箱运行环境。它做的是技能路由、证据回传、匿名限速与账号订阅；Admission/Outcome 双回执记录“发生了什么”，不托管技能代码。分发形态是<strong>远程 MCP 端点 + 可移植 <code>SKILL.md</code></strong>，插件只是安装便利的附加载体。不要把“接了 MCP”理解成“服务端帮你跑代码”。</p>
+<h3>只存 digest / 标签，不存原文</h3>
+<p>全系统只存与只传 digest / 标签：哈希/摘要、结果标签、IOC、时间、计数、假名 <code>device_key</code>。禁存入参原文、输出原文、文件内容、密钥、PII。回执、账本、日志在出入口做脱敏校验，检出禁存内容即拒绝或脱敏并告警。这条是合规底线，也是“证据可用但不过度暴露”的前提。</p>
+<h3>报告是触发器，不是结论</h3>
+<p>边界事件必须区分 <code>observable_fact</code>（宿主可观测的越界尝试）与 <code>agent_judgment</code>（模型观点）；服务端只信任 fact 作触发，judgment 仅参考。IOC 必须具体且本身有害，否则不被采信。报告提醒你“该看哪里”，不替你做判断。</p>
+<h3>密钥与凭证的最小暴露</h3>
+<ul>
+<li><strong>签名密钥文件权限 0600</strong>：服务端签名密钥落盘时按仅用户可读的最小权限保存。</li>
+<li><strong>设备私钥永留客户端</strong>：<code>register_device</code> 只登记公钥（ES256 JWK），不接收私钥；Outcome 由客户端用设备私钥签名，服务端用公钥验签。</li>
+<li><strong>不暴露完整标识</strong>：页面与工具不展示完整 <code>account_ref</code>、<code>device_key</code> 原文或 provider token；账号标识用不可逆摘要的前若干位，已绑定设备列表只展示脱敏 <code>device_key</code>（头尾各留几位、中间遮蔽）。</li>
+<li><strong>凭证不进对话/日志/仓库</strong>：连接串、cookie、token 用环境变量或本地文件，不写进页面、日志或提交记录。</li>
+</ul>
+<h3>不卖信任，只卖速度</h3>
+<p>产品不承诺“用了就合规/就安全”，只承诺把重复的检索、执行与证据整理变快。信任来自可复查的证据链（读回值、回执摘要、版本记录），不来自产品背书。任何“保证安全/保证合规”的表述都超出边界。</p>
+<h2>失败模式与验证</h2>
+<p>数据边界失败按六层拆：<strong>位置、凭证、模型、写操作、证据、口径</strong>。标 <code>[实测]</code> 的来自 2026-12-13~16 的本地验证，其余为通用工程经验，需在目标环境复验。</p>
+<div class="table-wrap"><table><thead><tr><th>层次</th><th>失败模式</th><th>典型现象</th><th>检测方法</th><th>缓解 / 验证</th></tr></thead><tbody>
+<tr><td>位置</td><td>把本地工具当“不出机”</td><td>查询结果进了模型上下文</td><td>审查宿主与模型配置</td><td>脱敏、本地模型或明确不接受 <code>[实测]</code></td></tr>
+<tr><td>位置</td><td>远程 MCP 数据出境</td><td>敏感数据到第三方</td><td>审查调用链与网络</td><td>换本地 stdio 或自托管</td></tr>
+<tr><td>位置</td><td>远程渲染/图表服务</td><td>架构/数据发到外部</td><td>检查远程引用</td><td>本地渲染；敏感内容离线 <code>[实测]</code></td></tr>
+<tr><td>凭证</td><td>共享 admin token</td><td>越权、无法追溯</td><td>审查 scope 与操作者</td><td>每用户 OAuth；读写分离</td></tr>
+<tr><td>凭证</td><td>token 进 prompt/日志</td><td>凭证泄露</td><td>搜索日志与对话</td><td>环境变量；回执只存摘要</td></tr>
+<tr><td>凭证</td><td>登录态共享/多进程</td><td>浏览器锁死或串号</td><td>启动错误、profile 冲突</td><td>隔离 profile；单进程 <code>[实测]</code></td></tr>
+<tr><td>模型</td><td>真实 PII 发云端模型</td><td>评估/对话泄露</td><td>审查端点与输入来源</td><td>合成/脱敏；本地模型 <code>[实测]</code></td></tr>
+<tr><td>模型</td><td>把回执当“已测量”</td><td>“0 bytes egress”被引用为证明</td><td>读回执 scope 字段</td><td>抓包/断网复验 <code>[实测]</code></td></tr>
+<tr><td>写操作</td><td>生产库/订单直接写</td><td>数据被改、无法回滚</td><td>检查是否有测试环境</td><td>只读优先；人工门禁；写后读 <code>[实测]</code></td></tr>
+<tr><td>写操作</td><td>自动发送高风险回复</td><td>客户收到错误答复</td><td>检查发送门禁</td><td>草稿 + 人工确认</td></tr>
+<tr><td>证据</td><td>模型声称完成但无产物</td><td>对话说“已完成”</td><td>要求读回值</td><td>无证据 = 未完成</td></tr>
+<tr><td>口径</td><td>把 CP 文档级当已验证</td><td>直接上线未做沙箱</td><td>对照证据口径</td><td>先补最小验证</td></tr>
+</tbody></table></div>
+<h3>最小证据清单</h3>
+<p>每次“某场景数据边界成立”的结论，至少五选五：</p>
+<ol>
+<li>数据进入哪里（文件/模型/第三方/生产库）与工具执行位置；</li>
+<li>凭证类型与归属（本地文件/环境变量/每用户 OAuth/共享 token）；</li>
+<li>一次真实调用的读回值或断言结果；</li>
+<li>写操作是否有人工门禁与备份；</li>
+<li>证据等级（L3.5/L4/CP）与未验证项。</li>
+</ol>
+<p>缺任意一项，就只能写成“文档级边界”，不能写成“已验证不出机”。</p>
+<h2>不建议使用 / 换路线</h2>
+<div class="table-wrap"><table><thead><tr><th>情况</th><th>不建议</th><th>更合适的路线</th></tr></thead><tbody>
+<tr><td>真实敏感事实 + 云端 MCP</td><td>默认走远程</td><td>本地 CLI 或本地模型</td></tr>
+<tr><td>生产库/订单写操作</td><td>自动写回</td><td>只读 + 草稿 + 人工门禁</td></tr>
+<tr><td>真实 PII 做测试</td><td>直接当 fixture</td><td>合成/脱敏数据</td></tr>
+<tr><td>未鉴权向量库/知识库</td><td>暴露公网</td><td>反向代理 + 鉴权 + 本地</td></tr>
+<tr><td>敏感架构出图</td><td>远程渲染</td><td>本地渲染、离线</td></tr>
+<tr><td>需要“保证合规”</td><td>依赖产品背书</td><td>人工审计 + 可复查证据</td></tr>
+<tr><td>只有 CP 文档级证据</td><td>直接上生产</td><td>先做沙箱/只读冒烟</td></tr>
+</tbody></table></div>
+<h2>非显而易见的取舍</h2>
+<ol>
+<li><strong>本地工具不等于数据不出机</strong>：本地 stdio 工具的结果仍会进宿主模型上下文；真正的边界是“数据最终进了哪里”，不是“进程在哪跑”。</li>
+<li><strong>只读优先会牺牲一部分自动化</strong>：默认只读让写操作多一步人工审批，换来数据事故概率下降；这笔账在客服、电商、财务上几乎总是划算。</li>
+<li><strong>回执摘要能证明“发生过”，不能证明“没发生”</strong>：回执记录事件类别与哈希，但“0 bytes egress”这类声明需要抓包/断网复验，不能只信回执。</li>
+<li><strong>合成 fixture 降低真实感，但换来可公开</strong>：用合成数据能安全地把流程写进页面与仓库，代价是真实数据的边界情况（编码、格式、方言）仍需在受控环境补测。</li>
+<li><strong>每用户 OAuth 更安全，但配置更重</strong>：共享 token 快，却让“谁操作的”无法追溯；安全与可追溯性在客服/CRM 场景通常优先于配置便利。</li>
+<li><strong>不卖信任只卖速度，短期少一个卖点</strong>：不承诺“用了就合规”，短期少了营销话术，长期避免把产品变成“安全背书”而承担不该承担的责任。</li>
+<li><strong>CP 页面能导航，但不能替代本地验证</strong>：文档级页面把“该看什么、该验什么”讲清楚，真正的边界仍要在你的环境里跑一遍。</li>
+</ol>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>来源</th><th>内容</th><th>快照/日期</th><th>置信度与口径</th></tr></thead><tbody>
+<tr><td>M9.9</td><td>A 类 19 场景的 D4 宿主/认证/数据边界</td><td>2026-12-12</td><td>文档级 L2 + 部分实测；逐场景标注</td></tr>
+<tr><td>M9.10</td><td>B 类 25 场景的 D4 宿主/认证/数据边界</td><td>2026-12-12</td><td>文档级；D4–D6 待验</td></tr>
+<tr><td>M9.20</td><td>本地联调记录（脱敏、税务 CLI、向量库、知识库等）</td><td>2026-12-13~16</td><td>verified（本地实测）</td></tr>
+<tr><td>M9.24</td><td>场景准入审计（21 发布 / 23 阻塞 / 15 C）</td><td>2026-12-16</td><td>审计记录；发布门禁口径</td></tr>
+<tr><td>M9.35</td><td>全场景覆盖与 CP 类别</td><td>2026-12-16</td><td>覆盖发布例外；CP-A/B/C 定义</td></tr>
+<tr><td>已发布场景页</td><td>税务、合规、发票、提示词、向量库、知识库等</td><td>2026-12-15/16</td><td>verified/claimed 混合</td></tr>
+</tbody></table></div>
+<p>置信度标注：本地实测 = verified；README/文档 = claimed。本页不含“生产可用/企业级/保证合规”类表述；除本地实测项外，其余边界为文档级，需在你的环境复验。</p>
+<h2>延伸阅读</h2>
+<ul>
+<li><a href="../matrix-scenario-skill-stacks/">场景 × 技能栈总览矩阵</a>：59 个场景的证据分层与选型入口。</li>
+<li><a href="../matrix-host-scenario/">宿主 × 场景矩阵</a>：8 类宿主与场景的兼容差异。</li>
+<li><a href="../matrix-role-host/">角色 × 宿主矩阵</a>：7 类角色的推荐组合与权限冲突。</li>
+<li><a href="../matrix-constraint-solution/">约束 × 方案矩阵</a>：本地、只读、无 Key、低预算等约束下的路线。</li>
+<li><a href="../matrix-skill-alternatives/">技能替代与组合矩阵</a>：同场景替代路线与切换成本。</li>
+<li><a href="../matrix-failure-mode/">失败模式 × 排查矩阵</a>：症状到验证与缓解。</li>
+<li><a href="../matrix-evidence-level/">证据等级 × 场景矩阵</a>：L1–L4 与 H-T-G 的诚实分级。</li>
+<li><a href="../matrix-workflow-bundle/">多技能工作流矩阵</a>：2–4 技能链与断点降级。</li>
+<li><a href="../matrix-industry-scenario/">行业 × 场景矩阵</a>：行业优先级与合规差异。</li>
+<li><a href="../compliance-privacy-audit/">合规与隐私审计怎么做得可追溯</a>：本地脱敏、规则对照与代码扫描。</li>
+<li><a href="../tax-planning/">税务筹划怎么做到确定性可复核</a>：本地引擎、CLI 与 fail-closed 边界。</li>
+<li><a href="../prompt-optimization/">提示词工程优化怎么做得可回归</a>：版本化、评估集与云端模型数据边界。</li>
+<li><a href="../invoice-management/">发票管理怎么做得可核对</a>：本地 PDF、金额重算与读回校验。</li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>

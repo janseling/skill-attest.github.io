@@ -1,0 +1,208 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>行业 × 场景矩阵：8 类行业的场景优先级、合规差异与误用边界 · Skill Attest 博客</title>
+    <meta name="description" content="把软件/SaaS、电商/零售、金融/会计/税务、法律/专业服务、科研/教育、运营/供应链、客服/支持、内容/设计/营销 8 类行业，对照 59 个场景中的高优先项、关键数据与合规约束、已验证与待验证路线、不建议直接用的场景。区分已验证 L3.5/L4 与 CP 文档级，附 12 类失败模式、行业优先级判断与证据边界。" />
+    <meta name="robots" content="index,follow" />
+    <meta name="theme-color" content="#0f172a" />
+    <meta
+      http-equiv="Content-Security-Policy"
+      content="default-src 'none'; script-src 'self'; style-src 'self'; img-src 'self' data:; base-uri 'none'; form-action 'none'"
+    />
+    <link rel="canonical" href="https://skill-attest.im-max.com/zh/blog/matrix-industry-scenario/" />
+    <meta property="og:type" content="article" />
+    <meta property="og:title" content="行业 × 场景矩阵：8 类行业的场景优先级、合规差异与误用边界 · Skill Attest 博客" />
+    <meta property="og:description" content="把软件/SaaS、电商/零售、金融/会计/税务、法律/专业服务、科研/教育、运营/供应链、客服/支持、内容/设计/营销 8 类行业，对照 59 个场景中的高优先项、关键数据与合规约束、已验证与待验证路线、不建议直接用的场景。区分已验证 L3.5/L4 与 CP 文档级，附 12 类失败模式、行业优先级判断与证据边界。" />
+    <meta property="og:url" content="https://skill-attest.im-max.com/zh/blog/matrix-industry-scenario/" />
+    <meta property="og:site_name" content="Skill Attest" />
+    <link rel="icon" type="image/svg+xml" href="../../../assets/favicon.svg" />
+    <link rel="stylesheet" href="../../../assets/site.css" />
+    <link rel="stylesheet" href="../../../assets/blog.css" />
+    <script src="../../../assets/site.js" defer></script>
+  </head>
+  <body>
+    <a class="skip-link" href="#main">跳到正文</a>
+
+    <header class="site-header">
+      <div class="wrap header-inner">
+        <a class="brand" href="../../" aria-label="Skill Attest 首页">
+          <img class="brand-mark" src="../../../assets/favicon.svg" alt="" width="36" height="36" />
+          <span class="brand-text">
+            <strong>Skill Attest</strong>
+            <small>技能取证路由</small>
+          </span>
+        </a>
+        <nav class="site-nav" aria-label="主导航">
+          <a href="../../#capabilities">能力</a>
+          <a href="../../#how">工作方式</a>
+          <a href="../../#quickstart">接入</a>
+          <a href="../../#pricing">订阅</a>
+          <a href="../../#boundaries">设计原则</a>
+          <a href="../" class="is-active" aria-current="page">博客</a>
+        </nav>
+        <div class="header-actions">
+          <a class="button button-ghost lang-switch" href="../../../en/blog/matrix-industry-scenario/" hreflang="en" aria-label="Switch to English">EN</a>
+          <a class="button button-ghost" href="../../">返回首页</a>
+        </div>
+      </div>
+    </header>
+
+    <main id="main" class="blog-main">
+      <div class="wrap blog-wrap">
+<article class="post-article">
+  <header class="post-head">
+    <p class="post-meta"><time datetime="2026-12-16">2026-12-16</time><span class="tag">内容矩阵</span><span class="tag">行业 × 场景</span><span class="tag">行业优先级</span><span class="tag">合规边界</span><span class="tag">MCP</span></p>
+    <h1>行业 × 场景矩阵：8 类行业的场景优先级、合规差异与误用边界</h1>
+    <p class="blog-lede">把软件/SaaS、电商/零售、金融/会计/税务、法律/专业服务、科研/教育、运营/供应链、客服/支持、内容/设计/营销 8 类行业，对照 59 个场景中的高优先项、关键数据与合规约束、已验证与待验证路线、不建议直接用的场景。区分已验证 L3.5/L4 与 CP 文档级，附 12 类失败模式、行业优先级判断与证据边界。</p>
+  </header>
+  <div class="prose">
+<h2>这条页面解决什么问题</h2>
+<p>同一个技能，放进不同行业，结论会完全不同。软件团队要的是可复现的本地代码改动；电商要的是订单/库存读写边界；金融/税务要的是确定性计算加人工复核；法律要的是辖区与引用可追溯。行业不是标签，而是<strong>决定“先做哪个场景、能信到什么程度、哪里不能碰”的约束</strong>。</p>
+<p>这张矩阵回答四个问题：</p>
+<ol>
+<li><strong>先做哪个</strong>：每个行业的高优先场景是哪些，而不是“59 个都推荐”；</li>
+<li><strong>约束在哪</strong>：每个行业的关键数据与合规约束是什么，哪些数据不能出机；</li>
+<li><strong>能信到什么程度</strong>：哪些路线已验证（L3.5/L4），哪些只是文档级（CP-A/B），哪些供给不足（CP-C）；</li>
+<li><strong>哪里会翻车</strong>：行业矩阵误用比单工具误用更常见，先列失败模式与验证动作。</li>
+</ol>
+<blockquote><p>一句话：行业 × 场景矩阵是<strong>优先级与边界层</strong>，不是合规认证，也不是行业排行榜。它告诉你“这个行业先看哪篇、能信到什么程度、还差哪一步验证”。</p></blockquote>
+<h2>维度与读法</h2>
+<h3>八类行业</h3>
+<div class="table-wrap"><table><thead><tr><th>行业</th><th>典型任务</th><th>主要落点</th></tr></thead><tbody>
+<tr><td>软件 / SaaS</td><td>改代码、测试、接口、架构、日志</td><td>自动化测试、E2E、接口测试、代码重构、系统设计</td></tr>
+<tr><td>电商 / 零售</td><td>订单、库存、履约、运营、客户</td><td>跨境电商、电商运营、客户成功、物流优化</td></tr>
+<tr><td>金融 / 会计 / 税务</td><td>税务测算、发票、财务分析、报表</td><td>税务筹划、发票管理、Excel 自动化、财务分析</td></tr>
+<tr><td>法律 / 专业服务</td><td>合同审查、合规审计、公文</td><td>合同条款审查、合规与隐私审计、公文写作</td></tr>
+<tr><td>科研 / 教育</td><td>检索、综述、写作、纪要</td><td>科研助手/文献综述、学术写作、论文检索、会议纪要</td></tr>
+<tr><td>运营 / 供应链</td><td>采购、物流、报表、审批</td><td>采购管理、物流优化、表格处理与报表</td></tr>
+<tr><td>客服 / 支持</td><td>工单、售后、知识库</td><td>智能客服、售后支持、知识库建设、企业知识管理</td></tr>
+<tr><td>内容 / 设计 / 营销</td><td>设计、PPT、可视化、提示词</td><td>PPT 制作、数据可视化、提示词工程优化、UI 设计</td></tr>
+</tbody></table></div>
+<h3>行业矩阵是优先级，不是合规认证</h3>
+<p>这是本页最重要的读法：<strong>行业矩阵只回答“先做哪个、边界在哪”，不证明任何行业合规、认证或生产可用</strong>。它不替代 GDPR/ISO/SOC 2 等认证，不替代律师、税务师、医生或合规负责人的判断，也不代表某个技能“适合你的行业”。把行业标签当成合规背书，是误用的起点。</p>
+<h3>证据口径（沿用 M9.35）</h3>
+<ul>
+<li><strong>已验证（L3.5/L4 · T）</strong>：页面内有本地或宿主端实测与读回证据，例如 Playwright 路线、Excel、arXiv、SQLite、ECharts、ast-grep、税务确定性引擎、本地脱敏。</li>
+<li><strong>文档级（CP-A/B，L2 · H · 未实测）</strong>：能力来自公开仓库 README/配置快照，组合是假设，<strong>未在本机或宿主端到端实测</strong>。</li>
+<li><strong>供给审计（CP-C，L2 · 未达标）</strong>：D2/D3 供给不足，页面是约束型指南，明确“当前不建议直接采用”与替代路线。</li>
+</ul>
+<p>日期口径：供给抽样为 2026-12-11 快照，A/B 证据包为 2026-12-12，审计与覆盖发布为 2026-12-16。任何“最新”判断都应以这些快照为准。</p>
+<h2>行业 × 场景矩阵</h2>
+<p>下表每行是一个行业。列依次为：高优先场景（相对链接）、关键数据/合规约束、已验证 vs 待验证路线、不建议直接用的场景。</p>
+<div class="table-wrap"><table><thead><tr><th>行业</th><th>高优先场景</th><th>关键数据 / 合规约束</th><th>已验证 vs 待验证路线</th><th>不建议直接用的场景</th></tr></thead><tbody>
+<tr><td>软件 / SaaS</td><td><a href="../automated-testing/">自动化测试</a>、<a href="../e2e-testing/">E2E 测试</a>、<a href="../cross-browser-testing/">跨浏览器兼容测试</a>、<a href="../api-testing/">接口测试</a>、<a href="../code-refactoring/">代码重构</a>、<a href="../system-design/">系统设计</a></td><td>代码与仓库访问、测试账号、CI 凭证；源码/密钥不进不可信模型</td><td>已验证 L4/L3.5（Playwright、ast-grep、UML/AWS）；待验证 CP-B（代码审查、单元测试、架构评审、日志分析）</td><td>数据库迁移、依赖升级、代码补全、AI 代码生成、数据库性能/设计（CP-C 供给不足）</td></tr>
+<tr><td>电商 / 零售</td><td><a href="../cross-border-ecommerce/">跨境电商</a>、<a href="../ecommerce-operations/">电商运营</a>、<a href="../customer-success/">客户成功</a>、<a href="../logistics-optimization/">物流优化</a></td><td>订单/客户 PII、多店凭证隔离、币种/税/物流口径</td><td>全部 CP-A/B 文档级（Shopify 系 L2·H）；无本机实测</td><td>库存管理、供应链管理、增长分析（CP-C）；自动改价/自动退款</td></tr>
+<tr><td>金融 / 会计 / 税务</td><td><a href="../tax-planning/">税务筹划</a>、<a href="../invoice-management/">发票管理</a>、<a href="../excel-automation/">Excel 自动化</a>、<a href="../financial-analysis/">财务分析</a></td><td>税务事实/金额/年度/辖区、PII、非投资/税务建议</td><td>已验证 L3.5（美国个人税确定性引擎、发票 PDF 读回、Excel）；待验证 CP-A（财务分析数据新鲜度）</td><td>把估算当申报/投资建议；跨辖区外推；真实 PII 进模型</td></tr>
+<tr><td>法律 / 专业服务</td><td><a href="../contract-review/">合同条款审查</a>、<a href="../compliance-privacy-audit/">合规与隐私审计</a>、<a href="../official-writing/">公文写作</a></td><td>合同机密、辖区、引用可追溯、非法律意见</td><td>已验证 L3.5（本地脱敏+法规+代码扫描）；待验证 CP-A（合同解析/辖区/人工复核）</td><td>自动法律意见、跨辖区复杂交易、未脱敏上传</td></tr>
+<tr><td>科研 / 教育</td><td><a href="../research-literature-review/">科研助手/文献综述</a>、<a href="../academic-writing/">学术写作</a>、<a href="../paper-search-review/">论文检索与综述</a>、<a href="../meeting-notes/">会议纪要</a></td><td>论文源码 PII（作者邮箱）、许可、学术规范、ASR 依赖</td><td>已验证 L3.5（arXiv-only 抽取、Tectonic 合成 fixture 编译、pypdf 读回）；待验证 CP-B（多源检索、会议纪要）</td><td>代写/伪造引用；把合成 fixture 当论文结论</td></tr>
+<tr><td>运营 / 供应链</td><td><a href="../procurement/">采购管理</a>、<a href="../logistics-optimization/">物流优化</a>、<a href="../spreadsheet-reporting/">表格处理与报表</a></td><td>供应商/物料编码、币种/税、审批链、ERP 字段映射</td><td>待验证 CP-B（采购/物流/报表文档级）；无本机实测</td><td>库存管理、供应链管理（CP-C 供给不足，拆入采购/物流/库存）</td></tr>
+<tr><td>客服 / 支持</td><td><a href="../customer-service/">智能客服</a>、<a href="../after-sales-support/">售后支持</a>、<a href="../knowledge-base/">知识库建设</a>、<a href="../enterprise-knowledge-management/">企业知识管理</a></td><td>客户 PII、租户隔离、写回人工门禁、审计留痕</td><td>已验证 L3.5（本地 FAISS 知识库）；待验证 CP-A/B（Zendesk OAuth/沙箱、售后、企业知识治理）</td><td>工单处理（CP-C 与智能客服重叠）；自动发送高风险回复</td></tr>
+<tr><td>内容 / 设计 / 营销</td><td><a href="../ppt-creation/">PPT 制作</a>、<a href="../data-visualization/">数据可视化</a>、<a href="../prompt-optimization/">提示词工程优化</a>、<a href="../ui-design/">UI 设计</a>、<a href="../design-to-code/">设计稿转代码</a></td><td>设计 Token/品牌资产、用户研究 PII、指标口径</td><td>已验证 L3.5（python-pptx 读回、ECharts SVG、20 条评估集回归）；待验证 CP-A（Figma 读写/Token 一致性）</td><td>增长分析、用户体验优化、竞品调研（CP-C 供给不足）</td></tr>
+</tbody></table></div>
+<h2>行业优先级判断</h2>
+<h3>判断一：软件 / SaaS 先走已验证的工程与测试路线</h3>
+<p>软件行业是唯一有多个 L4 实测的行业：Playwright 路线覆盖浏览器自动化、自动化测试、E2E、跨浏览器兼容测试，ast-grep 覆盖代码重构，UML/AWS 覆盖系统设计。这些场景可以直接进入短名单，但仍需在你的仓库复验一次。代码审查、单元测试、架构评审、日志分析仍是 CP-B 文档级，不能因为“同属软件行业”就当成已验证。</p>
+<h3>判断二：金融 / 税务先本地确定性计算，再人工复核</h3>
+<p>税务筹划是少数有本地实测的业务场景：<code>irs-taxpayer-mcp</code> 1.3.1 对同一输入给出同一数值，并附 trace、假设与来源，未覆盖年度/州直接 fail closed。但它的边界很窄——只覆盖美国个人税 TY2024–TY2026 与部分州 profile，不构成税务建议，也不替代 CPA。金融分析（CP-A）的数据新鲜度、限流与字段完整性未验证。这个行业的正确姿势是“确定性引擎出数 + 本地 CLI 保护敏感事实 + 人工专业复核”，而不是让模型心算或直接申报。</p>
+<h3>判断三：电商 / 零售是文档级，真正的难点是币种/税/物流</h3>
+<p>跨境电商与电商运营都是 CP-A 文档级：Shopify 系 MCP 的 README 给了配置与 scopes，但本页没有在开发店跑通读写。跨境真正的难点不是 CRUD，而是币种换算、税率规则与物流时效，通用 Shopify MCP 往往不覆盖。这个行业应先用离线 CSV 把口径跑对，再决定是否开写权限；自动改价、自动退款属于高危写操作，必须人工确认。</p>
+<h3>判断四：受监管行业（医疗、法律、金融）默认本地 + 人工门禁</h3>
+<p>医疗、法律、金融这类受监管行业，默认路线应是“本地处理 + 人工审批”，而不是“远程 MCP + 自动写回”。合规与隐私审计页已验证本地脱敏、法规检索与代码扫描，但它明确不构成法律意见、不替代认证。本页没有医疗专用场景页，也不声称有；涉及患者数据、合同机密、税务事实时，先确认数据不出机、写回有人点头，再谈自动化。</p>
+<h3>判断五：运营 / 供应链先看 C 类约束，不要硬凑工具</h3>
+<p>供应链是典型的“热度高但供给弱”：采购管理热度排第 2，却因采购专用流程弱只能做 CP-B；库存管理、供应链管理是 CP-C，供给不足。这个行业应先读替代流程与自建条件（拆入采购/物流/库存），而不是为了“凑齐场景”去拼低星工具。物流优化只覆盖运费查询，路线/仓储仍是缺口。</p>
+<h3>判断六：内容 / 设计 / 营销是混合证据，按场景分流</h3>
+<p>这个行业证据最杂：PPT 制作、数据可视化、提示词工程优化已验证 L3.5；UI 设计、设计稿转代码是 CP-A 文档级（Figma 读写未实测）；增长分析、用户体验优化、竞品调研是 CP-C 供给不足。选型时先确认你要的是“产出物（PPT/图表）”“设计资产（Figma）”还是“增长指标”，再进对应页面，不要用一个“内容行业”标签统一判断。</p>
+<h2>合规与误用边界</h2>
+<ul>
+<li><strong>不构成行业认证</strong>：本页不证明任何行业合规、认证或审计通过；GDPR/ISO/SOC 2 等需专门评估。</li>
+<li><strong>不构成专业意见</strong>：税务、法律、医疗、财务内容均为工程与工具链讨论，不构成税务、法律、医疗或投资建议，不替代持牌专业人员。</li>
+<li><strong>PII 与监管数据</strong>：客户 PII、合同机密、税务事实、患者数据、论文作者信息都可能受监管；默认本地处理、脱敏、最小权限，回执只存摘要。</li>
+<li><strong>人工在环</strong>：写回（工单、库存、履约）、申报、法律结论、医疗判断都必须有人工门禁，工具只做识别与草稿。</li>
+<li><strong>辖区与年度</strong>：税务按年度与辖区变化，法律按辖区适用；不把旧年 profile 或单一辖区结论外推到其他地区。</li>
+<li><strong>不卖信任</strong>：矩阵是判断层，不是产品背书；不把“高优先”读成“官方推荐”。</li>
+</ul>
+<h2>失败模式与验证</h2>
+<p>行业矩阵误用比单工具误用更常见。下表列出 12 类典型失败模式。</p>
+<div class="table-wrap"><table><thead><tr><th>失败模式</th><th>表现</th><th>如何验证或缓解</th></tr></thead><tbody>
+<tr><td>把行业矩阵当合规认证</td><td>以为“金融行业已验证”就合规</td><td>矩阵只做优先级；合规需专门评估</td></tr>
+<tr><td>把 CP 文档级当已验证</td><td>电商/法律/客服直接上线</td><td>先看证据口径列；CP 页面补最小验证</td></tr>
+<tr><td>用行业标签替代数据边界</td><td>同一套 PII 规则套所有行业</td><td>按行业分别定数据分级与出境规则</td></tr>
+<tr><td>跨行业套用同一场景</td><td>客服 PII 规则套到合同/税务</td><td>按行业重设权限与脱敏策略</td></tr>
+<tr><td>忽略辖区</td><td>税务/法律结论跨区外推</td><td>先定辖区与年度，再选工具</td></tr>
+<tr><td>用真实 PII 测试</td><td>客户/患者/合同数据进 fixture</td><td>只用合成或脱敏数据</td></tr>
+<tr><td>把“高优先”读成“官方推荐”</td><td>直接采购/上线</td><td>高优先只是排期，不是背书</td></tr>
+<tr><td>忽略数据新鲜度</td><td>金融行情/财报过期</td><td>标注快照日期，交叉校验</td></tr>
+<tr><td>把共享锚点当多份证据</td><td>Shopify/Playwright/arxiv 重复计数</td><td>同一锚点只算一份，按意图区分</td></tr>
+<tr><td>供应链用 C 类硬凑</td><td>低星工具拼成“方案”</td><td>CP-C 先读替代流程与自建条件</td></tr>
+<tr><td>忽略人工门禁</td><td>自动写回/自动申报/自动法律意见</td><td>写回前人工确认，写后读回</td></tr>
+<tr><td>把行业配额当平均分配</td><td>每个行业强行凑满场景</td><td>配额是下限，数据不足时说明并补足</td></tr>
+</tbody></table></div>
+<h2>不建议使用 / 换路线</h2>
+<div class="table-wrap"><table><thead><tr><th>情况</th><th>不建议</th><th>更合适的路线</th></tr></thead><tbody>
+<tr><td>受监管行业要自动化写回</td><td>远程 MCP 自动改数据</td><td>本地处理 + 人工审批 + 写后读回</td></tr>
+<tr><td>电商要自动改价/退款</td><td>无门禁批量写</td><td>只读分析 + 小范围写回 + 人工确认</td></tr>
+<tr><td>税务要正式申报</td><td>用估算工具直接报税</td><td>官方报税软件/持牌税务师</td></tr>
+<tr><td>法律要正式意见</td><td>把工具输出当法律意见</td><td>律师逐条复核 + 官方来源核对</td></tr>
+<tr><td>供应链供给不足</td><td>硬凑低星工具</td><td>拆入采购/物流/库存，或人工流程</td></tr>
+<tr><td>科研要代写/伪造引用</td><td>用模型生成论文正文</td><td>仅做检索/编辑/编译辅助，遵守学术规范</td></tr>
+<tr><td>只有文档级证据要上生产</td><td>直接当已验证</td><td>先做最小冒烟，再决定</td></tr>
+</tbody></table></div>
+<h2>非显而易见取舍</h2>
+<ol>
+<li><strong>行业矩阵是优先级，不是合规认证</strong>：它帮你排期与划边界，但不证明任何行业合规；把“行业已验证”读成“合规通过”是最危险的误读。</li>
+<li><strong>同一场景跨行业证据等级不同</strong>：客服是 CP-A 文档级，知识库建设却是 L3.5 已验证；不能因为同属“客服/支持”就统一信任。</li>
+<li><strong>强锚点跨行业复用，但合规边界不同</strong>：Shopify 在电商是订单/库存，在金融语境下同样的读写能力面对的是完全不同的数据分级；锚点复用不等于边界复用。</li>
+<li><strong>受监管行业用自动化换边界</strong>：医疗/法律/金融默认本地 + 人工，牺牲一部分自动化速度，换来数据不出机与责任可追溯，这个交换通常值得。</li>
+<li><strong>行业热度不等于可发布</strong>：采购/供应链热度高但供给弱，只能做 CP-B/CP-C；软件测试热度中等却是首批 Tier A。</li>
+<li><strong>已验证场景集中在软件/测试</strong>：L4 实测几乎都在工程与测试，业务行业多为 CP 文档级；这不是业务场景没价值，而是证据成本更高。</li>
+<li><strong>行业覆盖的成本在合规，不在写作</strong>：同一篇场景页换个行业标签很容易，难的是重新确认数据边界、辖区与人工门禁。</li>
+</ol>
+<h2>数据来源</h2>
+<div class="table-wrap"><table><thead><tr><th>来源</th><th>内容</th><th>快照/日期</th><th>置信度与口径</th></tr></thead><tbody>
+<tr><td>M9.8 §10</td><td>59 场景供给抽样、A/B/C 分层</td><td>2026-12-11</td><td>桌面研究，claimed；非最终 D2 数据</td></tr>
+<tr><td>M9.9</td><td>A 类 19 场景证据包（含电商、客服、合同、财务）</td><td>2026-12-12</td><td>文档级 + 部分实测；逐场景标注</td></tr>
+<tr><td>M9.10</td><td>B 类 25 场景证据包（含采购、物流、税务、学术）</td><td>2026-12-12</td><td>文档级；D4–D6 待验</td></tr>
+<tr><td>M9.24</td><td>场景准入审计（21 发布 / 23 阻塞 / 15 C）</td><td>2026-12-16</td><td>审计记录；发布门禁口径</td></tr>
+<tr><td>M9.35</td><td>全场景覆盖与 CP 类别</td><td>2026-12-16</td><td>覆盖发布例外；CP-A/B/C 定义</td></tr>
+<tr><td>已发布场景页</td><td>21 场景 / 20 篇的实测与读回</td><td>2026-12-15/16</td><td>已验证 L3.5/L4 · T</td></tr>
+</tbody></table></div>
+<blockquote><p>口径提醒：本页把行业映射到场景，但每个场景的证据等级以对应场景页为准；CP 页面不写成已验证，已验证页面也不代表“适合你的行业”。</p></blockquote>
+<h2>延伸阅读</h2>
+<ul>
+<li><a href="../matrix-scenario-skill-stacks/">场景 × 技能栈总览矩阵</a>：59 个场景的证据分层与选型入口。</li>
+<li><a href="../matrix-host-scenario/">宿主 × 场景矩阵</a>：8 类宿主与场景的兼容差异。</li>
+<li><a href="../matrix-role-host/">角色 × 宿主矩阵</a>：7 类角色的推荐组合与权限冲突。</li>
+<li><a href="../matrix-constraint-solution/">约束 × 方案矩阵</a>：本地、只读、无 Key、低预算等约束下的路线。</li>
+<li><a href="../matrix-skill-alternatives/">技能替代与组合矩阵</a>：同场景替代路线与切换成本。</li>
+<li><a href="../matrix-failure-mode/">失败模式 × 排查矩阵</a>：症状到验证与缓解。</li>
+<li><a href="../matrix-data-boundary/">数据边界 × 场景矩阵</a>：本地/模型/远程 MCP/OAuth/敏感数据。</li>
+<li><a href="../matrix-evidence-level/">证据等级 × 场景矩阵</a>：L1–L4 与 H-T-G 的诚实分级。</li>
+<li><a href="../matrix-workflow-bundle/">多技能工作流矩阵</a>：2–4 技能链与断点降级。</li>
+<li><a href="../cross-border-ecommerce/">跨境电商：Shopify 读写边界与履约核对</a></li>
+<li><a href="../tax-planning/">税务筹划：本地确定性引擎与 fail-closed</a></li>
+<li><a href="../contract-review/">合同条款审查：条款抽取、法源检索与人工复核</a></li>
+<li><a href="../compliance-privacy-audit/">合规与隐私审计：本地脱敏、规则对照与代码扫描</a></li>
+<li><a href="../academic-writing/">学术写作：arXiv 抽取、Tectonic 编译与 pypdf 读回</a></li>
+</ul>
+  </div>
+  <a class="back-link" href="../">← 返回博客</a>
+</article>
+      </div>
+    </main>
+
+    <footer class="site-footer">
+      <div class="wrap footer-inner">
+        <p><strong>Skill Attest</strong> · 跨平台 AI Agent 技能路由与证据层</p>
+        <p class="footer-meta">
+          <a href="https://api.skill-attest.im-max.com/version">版本</a>
+          <a href="https://api.skill-attest.im-max.com/healthz">健康检查</a>
+          <a href="../../../docs/subscription.md">订阅与登录说明</a>
+          <a href="../../../docs/receipts.md">回执字段与签名</a>
+          <a href="../../../robots.txt">robots</a>
+        </p>
+      </div>
+    </footer>
+  </body>
+</html>
